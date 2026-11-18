@@ -3,6 +3,7 @@
 Pass the private broker's binary input/output streams. Each request consumes one
 reply. S1's dev role owns seed authorization and episode lifecycle validation.
 """
+import os
 
 
 class RpcError(Exception):
@@ -17,6 +18,11 @@ class DevClient:
         self.reader = reader
         self.writer = writer
         self._id = 0
+
+    @classmethod
+    def inherited(cls):
+        """Connect to the authoring launcher's dedicated dev-role stdio pipes."""
+        return cls(os.fdopen(3, "rb", closefd=False), os.fdopen(4, "wb", closefd=False))
 
     def request(self, method, params):
         if method not in {"session.hello", "episode.start", "play.act", "episode.finalize"}:

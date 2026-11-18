@@ -100,7 +100,7 @@ def verify_registration(row, start, *, bundle_sha, launcher_key, canary, started
     digest = None if launcher_key is None else sha256(canon(launcher_key)).hexdigest()
     if digest != row["launcher_key"]:
         raise ValueError("launcher key mismatch")
-    live = row["seed_ref"].startswith("heldout:") and kind in {"controller", "frp"}
+    live = row["seed_ref"].startswith("heldout:") and (kind in {"controller", "frp"} or agent.get("base") == "frp")
     if row["canary_run_id"] is not None or live:
         if canary is None or digest is None:
             raise ValueError("missing registered canary")
@@ -138,8 +138,9 @@ def _runtime_mounts():
     return tuple(sorted(mounts.items()))
 
 
-def namespace_args(root, *, authoring=False):
+def namespace_args(root, *, authoring=False, submission=None):
     """OS namespace template shared by the policy runner and offline authoring controls."""
+    root = Path(root).resolve()
     # Enter an empty network namespace without bringing up a loopback interface.
     args = ["/usr/bin/unshare", "--user", "--map-current-user", "--net",
             "/usr/bin/bwrap", "--unshare-user", "--disable-userns", "--unshare-pid",
@@ -151,23 +152,33 @@ def namespace_args(root, *, authoring=False):
     members = ["dh_api", "RULES.md", "API.md", "policy_runner.py", "submission"]
     if authoring:
         members.append("dev_client.py")
+        args.extend(("--setenv", "CLAUDE_CONFIG_DIR", "/tmp/claude",
+                     "--setenv", "CODEX_HOME", "/tmp/codex"))
     for name in members:
         mount = "--bind" if authoring and name == "submission" else "--ro-bind"
-        args.extend((mount, str(root / name), "/opt/dh/" + name))
-    return args + ["--size", str(MEMORY_BYTES), "--tmpfs", "/tmp", "--dir", "/tmp/home",
-                   "--dir", "/tmp/work", "--chdir", "/tmp/work", "--remount-ro", "/",
+        source = root / name
+        if authoring and name == "submission" and submission is not None:
+            source = Path(submission).resolve()
+        args.extend((mount, str(source), "/opt/dh/" + name))
+    args.extend(("--size", str(MEMORY_BYTES), "--tmpfs", "/tmp", "--dir", "/tmp/home"))
+    if authoring:
+        args.extend(("--dir", "/tmp/claude", "--dir", "/tmp/codex"))
+    return args + ["--dir", "/tmp/work", "--chdir", "/tmp/work", "--remount-ro", "/",
                    "--", str(Path(sys.executable).resolve()), "-I"]
 
 
 # Popen closes all unrelated descriptors before running this trusted trampoline.
 # It also avoids changing fd 3/4 in the multithreaded harness process.
-_TRAMPOLINE = """
-import fcntl, os, resource, sys
+_PIPE_SETUP = """
+import fcntl, os, sys
 a, b = [fcntl.fcntl(int(i), fcntl.F_DUPFD_CLOEXEC, 5) for i in sys.argv[1:3]]
 for i in sys.argv[1:3]:
     os.close(int(i))
 os.dup2(a, 3)
 os.dup2(b, 4)
+"""
+_TRAMPOLINE = _PIPE_SETUP + """
+import resource
 resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
 resource.setrlimit(resource.RLIMIT_CPU, (600, 600))
 resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

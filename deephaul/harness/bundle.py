@@ -1,16 +1,19 @@
 """Build a fresh /opt/dh tree and audit the bytes which will actually run."""
 import ast
 from dataclasses import dataclass
+import errno
 from hashlib import sha256
 from importlib.resources import files
 import json
 import os
 from pathlib import Path
 import shutil
+import symtable
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZipInfo
 
-from deephaul.core.canon import canon
+from deephaul.core.canon import canon, strict_loads
 
 
 _HERE = Path(__file__).parent
@@ -18,6 +21,7 @@ _PRIVATE = {"deephaul", "worldgen", "state", "rng"}
 _PUBLIC = {"__init__", "constants", "types", "observe", "pathing", "policy", "obs",
            "local_preview", "public_rules"}
 _RUNTIME = {"dh_api", "numpy", "policy_runner", "dev_client"}
+_PROGRAMS = {"policy_runner", "dev_client"}
 _STUB_KERNEL_SHA = "f4df2c9558dc2f80f2f04a89fdc1ccf18fa2dfa42e831f9dab6510b03e92daef"
 
 
@@ -33,12 +37,12 @@ def _files(directory, *, source=False):
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError(f"expected a directory: {directory}")
     for path in sorted(directory.rglob("*"), key=lambda p: p.relative_to(directory).as_posix()):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"non-regular bundle member: {path}")
         if "__pycache__" in path.relative_to(directory).parts:
             if source:
                 continue
             raise ValueError(f"bytecode in deployment: {path}")
-        if path.is_symlink() or not (path.is_file() or path.is_dir()):
-            raise ValueError(f"non-regular bundle member: {path}")
         if path.is_file():
             yield path
 
@@ -49,9 +53,21 @@ def bundle_digest(submission: Path) -> str:
     return sha256(canon(entries)).hexdigest()
 
 
+def _check_rules(public_rules, data):
+    """Read C0's generated literal without importing candidate code into the parent."""
+    published = [node.value for node in ast.parse(public_rules.read_bytes()).body
+                 if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                 and target.id == "RULES_SHA256" for target in node.targets)]
+    if (len(published) != 1 or not isinstance(published[0], ast.Constant)
+            or published[0].value != sha256(data).hexdigest()):
+        raise ValueError("RULES.md differs from the public API's RULES_SHA256")
+
+
 def check_import_closure(root: Path, *, frp: bool = False) -> None:
     """T20. Check every packaged Python file, including lazy and re-export edges."""
     sources = {}
+    packages = set()
+    exports = {}
     for directory, prefix in ((root / "dh_api", "dh_api."), (root / "submission", "")):
         for path in _files(directory):
             parts = path.relative_to(directory).with_suffix("").parts
@@ -64,13 +80,31 @@ def check_import_closure(root: Path, *, frp: bool = False) -> None:
                 raise ValueError(f"forbidden submission member: {path}")
             if path.suffix == ".py":
                 name = prefix + ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
-                sources[name.rstrip(".")] = path
+                name = name.rstrip(".")
+                if name in sources:
+                    raise ValueError(f"ambiguous packaged module: {name}")
+                sources[name] = path
+                if path.name == "__init__.py":
+                    packages.add(name)
+                    source = path.read_bytes()
+                    table = symtable.symtable(source, str(path), "exec")
+                    exports[name] = {s.get_name() for s in table.get_symbols() if s.is_assigned() or s.is_imported()}
+                    if any(isinstance(node, ast.ImportFrom) and node.names[0].name == "*"
+                           for node in ast.walk(ast.parse(source))):
+                        exports[name].add("*")
+                names = name.split(".")
+                packages.update(".".join(names[:i]) for i in range(1, len(names)))
+    for path in sorted(root.glob("*.py")):
+        if path.stem not in _PROGRAMS or path.is_symlink():
+            raise ValueError(f"unexpected runtime program: {path}")
+        sources[path.stem] = path
 
     def allowed(name, owner):
         top = name.split(".")[0]
-        if (top in _PRIVATE or not name or
-            top not in sys.stdlib_module_names | {"numpy"} and
-            (name not in sources or owner.startswith("dh_api") and top != "dh_api")):
+        if top in sys.stdlib_module_names or top == "numpy":
+            return
+        if (not name or top in _PRIVATE | _PROGRAMS or name not in sources and name not in packages
+                or (owner in _PROGRAMS or owner.split(".")[0] == "dh_api") and top != "dh_api"):
             raise ValueError(f"forbidden or missing import {name!r} in {owner}")
 
     for owner, path in sources.items():
@@ -95,10 +129,13 @@ def check_import_closure(root: Path, *, frp: bool = False) -> None:
                 allowed(base, owner)
                 for alias in node.names:
                     target = base + "." + alias.name
-                    if alias.name in _PRIVATE or target in sources:
+                    if alias.name in _PRIVATE:
+                        raise ValueError(f"private import in {owner}: {target}")
+                    if target in sources or target in packages:
                         allowed(target, owner)
-                        if alias.name in _PRIVATE:
-                            raise ValueError(f"private import in {owner}: {target}")
+                    elif (base in packages and alias.name != "*"
+                          and not {alias.name, "*", "__getattr__"}.intersection(exports.get(base, ()))):
+                        raise ValueError(f"missing package export {target!r} in {owner}")
             elif isinstance(node, ast.Call):
                 fn = node.func
                 if ((isinstance(fn, ast.Name) and fn.id in import_functions) or
@@ -177,13 +214,20 @@ def build_bundle(destination: Path, *, submission: Path, api: Path, rules: Path,
         if not (submission / entry).is_file():
             raise ValueError("missing policy entry")
         source_files = list(_files(submission, source=True))
-        flat = [p.stem for p in source_files if p.parent == submission and p.suffix == ".py"]
+        modules = set()
+        for p in source_files:
+            if p.suffix == ".py":
+                parts = p.relative_to(submission).with_suffix("").parts
+                if parts[-1] == "__init__":
+                    parts = parts[:-1]
+                modules.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
+        module_names = sorted(modules)
         if kernel:
-            mapping = {"deephaul.baselines." + n: n for n in flat}
+            mapping = {"deephaul.baselines." + n: n for n in module_names}
             mapping["deephaul.planners.a.trip_kernel"] = "trip_kernel"
         else:
-            mapping = {"deephaul.agents." + n: n for n in flat}
-        top_mapping = mapping | {"." + n: n for n in flat}
+            mapping = {"deephaul.agents." + n: n for n in module_names}
+        top_mapping = mapping | {"." + n: n for n in module_names}
         for p in source_files:
             out = target / p.relative_to(submission)
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -206,8 +250,9 @@ def build_bundle(destination: Path, *, submission: Path, api: Path, rules: Path,
             with (target / "trip_kernel.py").open("xb") as f:
                 f.write(vendored)
             dst_sha = sha256(vendored).hexdigest()
-        check_import_closure(root, frp=kernel is not None)
-        shutil.copyfile(rules, root / "RULES.md")
+        data = rules.read_bytes()
+        _check_rules(public / "public_rules.py", data)
+        (root / "RULES.md").write_bytes(data)
         shutil.copyfile(api_doc, root / "API.md")
         # E-006: compile the very same standalone stdlib codec into each entry point.
         codec = files("deephaul.core").joinpath("canon.py").read_bytes()
@@ -220,6 +265,77 @@ def build_bundle(destination: Path, *, submission: Path, api: Path, rules: Path,
         if authoring:
             client = (_HERE / "dev_client.py").read_bytes()
             (root / "dev_client.py").write_bytes(codec + b"\n" + client)
+        check_import_closure(root, frp=kernel is not None)
         digest = bundle_digest(target)
         os.rename(root, destination)
     return Bundle(destination, digest, src_sha, dst_sha)
+
+
+def verify_deployment(directory: Path, record_sha: str) -> dict:
+    """Verify the independently pinned record and each archived input/output digest."""
+    raw = (directory / "deployment.json").read_bytes()
+    if sha256(raw).hexdigest() != record_sha:
+        raise ValueError("deployment record digest mismatch")
+    record = strict_loads(raw)
+    kernel = directory / "kernel.source"
+    actual = dict(capture_sha=sha256((directory / "capture").read_bytes()).hexdigest(),
+                  bundle_sha=bundle_digest(directory / "submission"),
+                  kernel_source_sha=None, kernel_vendored_sha=None)
+    if kernel.exists():
+        actual["kernel_source_sha"] = sha256(kernel.read_bytes()).hexdigest()
+        actual["kernel_vendored_sha"] = sha256((directory / "submission/trip_kernel.py").read_bytes()).hexdigest()
+    if actual != record:
+        raise ValueError("deployment bytes differ from the frozen record")
+    return record
+
+
+def freeze_bundle(archive: Path, *, submission: Path, api: Path, rules: Path, api_doc: Path,
+                  entry: str = "policy.py", kernel: Path | None = None) -> Path:
+    """Freeze exact source and deployed submission bytes for a controller or FRP.
+
+    A single policy.py retains its original capture bytes. Multiple files retain
+    their paths in a sorted, uncompressed ZIP with fixed member timestamps.
+    The public runtime is independently installed by build_bundle.
+    """
+    if Path(entry).name != entry or not entry.endswith(".py"):
+        raise ValueError("entry must name a submitted Python file")
+    archive.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=archive) as tmp:
+        work = Path(tmp)
+        source, frozen = work / "source", work / "frozen"
+        source.mkdir()
+        frozen.mkdir()
+        if submission.is_file() and not submission.is_symlink():
+            shutil.copyfile(submission, source / entry)
+        else:
+            for member in _files(submission, source=True):
+                target = source / member.relative_to(submission)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(member, target)
+        members = list(_files(source))
+        capture = frozen / "capture"
+        if members == [source / "policy.py"]:
+            shutil.copyfile(members[0], capture)
+        else:
+            with ZipFile(capture, "x") as store:
+                for member in members:
+                    store.writestr(ZipInfo(member.relative_to(source).as_posix()), member.read_bytes())
+        if kernel is not None:
+            shutil.copyfile(kernel, frozen / "kernel.source")
+            kernel = frozen / "kernel.source"
+        bundle = build_bundle(work / "image", submission=source, api=api, rules=rules,
+                              api_doc=api_doc, entry=entry, kernel=kernel)
+        (bundle.root / "submission").rename(frozen / "submission")
+        record = dict(capture_sha=sha256(capture.read_bytes()).hexdigest(), bundle_sha=bundle.bundle_sha,
+                      kernel_source_sha=bundle.kernel_source_sha, kernel_vendored_sha=bundle.kernel_vendored_sha)
+        data = canon(record)
+        digest = sha256(data).hexdigest()
+        (frozen / "deployment.json").write_bytes(data)
+        destination = archive / digest
+        try:
+            frozen.rename(destination)
+        except OSError as exc:
+            if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                raise
+        verify_deployment(destination, digest)
+        return destination
