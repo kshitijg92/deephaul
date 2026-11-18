@@ -1,7 +1,7 @@
 """Common-world route options, finite-particle lookahead and risk integration."""
 from copy import copy
 from dataclasses import dataclass, replace
-from frp_belief import ConditionalPanel
+from frp_belief import ConditionalPanel, DiagnosticBelief
 from heapq import heappop, heappush
 from functools import lru_cache
 import json
@@ -170,7 +170,7 @@ def site_options(view, worlds, cfg, action_set):
         iy,ix = np.unravel_index(target_cost.argmin(),target_cost.shape)
         if np.isfinite(target_cost[iy,ix]):
             add("heat_probe",path(int(ix),int(iy)),(int(ix),int(iy)),0.,True)
-    if r.fuel>=R.SCAN_FUEL and view.tick+R.SCAN_TICKS<view.tick_budget:
+    if cfg.get("scan_policy","voi")=="voi" and r.fuel>=R.SCAN_FUEL and view.tick+R.SCAN_TICKS<view.tick_budget:
         rad = R.SCAN_R[r.tiers[4]]
         uncertainty = expected*(t==0)+risk*(1-risk)*p.item_price[1]/(1+k.hz_tot)
         padded = np.pad(uncertainty,rad)
@@ -278,6 +278,10 @@ def route_survival(view,seq,belief,rule_sample=None,geometry_sample=None,margins
     pc = pg.copy()
     samples = ([(geometry_sample,1.)] if geometry_sample is not None else
                zip(belief.particles,belief.weights))
+    if isinstance(belief,DiagnosticBelief):
+        hz = belief.hazard[ys,xs]
+        pg,pc = hz==1,hz==2
+        samples = ()
     for q,w in samples:
         geom = q.geometry
         gas,cave = probabilities(geom.terrain,geom.ore,geom.ring,q.multipliers)
@@ -541,6 +545,8 @@ def decide(view,belief,rng,cfg,action_set,guard,incumbent,backbone=None,plan=Non
     pool = []
     seen = set()
     for o in programs:
+        if cfg.get("scan_policy","voi")!="voi" and (o.action["type"]=="scan" or o.kind=="move_scan"):
+            continue
         key = (canonical(o.action),o.kind=="move_scan")
         if key not in seen:
             pool.append(o)
@@ -1056,7 +1062,9 @@ class ArrivalPlan:
     have separate stopping conditions. Every call reconstructs the certificate
     from the current (possibly collapsed) tunnels and the actual rig position.
     """
-    def __init__(self):
+    def __init__(self,voi_scans=True):
+        self.voi_scans = voi_scans
+        self.known_hazard = None
         self.returning = False
         self.service_return = False
         self.excavation = None
@@ -1083,6 +1091,7 @@ class ArrivalPlan:
                          index=0,sent=len(option.action["seq"]),resume=self.finish[main[outward[meet]]:])
 
     def plan(self, view, action_set, receipt=None):
+        self.cadence_safe = False
         r,k,p = view.rig,view.know,R.profile(view.profile)
         t,o = k.terrain_k,k.ore_k
         detour=self.detour
@@ -1153,6 +1162,8 @@ class ArrivalPlan:
             pad = np.pad(o[lo:hi+1]>0,2)
             danger[lo:hi+1] = np.logical_or.reduce([pad[i:i+hi-lo+1,j:j+p.width] for i in range(5) for j in range(5)])
         danger &= (o==0)&(t!=1)
+        if self.known_hazard is not None:
+            known_bad = danger = self.known_hazard!=0
         cost = dt+.35*fu+danger*16+known_bad*45
         rcost=fu.astype(float)+dt*.05+((t>=2)&(t<=7))*(35+danger*20+known_bad*40)
         rcost[(t==0)|(t==9)|(mass+capacities[o]>hold)] = np.inf
@@ -1199,7 +1210,7 @@ class ArrivalPlan:
             if r.items[3]:
                 return use("recall")
             from frp_model import fallback
-            return fallback(view,action_set)
+            return fallback(view,action_set,allow_scan=self.voi_scans)
         if r.y==p.depot_row-1:
             return advance("D")
         if not base and r.items[1] and r.hull<=max(health,hcap-R.KIT_HP):
@@ -1269,6 +1280,8 @@ class ArrivalPlan:
                 if fy>band[-1]:
                     fcost[:band[-1]+1]=np.inf
         hazard_hosts=(o==0)&((t==0)|((t>=2)&(t<=7)))&(y>=R.HAZARD_MIN_ROW)
+        if self.known_hazard is not None:
+            hazard_hosts = self.known_hazard!=0
         for hx,hy in sorted(self.hits):
             fcost+=hazard_hosts*(np.maximum(0,5-np.maximum(abs(y-hy),abs(x-hx))))*5
         fcost+=hazard_hosts*(danger*20+known_bad*65)
@@ -1440,7 +1453,7 @@ class ArrivalPlan:
                 if self.service_return:
                     self.kind="return"
                     return use("recall") if recall else advance(home)
-            if finish:
+            if finish and self.known_hazard is None:
                 dy,dx=route_cells(r.x,r.y,finish[:R.PASSIVE_R[r.tiers[4]]])
                 unknown_hazard=hazard_hosts[dy,dx] & (k.hz_tot[dy,dx]==0)
                 if (r.hull<=health+20 or danger[dy,dx].any()) and unknown_hazard.any() and free_ticks>30 and free_calls>10 and r.fuel+r.items[0]*R.CELL_FU>reserve_fuel+R.SCAN_FUEL:
@@ -1448,6 +1461,9 @@ class ArrivalPlan:
             if (r.x,r.y) in waypoints:
                 return {"type":"scan"}
             action=advance(finish)
+            if not self.voi_scans:
+                self.cadence_safe = (self.can_finish and free_ticks>=R.SCAN_TICKS and free_calls>=1
+                                     and r.fuel+r.items[0]*R.CELL_FU>=reserve_fuel+R.SCAN_FUEL)
             if base and action["type"]=="moves":
                 if r.tiers[3]+1<len(p.tier_price[3]) and cash>=p.tier_price[3][r.tiers[3]+1] and free_ticks>2 and free_calls>2:
                     self.options.append(Option("shield",buy("shield")))
@@ -1457,7 +1473,7 @@ class ArrivalPlan:
                 spare=r.fuel+r.items[0]*R.CELL_FU-reserve_fuel
                 time_slack=free_ticks
                 call_slack=free_calls
-                if not r.items[1]:
+                if not r.items[1] and self.known_hazard is None:
                     # Price the scans a damaged rig may need on its protected
                     # route. Each paid disk covers its actual grid coordinates.
                     unseen=hazard_hosts[ys,xs] & (t[ys,xs]!=6) & (k.hz_tot[ys,xs]==0)
@@ -1537,6 +1553,7 @@ class ArrivalPlan:
             if field.can_finish:
                 self.departed=True
                 self.kind,self.finish,self.options=field.kind,field.finish,field.options
+                self.cadence_safe=field.cadence_safe
                 self.can_finish=True
                 return action
         if self.returning:
@@ -1802,6 +1819,10 @@ class ArrivalPlan:
             self.slack=can_survey and discretionary_ticks>back.ticks+R.SCAN_TICKS
             self.scan_budget=(available-back.fuel>R.SCAN_FUEL+30 and
                               bool(discoveries[r.y,r.x]>0))
+            if not self.voi_scans:
+                self.cadence_safe = (r.hull>health and available>=acquisition_fuel+R.SCAN_FUEL
+                                     and free_ticks>=forward.ticks+back.ticks+R.SCAN_TICKS
+                                     and free_calls>=forward.calls+back.calls+1)
             def admit(option):
                 if not self.slack:
                     return False
@@ -1843,7 +1864,7 @@ class ArrivalPlan:
                 self.admit=admit
                 self.options.append(Option("finance",{"type":"moves","seq":route},route))
 
-            if can_survey and self.scan_budget and local_scan>max(.25,self.mine_rate*.82):
+            if self.voi_scans and can_survey and self.scan_budget and local_scan>max(.25,self.mine_rate*.82):
                 return {"type":"scan"}
             return {"type":"moves","seq":route}
         if ready and base:

@@ -256,12 +256,96 @@ def history_rng(root, state, history):
     return np.random.default_rng(int.from_bytes(h.digest(),"big"))
 
 
+@dataclass(frozen=True)
+class RevealedMap:
+    terrain: np.ndarray
+    ore: np.ndarray
+    veins: np.ndarray
+    hazard: np.ndarray
+
+
+class DiagnosticBelief:
+    """The registered reset projection is the prior. Live excavations override it."""
+    def __init__(self,info,config,rng):
+        self.config = config
+        self.profile = R.profile(info["profile"])
+        shape = (info["height"],info["width"])
+        oracle = info["oracle"]
+        source = oracle["map"]
+        terrain = np.array([[R.TERRAIN_GLYPHS.index(g) for g in row]
+                            for row in source["terrain"]],dtype=np.uint8)
+        if terrain.shape != shape:
+            raise ValueError("diagnostic terrain dimensions differ from reset")
+        def layer(entries,decode):
+            grid = np.zeros(shape,np.uint8)
+            for x,y,value in entries:
+                if not (0<=x<shape[1] and 0<=y<shape[0]):
+                    raise ValueError("diagnostic coordinate outside the map")
+                grid[y,x] = decode(value)
+            return grid
+        self.original = RevealedMap(terrain,layer(source["ores"],lambda g:R.ORE_GLYPHS.index(g)+1),
+                                    layer(source["veins"],int),layer(oracle["hazards"],{"gas":1,"unstable":2}.__getitem__))
+        self.exact = {}
+        if "rules" in oracle:
+            rules = oracle["rules"]
+            price = tuple(rules["price"][g] for g in R.ORE_GLYPHS)
+            burn = tuple(rules["burn"][g] for g in R.TERRAIN_GLYPHS[2:8])
+            self.exact = dict(price_lo=price,price_hi=price,burn_lo=burn,burn_hi=burn,
+                              dmg_seen=(rules["gas_dmg"],rules["cave_dmg"]),heat_rate_seen=rules["heat_rate"])
+            multipliers = [(rules["gas_mult_pct"],rules["cave_mult_pct"])]
+        else:
+            lo,hi = R.MULT_RANGE
+            multipliers = rng.integers(lo,hi+1,(config["particles"],2))
+        self.particles = [Particle(self.original,tuple(map(int,pair))) for pair in multipliers]
+        self.weights = np.full(len(self.particles),1/len(self.particles))
+        self.ess = float(len(self.particles))
+        self.rebuilds = self.accepted = self.proposals = 0
+        self.data = Evidence(shape)
+
+    def project(self,view):
+        k,g = view.know,self.original
+        visible = k.terrain_k!=0
+        terrain = np.where(visible,k.terrain_k,g.terrain)
+        ore = np.where(visible,k.ore_k,g.ore)
+        # A dug or blasted host stays open or becomes rubble. Neither carries
+        # its original hazard. The server publishes all such interventions.
+        self.hazard = np.where(terrain==g.terrain,g.hazard,0)
+        return replace(view,know=replace(k,terrain_k=terrain,ore_k=ore,**self.exact))
+
+    def update(self,view,receipt,action,rng,guard):
+        self.data.view = view
+        return True
+
+    def draw(self,rng,n,origins=None):
+        k = self.data.view.know
+        worlds = []
+        for i in rng.choice(len(self.particles),n,p=self.weights):
+            if origins is not None:
+                origins.append(self.particles[i])
+            worlds.append(scenario_from_support(self.profile.name,k.terrain_k,k.ore_k,self.hazard,rng,
+                          k.price_lo,k.price_hi,k.burn_lo,k.burn_hi,k.dmg_seen,k.heat_rate_seen))
+        return worlds
+
+
+def scenario_from_support(profile,terrain,ore,hazard,rng,price_lo,price_hi,burn_lo,burn_hi,damage,heat):
+    def sample(exact,bounds):
+        return int(rng.integers(bounds[0],bounds[1]+1)) if exact<0 else exact
+    return Scenario(profile,terrain,ore,hazard,tuple(map(int,rng.integers(price_lo,np.asarray(price_hi)+1))),
+                    tuple(map(int,rng.integers(burn_lo,np.asarray(burn_hi)+1))),sample(damage[0],R.GAS_DMG_RANGE),
+                    sample(damage[1],R.CAVE_DMG_RANGE),sample(heat,R.HEAT_RATE_RANGE))
+
+
 class ConditionalPanel:
     """Reuse map/risk buffers across branches. Condition only on emitted evidence."""
     def __init__(self,belief):
         self.belief = belief
         d = belief.data
         k = d.view.know
+        if isinstance(belief,DiagnosticBelief):
+            shape = (len(belief.weights),*belief.hazard.shape)
+            self.terrain,self.ore,self.gas,self.cave = (np.broadcast_to(a,shape) for a in
+                    (k.terrain_k,k.ore_k,(belief.hazard==1).astype(float),(belief.hazard==2).astype(float)))
+            return
         self.terrain,self.ore,self.gas,self.cave = [],[],[],[]
         for q in belief.particles:
             g = q.geometry
@@ -383,10 +467,7 @@ class ConditionalPanel:
                 terrain = np.where(changed,model.terrain,terrain)
                 ore = np.where(changed,model.ore,ore)
                 hz[changed] = 0
-            def sample(exact,bounds):
-                return int(rng.integers(bounds[0],bounds[1]+1)) if exact<0 else exact
-            worlds.append(Scenario(p.name,terrain,ore,hz,tuple(map(int,rng.integers(price_lo,price_hi+1))),
-                  tuple(map(int,rng.integers(burn_lo,burn_hi+1))),sample(hit_types[0],R.GAS_DMG_RANGE),
-                  sample(hit_types[1],R.CAVE_DMG_RANGE),sample(heat,R.HEAT_RATE_RANGE)))
+            worlds.append(scenario_from_support(p.name,terrain,ore,hz,rng,price_lo,price_hi,
+                                                burn_lo,burn_hi,hit_types,heat))
         cache[cachekey] = worlds
         return worlds

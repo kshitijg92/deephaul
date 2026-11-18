@@ -12,5 +12,6 @@
   "geometry_attempts": 8,
   "terrain_beta": 0.6219851147417046,
   "public_seed": 213650377,
+  "scan_policy": "voi",
   "ladder": [[16,48,8,8],[24,64,12,8],[48,128,24,16]]
 }
