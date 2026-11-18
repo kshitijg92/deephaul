@@ -50,6 +50,10 @@ RULES = [
     (X1, (*X1, "core.*", "testing.fixtures")),
     (V1, (*V1, "core.*", "server.*", "schemas.*", "harness.*", "planners.a.plan", "planners.b.plan",
           *X1, "testing.fixtures")),
+    (("tools.phase0",), ("tools.seedsets", "tools.check_frp", "tools.build_dh_api", "agents.expert",
+                         "core.engine", "core.canon", "core.rng", "core.wire", "harness.probes",
+                         "harness.run", "harness.budget", "harness.bundle", "killtest.a7",
+                         "killtest.certify", "tests.B3.dev_panel")),
     (("killtest.*",), ("killtest.*", "core.canon", "schemas.*")),
     (PUBLIC, PUBLIC),
 ]
