@@ -4,16 +4,6 @@ import pytest
 
 # Match complete node IDs including parameters so the rest of each sweep stays live.
 HANDOFFS = {
-    "tests/E1/test_actions.py": {
-        "test_t24_literal_charge_gap_from_spawn_then_arrival": "charge is already aboard",
-    },
-    "tests/S1/test_real_openings.py": {
-        "test_last_call_with_cargo_in_recovered_log[depot-sale]": "depot-cargo allows two calls",
-        "test_last_call_with_cargo_in_recovered_log[preview-forfeiture]": "depot-cargo allows two calls",
-    },
-    "tests/S1/test_real_recovery.py": {
-        "test_spent_grants_after_probe_and_terminal_crashes": "two-columns ends before the 20-call probe checkpoint",
-    },
     "tests/P1/test_engine_parity.py": {
         "test_fixture_proposals_and_completions[surface]": "surface allows only one call for its six-step arrival",
     },
