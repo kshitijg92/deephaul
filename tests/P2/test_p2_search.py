@@ -155,8 +155,8 @@ def test_sprint_objective_arrives_and_ranks_by_time(name):
 
 @pytest.mark.parametrize("name", ["two-columns", "two-pickups"])
 def test_primitive_action_set_packs_one_direction_per_call(name):
-    case = DESCRIPTORS[name]                  # straight allows one call only (C0-13)
-    s = materialize(dict(case, config=dict(case["config"], action_set="primitive")), backend=E)
+    from p2_starts import literal                 # a literal start: the frozen suite allows one call here
+    s = literal(name, ticks=48, action_set="primitive")
     r = plan_state(s, 30, stop_after_units=400)
     assert r["arrived"] and r["actions"] == [{"type": "moves", "seq": "D"}] * 5 and r["calls"] == 5
 

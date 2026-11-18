@@ -113,13 +113,17 @@ def travel(ctx: Ctx, lab: Label, seq: str) -> tuple[Label, str]:
 
 
 def _item_point(pre, cap: int, gain: int, k: int, heat) -> int | None:
-    """Steps to take before using a kit (k=0, hull) or cell (k=1, fuel): the first point at which
-    nothing would be wasted, else the latest point at which the item is accepted and its own heat
-    ticks are survivable. None if no point qualifies."""
+    """Steps to take before using a kit (k=0, hull) or cell (k=1, fuel), or None.
+
+    Among the points where the item is accepted and its own heat ticks are survivable, take the
+    earliest whose waste (overflow above the cap) is within a tenth of the item's gain of the least
+    possible waste: an early use that wastes no more never splits a movement batch (one call less)."""
     ok = [j for j, r in enumerate(pre) if r[k] < cap and r[0] > heat(r[2])]
     if not ok:
         return None
-    return next((j for j in ok if pre[j][k] <= cap - gain), ok[-1])
+    waste = {j: max(0, pre[j][k] + gain - cap) for j in ok}
+    least = min(waste.values())
+    return next(j for j in ok if waste[j] <= least + gain // 10)
 
 
 def _scan_relaxes(probe: Sim, d: str) -> bool:
@@ -135,12 +139,8 @@ def _scan_relaxes(probe: Sim, d: str) -> bool:
 
 
 def _blast_tree(ctx: Ctx, sim: Sim, pref: Pref, targets):
-    """Route that may cross keel tiles, one charge each (carried or purchasable later)."""
-    hollow = sim.clone()
-    keel = [i for i, t in enumerate(hollow.t) if t == KEEL and 0 < i // sim.w < sim.prof.depot_row]
-    for i in keel:
-        hollow.t[i] = 5             # costed as slab: a charge takes 4 ticks, comparable to a slab dig
-    return ctx.router.tree(hollow, pref, targets, relief=_relief(sim))
+    """Route that may cross keel tiles: each costs a charge use (4 ticks) plus the move into it."""
+    return ctx.router.tree(sim, pref, targets, relief=_relief(sim), blast=True)
 
 
 def _through_cave(ctx: Ctx, sim: Sim, pref: Pref, targets):

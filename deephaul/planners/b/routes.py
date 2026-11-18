@@ -18,7 +18,7 @@ from typing import NamedTuple
 
 from deephaul.core import constants as C
 
-from .model import DIRS, FREE, HOLD, HULL, KEEL, OFF, OPEN, SCANNER, SHIELD, Sim
+from .model import CHARGE, DIRS, FREE, HOLD, HULL, KEEL, OFF, OPEN, SCANNER, SHIELD, Sim
 
 
 class Pref(NamedTuple):
@@ -67,16 +67,16 @@ class Router:
         self.hits = self.misses = 0
 
     def tree(self, sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
-             relief: tuple[int, int] = (0, 0), limit: int | None = None) -> Tree:
+             relief: tuple[int, int] = (0, 0), limit: int | None = None, blast: bool = False) -> Tree:
         key = (_digest(sim), sim.x, sim.y, sim.fuel, sim.hull, tuple(sim.cargo), tuple(sim.tiers), sim.bit,
-               tuple(sim.bhi), sim.tick, sim.budget, pref, targets, relief, limit)
+               tuple(sim.bhi), sim.tick, sim.budget, pref, targets, relief, limit, blast)
         found = self.cache.get(key)
         if found is not None:
             self.hits += 1
             self.cache.move_to_end(key)
             return found
         self.misses += 1
-        result = build(sim, pref, targets, relief=relief, limit=limit)
+        result = build(sim, pref, targets, relief=relief, limit=limit, blast=blast)
         self.cache[key] = result
         if len(self.cache) > self.limit:
             self.cache.popitem(last=False)
@@ -104,7 +104,7 @@ def _heuristic(sim: Sim, pref: Pref, targets):
 
 
 def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
-          relief: tuple[int, int] = (0, 0), limit: int | None = None) -> Tree:
+          relief: tuple[int, int] = (0, 0), limit: int | None = None, blast: bool = False) -> Tree:
     """Label search (A* toward a target segment, Dijkstra otherwise). With targets, it stops at the
     first target popped: the cheapest reachable target, which is what every caller asks for."""
     w, h = sim.w, sim.h
@@ -138,9 +138,13 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
             k = C.burn_slot(t)
             table.append((C.dig_ticks(t, sim.bit), C.dig_fuel(sim.burn[k], t, sim.bit),
                           C.dig_fuel(ceiling[k], t, sim.bit), k))
+        elif t == KEEL and blast:
+            # a charge (USE_TICKS, no fuel) clears the tile, then an ordinary move enters it
+            table.append((C.USE_TICKS[CHARGE] + 1, 1, 1, -2))
         else:
             table.append(None)
     ore_mass = (0,) + C.ORE_MASS
+    depot_row = sim.prof.depot_row
     wt, wf, wh, cave_ok, avoid = pref.wt, pref.wf, pref.wh, pref.cave, pref.avoid_ore
     heur = _heuristic(sim, pref, targets)
     goal = targets if targets is not None else ()
@@ -188,6 +192,8 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
             hit = 0
             land, drop = j, 0
             lm2 = lm
+            if k == -2 and not 0 < ny < depot_row:
+                continue                                     # a charge centre may not lie in row 0 or the depot row
             if k < 0:
                 need = 1 + lf
             else:
