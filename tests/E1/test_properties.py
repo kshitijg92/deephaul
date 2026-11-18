@@ -213,3 +213,37 @@ def test_t22_kernel_throughput(variant):
     assert refusal is None and after.tick == 2 and events[1]["e"] == "pickup"
     print(f"{variant}: {100_000/elapsed:,.0f} accepted dig+pickup primitives/s "
           f"({platform.machine()}, CPU {cpu}, Python {platform.python_version()}, NumPy {np.__version__})")
+
+
+@pytest.mark.parametrize("seed", range(50))
+@pytest.mark.parametrize("variant", ["fog", "full"])
+def test_real_episode_from_reset(seed, variant):
+    from deephaul.core import engine
+    from deephaul.core.wire import knowledge_view_equal
+    from deephaul.schemas.validate import validate
+
+    start = state = engine.reset(seed, engine.make_config(variant=variant))
+    validate("observation", engine.observe(start))
+    actions = [
+        {"type": "buy", "item": "scanner"}, {"type": "buy", "item": "fuel_cell"},
+        {"type": "moves", "seq": "DDD"}, {"type": "scan"},
+        {"type": "move_to", "x": 18, "y": 3},
+        {"type": "move_to", "plan_id": "p-0005", "confirm": True},
+        {"type": "return_to_base", "confirm": True}, {"type": "use", "item": "fuel_cell"},
+        {"type": "sell"}, {"type": "end_run"},
+    ]
+    for i, action in enumerate(actions, 1):
+        before = state_hash(state)
+        after, reply = engine.step(state, action)
+        assert state_hash(state) == before
+        assert after.calls == i and after.invalid_streak == 0
+        assert after.outcome == ("abandoned" if action["type"] == "end_run" else "running")
+        if action["type"] != "sell":
+            assert reply["ok"]
+        validate("reply_full", reply)
+        assert_bounds_and_conservation(start, after)
+        obs = engine.observe(after, "json" if i % 2 else "ascii_json")
+        validate("observation", obs)
+        assert knowledge_view_equal(engine.decode_obs(obs), engine.knowledge_view(after))
+        state = after
+    assert state.scan_index == 1 and state.max_depth >= 3 and engine.haul(state) == 0
