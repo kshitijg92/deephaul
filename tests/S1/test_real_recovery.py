@@ -22,15 +22,16 @@ from deephaul.server import logwriter
 from deephaul.server.rpc import RpcError, make_dispatch
 from deephaul.server.seeds import SeedStore
 from deephaul.testing import stub_probes
-from deephaul.testing.fixtures import corpus
+from deephaul.testing.fixtures import corpus, tiny_world
+from deephaul.testing.stub_seeds import make_store
 from tests.S1.conftest import params, request, sha, vector
 
 
 def test_spent_grants_after_probe_and_terminal_crashes(tmp_path):
     root = tmp_path / "recovery"
-    seeds = SeedStore(backend=engine)
-    ref = "fixture:two-columns"
-    opening = seeds.fixture(ref)
+    ref = "fixture:probe-recovery"
+    config = engine.make_config(profile="tiny-stub", tick_budget=48, call_cap=24)
+    opening = engine.initial_state(tiny_world("stub"), config)
     template = (TEMPLATES / "step.txt").read_bytes()
     rules = Path("docs/RULES.md").read_bytes()
     actions = (TEMPLATES / "actions.txt").read_bytes()
@@ -62,8 +63,8 @@ def test_spent_grants_after_probe_and_terminal_crashes(tmp_path):
                              {"source": "scripted"}, delivered_system=system, delivered_user=user)
 
     def connect(invoke=scripted):
-        dispatch = make_dispatch(backend=engine, seeds=SeedStore(backend=engine),
-                                 run_dir=root, role="harness", registry=head)
+        seeds = make_store(physical={}, fixtures={(ref, config): opening})
+        dispatch = make_dispatch(backend=engine, seeds=seeds, run_dir=root, role="harness", registry=head)
 
         def rpc(method, payload):
             frame = dispatch(request(method, payload))
