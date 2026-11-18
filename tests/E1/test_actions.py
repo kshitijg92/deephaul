@@ -463,9 +463,20 @@ def test_t27_zero_read_scan_and_zero_clear_charge_after_surviving_heat():
 
 
 def test_t24_literal_charge_gap_from_spawn_then_arrival():
-    s = dict(fixtures.tiny_world_cases(backend=engine))["charge-gap"]
+    config = engine.make_config(profile="tiny-charge-gap", variant="fog", tick_budget=96, call_cap=24)
+    terrain = np.array([
+        [1, 10, 1],
+        [9, 9, 9],
+        [9, 1, 9],
+        [9, 1, 9],
+        [11, 11, 11],
+    ], dtype=np.uint8)
+    empty = np.zeros_like(terrain)
+    s = engine.initial_state(fixtures.tiny_world("charge-gap"), config,
+                             terrain=terrain, ore=empty, hazard=empty)
+    assert s.rig.items == (0, 0, 0, 0)
     s, bought = action_result(s, dict(type="buy", item="charge"))
-    assert bought["error"] is None
+    assert bought["error"] is None and s.rig.items == (0, 0, 1, 0)
     s, fired = action_result(s, dict(type="use", item="charge", dir="D"))
     assert fired["events"][0]["cleared"] == 5 and s.terrain[0].tolist() == [1, 10, 1]
     s, r = action_result(s, dict(type="moves", seq="DDDD"))
