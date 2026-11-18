@@ -282,10 +282,17 @@ def test_cross_run_certification_hash_before_freeze(files):
     src=files/SRC["run_id"]
     tiny=c.addressed(src,"v1",ev["tiny_report_sha"])
     study=dict(dev_authority=SRC,suite_sha=tiny["suite_sha"],planner_codes=[r["result"]["code_hash"] for r in R["planner_runs"]])
-    index=c.index_files(files,R["files"][R["dev_index"]["path"]],"evidence")
-    record,sha=c.certify_reference(files/R["run_ids"][1],seeds,seeds["rows"],{},study,index,at_barrier=False)
+    phase=files/R["run_ids"][1]
+    index=c.index_files(phase,R["files"][R["bound_index"]["path"]],"evidence")
+    record,sha=c.certify_reference(phase,seeds,seeds["rows"],{},study,index,phase_run_id=phase.name,at_barrier=False)
     assert sha==ev["certification_sha"] and record["status"]=="pending"
     assert record["checks"]==dict(c0=None,c1=None,c2=None,c3=None,c5=True)
+    raw_index = R["files"][R["bound_index"]["path"]]
+    link = next(ref for ref in raw_index["files"] if ref["name"] == "audit_evidence")
+    (phase / link["path"]).write_bytes(b"{}")
+    index = c.index_files(phase, raw_index, "evidence")
+    record, _ = c.certify_reference(phase, seeds, seeds["rows"], {}, study, index, phase_run_id=phase.name)
+    assert record["checks"]["c1"] is None and record["checks"]["c5"] is None and record["status"] == "failed"
 
 
 def test_exact_requires_both_planners_on_all_40_including_zero(files,batch):
@@ -358,7 +365,7 @@ def test_report_handoff_for_integrity_stop(files):
     assert reason is None and next_step=="finish" and out["report"]["decision"]["verdict"]=="NO-VERDICT"
 
 
-def test_phase4_authorization_and_phase5_use_same_registered_scores(tmp_path,monkeypatch):
+def test_phase4_authorization_and_phase5_use_same_registered_scores(files,monkeypatch):
     """Start after the separately tested batch reader, with two verified colds per slot."""
     initial=next(e["job"] for e in G["envelopes"] if e["name"]=="release-b")
     seeds=deepcopy(G["files"][initial["inputs"]["seeds"]["path"]])
@@ -416,20 +423,21 @@ def test_phase4_authorization_and_phase5_use_same_registered_scores(tmp_path,mon
                 policy(row,v,dict(kind="diagnostic",base="expert",oracle=oracle),6,"diagnostic")
             for i in range(8):
                 policy(row,v,dict(kind="script",name="random",rollout=i),0,"qualification",dict(kind="random"))
-    study=dict(controller_track="omitted_controller_outage",controller_reason="test outage",selected_scripts=["expert"]*2,
-               model_ids=["m1","m2"],q10=dict(question="Q-10",gating_scope="durable"))
-    jobs=dict(seed_set_hash=seeds["membership_sha"],reference_set_hash=rows[0]["ref_frozen_hash"],
+    study=dict(R["files"][R["study"]["path"]],model_ids=["m1","m2"])
+    jobs=dict(run_id=R["run_ids"][1],seed_set_hash=seeds["membership_sha"],reference_set_hash=rows[0]["ref_frozen_hash"],
               ledger_sha=sha256(b"").hexdigest())
-    (tmp_path/"ledgers").mkdir()
-    (tmp_path/"ledgers"/(jobs["ledger_sha"]+".jsonl")).write_bytes(b"")
     inp=dict(study=study,seeds=seeds,jobs=jobs)
-    files=dict(validity=dict.fromkeys(("integrity_tests","a1_a6","a7_released","a8_reviewed",
-               "canary","leak_tests","frp_isolated","freeze"),True),operations={"ready":True})
+    index=c.index_files(files,G["files"][initial["inputs"]["evidence"]["path"]],"evidence")
     monkeypatch.setattr(c,"phase_batch",lambda *args,**kwargs:({key:ep.job for key,ep in eps.items()},eps))
     def look(phase):
-        return k._reached_decision(tmp_path,{"phase":phase},inp,files)
+        return k._reached_decision(files,dict(initial,phase=phase),inp,index)
     result,step,hold=look(4)
     assert hold is None and step=="run_stage_b" and result["clause1"]["state"]=="FALSE"
+    # A phase-5 comparison cannot authorize a second start. Closure comes from H1.
+    assert look(5)[1:] == ("none", "operational_hold")
+    index["operations"]["closed"] = True
+    assert look(5)[0]["clause2"]["state"] == "harness-limited"
+    index["operations"]["closed"] = False
     for row in rows[:26]:
         for m in study["model_ids"]:
             policy(row,"fog",dict(kind="llm_step",model=m),6,"stage_b")
@@ -456,3 +464,163 @@ def test_phase4_authorization_and_phase5_use_same_registered_scores(tmp_path,mon
     slot["ref_source"]=dict(kind="planner",index=2)
     result,_,_=look(5)
     assert result["verdict"]=="SURVIVE" and result["clause2"]["diagnostics"]["completed"]==original_ids
+
+
+def test_w1_03_signed_phase_5_to_4_to_5(files):
+    root = files / R["run_ids"][1]
+    study_sha = R["study"]["sha256"]
+    b_head = R["files"][R["b_head"]["path"]]
+    extension_row = R["files"][R["held_head"]["path"]]["rows"][0]
+    extension = dict(b_head, phase=4, parent_sha=c.digest(b_head),
+                     rows=[dict(extension_row, job_id="extension", seed_ref="heldout:H096")])
+    (root / "registries" / (c.digest(extension) + ".json")).write_bytes(canon(extension))
+    head = dict(b_head, parent_sha=c.digest(extension), rows=[])
+    rows = c.registry_rows(root, head, c.digest(head), study_sha)
+    assert rows["b-h000"] == b_head["rows"][0] and rows["extension"] == extension["rows"][0]
+    for bad in (dict(head, prereg_sha="a"*64), dict(head, rows=b_head["rows"]),
+                dict(head, rows=extension["rows"])):
+        with pytest.raises((ValueError, c.SchemaError)):
+            c.registry_rows(root, bad, c.digest(bad), study_sha)
+    unsigned = dict(head, phase=0, prereg_sha=None)
+    (root / "registries" / (c.digest(unsigned) + ".json")).write_bytes(canon(unsigned))
+    resumed = dict(head, parent_sha=c.digest(unsigned))
+    with pytest.raises(c.IntegrityError, match="registry authority changed"):
+        c.registry_rows(root, resumed, c.digest(resumed), study_sha)
+
+
+def archive_file(root, path, raw, **fields):
+    dest = root / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(raw)
+    return dict(path=str(path), sha256=sha256(raw).hexdigest(), **fields)
+
+
+def test_w1_05_deployed_bundle_identity(files):
+    root = files / R["run_ids"][1]
+    capture = sha256(b"def make_policy(): pass\n").hexdigest()
+    deployed = c.digest([["policy.py", capture]])  # H3-02, for an unchanged single-file bundle
+    assert deployed != capture
+    row = R["files"][R["held_head"]["path"]]["rows"][0]
+    agent = dict(kind="controller", name="candidate", author=dict(vendor="offline", model="test"),
+                 policy_sha256=deployed)
+    binding = R["launcher"]["canary"]
+    key = c.addressed(root, "v1", binding["launcher_key"])
+    for identity in (deployed, capture):
+        key_sha = c.digest(dict(key, bundle_sha=identity))
+        archive_file(root, f"evidence/v1/{key_sha}.json", canon(dict(key, bundle_sha=identity)))
+        args = (root, dict(row, agent=agent, launcher_key=key_sha), dict(binding, launcher_key=key_sha),
+                binding["completed_utc"])
+        if identity == deployed:
+            c.check_canary(*args)
+        else:
+            with pytest.raises(c.IntegrityError, match="bundle mismatch"):
+                c.check_canary(*args)
+
+    # Exercise the sidecar join using the exact S1-recorded controller episode from C0.
+    path = DATA / "log_example.jsonl"
+    header = c.decoded(path.read_bytes().splitlines()[0])
+    entry = next(e for e in json.loads((DATA/"run_manifest_example.json").read_bytes())["episodes"]
+                 if e["episode_id"] == header["episode_id"])
+    assert header["agent"]["kind"] == "controller"
+    identity = header["agent"]["policy_sha256"]
+    (root / entry["log"]).write_bytes(path.read_bytes())
+    metrics = dict(episode_id=entry["episode_id"], final_hash=entry["final_hash"], bundle_sha=identity)
+    report = dict(ok=True, status="valid_final", first_divergence=None, checks=1, log=entry["log"])
+    for bundle_sha in (identity, capture):
+        sidecar = dict(metrics, bundle_sha=bundle_sha)
+        evidence = {"metrics/"+header["job_id"]: sidecar, "validation/"+header["job_id"]: report}
+        args = (root, dict(header, agent_tag=entry["agent_tag"], rollout=entry["rollout"]),
+                dict(entry, metrics_sha=c.digest(sidecar)), evidence, header["run_id"])
+        if bundle_sha == identity:
+            assert c.validated_episode(*args).metrics == sidecar
+        else:
+            with pytest.raises(c.IntegrityError, match="metrics deployed bundle"):
+                c.validated_episode(*args)
+
+
+@pytest.mark.parametrize(("name", "bad"), [
+    ("validity", dict(G["files"]["validity.json"], freeze=1)),
+    ("operations", {"ready": True}),
+    ("bound_controls", {"toy_equal": True, "tiny_at_least_optimum": 40}),
+    ("frp_offline_controls", {"passed": True}),
+    ("strength", {"measurable": 1}),
+])
+def test_w1_06_reached_summary_schemas(files, name, bad):
+    a7 = name in ("frp_offline_controls", "strength")
+    job = G["a7_job"] if a7 else next(e["job"] for e in G["envelopes"] if e["name"] == "release-b")
+    inputs = {k: c.decoded(c.read_bytes(files / r["path"], r["sha256"])) for k, r in job["inputs"].items()}
+    index = inputs["evidence"]
+    entry = next(r for r in index["files"] if r["name"] == name)
+    entry.update(archive_file(files, "replaced.json", canon(bad)))
+    from deephaul.killtest.a7 import a7_phase
+    with pytest.raises(c.SchemaError):
+        (a7_phase if a7 else k.clause1_phase)(files, job, inputs)
+
+
+def test_w1_06_signed_projection_and_h3_candidate_order(files):
+    root = files / R["run_ids"][1]
+    study = R["files"][R["study"]["path"]]
+    names = ["a1", "a2", "b1", "b2"]
+    index = dict(schema="deephaul.phase_evidence/0.2", kind="controllers", files=[
+        dict(name="bundle/"+n, path=n, sha256=sha256(n.encode()).hexdigest()) for n in names])
+    ref = archive_file(root, "controllers.json", canon(index))
+    enabled = dict(study, design={"controllers": ref}, controller_track="enabled", controller_reason=None,
+                   controllers=names, selected_scripts=["a1", "expert"])
+    k.check_study(root, enabled)
+    for bad in (dict(enabled, controllers=names[::-1]), dict(enabled, controllers=names[:3]+["x"]),
+                {k:v for k,v in enabled.items() if k != "budget_s"}, dict(enabled, model_ids=["x", "x"])):
+        with pytest.raises(c.SchemaError):
+            k.check_study(root, bad)
+
+
+def test_w1_07_audit_link_scopes_reused_job_id(files):
+    dev, phase = (files / r for r in R["run_ids"])
+    index = R["files"][R["bound_index"]["path"]]
+    local = c.index_files(phase, index, "evidence")
+    same = c.index_files(files, R["files"][R["dev_index"]["path"]], "evidence")
+    key = "P_A-straight-full"
+    audit = c.audit_episodes(dev, phase.name, SRC, local)
+    assert audit[key].entry["log"] != local["validation/"+key]["log"]
+    assert audit[key].entry == c.audit_episodes(dev, dev.name, SRC, same)[key].entry
+    with pytest.raises(c.SchemaError, match="missing audit_evidence"):
+        c.audit_episodes(dev, phase.name, SRC, same)
+    with pytest.raises(c.SchemaError, match="audit manifest differs"):
+        c.audit_episodes(dev, phase.name, dict(SRC, manifest_sha=R["bound_manifest"]["sha256"]), local)
+    escaped = deepcopy(R["files"][R["audit_index"]["path"]])
+    escaped["files"][0]["path"] = "../another-run/report"
+    ref = archive_file(phase, "escaped.json", canon(escaped), name="audit_evidence")
+    wrong = dict(index, files=[ref if r["name"] == ref["name"] else r for r in index["files"]])
+    with pytest.raises(c.SchemaError):
+        c.audit_episodes(dev, phase.name, SRC, c.index_files(phase, wrong, "evidence"))
+
+
+@pytest.mark.parametrize("external", [False, True], ids=["local", "external"])
+def test_w1_13_metrics_match_exact_manifest_bytes(files, external):
+    dev, phase = (files / r for r in R["run_ids"])
+    nested = deepcopy(R["files"][R["audit_index"]["path"]])
+    manifest = deepcopy(R["files"][f'{dev.name}/manifests/{SRC["manifest_sha"]}.json'])
+    row = manifest["episodes"][0]
+    metrics = dict(episode_id=row["episode_id"], final_hash=row["final_hash"], cpu_ns=10)
+    raw = json.dumps(metrics, indent=2).encode() + b"\n"
+    row["metrics_sha"] = sha256(raw).hexdigest()
+    manifest_sha = c.digest(manifest)
+    mref = archive_file(dev, f"manifests/{manifest_sha}.json", canon(manifest), name="manifest")
+    source = dict(SRC, manifest_sha=manifest_sha)
+
+    def load(sidecar_bytes):
+        metrics_ref = archive_file(dev, "sidecar.json", sidecar_bytes, name="metrics/"+row["job_id"])
+        entries = [r for r in nested["files"] if r["name"] != "manifest"] + [mref, metrics_ref]
+        index = dict(nested, files=sorted(entries, key=lambda r:r["name"]))
+        if external:
+            ref = archive_file(phase, "audit-index.json", canon(index), name="audit_evidence")
+            outer = dict(nested, files=[ref])
+            return c.audit_episodes(dev, phase.name, source, c.index_files(phase, outer, "evidence"))
+        evidence = c.index_files(dev, index, "evidence")
+        return c.load_batch(dev, R["files"][R["dev_head"]["path"]], manifest, evidence,
+                            registry_sha=SRC["registry_sha"], authority_sha=SRC["authority_sha"],
+                            manifest_sha=manifest_sha)[1]
+
+    assert load(raw)[row["job_id"]].metrics == metrics
+    for changed in (canon(metrics), canon(dict(metrics, cpu_ns=11))):
+        with pytest.raises(c.IntegrityError, match="metrics digest mismatch"):
+            load(changed)

@@ -5,7 +5,7 @@ from collections import Counter
 
 from . import certify as audit
 from .a7 import episode_summary
-from .killtest import (VARIANTS, _column, display, normalise, policy_panel, ratio_summary,
+from .killtest import (VARIANTS, _column, check_study, display, normalise, policy_panel, ratio_summary,
                        rational, slot_ids)
 
 
@@ -121,11 +121,12 @@ def report_phase(root, job, inputs):
     result = decision["result"]
     out = dict(decision=result,basis=basis,invocations=inputs["jobs"]["invocations"])
     if "global_validity" not in result["reason_codes"]:
+        study = inputs["study"]
+        check_study((root / job["inputs"]["study"]["path"]).parent, study)
         files = audit.index_files(root,inputs["evidence"],"evidence")
         rows = audit.checked_seeds(inputs["seeds"])[:result["n"]]
         _,eps = audit.phase_batch(root,job,inputs,files,reached_slots={r["logical_ref"] for r in rows})
         root = audit.run_directory(root,job)
-        study = inputs["study"]
         out.update(supplementary(eps,rows,study))
         out["K1_slots"] = slot_ids(96)
         out["study_scores"] = reached_scores(eps,rows,study["selected_scripts"],study.get("model_ids",[]),
