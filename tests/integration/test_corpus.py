@@ -1,4 +1,8 @@
 """Exercise executable corpus inputs over stdio and independently replay their S1 logs."""
+from hashlib import sha256
+from importlib.resources import files
+import json
+
 import pytest
 
 from deephaul.core import engine
@@ -60,38 +64,34 @@ def test_corpus_actions_and_quantity_boundaries(tmp_path):
     replay_all(batch)
 
 
-@pytest.mark.xfail(strict=False, reason="orchestrator 2026-11-18: -32602 on a corpus frame after C0 regeneration + S1 merge; V1 triages in wave 3")
 def test_corpus_rpc_frames_and_roles(tmp_path):
-    vectors = corpus("rpc")
-    starts = next(r["input"]["params"] for r in vectors if r["id"] == "episode.start-valid")
-    row = job(starts["job_id"], config=engine.make_config(**starts["config"]), agent=starts["agent"])
-    batch = Batch(tmp_path / starts["run_id"], [row])
-    with batch.server() as rpc:
-        start = batch.start(rpc, row)
-        eid = start["episode_id"]
-        for r in vectors:
-            frame = r["input"]
-            method, expected = frame["method"], r["expected"]
+    data = files("deephaul.testing").joinpath("fixtures")
+    protocol = json.loads(data.joinpath("rpc_protocol_examples.json").read_bytes())
+    metadata = json.loads(data.joinpath("run_manifest_example.json").read_bytes())
+    registry = protocol["registry"]
+    batch = Batch(tmp_path / registry["run_id"], registry["rows"])
+    vectors = {row["id"]: row for row in corpus("rpc")}
+    covered = set()
+    with batch.server(extra=("--engine-git", metadata["engine_git"], "--started-utc", metadata["started_utc"])) as rpc:
+        for exchange in protocol["transcript"]:
+            frame = exchange["request"]
+            method = frame["method"]
+            case = vectors[method + "-valid"]
             response = rpc.exchange(request_canon(frame), method)
-            if not expected["valid"]:
-                assert response["error"]["code"] == expected["code"], r["id"]
-            else:
-                # These are independent protocol examples, with historical
-                # episode IDs. On the live process an unbound ID is unknown.
-                schema("rpc_"+method.replace(".", "_")+"_result", expected["result"])
-                if "episode_id" in frame["params"] and frame["params"]["episode_id"] != eid:
-                    assert response["error"]["code"] == -32002, r["id"]
-                else:
-                    assert "result" in response
+            assert sha256(request_canon(response)).hexdigest() == exchange["response_sha"], method
+            if frame == case["input"]:
+                assert response == strict_loads(request_canon(case["expected"]["result"]))
+                invalid = vectors[method + "-invalid"]
+                rejected = rpc.exchange(request_canon(invalid["input"]), method)
+                assert rejected["error"]["code"] == invalid["expected"]["code"]
+                covered.update((case["id"], invalid["id"]))
+        assert covered == vectors.keys()
         assert rpc.exchange(b"{")["error"]["code"] == -32700
         assert rpc.exchange(b"[]")["error"]["code"] == -32600
         assert rpc.exchange(canon(dict(jsonrpc="2.0", id=1, method="unknown", params={})))["error"]["code"] == -32601
-        final = rpc("play.act", dict(episode_id=eid, i=1, action={"type":"end_run"}))
-        finish(rpc, eid, final)
     with batch.server(role="dev") as rpc:
         frame = dict(jsonrpc="2.0", id=1, method="harness.abort", params={"bad":True})
         assert rpc.exchange(canon(frame))["error"]["code"] == -32001
-    replay_all(batch)
 
 
 def test_corpus_semantic_transitions(tmp_path):

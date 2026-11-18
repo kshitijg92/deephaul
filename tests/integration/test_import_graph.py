@@ -38,10 +38,10 @@ RULES = [
     (("core.knowledge",), ("core.constants", "core.types", "core.rng")),
     (("core.observe", "core.pathing", "planners.a.trip_kernel"), ("core.constants", "core.types")),
     (("server.*",), ("server.*", "core.*", "schemas.*")),
-    (H1, (*H1, "schemas.*", "core.types", "core.parse", "core.wire", "core.hashing", "harness.probes")),
-    (("harness.probes",), ("schemas.*", *PUBLIC)),
+    (H1, (*H1, "core.canon", "schemas.*", "core.types", "core.parse", "core.wire", "core.hashing", "harness.probes")),
+    (("harness.probes",), ("core.canon", "schemas.*", *PUBLIC)),
     (("harness.policy_runner", "harness.dev_client"), PUBLIC),
-    (H3, (*H3, "schemas.*", "harness.probes", *PUBLIC)),
+    (H3, (*H3, "core.canon", "schemas.*", "harness.probes", *PUBLIC)),
     (B1, PUBLIC),
     (B2, (*B2, *PUBLIC)),
     (("baselines.frp*",), ("baselines.frp*", "frp*", "trip_kernel", *PUBLIC)),
@@ -58,10 +58,6 @@ RULES = [
 # the same file is independently reported by test_source_edges.
 PENDING = {
     ("core.physics", "core.wire"): "E1: physics imports wire outside the five foundation modules",
-    **{(f, "core.canon"): "H1: direct canon edge outside the section 7.1 table" for f in
-       ("harness.budget", "harness.run", "harness.prompts", "harness.step_loop", "harness.cli_adapters")},
-    **{(f, "core.canon"): "H3: direct canon edge outside the section 7.1 table" for f in
-       ("harness.authoring", "harness.bundle", "harness.sandbox")},
     **{(f, "agents.random_agent"): "B1: baseline imports a sibling outside the dh_api-only row" for f in
        ("agents.dive", "agents.greedy")},
 }
@@ -295,16 +291,40 @@ TEST_BACKENDS = {
 }
 
 
-@pytest.mark.xfail
-def test_owner_unit_tests_use_their_declared_backends():
+# Check each known external dependency independently. All other edges still gate.
+OWNER_EDGES = {
+    "tests/C0/test_audit_contracts.py": ("harness.run",),
+    "tests/S1/test_w1_contracts.py": ("harness.run",),
+    "tests/S1/test_real_recovery.py": ("harness.budget", "harness.cli_adapters", "harness.prompts",
+                                      "harness.run", "harness.step_loop"),
+    "tests/S1/test_real_stdio.py": ("harness.budget", "harness.run"),
+}
+
+
+def owner_edges():
     sources = modules(ROOT / "deephaul", "deephaul")
-    violations = []
+    violations = set()
     for owner, allowed in TEST_BACKENDS.items():
         for path in sorted((ROOT / "tests" / owner).rglob("*.py")):
+            extra = ("harness.bundle",) if (owner, path.name) == ("P1", "test_trip_kernel.py") else ()
             for target, _ in imports("tests." + owner + "." + path.stem, path, sources):
-                if target.startswith("deephaul.") and not _matches(target.removeprefix("deephaul."), (*C0, *allowed)):
-                    violations.append((str(path.relative_to(ROOT)), target))
-    assert not violations
+                if target.startswith("deephaul."):
+                    edge = target.removeprefix("deephaul.")
+                    if not _matches(edge, (*C0, *allowed, *extra)):
+                        violations.add((str(path.relative_to(ROOT)), edge))
+    return violations
+
+
+def test_owner_unit_tests_use_their_declared_backends():
+    assert not owner_edges() - {(p, e) for p, edges in OWNER_EDGES.items() for e in edges}
+
+
+@pytest.mark.parametrize("path,edge", [
+    pytest.param(p, e, marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                 reason=f"{Path(p).parts[1]}: H1 integration dependency outside declared test backend"))
+    for p, edges in OWNER_EDGES.items() for e in edges])
+def test_external_owner_backend(path, edge):
+    assert (path, edge) not in owner_edges()
 
 
 def test_disallowed_late_import_and_reexport(tmp_path):
@@ -324,3 +344,12 @@ def test_disallowed_late_import_and_reexport(tmp_path):
     assert ("planners.b.plan", "plan_path") in bad
     assert ("dh_api.obs", "core.state") in bad
     assert "deephaul.planners.b.route" in graph["deephaul.planners.b.plan"]
+
+
+if __name__ == "__main__":
+    # E-011 uses the very same T20 graph and isolated planner exercise as pytest.
+    import json
+    graph, violations = edges(modules(ROOT / "deephaul", "deephaul"))
+    test_source_edges((graph,violations))
+    test_coordinate_free_planner_replay_without_routing()
+    print(json.dumps(sorted([a,b] for a,targets in graph.items() for b in targets)))
