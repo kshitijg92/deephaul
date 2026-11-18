@@ -85,8 +85,20 @@ def check_panel(state, predictions, *, seed, units):
     return proposals, episodes
 
 
+def surface_return_start():
+    world = tiny_world("stub")
+    config = engine.make_config(profile="tiny-stub", variant="full", tick_budget=12, call_cap=4)
+    x, _ = C.profile(config.profile).spawn
+    terrain, ore = world.terrain0.copy(), world.ore0.copy()
+    terrain[1, x] = C.TERRAIN_GLYPHS.index(":")
+    ore[1, x] = C.ORE_GLYPHS.index("h") + 1
+    return engine.initial_state(world, config, terrain=terrain, ore=ore)
+
+
 @pytest.mark.parametrize(("name", "state"), [
-    pytest.param(name, state, id=name) for name, state in tiny_world_cases() + tiny_world_spares()
+    pytest.param("surface", surface_return_start(), id="surface"),
+    *(pytest.param(name, state, id=name) for name, state in tiny_world_cases() + tiny_world_spares()
+      if name != "surface"),
 ])
 def test_fixture_proposals_and_completions(name, state, predictions):
     proposals, episodes = check_panel(state, predictions, seed=0, units=1024)
@@ -94,7 +106,10 @@ def test_fixture_proposals_and_completions(name, state, predictions):
         assert proposals and episodes
     # The one-call straight fixture covers direct arrival. Surface covers return trips.
     if name == "surface":
-        assert any(len(e.trips) > 1 for e in episodes)
+        assert any(
+            trip.ends == "base" and any(action["type"] == "moves" for action in trip.actions)
+            for episode in episodes for trip in episode.trips[:-1]
+        )
 
 
 @pytest.mark.parametrize("variant", ["fog", "full"])

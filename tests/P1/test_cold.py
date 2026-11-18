@@ -6,10 +6,10 @@ import json
 import pytest
 
 from deephaul.core import engine
-from deephaul.core.hashing import state_hash
+from deephaul.core.hashing import canon, state_hash
 from deephaul.planners.a import columns, construct, plan, trip_kernel
 from deephaul.planners.a.storage import StateStore
-from deephaul.testing.fixtures import tiny_world_cases
+from deephaul.testing.fixtures import tiny_world, tiny_world_cases
 from tests.P1.dev_cold import dual_replay, register_pair
 
 
@@ -37,24 +37,38 @@ def test_x1_straight_exact_optimum_and_registered_replays(tmp_path):
 
 
 def test_audit_resume_widens_own_frontier_and_counts_only_new_transitions(tmp_path, monkeypatch):
-    s = dict(tiny_world_cases())["owned-bits"]
+    config = engine.make_config(profile="tiny-stub", tick_budget=18, call_cap=15)
+    state = engine.initial_state(tiny_world("stub"), config)
     ckpt = tmp_path/"pa.bin"
-    count = 0
+    transitions = set()
+    root_expansions = []
     step = engine.step
+    next_block = plan._Search.next_block
 
-    def traced(state, action):
-        nonlocal count
-        count += 1
+    def traced_step(state, action):
+        transition = state_hash(state), canon(action)
+        assert transition not in transitions
+        transitions.add(transition)
         return step(state, action)
 
-    monkeypatch.setattr(engine, "step", traced)
-    standard = plan.plan_state(s, 5, stop_after_units=5, checkpoint_out=ckpt)
-    assert count == standard["work_units"] == 5
-    count = 0
-    audit = plan.plan_state(s, 8, schedule="audit", stop_after_units=35, checkpoint_in=ckpt)
+    def traced_next_block(search, schedule, deadline):
+        label = search.queue[0]
+        if label["node"] == search.states.root:
+            root_expansions.append((label.get("schedule", schedule), label["cursor"]))
+        return next_block(search, schedule, deadline)
+
+    monkeypatch.setattr(engine, "step", traced_step)
+    monkeypatch.setattr(plan._Search, "next_block", traced_next_block)
+    standard = plan.plan_state(state, 5, stop_after_units=5, checkpoint_out=ckpt)
+    assert len(transitions) == standard["work_units"] == 5
+    assert any(schedule == "standard" and cursor > 0 for schedule, cursor in root_expansions)
+
+    root_expansions.clear()
+    audit = plan.plan_state(state, 8, schedule="audit", stop_after_units=35, checkpoint_in=ckpt)
     assert audit["checkpoint_parent_sha"] == standard["checkpoint_id"] == sha256(ckpt.read_bytes()).hexdigest()
-    assert count == audit["work_units"] - standard["work_units"] == 30
-    assert audit["haul"] >= standard["haul"]
+    assert root_expansions and root_expansions[0] == ("audit", 0)
+    assert len(transitions) == audit["work_units"] == 35
+    assert audit["arrived"] and audit["haul"] >= standard["haul"]
 
 
 def test_store_preserves_historical_state_and_does_not_alias_new_tiles():
