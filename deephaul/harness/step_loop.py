@@ -1,6 +1,10 @@
 """Trusted step-play parent. The RPC service alone owns the episode and its log."""
+from contextlib import contextmanager
 from dataclasses import asdict, replace
 from datetime import timedelta
+import subprocess
+import sys
+from threading import Lock
 
 from deephaul.core.canon import request_canon, strict_loads
 from deephaul.core.parse import parse_envelope
@@ -29,6 +33,56 @@ def checked_rpc(rpc, method, params):
     return result
 
 
+class RpcError(ValueError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+@contextmanager
+def server_rpc(root, registry_sha, *, started_utc, engine_git, heldout_manifest=None, salt_file=None):
+    """Open the trusted S1 stdio transport under the independently committed head."""
+    argv = [sys.executable, "-B", "-m", "deephaul.server.main", "--role", "harness",
+            "--run-dir", str(root), "--run-id", root.name, "--registry-sha", registry_sha,
+            "--started-utc", started_utc, "--engine-git", engine_git]
+    if (heldout_manifest is None) != (salt_file is None):
+        raise ValueError("held-out membership and salt must be supplied together")
+    if heldout_manifest is not None:
+        argv.extend(["--heldout-manifest", str(heldout_manifest), "--salt-file", str(salt_file)])
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, close_fds=True) as server:
+        sequence = 0
+        pipe = Lock()
+
+        def exchange(method, params):
+            nonlocal sequence
+            sequence += 1
+            frame = dict(jsonrpc="2.0", id=sequence, method=method, params=params)
+            server.stdin.write(request_canon(frame) + b"\n")
+            server.stdin.flush()
+            line = server.stdout.readline()
+            if not line.endswith(b"\n"):
+                raise ConnectionError("incomplete S1 response")
+            reply = strict_loads(line)
+            if reply.get("id") != sequence or reply.get("jsonrpc") != "2.0":
+                raise ValueError("unmatched S1 response")
+            if "error" in reply:
+                validate("rpc_error", reply)
+                raise RpcError(**reply["error"])
+            validate("rpc_" + method.replace(".", "_") + "_result", reply)
+            return reply["result"]
+
+        def rpc(method, params):
+            with pipe:
+                return exchange(method, params)
+
+        try:
+            yield rpc
+        finally:
+            server.stdin.close()
+            if server.wait() and sys.exc_info()[0] is None:
+                raise ChildProcessError("S1 exited unsuccessfully")
+
+
 def action_submission(episode_id, i, provenance, notes, config):
     parsed = parse_envelope(provenance["raw"], config)
     updated = notes if parsed["notes"] is None else parsed["notes"]
@@ -54,7 +108,7 @@ class StepLoop:
     injects an offline invoke(system,user), either a captured attempt or accepted
     CallProvenance. A held-out worker also needs its independently bound grant check.
     """
-    def __init__(self, *, rpc, probes, forecasts, invoke, journal, now, job_id, seed_ref,
+    def __init__(self, *, rpc, probes=None, forecasts, invoke, journal, now, job_id, seed_ref,
                  vendor, account, model, effort, config, template, rules, actions,
                  preflight=False, quota_costs=None, authorize=None, expose=None, timeout_s=600):
         if timeout_s < 600:

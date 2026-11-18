@@ -1,15 +1,15 @@
 """Trusted phase dispatcher and immutable run artifacts. Signing authority is out of process."""
 from dataclasses import asdict
 from datetime import timedelta
-import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-from deephaul.core.canon import canon, request_canon, strict_loads
+from deephaul.core.canon import canon, ordinary_loads, request_canon, strict_loads
 from deephaul.core.types import SchemaError
-from deephaul.schemas.validate import validate, validate_phase_result
+from deephaul.schemas.validate import (validate, validate_audit_link, validate_phase_result,
+                                      validate_study_projection)
 
 from .budget import atomic_write, digest, instant, locked, store_blob
 
@@ -35,9 +35,7 @@ def checked_bytes(base, ref):
 
 
 def document(base, ref):
-    data = checked_bytes(base, ref)
-    strict_loads(data)
-    return json.loads(data)
+    return ordinary_loads(checked_bytes(base, ref))
 
 
 def archive(root, directory, data, suffix=".json"):
@@ -51,9 +49,17 @@ def archive(root, directory, data, suffix=".json"):
     return ref
 
 
+SUMMARIES = {"a7": ("frp_offline_controls", "strength"),
+             "clause1": ("validity", "operations", "bound_controls"),
+             "report": ("validity", "operations", "bound_controls")}
+SUMMARY_NAMES = frozenset(name for group in SUMMARIES.values() for name in group)
+
+
 def _artifact(base, key, ref, phase):
     if key == "study" or key == "authority" and phase:
-        return document(base, ref)
+        study = document(base, ref)
+        validate_study_projection(study)
+        return study
     schema = {"registry": "job_registry", "authority": "job_registry", "seeds": "seed_manifest",
               "jobs": "run_manifest", "authorization": "phase_result_clause1"}.get(key)
     obj = document(base, ref)
@@ -63,8 +69,68 @@ def _artifact(base, key, ref, phase):
         if obj["kind"] != key or names != sorted(set(names)):
             raise ValueError("wrong evidence kind or file order")
         for item in obj["files"]:
-            checked_bytes(base, item)
+            data = checked_bytes(base, item)
+            if key == "evidence" and item["name"] in SUMMARY_NAMES:
+                validate(item["name"], strict_loads(data))
     return obj
+
+
+def _audit_index(base, phase_root, index, source):
+    link = next((f for f in index["files"] if f["name"] == "audit_evidence"), None)
+    nested = validate_audit_link(index, phase_root.name, source,
+                                 checked_bytes(base, link) if link else None)
+    audit_root = phase_root.parent / source["run_id"] if link else base
+    for item in nested["files"]:
+        checked_bytes(audit_root, item)
+    manifest = document(audit_root, next(f for f in nested["files"] if f["name"] == "manifest"))
+    validate("run_manifest", manifest)
+    if (manifest["run_id"], manifest["registry_sha"], manifest["prereg_sha"]) != (
+            source["run_id"], source["registry_sha"], source["authority_sha"]):
+        raise ValueError("audit manifest disagrees with its registered source")
+
+
+def evidence_index(root, files, *, summaries=None, audit_source=None, audit_index=None):
+    """Archive the phase's exact inputs, including a separately anchored audit namespace."""
+    refs = dict(files)
+    for name, value in (summaries or {}).items():
+        if name in refs or name not in SUMMARY_NAMES:
+            raise ValueError("unexpected or duplicate phase summary")
+        validate(name, value)
+        refs[name] = archive(root, "blobs", canon(value), "")
+    if audit_index is not None:
+        if audit_source is None or "audit_evidence" in refs:
+            raise ValueError("audit link requires a unique registered source")
+        audit_root = root.parent / audit_source["run_id"]
+        refs["audit_evidence"] = archive(root, "evidence/v1", checked_bytes(audit_root, audit_index))
+    index = dict(schema="deephaul.phase_evidence/0.2", kind="evidence",
+                 files=[dict(name=name, **ref) for name, ref in sorted(refs.items())])
+    validate("phase_evidence", index)
+    if audit_source is not None:
+        _audit_index(root, root, index, audit_source)
+    for ref in refs.values():
+        checked_bytes(root, ref)
+    return archive(root, "indices", canon(index))
+
+
+def _phase_inputs(job):
+    base = Path(job["run_dir"]).resolve()
+    objs = {key: _artifact(base, key, ref, job["phase"]) for key, ref in job["inputs"].items()}
+    if "evidence" in objs:
+        index = objs["evidence"]
+        files = {f["name"]: f for f in index["files"]}
+        if any(k not in files for k in SUMMARIES.get(job["operation"], ())):
+            raise ValueError("missing required phase summary")
+        if "jobs" in objs and files.get("manifest", {}).get("sha256") != job["inputs"]["jobs"]["sha256"]:
+            raise ValueError("phase evidence names a different jobs manifest")
+        evidence = (objs.get("seeds") or {}).get("reference_evidence") or {}
+        source = evidence.get("audit_source")
+        if "audit_evidence" in files and source is None:
+            source = (objs.get("study") or objs.get("authority", {})).get("dev_authority")
+        if source or "audit_evidence" in files:
+            run_id = objs["registry"]["run_id"]
+            phase_root = base if base.resolve().name == run_id else base / run_id
+            _audit_index(base, phase_root, index, source)
+    return objs
 
 
 def dispatch(job, *, runner=subprocess.run):
@@ -72,8 +138,7 @@ def dispatch(job, *, runner=subprocess.run):
     try:
         validate("phase_job", job)
         base = Path(job["run_dir"]).resolve()
-        for key, ref in job["inputs"].items():
-            _artifact(base, key, ref, job["phase"])
+        _phase_inputs(job)
         path = base / archive(base, "phase_jobs", canon(job))["path"]
         output = base / job["output_path"]
         with locked(base / "locks" / ("phase-" + digest(str(output).encode()))):
@@ -90,7 +155,7 @@ def dispatch(job, *, runner=subprocess.run):
                 _artifact(base, key, ref, job["phase"])
             archive(base, "phase_results", output.read_bytes())
         return result
-    except (KeyError, ValueError, OSError, SchemaError, subprocess.SubprocessError):
+    except (KeyError, ValueError, TypeError, OSError, SchemaError, subprocess.SubprocessError):
         return invalid()
 
 
@@ -106,13 +171,12 @@ def phase_entry(operation, worker, argv=None):
         validate("phase_job", job)
         if job["operation"] != operation:
             raise ValueError("unexpected operation")
-        for key, ref in job["inputs"].items():
-            _artifact(job["run_dir"], key, ref, job["phase"])
+        _phase_inputs(job)
         result = worker(job)
         validate_phase_result(job, result)
         for key, ref in result["outputs"].items():
             _artifact(job["run_dir"], key, ref, job["phase"])
-    except (KeyError, ValueError, OSError, SchemaError):
+    except (KeyError, ValueError, TypeError, OSError, SchemaError):
         result = invalid()
     data = request_canon(result)
     if isinstance(job, dict) and "run_dir" in job and "output_path" in job:
@@ -140,7 +204,7 @@ def _extend(rows, batch):
                     or cfg["variant"] != "fog" or cfg["mode"] != "haul"):
                 raise ValueError("invalid or duplicate stage B pair")
             b_pairs.add(pair)
-        if r["purpose"] in ("policy", "stage_b") or r["grant"]["kind"] == "random":
+        if r["purpose"] in ("qualification", "policy", "stage_b") and agent["kind"] != "planner":
             key = r["agent_tag"], r["seed_ref"], cfg["variant"], cfg["mode"], r["rollout"]
             if key in policies:
                 raise ValueError("duplicate registered policy tuple")
@@ -152,7 +216,7 @@ def _extend(rows, batch):
                     or parent["config"]["variant"] == cfg["variant"]
                     or dict(cfg, variant=parent["config"]["variant"]) != parent["config"]):
                 raise ValueError("invalid companion replay")
-        if agent["kind"] == "llm_step" and r["canary_run_id"] is not None and agent["canary_run_id"] != r["canary_run_id"]:
+        if agent["kind"] == "llm_step" and agent["canary_run_id"] != r["canary_run_id"]:
             raise ValueError("canary registration mismatch")
     if any(row["phase"] != batch["phase"] for row in batch["rows"]):
         raise ValueError("registry phase mismatch")
@@ -179,12 +243,77 @@ def registry(root, signed_head):
     return rows, seen
 
 
-def register(root, batch, *, signed_parent, signed_study, membership, commit, authorizing_result=None):
+def _controller_identities(root, design):
+    captures = _artifact(root, "controllers", design["controllers"], 0)
+    deployments = document(root, design["deployments"])
+    names = [item["name"].removeprefix("bundle/") for item in captures["files"]]
+    if set(names) != deployments.keys():
+        raise ValueError("controller deployments differ from captures")
+    bundles = {}
+    for name, item in zip(names, captures["files"]):
+        record = document(root, deployments[name])
+        if (item["name"] != "bundle/" + name or record["capture_sha"] != item["sha256"]
+                or not re.fullmatch(r"[a-f0-9]{64}", record["bundle_sha"])):
+            raise ValueError("invalid controller deployment link")
+        kernels = record["kernel_source_sha"], record["kernel_vendored_sha"]
+        if kernels != (None, None) and not all(isinstance(k, str) and re.fullmatch(r"[a-f0-9]{64}", k)
+                                               for k in kernels):
+            raise ValueError("incomplete deployment kernel provenance")
+        bundles[name] = record["bundle_sha"]
+    return captures, bundles
+
+
+def _deployment_ref(root, capture, bundle):
+    # SHIM(H3): the author index supplies captures; bundle.build supplies deployed identities.
+    # Retain the same byte-level link until H3 publishes it directly in the phase evidence.
+    checked_bytes(root, capture)
+    record = dict(capture_sha=capture["sha256"], bundle_sha=bundle.bundle_sha,
+                  kernel_source_sha=bundle.kernel_source_sha, kernel_vendored_sha=bundle.kernel_vendored_sha)
+    return archive(root, "blobs", canon(record), "")
+
+
+def controller_deployments(root, controller_ref, packed):
+    """Bind H3's capture bytes to the bundles returned by its trusted packer."""
+    index = _artifact(root, "controllers", controller_ref, 0)
+    captures = {item["name"].removeprefix("bundle/"): item for item in index["files"]}
+    if captures.keys() != packed.keys():
+        raise ValueError("packed controller set differs from authoring sessions")
+    refs = {name: _deployment_ref(root, capture, packed[name]) for name, capture in captures.items()}
+    return archive(root, "blobs", canon(refs), "")
+
+
+def register(root, batch, *, signed_parent, signed_study, membership, commit, authorizing_result=None,
+             controller_design=None):
     """commit atomically compare-and-appends at the external authority, before any launch."""
     if batch["run_id"] != root.name or batch["parent_sha"] != signed_parent or batch["prereg_sha"] != signed_study:
         raise ValueError("registry differs from signed authority")
     rows, _ = registry(root, signed_parent)
     _extend(rows, batch)
+    if signed_parent is not None:
+        parent = document(root, dict(path=f"registries/{signed_parent}.json", sha256=signed_parent))
+        if parent["prereg_sha"] not in (None, signed_study):
+            raise ValueError("study changed along registry chain")
+    controllers = [r for r in batch["rows"] if r["agent"]["kind"] == "controller"]
+    if signed_study is not None and any(r["seed_ref"].startswith("heldout:") or r["launcher_key"]
+                                        for r in controllers):
+        study = document(root, dict(path="prereg.json", sha256=signed_study))
+        if study["controller_track"] != "enabled":
+            raise ValueError("controller track omitted")
+        controller_design = study["design"]
+    if controllers and (controller_design is not None or any(r["launcher_key"] for r in controllers)):
+        if controller_design is None:
+            raise ValueError("missing controller deployment")
+        _, bundles = _controller_identities(root, controller_design)
+        for r in controllers:
+            deployed = bundles[r["agent"]["name"]]
+            if r["agent"]["policy_sha256"] != deployed:
+                raise ValueError("registered controller differs from deployment")
+            if r["launcher_key"] is not None:
+                sha = r["launcher_key"]
+                launcher = document(root, dict(path=f"evidence/v1/{sha}.json", sha256=sha))
+                validate("launcher_key", launcher)
+                if launcher["bundle_sha"] != deployed:
+                    raise ValueError("controller launcher differs from deployment")
     for r in batch["rows"]:
         if r["seed_ref"].startswith("heldout:") and (
                 signed_study is None or membership.get(r["seed_ref"]) != r["seed_commitment"]):
@@ -248,9 +377,10 @@ def freeze_study(root, study, *, q10, acceptance_passed, a7_released, calibratio
     # Section 9.1 permits opaque study bytes. Name each required design input and pin its exact bytes.
     design = study.get("design", {})
     required_design = {"rules", "constants", "engine", "frp", "launchers", "prompts", "adapters", "killtest",
-                       "statistics", "resources", "quota_projection", "seeds", "planners", "bounds", "oc", "preflight"}
+                       "statistics", "resources", "quota_projection", "seeds", "planners", "bounds", "oc", "preflight",
+                       "tiny_suite", "bound_constants", "a7"}
     if study["controller_track"] == "enabled":
-        required_design.add("controllers")
+        required_design.update(("controllers", "deployments"))
     if (not required_design <= design.keys() or study.get("dev_authority") != signed_dev
             or not signed_dev or len(study.get("selected_scripts", [])) != 2):
         return blocked("missing_prereg_evidence")
@@ -262,6 +392,23 @@ def freeze_study(root, study, *, q10, acceptance_passed, a7_released, calibratio
         return blocked("missing_prereg_evidence")
     for artifact in expert.values():
         checked_bytes(root, artifact)
+    index = None
+    if study["controller_track"] == "enabled":
+        index, bundles = _controller_identities(root, design)
+        study = dict(study)
+        study.setdefault("controllers", list(bundles))
+    validate_study_projection(study, controller_index=index)
+    launchers = [document(root, ref) for ref in document(root, design["launchers"])]
+    for key in launchers:
+        validate("launcher_key", key)
+    planners = document(root, design["planners"])
+    codes = [digest(checked_bytes(root, planners[name])) for name in ("P_A", "P_B")]
+    a7 = document(root, design["a7"])
+    if (study["model_ids"] != [key["model"] for key in launchers] or study["planner_codes"] != codes
+            or study["budget_s"] != planners["budget_s"] or study["suite_sha"] != design["tiny_suite"]["sha256"]
+            or study["constants_hash"] != design["bound_constants"]["sha256"]
+            or study["a7_flagged"] != a7["flagged"] or study["selected_scripts"] != a7["selected_scripts"]):
+        raise ValueError("study projection differs from archived phase inputs")
     data = canon(study)
     dest = root / "prereg.json"
     with locked(root / "locks" / "prereg"):
@@ -280,6 +427,41 @@ def failed_k2(seeds):
     return [s for s in slots if s in uncovered or s not in rows or rows[s]["qualification"]["status"] != "ok"]
 
 
+def heldout_policy_jobs(study, operation, *, extension=False, sprint=True):
+    """Yield (seed_ref, variant, mode, agent kind, identity, rollout) for the reached policy batch.
+
+    The caller assigns opaque job IDs, launcher keys and the exact frozen Agent to these slots.
+    Reference planners, their companion replays and contingent rescues are separate jobs.
+    """
+    validate_study_projection(study)
+    if operation not in ("qualify", "collect", "stage_b") or operation == "stage_b" and extension:
+        raise ValueError("no such held-out policy batch")
+    if operation == "stage_b":
+        for model in study["model_ids"]:
+            for i in range(26):
+                yield f"heldout:H{i:03d}", "fog", "haul", "llm_step", model, None
+        return
+    for i in range(96 if extension else 0, 192 if extension else 96):
+        slot = f"heldout:H{i:03d}"
+        for variant, selected in zip(("full", "fog"), study["selected_scripts"]):
+            if operation == "qualify":
+                for rollout in range(8):
+                    yield slot, variant, "haul", "script", "random", rollout
+                continue
+            if extension:
+                yield slot, variant, "haul", "script" if selected == "expert" else "controller", selected, None
+            else:
+                for script in ("dive", "greedy", "expert"):
+                    yield slot, variant, "haul", "script", script, None
+                for controller in study["controllers"]:
+                    yield slot, variant, "haul", "controller", controller, None
+            yield slot, variant, "haul", "frp", "frp", None
+            for projection in ("rules", "rules+hazards"):
+                yield slot, variant, "haul", "diagnostic", projection, None
+        if operation == "collect" and i < 16 and sprint:
+            yield slot, "fog", "sprint", "script", "expert", None
+
+
 def pin_decision(root, job, result, *, signed_inputs, commit):
     validate_phase_result(job, result)
     if job["operation"] != "clause1" or result["status"] != "ok":
@@ -287,8 +469,7 @@ def pin_decision(root, job, result, *, signed_inputs, commit):
     inputs = {k: v["sha256"] for k, v in job["inputs"].items()}
     if inputs != signed_inputs:
         raise ValueError("decision inputs differ from independent barrier")
-    for key, ref in job["inputs"].items():
-        _artifact(job["run_dir"], key, ref, job["phase"])
+    _phase_inputs(job)
     idx = _artifact(job["run_dir"], "decision", result["outputs"]["decision"], job["phase"])
     basis = document(job["run_dir"], next(r for r in idx["files"] if r["name"] == "basis"))
     validate("decision_basis", basis)
@@ -334,12 +515,16 @@ def verify_stage_b(root, job, *, signed_decision, signed_registry, signed_study,
         raise ValueError("K2 reference changed")
     jobs = {k: r for k, r in rows.items() if r["purpose"] == "stage_b"}
     slots = {r["logical_ref"]: r for r in seeds["rows"][:26]}
+    cohort = set(heldout_policy_jobs(objs["study"], "stage_b"))
+    seen = set()
     for row in jobs.values():
         slot = slots.get(row["seed_ref"])
+        cfg, agent = row["config"], row["agent"]
+        pair = (row["seed_ref"], cfg["variant"], cfg["mode"], agent["kind"], agent["model"], row["rollout"])
         if (slot is None or slot["seed_commitment"] != row["seed_commitment"] or row["phase"] != 5
-                or row["agent"]["kind"] != "llm_step" or row["config"]["variant"] != "fog"
-                or row["config"]["mode"] != "haul" or row["grant"]["kind"] != "ordinary"):
+                or pair not in cohort or pair in seen or row["grant"]["kind"] != "ordinary"):
             raise ValueError("stage B job differs from the registered K2 cohort")
+        seen.add(pair)
     if set(jobs) != set(allowed_jobs):
         raise ValueError("stage B jobs differ from registration")
     return jobs
@@ -490,16 +675,22 @@ def collect_batch(*, register_jobs, execute, seal_batch, validate_batch, consume
     return consume(barrier, reports)
 
 
-def study_sequence(perform, *, controllers_enabled, review_a8):
+def study_sequence(perform, *, controllers_enabled, review_a8, owner_release=None):
     """Barrier callbacks handle local H1 stages and dispatch named producer operations."""
     sequence = [(0, op) for op in ("dev", "acceptance", "expert_freeze", "dev_convergence",
                 "frp_selection", "collect", "polish", "a7", "preflight")]
     if controllers_enabled:
-        sequence.append((0, "author"))
-    sequence.extend(((0, "script_selection"), (0, "polish"), (0, "a7"), (1, "preregister"),
+        sequence.extend(((0, "author"), (0, "collect")))
+    sequence.extend(((0, "polish"), (0, "a7"), (0, "script_selection"), (1, "preregister"),
                      (2, "admit"), (2, "qualify"), (3, "commit"), (4, "collect"), (4, "polish")))
+    initial_a7 = True
     for phase, op in sequence:
         result = perform(phase, op)
+        if op == "a7" and initial_a7:
+            initial_a7 = False
+            if (result["status"] == "blocked" and result["reason"] == "a7_hold" and owner_release
+                    and owner_release(result) is True):
+                continue
         if result["status"] != "ok":
             if phase == 4 and result["reason"] == "integrity_failure":
                 break
@@ -512,8 +703,26 @@ def study_sequence(perform, *, controllers_enabled, review_a8):
     return evaluation(perform)
 
 
-def stage_grant_check(jobs, *, bindings, launcher, run_start, check_settings, now, renewals=()):
+def dispatch_study(*, prepare_job, local_barrier, consume_result, controllers_enabled,
+                   review_a8, owner_release=None, runner=subprocess.run):
+    """Use the registered subprocess for every phase tool and fence each result before advancing."""
+    def perform(phase, operation):
+        if operation not in MODULES:
+            return local_barrier(phase, operation)
+        job = prepare_job(phase, operation)
+        if (job["phase"], job["operation"]) != (phase, operation):
+            raise ValueError("job does not match the reached phase")
+        result = dispatch(job, runner=runner)
+        consume_result(job, result)
+        return result
+
+    return study_sequence(perform, controllers_enabled=controllers_enabled, review_a8=review_a8,
+                          owner_release=owner_release)
+
+
+def stage_grant_check(jobs, *, bindings, launcher, run_start, check_settings, now, renewals=(), journal=None):
     """Check the actual launcher under the run lock, including any signed renewal."""
+    first_starts = {}
     def check(job_id, seed_ref, vendor, account, model, effort, config, invocation_id):
         row = jobs[job_id]
         agent = row["agent"]
@@ -526,7 +735,24 @@ def stage_grant_check(jobs, *, bindings, launcher, run_start, check_settings, no
         check_settings(row, key)
         active = [r for r in renewals if r["job_id"] == job_id and r["first_invocation_id"] <= invocation_id]
         renewal = max(active, key=lambda r: r["first_invocation_id"], default=None)
-        check_canary(row, bindings, key, run_start if renewal is None else now(), renewal=renewal)
+        started = run_start
+        if renewal is not None:
+            first = renewal["first_invocation_id"]
+            if first == invocation_id:
+                started = now()
+            else:
+                # reserve calls this check under the journal lock, after refreshing its index.
+                started = first_starts.get((job_id, first))
+                if journal is not None:
+                    grant = journal.grants.get(first)
+                    if grant is None or grant["job_id"] != job_id:
+                        raise ValueError("missing first grant under renewed launcher")
+                    started = instant(grant["reserved_utc"])
+                if started is None:
+                    raise ValueError("missing first grant under renewed launcher")
+        check_canary(row, bindings, key, started, renewal=renewal)
+        if renewal is not None and invocation_id == first:
+            first_starts[job_id, first] = started
     return check
 
 

@@ -412,7 +412,8 @@ class InvocationJournal:
 
 
 def finish_evidence(result, now):
-    evidence = dict(result.evidence, outcome=result.outcome, quota=result.quota, finished_utc=utc(now))
+    evidence = dict(result.evidence, outcome=result.outcome, quota=result.quota,
+                    cred_rewritten=result.cred_rewritten, finished_utc=utc(now))
     if result.outcome == "quota":
         reset = evidence.get("refusal_reset_utc")
         windows = [instant(w["reset_utc"]) for w in (result.quota or {}).values()
