@@ -146,6 +146,16 @@ def test_registered_launcher(case):
             verify()
 
 
+def test_heldout_diagnostic_frp_needs_matching_canary():
+    ref = load("reference_vectors")
+    rows = ref["files"][ref["dev_head"]["path"]]["rows"]
+    row = deepcopy(next(r for r in rows if r["grant"].get("projection") == "map"))
+    row.update(seed_ref="heldout:H000", launcher_key=None, canary_run_id=None)
+    with pytest.raises(ValueError, match="missing registered canary"):
+        verify_registration(row, start_params(row), bundle_sha=row["grant"]["bundle_sha"],
+                            launcher_key=None, canary=None, started_utc=None)
+
+
 @pytest.mark.parametrize("projection", ["rules", "rules+hazards", "map", "singleton"])
 def test_privileged_reset_bound_to_deployed_bundle(pack, frames, projection):
     bundle = pack("class Policy:\n    def reset(self,info): self.oracle = info['oracle']\nmake_policy=Policy\n")
