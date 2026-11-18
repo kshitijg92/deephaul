@@ -20,7 +20,6 @@ from os import environ, replace as atomic_replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import process_time
-from types import SimpleNamespace
 
 from deephaul.core import constants as C
 from deephaul.core.hashing import canon, state_hash, state_record
@@ -138,6 +137,12 @@ def _closed(label, action, backend):
     return None
 
 
+def _uninterrupted(after, events, refusal, length):
+    return (refusal is None and after.outcome == "running" and after.tick < after.config.tick_budget
+            and after.config.action_set != "primitive" and length < C.MOVES_MAX
+            and all(e["e"] not in ("gas", "cave") for e in events))
+
+
 def _movement(label, backend):
     opening = label.start or label
     before = label.state
@@ -148,12 +153,10 @@ def _movement(label, backend):
     for direction in C.DIRECTION_OFFSETS:
         seq = label.prefix + direction
         after, events, refusal = backend.primitive_step(before, direction)
-        if (refusal is not None or after.outcome != "running" or after.tick >= after.config.tick_budget
-                or after.config.action_set == "primitive" or len(seq) == C.MOVES_MAX
-                or any(e["e"] in ("gas", "cave") for e in events)):
-            successor = _closed(label, {"type": "moves", "seq": seq}, backend)
-        else:
+        if _uninterrupted(after, events, refusal, len(seq)):
             successor = _Label(after, opening, seq, opening.actions)
+        else:
+            successor = _closed(label, {"type": "moves", "seq": seq}, backend)
         yield {"kind": "extend", "dir": direction}, successor
 
 
@@ -189,10 +192,53 @@ class _Search:
         self.optimum = None
         self.expanded = 0
         self.successors = 0
+        self.open_count = 0
+        self.probed_depth = {}
+
+    def count_open_prefixes(self, s):
+        """Count distinct open keys in a single batch before materializing their rows.
+
+        A fixed start and direction string determine the entire primitive trace.
+        At equal length, strings with identical complete engine state thus have
+        the same outgoing directions. Each accepted direction appends one letter
+        to each distinct string; no two such edges can generate the same prefix.
+        Count that multiplicity exactly. Never merge these prefixes in a proof.
+        """
+        room = self.label_cap - len(self.labels)
+        depth = min(C.MOVES_MAX - 1, s.config.tick_budget - s.tick - 1, s.rig.fuel)
+        pos = (s.rig.x, s.rig.y)
+        # This optional count can only help when one batch might fill the cap.
+        # Retry at a location with a longer horizon (e.g. after buying fuel).
+        if (s.config.action_set == "primitive" or depth <= self.probed_depth.get(pos, 0)
+                or (4 ** (depth + 1) - 4) // 3 <= room):
+            return
+        self.probed_depth[pos] = depth
+        layer = [(replace(s, calls=s.calls + 1, invalid_streak=0), 1)]
+        for length in range(1, depth + 1):
+            following = {}
+            for before, count in layer:
+                for direction in C.DIRECTION_OFFSETS:
+                    self.check_cpu()
+                    after, events, refusal = self.backend.primitive_step(before, direction)
+                    if not _uninterrupted(after, events, refusal, length):
+                        continue
+                    if self.open_count + count > room:
+                        self.open_count = room
+                        raise _Cap("label_cap")
+                    self.open_count += count
+                    key = canon(state_record(after))
+                    prior = following.get(key)
+                    following[key] = (after, count + (prior[1] if prior else 0))
+            if not following:
+                break
+            layer = following.values()
+        # Ordinary expansion records these exact edges, including edges of
+        # different prefixes which share all their physical fields.
+        self.open_count = 0
 
     def check_cpu(self):
         if process_time() >= self.deadline:
-            raise _Cap("label_cap" if len(self.labels) >= self.label_cap else "cpu_cap")
+            raise _Cap("label_cap" if len(self.labels) + self.open_count >= self.label_cap else "cpu_cap")
 
     def insert(self, label):
         key = label.key()
@@ -235,6 +281,8 @@ class _Search:
                 if self.best_rank is None or rank < self.best_rank:
                     self.best_rank, self.witness, self.optimum = rank, label.actions, haul
             elif s.outcome == "running":
+                if label.start is None:
+                    self.count_open_prefixes(s)
                 for choice, successor in _successors(label, self.backend, self.check_cpu):
                     target, kept = self.insert(successor)
                     label.edges.append(dict(choice=choice, successor=target, dominated_by=kept))
@@ -302,9 +350,9 @@ def solve_with_backend(initial: GameState, *, backend: SolverBackend, label_cap=
         status = "UNKNOWN"
     report = dict(fixture=name, initial_state_hash=commitment, config_hash=config_hash,
                   code_hash=code_hash, status=status, optimum=optimum,
-                  witness_actions=witness, labels_sha=table_sha, unique_labels=len(search.labels),
-                  expanded_labels=search.expanded, successor_count=search.successors, cpu_s=process_time() - started,
-                  cap_reason=reason)
+                  witness_actions=witness, labels_sha=table_sha, unique_labels=len(search.labels) + search.open_count,
+                  expanded_labels=search.expanded, successor_count=search.successors + search.open_count,
+                  cpu_s=process_time() - started, cap_reason=reason)
     _publish(directory, (canon(report),))
     return report
 
@@ -312,12 +360,5 @@ def solve_with_backend(initial: GameState, *, backend: SolverBackend, label_cap=
 def solve(initial: GameState, *, label_cap=2000000, cpu_cap_s=120) -> dict:
     """Solve a registered opening using the production engine."""
     from deephaul.core import engine
-    from deephaul.core.physics import primitive_step
-    from deephaul.core.scoring import haul
-    from deephaul.core.worldgen import generate_world
 
-    backend = SimpleNamespace(make_config=engine.make_config, reset=engine.reset, initial_state=engine.initial_state,
-                              step=engine.step, knowledge_view=engine.knowledge_view, observe=engine.observe,
-                              probe_truth=engine.probe_truth, generate_world=generate_world, haul=haul,
-                              primitive_step=primitive_step)
-    return solve_with_backend(initial, backend=backend, label_cap=label_cap, cpu_cap_s=cpu_cap_s)
+    return solve_with_backend(initial, backend=engine, label_cap=label_cap, cpu_cap_s=cpu_cap_s)
