@@ -224,6 +224,7 @@ def test_parser_last_valid_candidate_and_unicode_length():
 
 
 def test_canon_and_state_hashes():
+    from deephaul.core import engine as E
     assert canon({"β": (True, None, -2), "a": 1}) == '{"a":1,"β":[true,null,-2]}'.encode()
     with pytest.raises(ValueError):
         canon({"x": float("nan")})
@@ -250,7 +251,7 @@ def test_golden_hashes_across_processes():
 from dataclasses import replace
 from deephaul.core.hashing import state_hash, obs_hash
 from deephaul.core.wire import enrich_observation
-from deephaul.testing import stub_engine as E
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import tiny_world, tiny_world_cases
 from deephaul.core.types import Rig
 e = E.initial_state(tiny_world("stub"), E.make_config(profile="tiny-stub"))
@@ -262,8 +263,9 @@ s = replace(s, know=replace(s.know,burn_lo=world.rules.burn,burn_hi=world.rules.
 print(state_hash(s))
 print(state_hash(dict(tiny_world_cases(backend=E))["hot-checkpoint"]))
 s = E.reset(0,E.make_config())
-for action in ({"type":"moves","seq":"R"*8+"D"*55},{"type":"scan"},{"type":"scan"}):
-    s, r = E.step(s,action)
+for seq in ("LR"*32, "RL"*32, "LR"*4, "DDDDD"):
+    s, _ = E.step(s, {"type":"moves", "seq":seq})
+s, r = E.step(s, {"type":"scan"})
 print(obs_hash(enrich_observation(E.observe(s),r)))
 """
     expected = fixture("golden_hashes")
@@ -297,6 +299,8 @@ def test_public_truncation_and_enrichment_wire():
 
 
 def test_complete_log_and_rpc_examples():
+    from deephaul.core import engine as E
+    from deephaul.core.canon import log_record_hash, log_record_loads
     for action in fixture("action_examples"):
         validate("action", action)
     validate("envelope", fixture("envelope_example"))
@@ -306,21 +310,23 @@ def test_complete_log_and_rpc_examples():
     validate("rpc_play_act_result", rpc["response"])
     prev = "0" * 64
     episode = None
-    for line in (FIXTURES / "log_example.jsonl").read_text().splitlines():
-        row = json.loads(line)
+    for line in (FIXTURES / "log_example.jsonl").read_bytes().splitlines():
+        row = log_record_loads(line)
         validate("log", row)
-        chain = row.pop("hash")
-        assert row["prev"] == prev and chain == sha256(canon(row)).hexdigest()
-        prev = chain
+        assert row["prev"] == prev and log_record_hash(row) == row["hash"]
+        prev = row["hash"]
         if row["rec"] == "header":
-            episode = E.initial_state(tiny_world("stub"), Config(**row["config"]))
+            assert row["seed_ref"] == "dev:000"
+            episode = E.reset(0, Config(**row["config"]))
             assert state_hash(episode) == row["initial_state_hash"]
         if row["rec"] == "step":
             parsed = parse_envelope(row["raw"], episode.config)
             assert parsed["action"] == row["parsed"] and parsed["valid"] == row["valid"]
             episode, full = E.step(episode, parsed["action"])
             assert full == row["reply_full"]
-            assert state_hash(episode) == row["state_hash"] and obs_hash(row["observation"]) == row["obs_hash"]
+            obs = enrich_observation(E.observe(episode), public_reply(full))
+            assert obs == row["observation"] and obs_hash(obs) == row["obs_hash"]
+            assert state_hash(episode) == row["state_hash"]
         if row["rec"] == "final":
             assert state_hash(episode) == row["final_state_hash"]
 
@@ -410,7 +416,7 @@ def test_dh_api_build_uses_only_vendored_sources():
             (docs / name).write_bytes((ROOT / "docs" / name).read_bytes())
         for module in ("types", "constants"):
             (core / f"{module}.py").write_bytes((ROOT / f"deephaul/core/{module}.py").read_bytes())
-        with pytest.raises(FileNotFoundError, match="observe not yet available"):
+        with pytest.raises(FileNotFoundError, match="observe.py"):
             build(source, root=source)
         (core / "observe.py").write_text("from deephaul.core.types import Knowledge\ndef decode_obs(obs): return obs\n")
         (core / "pathing.py").write_text("from deephaul.core import constants\ndef plan_path(*a): return None\n")

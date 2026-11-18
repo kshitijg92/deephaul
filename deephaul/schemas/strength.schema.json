@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.strength/0.2",
+  "type": "object",
+  "properties": {
+    "measurable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "measurable"
+  ],
+  "additionalProperties": true
+}

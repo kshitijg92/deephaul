@@ -7,8 +7,8 @@
         "profile": "tiny-straight",
         "variant": "fog",
         "mode": "haul",
-        "tick_budget": 48,
-        "call_cap": 24,
+        "tick_budget": 5,
+        "call_cap": 1,
         "obs_format": "ascii_json",
         "view_radius": 5,
         "action_set": "macro"

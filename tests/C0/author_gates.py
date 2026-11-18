@@ -10,8 +10,8 @@ def digest(obj):
     return sha256(canon(obj)).hexdigest()
 
 
-def main():
-    ref=json.loads((DATA/"reference_vectors.json").read_bytes())
+def main(output=DATA):
+    ref=json.loads((output/"reference_vectors.json").read_bytes())
     files={}
     def put(path,obj):
         sha=digest(obj)
@@ -29,6 +29,11 @@ def main():
     dev=dict(authority=ref["prestudy"],registry=ref["dev_head"])
     initial=job(0,"dev",dev)
     dev_ok=result("ok",None,dict(seeds=ref["dev_seeds"],evidence=ref["dev_index"]))
+    dev_index=ref["files"][ref["dev_index"]["path"]]
+    dev_files={f["name"]:dict(path=f["path"],sha256=f["sha256"]) for f in dev_index["files"]}
+    a7_evidence=index("evidence",**dev_files,frp_offline_controls=put("frp-offline.json",True),
+                      strength=put("strength.json",{"measurable":False}))
+    a7_job=job(0,"a7",dict(dev,seeds=ref["dev_seeds"],jobs=dev_files["manifest"],evidence=a7_evidence))
     ca=ref["launcher"]
     preflight=index("preflight",canary=put("canary.json",dict(bindings=sorted([ca["model_canary"],ca["canary"]],
         key=lambda v:(v["canary_run_id"],v["launcher_key"])))),calibration=put("calibration.json",dict(account="acct",accepted=True)))
@@ -61,7 +66,12 @@ def main():
     study_jobs.update(run_id="synthetic-study",prereg_sha=study["sha256"],registry_sha=ref["held_head"]["sha256"],
                       episodes=[],seed_set_hash=admission["membership_sha"])
     jobs=put("study-jobs.json",study_jobs)
-    inputs=dict(study=study,registry=ref["held_head"],seeds=seeds,jobs=jobs,evidence=index("evidence",manifest=jobs))
+    controls=dict(audit_evidence=ref["audit_index"],
+        validity=put("validity.json",dict.fromkeys(
+            "integrity_tests a1_a6 a7_released a8_reviewed canary leak_tests frp_isolated freeze".split(),True)),
+        operations=put("operations.json",dict(ready=True,closed=False)),
+        bound_controls=put("bound-controls.json",dict(toy_equal=64,tiny_at_least_optimum=40)))
+    inputs=dict(study=study,registry=ref["held_head"],seeds=seeds,jobs=jobs,evidence=index("evidence",manifest=jobs,**controls))
     envelopes=[]
     def decision(name,phase,next,reason,inputs,freeze):
         basis=dict(run_id="synthetic-study",phase=phase,ref_frozen_hash=freeze,next=next,
@@ -77,7 +87,8 @@ def main():
     auth=decision("release-b",4,"run_stage_b","eligible",inputs,freeze)
     after=dict(inputs,registry=ref["b_head"])
     bjobs=put("study-b-jobs.json",dict(study_jobs,registry_sha=ref["b_head"]["sha256"]))
-    after.update(jobs=bjobs,evidence=index("evidence",manifest=bjobs))
+    controls["operations"]=put("closed-operations.json",dict(ready=True,closed=True))
+    after.update(jobs=bjobs,evidence=index("evidence",manifest=bjobs,**controls))
     decision("post-b",5,"finish","harness_limited",after,freeze)
     envelopes+= [
         dict(name="phase-zero",job=initial,result=dev_ok),
@@ -115,12 +126,12 @@ def main():
     row_example = deepcopy(admission["rows"][0])
     row_example.update(cold_jobs=quals[0]["cold_jobs"], h_cold=0, h_rand={"fog":0,"full":0},
                        qualification=dict(status="reference_failed",reason="zero-credit arrivals"))
-    data=dict(files=files,envelopes=envelopes,study_hold=dict(phase=1,missing=["Q-10"],reason="missing_prereg_evidence"),
+    data=dict(files=files,envelopes=envelopes,a7_job=a7_job,study_hold=dict(phase=1,missing=["Q-10"],reason="missing_prereg_evidence"),
               qualification=quals,seed_row_example=row_example,convergence=[
                   dict(standard=[miss,win],extended=[zero,win],rung=600,next_rung=1200,reason="new_arrival"),
                   dict(standard=[miss,win],extended=[zero,win],rung=2400,next_rung=None,dev="block_preregistration",heldout="check_2_failed")],
               k2=snapshots,late_true=dict(clause1="TRUE",completed=ids,clause2="FALSE",verdict="KILL"))
-    (DATA/"gate_vectors.json").write_bytes(canon(data)+b"\n")
+    (output/"gate_vectors.json").write_bytes(canon(data)+b"\n")
 
 
 if __name__=="__main__":

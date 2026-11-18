@@ -10,22 +10,22 @@ from deephaul.core.hashing import canon, state_hash, state_record
 from deephaul.core.rng import seed_commitment
 from deephaul.core.wire import enrich_observation, public_reply, state_delta
 from deephaul.testing import stub_engine as E
-from deephaul.testing.fixtures import materialize, tiny_world_cases
+from deephaul.testing.fixtures import materialize
 
 DATA = Path("deephaul/testing/fixtures")
-def load(name):
-    return json.loads((DATA/(name+".json")).read_bytes())
+def load(name, directory=DATA):
+    return json.loads((directory/(name+".json")).read_bytes())
 def digest(value):
     return sha256(canon(value)).hexdigest()
 
 
-def commitments(backend):
-    desc = load("tiny_cases")
-    return {c["name"]:{v:state_hash(materialize(c,backend=backend,variant=v)) for v in ("fog","full")}
+def commitments(backend, *, directory=DATA, opening=materialize):
+    desc = load("tiny_cases", directory)
+    return {c["name"]:{v:state_hash(opening(c,backend=backend,variant=v)) for v in ("fog","full")}
             for c in desc["cases"]+desc["spares"]}
 
 
-def main():
+def main(output=DATA, *, opening=materialize):
     files, logs = {}, {}
     def put(path,obj):
         sha = digest(obj)
@@ -40,10 +40,10 @@ def main():
         return put(f"{run}/registries/{{sha}}.json",obj)
 
     cfg=E.make_config()
-    stub_openings=commitments(E)
-    cases=load("tiny_cases")["cases"]
+    stub_openings=commitments(E, directory=output, opening=opening)
+    cases=load("tiny_cases", output)["cases"]
     straight=cases[0]
-    states={v:materialize(straight,backend=E,variant=v) for v in ("fog","full")}
+    states={v:opening(straight,backend=E,variant=v) for v in ("fog","full")}
     ordinary=dict(kind="ordinary")
     def row(job,agent,state,ref,*,purpose="policy",phase=0,replay=None,grant=ordinary,rollout=None,launcher=None,canary=None):
         return dict(job_id=job,agent=agent,agent_tag="sha256:"+digest(agent),phase=phase,seed_ref=ref,
@@ -53,7 +53,7 @@ def main():
     dev="dev-audit"
     study="synthetic-study"
     rows, episodes, runs, valid = [], [], [], []
-    template=[json.loads(s) for s in (DATA/"log_example.jsonl").read_text().splitlines()]
+    template=[json.loads(s) for s in (output/"log_example.jsonl").read_text().splitlines()]
     def log_job(job,s,action,run=dev,indexed=episodes,reports=valid):
         after,reply=E.step(s,action)
         assert after.outcome=="arrived"
@@ -66,7 +66,7 @@ def main():
         step=dict(template[1],i=after.calls,request_sha=digest(["play.act",params]),tick_before=s.tick,raw=canon(dict(action=action)).decode(),
                   parsed=action,reply_full=reply,reply_public=public,delta=state_delta(s,after),state_hash=state_hash(after),
                   observation=obs,obs_hash="sha256:"+digest(obs))
-        final=dict(template[-1],calls=after.calls,tick=after.tick,haul=E.haul(after),max_depth=after.max_depth,
+        final=dict(template[-1],outcome=after.outcome,calls=after.calls,tick=after.tick,haul=E.haul(after),max_depth=after.max_depth,
                    ledger=asdict(after.ledger),final_state_hash=state_hash(after))
         records=[header,step,final]
         head="0"*64
@@ -129,7 +129,7 @@ def main():
     random=dict(kind="script",name="random",rollout=6,config_sha256=None)
     rows.append(row("random-dev",random,physical,"dev:000",grant=dict(kind="random",rollout=6),rollout=6))
     first=batch(dev,0,rows)
-    base_seeds=load("seed_manifest_example")
+    base_seeds=load("seed_manifest_example", output)
     seed_manifest=put(dev+"/seeds.json",base_seeds)
     bundle=digest(["fixture diagnostic bundle"])
     more=[]
@@ -144,7 +144,7 @@ def main():
         reads=[dict(state_hash=state_hash(physical),what=["hazards","map"],result_sha=digest(returned))],init_sha=digest(returned))
     grant_ref=put(dev+"/grant/read-map.json",grant_read)
     second=batch(dev,0,more,first["sha256"])
-    manifest=dict(load("run_manifest_example"),run_id=dev,prereg_sha=first["sha256"],registry_sha=second["sha256"],
+    manifest=dict(load("run_manifest_example", output),run_id=dev,prereg_sha=first["sha256"],registry_sha=second["sha256"],
                   episodes=episodes,seed_set_hash=base_seeds["membership_sha"])
     audit_manifest=put(dev+"/manifests/{sha}.json",manifest)
     audit_source=dict(run_id=dev,manifest_sha=audit_manifest["sha256"],registry_sha=second["sha256"],authority_sha=first["sha256"])
@@ -160,7 +160,8 @@ def main():
         tiny.append(dict(fixture=name,initial_state_hash=h,exact_status="UNKNOWN",optimum=None,exact_digest=evidence(dev,"x1",report),
                          closure_ok=False,pa_job_id=runs[0]["job_id"] if name=="straight" else None,
                          pb_job_id=runs[1]["job_id"] if name=="straight" else None))
-    tiny_sha=evidence(dev,"v1",dict(suite_sha=digest([[r["fixture"],r["initial_state_hash"]] for r in tiny]),
+    suite_sha=digest([[r["fixture"],r["initial_state_hash"]] for r in tiny])
+    tiny_sha=evidence(dev,"v1",dict(suite_sha=suite_sha,
                                     brute_force_sha=proofs["brute_force_sha"],rows=tiny))
     import_sha=evidence(dev,"v1",[["planner_a","arrays"],["planner_b","arrays"]])
     cache_sha=evidence(dev,"v1",[["P_A","/fixture/cache/a"],["P_B","/fixture/cache/b"]])
@@ -174,8 +175,6 @@ def main():
     key=evidence(study,"v1",launcher)
     registration=dict(controller_track="omitted_controller_outage",controller_reason="authoring launcher unavailable")
     canary=dict(canary_run_id="offline-control",launcher_key=key,passed=True,completed_utc="2026-11-16T09:00:00Z")
-    prereg=put(study+"/prereg.json",dict(**registration,dev_authority=audit_source,canary=canary,selected_scripts=["expert","expert"],
-                                        q10={"question":"Q-10","gating_scope":"durable"}))
     frp=dict(kind="frp",bundle_sha256=launcher["bundle_sha"],config_sha256=digest(["config"]))
     held=row("held-frp",frp,physical,"heldout:H000",phase=4,launcher=key,canary=canary["canary_run_id"])
 
@@ -183,14 +182,24 @@ def main():
     step_agent=dict(kind="llm_step",cli="offline",cli_version="fixture",model="fixture",effort="high",argv=["adapter"],
         environment_keys=[],canary_run_id="model-control",**dict.fromkeys(
         "cli_sha256 config_sha tools_disabled_evidence_sha prompt_template_sha rules_sha actions_sha system_sha".split(),digest(["cli"])))
-    model_key=evidence(study,"v1",dict(launcher,os_user="fixture-step",account="acct",argv=["adapter"],model="fixture",
-        effort="high",bundle_sha=None,cli_sha=step_agent["cli_sha256"],adapter_sha=digest(["adapter"]),prompt_delivery_sha=digest(["delivery"])))
+    model_launcher=dict(launcher,os_user="fixture-step",account="acct",argv=["adapter"],model="fixture",
+        effort="high",bundle_sha=None,cli_sha=step_agent["cli_sha256"],adapter_sha=digest(["adapter"]),prompt_delivery_sha=digest(["delivery"]))
+    model_key=evidence(study,"v1",model_launcher)
     missing_row=row("b-h000",step_agent,physical,"heldout:H000",phase=5,purpose="stage_b",launcher=model_key,canary="model-control")
     bound_jobs,bound_episodes,bound_reports=[],[],[]
     bound_vectors, reset_rows=[],[]
     constants=dict(profile=asdict(C.DEFAULT),bit_ticks=C.BIT_TICKS,bit_fuel_pct=C.BIT_FUEL_PCT,ore_mass=C.ORE_MASS,
                    market_floor=C.MARKET_FLOOR,market_step=C.MARKET_STEP)
     constants_hash=evidence(study,"v1",constants)
+    prereg=put(study+"/prereg.json",dict(**registration,dev_authority=audit_source,canary=canary,
+        selected_scripts=["expert","expert"],controllers=[],model_ids=[step_agent["model"],"fixture-b"],
+        planner_codes=[run["result"]["code_hash"] for run in runs],suite_sha=suite_sha,constants_hash=constants_hash,
+        budget_s=600,a7_flagged=[],q10={"question":"Q-10","gating_scope":"durable"}))
+    # Both halves of the registered canary binding are present even before the live report exists.
+    preflight_agent=dict(step_agent,canary_run_id=None)
+    preflight_row=row("preflight-step",preflight_agent,physical,"dev:000",purpose="preflight",
+                      launcher=evidence("preflight","v1",model_launcher))
+    preflight=batch("preflight",0,[preflight_row])
     for y,cost in ((77,800),(82,0)):
         cargo=(0,0,0,0,0,10); sold=(0,0,0,0,0,30)
         ore=default_world.ore0.copy(); ore[50,:8]=6
@@ -204,10 +213,12 @@ def main():
         revenue=sum(C.unit_price(price,i) for i in range(14))+4*C.unit_price(price,30)
         bound_vectors.append(dict(y=y,world_seed=0,map_ore=[[x,50,4,6] for x in range(8)],inputs=inputs,
                                   unpaid_shield=cost,ub_market=1500-cost+revenue,ub_list=1500-cost+18*price))
-        registered=row("bound-"+str(y),agent,s,"fixture:bound-"+str(y),purpose="planner")
+        # An opaque ID may be reused in the study and the external dev audit.
+        job_id = "P_A-straight-full" if y == 77 else "bound-"+str(y)
+        registered=row(job_id,agent,s,"fixture:bound-"+str(y),purpose="planner")
         bound_jobs.append(registered)
         log_job(registered,s,dict(type="moves",seq="D"*(C.DEFAULT.depot_row-y)),run=study,indexed=bound_episodes,reports=bound_reports)
-        reset_rows.append(dict(logical_ref="dev:000",job_id="bound-"+str(y),config_hash=digest(asdict(cfg)),initial_state_hash=state_hash(s),
+        reset_rows.append(dict(logical_ref="dev:000",job_id=job_id,config_hash=digest(asdict(cfg)),initial_state_hash=state_hash(s),
             reset_hash=state_hash(s),inputs_sha=inputs["inputs_sha"],constants_hash=constants_hash,ore_counts=numeric["ore_counts"],
             prices=numeric["prices"],start=start,checkpoint_parent_sha=None,reset_ok=True,bound_inputs_ok=True,lineage_ok=True))
     membership=base_seeds["membership_sha"]
@@ -222,11 +233,21 @@ def main():
     links=dict(audit_source=audit_source,reset_audit_sha=reset_sha,membership_sha=membership,tiny_report_sha=tiny_sha,
                independence_sha=independence_sha,certification_sha=cert_sha,reached_slots=["dev:000"],cold_violations_A=[],
                cold_violations_B=[],uncovered=[],trajectories=[])
-    index=put(dev+"/evidence.json",dict(schema="deephaul.phase_evidence/0.2",kind="evidence",files=sorted(
-        valid+[dict(name="manifest",**audit_manifest),dict(name="grant/read-map",**grant_ref)],key=lambda r:r["name"])))
+    def evidence_index(entries):
+        return dict(schema="deephaul.phase_evidence/0.2",kind="evidence",files=sorted(entries,key=lambda r:r["name"]))
+    def relative_entries(run, entries):
+        return [dict(f,path=str(Path(f["path"]).relative_to(run))) for f in entries]
+    dev_entries = valid + [dict(name="manifest",**audit_manifest),dict(name="grant/read-map",**grant_ref)]
+    # The phase-zero vector runs at the collection root. The nested index travels with its own run.
+    index=put(dev+"/evidence.json",evidence_index(dev_entries))
+    nested_index=evidence_index(relative_entries(dev, dev_entries))
+    archived=put(study+"/evidence/v1/{sha}.json",nested_index)
+    study_index=put(study+"/bound-evidence.json",evidence_index(relative_entries(study, bound_reports + [
+        dict(name="manifest",**bound_manifest),dict(name="audit_evidence",**archived)])))
     result=dict(files=files,logs=logs,run_ids=[dev,study],audit_source=audit_source,reference_evidence=links,
                 stub_openings=stub_openings,planner_runs=runs,continuation=later,bound_head=bound_head,bound_manifest=bound_manifest,a4=a4,bounds=bound_vectors,prestudy=first,dev_head=second,
                 held_head=held_head,b_head=b_head,study=prereg,dev_index=index,dev_seeds=seed_manifest,
+                preflight_registry=preflight,audit_index=archived,bound_index=study_index,
                 launcher=dict(registration=registration,key=key,canary=canary,model_key=model_key,
                               model_canary=dict(canary,canary_run_id="model-control",launcher_key=model_key),
                               enabled=dict(controller_track="enabled",controller_reason=None),
@@ -237,7 +258,7 @@ def main():
                     ("ordinary",["rules"],False),("random",["rules"],False),("rules",["rules"],True),("rules",["map"],False),
                     ("rules+hazards",["hazards","rules"],True),("map",["hazards","map"],True),("map",["rules"],False),
                     ("singleton",["map","rules","hazards"],True),("singleton",[],False),("singleton",["map","map"],False))])
-    (DATA/"reference_vectors.json").write_bytes(canon(result)+b"\n")
+    (output/"reference_vectors.json").write_bytes(canon(result)+b"\n")
 
 
 if __name__=="__main__":

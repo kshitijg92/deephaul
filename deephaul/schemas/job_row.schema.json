@@ -318,6 +318,90 @@
     {
       "if": {
         "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "llm_step"
+              }
+            }
+          },
+          "canary_run_id": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "canary_run_id": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "llm_step"
+              }
+            }
+          },
+          "canary_run_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "canary_run_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "stage_b"
+          },
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "llm_step"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "launcher_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "canary_run_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
           "seed_ref": {
             "type": "string",
             "pattern": "^heldout:"

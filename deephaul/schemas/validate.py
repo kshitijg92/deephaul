@@ -4,8 +4,10 @@ from decimal import Decimal
 import math
 import re
 from functools import lru_cache
+from hashlib import sha256
 from importlib.resources import files
 
+from deephaul.core.canon import strict_loads
 from deephaul.core.types import Config, SchemaError
 
 _IDS = {
@@ -41,7 +43,7 @@ def _audit(schema):
         "$schema", "$id", "$ref", "$defs", "type", "const", "enum", "properties",
         "patternProperties", "propertyNames", "required", "additionalProperties",
         "oneOf", "anyOf", "allOf", "not", "if", "then", "else", "items",
-        "prefixItems", "uniqueItems", "minItems", "maxItems", "minProperties",
+        "prefixItems", "contains", "uniqueItems", "minItems", "maxItems", "minProperties",
         "maxProperties", "minLength", "maxLength", "pattern", "minimum", "maximum",
     }
     unknown = schema.keys() - keywords
@@ -53,7 +55,7 @@ def _audit(schema):
     for key in ("oneOf", "anyOf", "allOf", "prefixItems"):
         for sub in schema.get(key, ()):
             _audit(sub)
-    for key in ("propertyNames", "additionalProperties", "items", "not", "if", "then", "else"):
+    for key in ("propertyNames", "additionalProperties", "items", "contains", "not", "if", "then", "else"):
         if key in schema:
             _audit(schema[key])
 
@@ -160,6 +162,8 @@ def _check(schema, value, path, root):
                 _check(rule, item, child, root)
     elif isinstance(value, list):
         _size(schema, len(value), "Items", path)
+        if "contains" in schema and all(_branch_error((schema["contains"],), item, path, root) for item in value):
+            raise SchemaError(path, "required array entry is missing")
         prefix = schema.get("prefixItems", ())
         for index, item in enumerate(value):
             rule = prefix[index] if index < len(prefix) else schema.get("items", True)
@@ -254,3 +258,57 @@ def validate_phase_result(job: dict, result: dict) -> None:
     """Apply the operation's closed result grammar in the context of its admitted job."""
     validate("phase_job", job)
     validate("phase_result_" + job["operation"], result)
+
+
+def validate_study_projection(study: dict, *, controller_index=None) -> None:
+    """Check V2's fields on the signed study, retaining all H1 design inputs."""
+    if not isinstance(study, dict):
+        raise SchemaError("", "expected study object")
+    keys = _load("study_projection")["properties"]
+    validate("study_projection", {key: study[key] for key in keys if key in study})
+    names = study["controllers"]
+    if names != sorted(names) or "expert" in names:
+        raise SchemaError("/controllers", "expected distinct controller names in H3 index order")
+    if any(name not in ["expert", *names] for name in study["selected_scripts"]):
+        raise SchemaError("/selected_scripts", "script is outside the registered candidate set")
+    if controller_index is not None:
+        validate("phase_evidence", controller_index)
+        if (controller_index["kind"] != "controllers" or
+                [f["name"] for f in controller_index["files"]] != ["bundle/" + n for n in names]):
+            raise SchemaError("/controllers", "candidate list differs from the archived H3 index")
+
+
+def _index_entries(index):
+    names = [entry["name"] for entry in index["files"]]
+    if names != sorted(set(names)):
+        raise SchemaError("/files", "expected sorted unique evidence names")
+    return {entry["name"]: entry for entry in index["files"]}
+
+
+def validate_audit_link(phase_index: dict, phase_run_id: str, audit_source: dict,
+                        audit_index_bytes: bytes | None = None) -> dict:
+    """Resolve a signed phase link. Read the returned index's files from the audit run.
+
+    The caller authenticates phase_index at its barrier and reads the linked
+    bytes using the phase run as base. Each indexed file still needs its SHA check.
+    """
+    validate("phase_evidence", phase_index)
+    validate("audit_source", audit_source)
+    if phase_index["kind"] != "evidence":
+        raise SchemaError("/kind", "expected phase evidence")
+    entries = _index_entries(phase_index)
+    link = entries.get("audit_evidence")
+    index = phase_index
+    if link is not None:
+        if audit_index_bytes is None or sha256(audit_index_bytes).hexdigest() != link["sha256"]:
+            raise SchemaError("/files", "missing or mismatched audit index bytes")
+        index = strict_loads(audit_index_bytes)
+        validate("audit_evidence", index)
+        entries = _index_entries(index)
+        if "audit_evidence" in entries:
+            raise SchemaError("/files", "recursive audit index")
+    elif phase_run_id != audit_source["run_id"] or audit_index_bytes is not None:
+        raise SchemaError("/files", "missing audit_evidence link")
+    if entries.get("manifest", {}).get("sha256") != audit_source["manifest_sha"]:
+        raise SchemaError("/files", "audit manifest differs from the signed source")
+    return index

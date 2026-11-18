@@ -2,8 +2,7 @@
   "ok": true,
   "kind": "result",
   "action": "moves",
-  "executed": 2,
-  "interrupted": "hazard_damage",
+  "error": null,
   "d": {
     "ticks": 7,
     "fuel": -8,
@@ -21,6 +20,8 @@
       ]
     ]
   },
+  "executed": 2,
+  "interrupted": "hazard_damage",
   "events": [
     {
       "e": "dig",
@@ -55,10 +56,13 @@
     }
   ],
   "learned": {
+    "burn": {
+      "=": 3,
+      "#": 5
+    },
     "dmg": {
       "gas": 27
     }
   },
-  "revealed_tiles": 9,
-  "error": null
+  "revealed_tiles": 10
 }

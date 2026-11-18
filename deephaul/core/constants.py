@@ -137,6 +137,7 @@ def _tiny_profile(name: str, index: int) -> RulesProfile:
     width = 3 if micro or name == "charge-gap" else 4
     heat = name in {"shield-two", "hot-kit", "hot-recall", "hot-checkpoint", "return-from-core"}
     ticks = 48 if micro else 96
+    budget = (5, 1) if name == "straight" else (ticks, 24)
     return RulesProfile(
         f"tiny-{name}", width, height, (1, 0), (1, 1), height - 1,
         (("shelf", 1, height - 2),) if not heat else
@@ -146,7 +147,7 @@ def _tiny_profile(name: str, index: int) -> RulesProfile:
         ((30, 45), (32, 48, 65, 80, 100), (100, 140, 230, 360, 560), (0, 1, 2), (0, 1)),
         ((0, 9), (0, 8, 9, 10, 11), (0, 10, 12, 14, 16), (0, 8, 10), (0, 8)),
         (0, 7, 11, 6), (5, 6, 8, 8), (1, 1, int(name == "charge-gap"), 1),
-        30, 32, 24, ((ticks, 24), (ticks, 24)),
+        30, 32, 24, (budget, budget),
     )
 
 

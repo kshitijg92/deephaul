@@ -12,8 +12,8 @@
         2,
         0
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -47,8 +47,8 @@
         2,
         0
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -82,8 +82,8 @@
         2,
         0
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -117,8 +117,8 @@
         2,
         0
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -152,8 +152,8 @@
         2,
         1
       ],
-      "seq": "D",
       "steps": 1,
+      "seq": "D",
       "est_ticks": {
         "lo": 1,
         "hi": 1
@@ -187,8 +187,8 @@
         2,
         1
       ],
-      "seq": "D",
       "steps": 1,
+      "seq": "D",
       "est_ticks": {
         "lo": 1,
         "hi": 1
@@ -222,8 +222,8 @@
         2,
         1
       ],
-      "seq": "D",
       "steps": 1,
+      "seq": "D",
       "est_ticks": {
         "lo": 1,
         "hi": 1
@@ -257,8 +257,8 @@
         2,
         1
       ],
-      "seq": "D",
       "steps": 1,
+      "seq": "D",
       "est_ticks": {
         "lo": 1,
         "hi": 1
@@ -292,8 +292,8 @@
         1,
         2
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -327,8 +327,8 @@
         1,
         2
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -362,8 +362,8 @@
         1,
         2
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -397,8 +397,8 @@
         1,
         2
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -407,6 +407,146 @@
         "lo": 0,
         "mid": 0,
         "hi": 0
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      1,
+      3
+    ],
+    "objective": "fuel",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        1,
+        3
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 1,
+        "hi": 1
+      },
+      "est_fuel": {
+        "lo": 2,
+        "mid": 2,
+        "hi": 2
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      1,
+      3
+    ],
+    "objective": "fuel",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        1,
+        3
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 1,
+        "hi": 1
+      },
+      "est_fuel": {
+        "lo": 2,
+        "mid": 2,
+        "hi": 2
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      1,
+      3
+    ],
+    "objective": "ticks",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        1,
+        3
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 1,
+        "hi": 1
+      },
+      "est_fuel": {
+        "lo": 2,
+        "mid": 2,
+        "hi": 2
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      1,
+      3
+    ],
+    "objective": "ticks",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        1,
+        3
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 1,
+        "hi": 1
+      },
+      "est_fuel": {
+        "lo": 2,
+        "mid": 2,
+        "hi": 2
       },
       "est_heat_dmg": {
         "lo": 0,
@@ -432,8 +572,8 @@
         4,
         1
       ],
-      "seq": "DRRRUU",
       "steps": 6,
+      "seq": "DRRRUU",
       "est_ticks": {
         "lo": 6,
         "hi": 6
@@ -467,8 +607,78 @@
         4,
         1
       ],
-      "seq": "DRRRUU",
       "steps": 6,
+      "seq": "DRRRUU",
+      "est_ticks": {
+        "lo": 6,
+        "hi": 6
+      },
+      "est_fuel": {
+        "lo": 7,
+        "mid": 7,
+        "hi": 7
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      4,
+      1
+    ],
+    "objective": "ticks",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        4,
+        1
+      ],
+      "steps": 6,
+      "seq": "DRRRUU",
+      "est_ticks": {
+        "lo": 6,
+        "hi": 6
+      },
+      "est_fuel": {
+        "lo": 7,
+        "mid": 7,
+        "hi": 7
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 75,
+      "warnings": []
+    }
+  },
+  {
+    "index": 2,
+    "target": [
+      4,
+      1
+    ],
+    "objective": "ticks",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        4,
+        1
+      ],
+      "steps": 6,
+      "seq": "DRRRUU",
       "est_ticks": {
         "lo": 6,
         "hi": 6
@@ -502,8 +712,8 @@
         24,
         55
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -537,8 +747,8 @@
         24,
         55
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -572,8 +782,8 @@
         24,
         55
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -607,8 +817,8 @@
         24,
         55
       ],
-      "seq": "",
       "steps": 0,
+      "seq": "",
       "est_ticks": {
         "lo": 0,
         "hi": 0
@@ -617,6 +827,146 @@
         "lo": 0,
         "mid": 0,
         "hi": 0
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 122,
+      "warnings": []
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      24,
+      56
+    ],
+    "objective": "fuel",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        24,
+        56
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 4,
+        "hi": 4
+      },
+      "est_fuel": {
+        "lo": 5,
+        "mid": 5,
+        "hi": 5
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 122,
+      "warnings": []
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      24,
+      56
+    ],
+    "objective": "fuel",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        24,
+        56
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 4,
+        "hi": 4
+      },
+      "est_fuel": {
+        "lo": 5,
+        "mid": 5,
+        "hi": 5
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 122,
+      "warnings": []
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      24,
+      56
+    ],
+    "objective": "ticks",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        24,
+        56
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 4,
+        "hi": 4
+      },
+      "est_fuel": {
+        "lo": 5,
+        "mid": 5,
+        "hi": 5
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {},
+      "mass_after": 122,
+      "warnings": []
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      24,
+      56
+    ],
+    "objective": "ticks",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        24,
+        56
+      ],
+      "steps": 1,
+      "seq": "D",
+      "est_ticks": {
+        "lo": 4,
+        "hi": 4
+      },
+      "est_fuel": {
+        "lo": 5,
+        "mid": 5,
+        "hi": 5
       },
       "est_heat_dmg": {
         "lo": 0,
@@ -636,6 +986,121 @@
       53
     ],
     "objective": "fuel",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        26,
+        53
+      ],
+      "steps": 4,
+      "seq": "RRUU",
+      "est_ticks": {
+        "lo": 16,
+        "hi": 16
+      },
+      "est_fuel": {
+        "lo": 22,
+        "mid": 22,
+        "hi": 22
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 1,
+      "ore_on_path": {
+        "a": 2
+      },
+      "mass_after": 172,
+      "warnings": [
+        "flagged"
+      ]
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      26,
+      53
+    ],
+    "objective": "fuel",
+    "avoid_flagged": true,
+    "expected": {
+      "target": [
+        26,
+        53
+      ],
+      "steps": 4,
+      "seq": "UURR",
+      "est_ticks": {
+        "lo": 18,
+        "hi": 18
+      },
+      "est_fuel": {
+        "lo": 24,
+        "mid": 24,
+        "hi": 24
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 0,
+      "ore_on_path": {
+        "a": 1
+      },
+      "mass_after": 147,
+      "warnings": []
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      26,
+      53
+    ],
+    "objective": "ticks",
+    "avoid_flagged": false,
+    "expected": {
+      "target": [
+        26,
+        53
+      ],
+      "steps": 4,
+      "seq": "RRUU",
+      "est_ticks": {
+        "lo": 16,
+        "hi": 16
+      },
+      "est_fuel": {
+        "lo": 22,
+        "mid": 22,
+        "hi": 22
+      },
+      "est_heat_dmg": {
+        "lo": 0,
+        "hi": 0
+      },
+      "unknown_tiles": 0,
+      "flagged_tiles": 1,
+      "ore_on_path": {
+        "a": 2
+      },
+      "mass_after": 172,
+      "warnings": [
+        "flagged"
+      ]
+    }
+  },
+  {
+    "index": 6,
+    "target": [
+      26,
+      53
+    ],
+    "objective": "ticks",
     "avoid_flagged": true,
     "expected": {
       "target": [

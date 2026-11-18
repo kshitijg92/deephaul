@@ -1,22 +1,27 @@
 from dataclasses import asdict, replace
 from hashlib import sha256
 import json
-import math
+import argparse
 from pathlib import Path
 
 import numpy as np
 
-from deephaul.core.canon import request_canon
+from record_rpc import recording
 from deephaul.core import constants as C
 from deephaul.core.hashing import canon, obs_hash, state_hash, state_record
 from deephaul.core.rng import seed_commitment
 from deephaul.core.state import HiddenRules
 from deephaul.core.types import Rig
 from deephaul.core.wire import enrich_observation, public_reply
-from deephaul.testing import stub_engine as E
-from deephaul.testing.fixtures import tiny_world, tiny_world_cases
+from deephaul.core import engine as E
+from deephaul.testing import stub_engine
+from deephaul.testing.fixtures import _materialize, _world
 
-DIR = Path("deephaul/testing/fixtures")
+ROOT = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser(description="Regenerate §4 examples with the integrated engine and server.")
+parser.add_argument("--output", type=Path, default=ROOT / "deephaul/testing/fixtures")
+DIR = parser.parse_args().output
+DIR.mkdir(parents=True, exist_ok=True)
 Z = (0,) * 6
 DEFAULT_RULES = HiddenRules((11, 23, 41, 137, 100, 280), (1, 3, 5, 7, 11, 11), 27, 20, 100, 100, 9)
 def dump(name, data):
@@ -141,7 +146,7 @@ t[41][7],t[42][7]="=","#"
 worlds["receipt-example"]=dict(terrain=["".join(row) for row in t],ores=[],hazards=[[7,42,1]],
                               spine=[],rules=asdict(DEFAULT_RULES),noise_key=0)
 prof = C.profile("tiny-stub")
-stub = E._open_world(0, prof)
+stub = stub_engine._open_world(0, prof)
 worlds["stub"] = dict(terrain=["".join(C.TERRAIN_GLYPHS[t] for t in row) for row in stub.terrain0],
                       ores=[], hazards=[], spine=stub.spine.tolist(), rules=asdict(stub.rules), noise_key=stub.noise_key)
 world_records = {}
@@ -174,6 +179,16 @@ for name, desc in cases.items():
         desc.setdefault(key,default)
 dump("tiny_cases", dict(cases=[cases[n] for n in C.TINY_NAMES], spares=[cases[n] for n in C.SPARE_NAMES]))
 
+def tiny_world(name):
+    return _world(world_records[name])
+
+
+def opening(case, *, backend, variant=None):
+    return _materialize(case, tiny_world(case["world"]), backend=backend, variant=variant)
+
+
+openings = {name: opening(cases[name], backend=E) for name in C.TINY_NAMES}
+
 action_examples = [
     dict(type="move_to", x=26,y=53,confirm=False,objective="fuel",avoid_flagged=True),
     dict(type="move_to",plan_id="p-0119",confirm=True),
@@ -186,10 +201,6 @@ action_examples = [
 dump("action_examples",action_examples)
 dump("envelope_example",dict(action=action_examples[4],notes="Return before fuel runs low."))
 
-preview=dict(ok=True,kind="preview",plan_id="p-0119",target=[26,53],steps=4,seq="UURR",
-             est_ticks=dict(lo=18,hi=18),est_fuel=dict(lo=24,mid=24,hi=24),est_heat_dmg=dict(lo=0,hi=0),
-             unknown_tiles=0,flagged_tiles=0,ore_on_path={"a":1},mass_after=147,warnings=[])
-dump("preview_example",preview)
 parser_cases = []
 for name, raw, action, notes in (
     ("after-unmatched", 'prose { {"action":{"type":"scan"}}', {"type":"scan"}, None),
@@ -206,30 +217,19 @@ for name, raw, action, notes in (
                              valid=action is not None, error=None if action is not None else "invalid_envelope")))
 dump("parser_examples", parser_cases)
 
-def receipt(act, events, *, pos=(0,0), end=None, ticks=0, fuel=0, hull=0, credits=0, cargo=None,
-            executed=0, interrupt=None, learned=None, revealed=0, error=None):
-    return dict(ok=error is None,kind="result",action=act,executed=executed,interrupted=interrupt,
-                d=dict(ticks=ticks,fuel=fuel,hull=hull,credits=credits,cargo=cargo or {},
-                       pos=[list(pos),list(end if end is not None else pos)]),events=events,learned=learned or {},
-                revealed_tiles=revealed,error=error)
+# The macro is submitted once. The gas pocket interrupts it on the second dig.
+receipt_start = E.initial_state(tiny_world("receipt-example"), E.make_config(profile="tiny-receipt-example"),
+                                rig=replace(default_rig(C.profile("tiny-receipt-example")), y=40))
+_, printed = E.step(receipt_start, dict(type="moves", seq="DDD"))
+dump("receipt_example", printed)
 
-printed = receipt("moves", [
-    dict(e="dig",pos=[7,41],terrain="=",ticks=3,fuel=3,burn=3),
-    dict(e="dig",pos=[7,42],terrain="#",ticks=4,fuel=5,burn=5),
-    dict(e="gas",pos=[7,42],raw_dmg=27,dmg=27)],pos=(7,40),end=(7,42),ticks=7,fuel=-8,hull=-27,
-    executed=2,interrupt="hazard_damage",learned={"dmg":{"gas":27}},revealed=9)
-dump("receipt_example",printed)
-
-long=[]
-for y in range(1,65):
-    long.append(dict(e="dig",pos=[1,y],terrain=":",ticks=2,fuel=1,burn=1))
-    if y%2:
-        long.append(dict(e="pickup",pos=[1,y],ore="h",mass=15))
-long_full=receipt("moves",long,pos=(1,0),end=(1,64),ticks=128,fuel=-64,cargo={"h":32},executed=64,
-                  learned={"burn":{":":1}})
-dump("long_macro",dict(world="long-macro",config=dict(profile="tiny-long-macro",variant="full"),
-    rig=asdict(replace(default_rig(C.profile("tiny-long-macro")),tiers=(0,0,4,0,0))),
-    action=dict(type="moves",seq="D"*64),full=long_full,public=public_reply(long_full)))
+long_config = dict(profile="tiny-long-macro", variant="full")
+rig = replace(default_rig(C.profile("tiny-long-macro")), tiers=(0,0,4,0,0))
+long_start = E.initial_state(tiny_world("long-macro"), E.make_config(**long_config), rig=rig)
+long_action = dict(type="moves", seq="D"*64)
+_, long_full = E.step(long_start, long_action)
+dump("long_macro", dict(world="long-macro", config=long_config, rig=asdict(rig),
+                        action=long_action, full=long_full, public=public_reply(long_full)))
 
 merge_prof=C.profile("tiny-route-merge")
 merge_state=E.initial_state(tiny_world("route-merge"), E.make_config(profile=merge_prof.name,variant="full"),
@@ -241,45 +241,58 @@ dump("route_merge",dict(world="route-merge",observation=E.observe(merge_state), 
 
 initial=E.initial_state(tiny_world("stub"), E.make_config(profile="tiny-stub"))
 state=initial
-recorded=[E.observe(initial),E.observe(initial,"json"),E.observe(merge_state)]
+recorded, views = [], []
+def record(state, reply=None, fmt=None):
+    recorded.append(enrich_observation(E.observe(state, fmt), public_reply(reply) if reply else None))
+    views.append(state_record(E.knowledge_view(state)))
+
+record(initial)
+record(initial, fmt="json")
+record(merge_state)
 for action in ({"type":"moves","seq":"DD"},{"type":"scan"},{"type":"moves","seq":"DDD"}):
     state, full=E.step(state,action)
-    recorded.append(enrich_observation(E.observe(state), public_reply(full)))
-# Deterministic stub transcripts for wave-1 consumers and later dh_api comparisons.
+    record(state, full)
+# Record both viewport formats from real engine transitions on small, reproducible openings.
 for seed in range(142):
     cfg_sample = E.make_config(profile="tiny-stub", variant="fog" if seed % 2 else "full",
                                obs_format="ascii_json" if seed % 3 else "json", view_radius=seed % 6 + 1)
     # Distinct public checkpoints exercise mass, prices, clipping and counters.
     rig_sample = replace(initial.rig, cargo=(seed % 6,0,0,0,0,0), fuel=150 + seed,
                          bits_owned=1 | (1 << (seed % 4)), bit_active=seed % 4)
-    sample = E.initial_state(initial.world, cfg_sample, rig=rig_sample, tick=seed * 12,
+    terrain = initial.world.terrain0.copy()
+    terrain[2:4, 3] = 2 + seed % 3
+    ore = initial.world.ore0.copy()
+    ore[2,3] = 1 + seed % 6
+    sample = E.initial_state(initial.world, cfg_sample, terrain=terrain, ore=ore, rig=rig_sample, tick=seed * 12,
                              sold_surface=(seed % 34,0,0,0,0,0))
-    recorded.append(E.observe(sample))
+    record(sample)
     for action in ({"type":"moves","seq":"R"},{"type":"moves","seq":"D"},{"type":"scan"},
                    {"type":"moves","seq":"D"},{"type":"scan"},{"type":"moves","seq":"DDD"}):
         sample, full_reply = E.step(sample, action)
-        recorded.append(enrich_observation(E.observe(sample), public_reply(full_reply)))
+        record(sample, full_reply)
 
 
-cfg=E.make_config()
-obs_state=E.reset(0,cfg)
-initial_obs=E.observe(obs_state)
-prior=[{"type":"moves","seq":"R"*8+"D"*55},{"type":"scan"}]
-for action in prior:
-    obs_state,_=E.step(obs_state,action)
-obs_state, scan=E.step(obs_state,{"type":"scan"})
-example_obs=enrich_observation(E.observe(obs_state),public_reply(scan))
-
-
-hashes_cases = {"stub-reset":initial,"route-merge":merge_state,
-                "heated-checkpoint":dict(tiny_world_cases(backend=E))["hot-checkpoint"]}
-dump("golden_hashes",dict(states=[dict(name=name,state_record=state_record(st),digest=state_hash(st))
-                               for name,st in hashes_cases.items()],
-                         observation=dict(value=example_obs,digest=obs_hash(example_obs))))
+cfg = E.make_config()
+run = recording()
+example_obs = run["obs"]
+dump("obs_example", example_obs)
+dump("preview_example", run["preview"])
+dump("probe_example", run["probe"])
+(DIR / "log_example.jsonl").write_bytes(run["log"])
+log_rows = [json.loads(line) for line in run["log"].splitlines()]
+header, log_final = log_rows[0], log_rows[-1]
+log_probe = next(row for row in log_rows if row["rec"] == "probe")
+(DIR / "log_abort_example.jsonl").write_bytes(run["abort_log"])
+abort_header, att_final = [json.loads(line) for line in run["abort_log"].splitlines()]
+hashes_cases = {"stub-reset": initial, "route-merge": merge_state,
+                "heated-checkpoint": openings["hot-checkpoint"]}
+golden = dict(states=[dict(name=name, state_record=state_record(st), digest=state_hash(st))
+                      for name, st in hashes_cases.items()],
+              observation=dict(value=example_obs, digest=obs_hash(example_obs)))
 
 # Complete the published mid-game illustration from its two public views.
 # Cells outside both the observations and the stated scan disk remain unknown.
-spec = Path("docs/SPEC.md").read_text()
+spec = (ROOT / "docs/SPEC.md").read_text()
 section = spec.split("### 4.5 Observation", 1)[1].split("### 4.6", 1)[0]
 view = section.split("```text\n")[1].split("\n```")[0]
 printed_obs = json.loads(section.split("```json\n")[1].split("\n```")[0])
@@ -332,132 +345,64 @@ for y, counts in printed_obs["scan_tot"].items():
             rows[int(y)][x] = "#"
 printed_obs["known_terrain"] = ["".join(row) for row in rows]
 mid_view = E.decode_obs(printed_obs)
-mid_receipt = printed_obs["last_receipt"]
-mid_json = enrich_observation(E.render(mid_view, "json"), mid_receipt)
-dump("obs_example", printed_obs)
-golden = json.loads((DIR / "golden_hashes.json").read_text())
+# The published route regression is a public checkpoint. Render it through the
+# engine and submit the coordinate action on exactly that knowledge snapshot.
+worked = replace(E.reset(0, cfg), know=mid_view.know, rig=mid_view.rig, tick=mid_view.tick,
+                 calls=mid_view.calls, sold_surface=mid_view.sold_surface)
+printed_obs = E.observe(worked)
+_, preview = E.step(worked, dict(type="move_to", x=26, y=53))
+recorded[6:6] = [printed_obs, E.observe(worked, "json")]
+views[6:6] = [state_record(E.knowledge_view(worked))] * 2
 edge, edge_reply = E.step(initial, {"type": "scan"})
+# An excavated checkpoint gives the interior rendering pair nonempty ores,
+# positive readings and clipped scan rows on a physical default world.
+base = E.reset(0, cfg)
+terrain, ore, hazard = (a.copy() for a in (base.terrain, base.ore, base.hazard))
+terrain[55,24], ore[55,24], hazard[55,24] = 1, 0, 0
+interior = E.initial_state(base.world, cfg, terrain=terrain, ore=ore, hazard=hazard,
+                           rig=replace(base.rig, x=24, y=55, tiers=(0,0,0,0,1)))
+interior, interior_reply = E.step(interior, {"type":"scan"})
 golden["renderings"] = {name: {"value":obs, "digest":obs_hash(obs)} for name,obs in (
     ("edge_ascii", enrich_observation(E.observe(edge), edge_reply)),
-    ("edge_json", enrich_observation(E.observe(edge, "json"), edge_reply)), ("interior_ascii", printed_obs),
-    ("interior_json", mid_json))}
+    ("edge_json", enrich_observation(E.observe(edge, "json"), edge_reply)),
+    ("interior_ascii", enrich_observation(E.observe(interior), public_reply(interior_reply))),
+    ("interior_json", enrich_observation(E.observe(interior, "json"), public_reply(interior_reply))))}
 dump("golden_hashes", golden)
-recorded[6:8] = [printed_obs, mid_json]
 (DIR / "recorded_observations.json").write_bytes(canon(recorded[:1000]) + b"\n")
+(DIR / "recorded_views.json").write_bytes(canon(views[:1000]) + b"\n")
 
-(DIR / "recorded_views.json").write_bytes(canon([state_record(E.decode_obs(o)) for o in recorded[:1000]]) + b"\n")
+episode = header["episode_id"]
+config = header["config"]
+agent = header["agent"]
+probe_payload = run["probe"]["payload"]
+rpc_methods = ("session.hello", "episode.start", "episode.resume", "play.act", "harness.act",
+               "harness.probe_truth", "harness.log_probe", "harness.state_hash",
+               "harness.reveal_truth", "harness.abort", "episode.finalize")
+request, response, _, _ = run["rpc"]["play.act"]
+dump("rpc_act_example", dict(request=request, response=response))
+dump("rpc_protocol_examples", {"errors": list(run["errors"].values()), "dispatch": run["dispatch"],
+                               "registry": run["registry"], "transcript": run["transcript"]})
 
-H="a"*64
-PH="sha256:"+H
-episode="e-9c1d02ab"
-config=asdict(cfg)
-agent=dict(kind="script",name="expert",config_sha256=None,rollout=None)
-probe_payload=dict(schema="deephaul.probe/0.2",seq="DD",questions=["fuel_to_surface","p_hazard","hold_value"])
-probe_truth=dict(fuel_to_surface=None,fuel_reason="no_route",hazard_on_path=0,hold_value=0)
-probe=dict(i=1,tick=obs_state.tick,seq="DD",payload=probe_payload,user_sha=None,raw=None,
-           prior_forecast=dict.fromkeys(probe_payload["questions"]),expert_forecast=dict.fromkeys(probe_payload["questions"]),
-           answers=None,truth=probe_truth,scores=dict(fuel_rel_err=None,brier=1,log_loss=-math.log(0.01),value_rel_err=1,
-                                                     malformed=probe_payload["questions"]),tokens=None,attempts=[])
-dump("probe_example",dict(payload=probe_payload,answer=dict(fuel_to_surface=10,p_hazard=0.5,hold_value=0),truth=probe_truth))
-attempt=dict(invocation_id=1,attempt=1,started_utc="2026-11-20T10:01:00Z",model_reported="example",user_sha=H,outcome="ok",
-             error=None,exit_code=0,stdout_sha=H,tokens=None,latency_ms=12,reservation="action")
-prov=dict(runner=None,raw='{"action":{"type":"scan"}}',stdout_sha=H,valid=True,notes_sha=H,system_sha=H,user_sha=H,
-          prompt_bytes=100,effort="high",exit_code=0,tool_attempts=0,overhead_tokens=0,quota=None,
-          cred_rewritten=False,tokens=None,usage_missing=True,latency_ms=12,retries=0,model_reported="example",
-          attempts=[attempt])
-rpc_params={
-    "session.hello":{}, "episode.start":dict(run_id="kt1",job_id="expert-dev000-fog",config=config,seed_ref="dev:000",agent=agent),
-    "episode.resume":dict(run_id="kt1",episode_id=episode),
-    "play.act":dict(episode_id=episode,i=118,action={"type":"scan"}),
-    "harness.act":dict(episode_id=episode,i=3,action={"type":"scan"},provenance=prov),
-    "harness.probe_truth":dict(episode_id=episode,seq="DD"),
-    "harness.log_probe":dict(episode_id=episode,record=probe),
-    "harness.state_hash":dict(episode_id=episode),
-    "harness.reveal_truth":dict(episode_id=episode,what=["rules","hazards","map"]),
-    "harness.abort":dict(episode_id=episode,reason="aborted",detail="example",attempts=[attempt]),
-    "episode.finalize":dict(episode_id=episode),
-}
-truth_rules=asdict(DEFAULT_RULES)
-truth_rules.update(price=dict(zip(C.ORE_GLYPHS,DEFAULT_RULES.price)),burn=dict(zip(C.TERRAIN_GLYPHS[2:8],DEFAULT_RULES.burn)))
-rpc_results={
-    "session.hello":dict(protocol="dh-rpc/0.2",engine="abc123",rules=C.RULES_VERSION),
-    "episode.start":dict(episode_id=episode,observation=initial_obs),
-    "episode.resume":dict(episode_id=episode,observation=example_obs,calls=3,done=False,notes="",last_probe_i=None,history=[scan]),
-    "play.act":dict(reply=mid_receipt,observation=printed_obs,done=False,outcome="running"),
-    "harness.act":dict(reply=scan,observation=example_obs,done=False,outcome="running"),
-    "harness.probe_truth":probe_truth,"harness.log_probe":{"ok":True},"harness.state_hash":{"hash":state_hash(obs_state)},
-    "harness.reveal_truth":dict(rules=truth_rules,hazards=[],map=dict(terrain=E.observe(E.reset(0,E.make_config(variant="full")))["known_terrain"],
-                                                                    ores=[],veins=[])),
-    "harness.abort":{"ok":True},
-    "episode.finalize":dict(outcome="arrived",haul=400,ticks=119,calls=2,max_depth=119,log="example.jsonl",final_hash=H),
-}
-rpc_cases=[]
-for method,params in rpc_params.items():
-    request={"jsonrpc":"2.0","id":57,"method":method,"params":params}
-    response={"jsonrpc":"2.0","id":57,"result":rpc_results[method]}
-    if method=="play.act":
-        dump("rpc_act_example",dict(request=request,response=response))
-    rpc_cases.append(dict(method=method,valid=request,result=response,
-        invalid=dict(request,params=dict(params,extra=True)),error=-32602))
-rpc_error_cases=[]
-for code,message in ((-32700,"parse error"),(-32600,"invalid request"),(-32601,"unknown method"),
-    (-32602,"bad params"),(-32001,"forbidden method for this role"),(-32002,"unknown episode"),
-    (-32003,"episode still running"),(-32004,"episode aborted")):
-    rpc_error_cases.append({"jsonrpc":"2.0","id":None if code in (-32700,-32600) else 57,"error":dict(code=code,message=message)})
-
-rpc_dispatch = [
-    dict(name="malformed-json",raw="{",code=-32700),
-    dict(name="unknown-method",role="public",request=dict(jsonrpc="2.0",id=57,method="unknown",params={}),code=-32601),
-    dict(name="forbidden-before-bad-params",role="public",request=dict(jsonrpc="2.0",id=57,
-         method="harness.abort",params={}),code=-32001),
-    dict(name="held-out-ref-in-dev",role="dev",request=dict(jsonrpc="2.0",id=57,
-         method="episode.start",params=dict(rpc_params["episode.start"],seed_ref="heldout:H000")),code=-32602),
-    dict(name="invalid-game-action-counts",role="public",request=dict(jsonrpc="2.0",id=57,
-         method="play.act",params=dict(episode_id=episode,i=1,action={"type":"nonsense"})),receipt_error="bad_action"),
-]
-
-dump("rpc_protocol_examples", {"errors": rpc_error_cases, "dispatch": rpc_dispatch})
-
-def chain(rec, prev):
-    rec=dict(rec,prev=prev)
-    return dict(rec,hash=sha256((request_canon if rec["rec"] == "probe" else canon)(rec)).hexdigest())
-header=chain(dict(rec="header",schema="deephaul.log/0.2",episode_id=episode,run_id="kt1",seed_ref="fixture:stub",job_id="expert-fixture-stub",
-    seed_commitment=state_hash(initial),world_attempt=0,config=asdict(initial.config),engine_git="abc123",numpy=np.__version__,
-    python="3.12.3",agent=agent,initial_state_hash=state_hash(initial),initial_observation=E.observe(initial),
-    started_utc="2026-11-20T10:00:00Z"),"0"*64)
-log_rows=[header]
-prev=header["hash"]
-follow=initial
-for action in ({"type":"scan"},{"type":"moves","seq":"DDDDD"}):
-    next_,full=E.step(follow,action)
-    pub=public_reply(full)
-    observation=enrich_observation(E.observe(next_),pub)
-    log_step=chain(dict(rec="step",i=next_.calls,runner=None,
-        request_sha=sha256(request_canon(["play.act",dict(episode_id=episode,i=next_.calls,action=action)])).hexdigest(),tick_before=follow.tick,
-        raw=request_canon({"action":action}).decode(),parsed=action,valid=True,reply_full=full,
-        reply_public=pub,delta=full["d"],observation=observation,state_hash=state_hash(next_),
-        obs_hash=obs_hash(observation),notes_sha=None,system_sha=None,user_sha=None,prompt_bytes=None,
-        tokens=None,usage_missing=False,latency_ms=None,retries=0,model_reported=None,effort=None,exit_code=None,
-        tool_attempts=None,overhead_tokens=None,quota=None,cred_rewritten=False,stdout_sha=None,attempts=[]),prev)
-    log_rows.append(log_step)
-    prev=log_step["hash"]
-    follow=next_
-log_final=chain(dict(rec="final",outcome=follow.outcome,tick=follow.tick,calls=follow.calls,haul=follow.rig.credits,
-                     max_depth=follow.max_depth,ledger=json.loads(canon(asdict(follow.ledger))),
-                     final_state_hash=state_hash(follow)),prev)
-log_rows.append(log_final)
-(DIR/"log_example.jsonl").write_bytes(b"\n".join(canon(r) for r in log_rows)+b"\n")
-log_probe=chain(dict(rec="probe",**probe),log_step["hash"])
-att_final=chain(dict(rec="attempt_final",reason="harness_error",detail="example timeout",calls=1,tick=6,
-                     state_hash=log_rows[1]["state_hash"],attempts=[]),log_rows[1]["hash"])
-
-events=[*printed["events"],*log_rows[-2]["reply_full"]["events"],scan["events"][0],
-    dict(e="pickup",pos=[1,1],ore="h",mass=15),dict(e="cave",pos=[1,4],raw_dmg=20,dmg=18,rubble=[[1,3]]),
-    dict(e="fall",pos=[1,5],dmg=8),dict(e="heat",y=78,ticks=2,raw_rate=9,dmg=18),
-    dict(e="buy",item="hold",qty=1,cost=600,tier=1),dict(e="switch_bit",bit="auger"),
-    dict(e="use",item="charge",dir="D",gained=0,wasted=0,cleared=4,ore_destroyed={"t":1}),
-    dict(e="jettison",items={"h":1})]
-unique_events={v["e"]:v for v in events}
+# Collect each event branch directly from real action histories.
+events = [*printed["events"], *long_full["events"]]
+for row in log_rows:
+    if row["rec"] == "step":
+        events.extend(row["reply_full"].get("events", []))
+for name, actions in (
+    ("straight", [dict(type="moves", seq="DDDDD")]),
+    ("base-switch", [dict(type="switch_bit", bit="comb"), dict(type="buy", item="tank")]),
+    ("partial-sale", [dict(type="jettison", items={"h":1}), dict(type="sell")]),
+    ("hot-kit", [dict(type="use", item="repair_kit")]),
+    ("elective-recall", [dict(type="use", item="recall")]),
+    ("cave-fall", [dict(type="moves", seq="DDDD")]),
+):
+    state = openings[name]
+    for action in actions:
+        state, reply = E.step(state, action)
+        events.extend(reply["events"])
+event_kinds = ("dig", "gas", "move", "arrive", "sell", "end", "scan", "pickup",
+               "cave", "fall", "heat", "buy", "switch_bit", "use", "jettison")
+unique_events = {kind: next(e for e in events if e["e"] == kind) for kind in event_kinds}
 def terminal_pairs():
     order=("destroyed","arrived","abandoned","invalid_streak","stranded","timeout","call_cap")
     return [{"conditions":[a,b],"expected":a} for i,a in enumerate(order) for b in order[i+1:]]
@@ -501,9 +446,10 @@ vectors = dict(action=schema_vectors("action", action_examples),
                log=schema_vectors("log", [header, log_rows[1], log_probe, log_final, att_final]),
                terminal=[case("-".join(row["conditions"]), row["conditions"], row["expected"]) for row in terminal_pairs()],
                boundaries=[], regressions=[], rpc=[], observation=[], hash=[], path=[])
-for row in rpc_cases:
-    vectors["rpc"].append(case(row["method"] + "-valid", row["valid"], {"valid": True, "result": row["result"]}))
-    vectors["rpc"].append(case(row["method"] + "-invalid", row["invalid"], {"valid": False, "code": -32602}))
+for method in rpc_methods:
+    req, response, invalid, error = run["rpc"][method]
+    vectors["rpc"].append(case(method + "-valid", req, {"valid": True, "result": response}))
+    vectors["rpc"].append(case(method + "-invalid", invalid, {"valid": False, "code": error["code"]}))
 for name, examples in boundaries.items():
     for i,row in enumerate(examples):
         expected = {k:v for k,v in row.items() if k.startswith("expected") or k in ("error", "valid")}
@@ -526,15 +472,21 @@ vectors["hash"] = [case(item["name"], item["state_record"], item["digest"]) for 
 vectors["observation"] = [case(name, item["value"], item["digest"]) for name,item in golden["renderings"].items()]
 dump("corpus", vectors)
 
-run_manifest = dict(schema="deephaul.run/0.2", run_id="kt1", rules_version=C.RULES_VERSION,
-    engine_git="abc123", registry_sha=H, prereg_sha=H, numpy=np.__version__, python="3.12.3",
-    started_utc=header["started_utc"], ended_utc="2026-11-20T10:01:00Z", ledger_sha=sha256(b"").hexdigest(), episodes=[
+member = ["dev:000", 0, seed_commitment(0), header["world_attempt"]]
+registry_sha = sha256(canon(run["registry"])).hexdigest()
+run_manifest = dict(schema="deephaul.run/0.2", run_id=header["run_id"], rules_version=C.RULES_VERSION,
+    engine_git=header["engine_git"], registry_sha=registry_sha, prereg_sha=registry_sha,
+    numpy=header["numpy"], python=header["python"], started_utc=header["started_utc"],
+    ended_utc=header["started_utc"], ledger_sha=sha256(b"").hexdigest(), episodes=[
         dict(job_id=header["job_id"],metrics_sha=None,episode_id=episode,agent_tag="sha256:" + sha256(canon(agent)).hexdigest(),seed_ref=header["seed_ref"],variant="fog",mode="haul",
              rollout=None,log="log_example.jsonl",status="final",final_hash=log_final["hash"])],
     invocations=dict(stage_b_reserved=0,shared_reserved=0,preflight_reserved=0),
-    reference_set_hash=None,seed_set_hash=H)
+    reference_set_hash=None,seed_set_hash=sha256(canon([member])).hexdigest())
+run_manifest["episodes"].append(dict(job_id=abort_header["job_id"], metrics_sha=None,
+    episode_id=abort_header["episode_id"], agent_tag="sha256:" + sha256(canon(abort_header["agent"])).hexdigest(),
+    seed_ref=abort_header["seed_ref"], variant="fog", mode="haul", rollout=None,
+    log="log_abort_example.jsonl", status=att_final["reason"], final_hash=att_final["hash"]))
 dump("run_manifest_example",run_manifest)
-member = ["dev:000", 0, seed_commitment(0), 0]
 dump("seed_manifest_example", dict(schema="deephaul.manifest/0.2", salt_commitment=None,
     candidates_used=1, rows=[dict(logical_ref=member[0], source_index=0, seed_commitment=member[2],
         world_attempt=0, config_hash=sha256(canon(config)).hexdigest(), planner_runs=[], cold_jobs=None, h_cold=None,
@@ -551,3 +503,17 @@ dump("runner_examples",[
     dict(request=dict(id=3,method="probe",params=dict(obs=recorded[0],probe=probe_payload)),
          response=dict(id=3,result=None,error="timeout")),
 ])
+
+# All derived recordings use this run's descriptors and examples. The E2 KAT
+# and the wave-0 synthetic proof controls are independent, frozen inputs.
+from author_gates import main as write_gates
+from author_public_api import main as write_public_api
+from author_reference import commitments, main as write_reference
+from author_transitions import main as write_transitions
+
+write_transitions(DIR, tiny_world("stub"))
+write_public_api(DIR)
+write_reference(DIR, opening=opening)
+write_gates(DIR)
+(DIR / "real_openings.json").write_bytes(canon(commitments(E, directory=DIR, opening=opening)) + b"\n")
+(DIR / "known_worlds.json").write_bytes((ROOT / "tests/E2/kat_worlds.json").read_bytes())

@@ -1,16 +1,12 @@
-"""Data access for wave-0 conformance and solver inputs."""
+"""Literal conformance recordings and reproducible tiny solver openings."""
+from functools import lru_cache
 import json
 from importlib.resources import files
 
 import numpy as np
 
-from functools import lru_cache
-
-from deephaul.core.types import Config, KnowledgeView
 from deephaul.core.state import GameState, HiddenRules, World
-from deephaul.core.types import Rig
-
-
+from deephaul.core.types import Config, KnowledgeView, Rig
 
 
 def _load(name: str):
@@ -38,15 +34,23 @@ def tiny_world(name: str) -> World:
         name = next((c["world"] for c in cases["cases"] + cases["spares"] if c["name"] == name), name)
     if name not in records:
         raise ValueError(f"unknown tiny world {name!r}")
+    return _world(records[name])
+
+
+def _world(record):
     return World(**{k: _array(v) if isinstance(v, dict) and "dtype" in v else
-                    HiddenRules(**_tuples(v)) if k == "rules" else v for k, v in records[name].items()})
+                    HiddenRules(**_tuples(v)) if k == "rules" else v for k, v in record.items()})
 
 
 def materialize(case, *, backend, variant=None):
+    return _materialize(case, tiny_world(case["world"]), backend=backend, variant=variant)
+
+
+def _materialize(case, world, *, backend, variant=None):
     config = Config(**(case["config"] | ({"variant": variant} if variant else {})))
     arrays = {k: _array(case[k]) if case[k] is not None else None for k in ("terrain", "ore", "hazard")}
     rig = Rig(**_tuples(case["rig"])) if case["rig"] is not None else None
-    state = backend.initial_state(tiny_world(case["world"]), config, rig=rig, **arrays,
+    state = backend.initial_state(world, config, rig=rig, **arrays,
                                   tick=case["tick"], sold_surface=tuple(case["sold_surface"]))
     for action in case["prefix"]:
         state, reply = backend.step(state, action)
@@ -57,11 +61,7 @@ def materialize(case, *, backend, variant=None):
 
 def _cases(group, backend):
     if backend is None:
-        from importlib.util import find_spec
-        if find_spec("deephaul.core.engine") is None:
-            from . import stub_engine as backend
-        else:
-            from deephaul.core import engine as backend
+        from deephaul.core import engine as backend
     return [(case["name"], materialize(case, backend=backend)) for case in _load("tiny_cases")[group]]
 
 

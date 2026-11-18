@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.validity/0.2",
+  "type": "object",
+  "properties": {
+    "integrity_tests": {
+      "type": "boolean"
+    },
+    "a1_a6": {
+      "type": "boolean"
+    },
+    "a7_released": {
+      "type": "boolean"
+    },
+    "a8_reviewed": {
+      "type": "boolean"
+    },
+    "canary": {
+      "type": "boolean"
+    },
+    "leak_tests": {
+      "type": "boolean"
+    },
+    "frp_isolated": {
+      "type": "boolean"
+    },
+    "freeze": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "integrity_tests",
+    "a1_a6",
+    "a7_released",
+    "a8_reviewed",
+    "canary",
+    "leak_tests",
+    "frp_isolated",
+    "freeze"
+  ],
+  "additionalProperties": false
+}

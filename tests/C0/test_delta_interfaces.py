@@ -158,13 +158,14 @@ def test_callback_arguments_and_transition_literals():
                 continue
             expect=inspect.signature(fn)
             assert inspect.signature(getattr(module,name))==expect.replace(parameters=list(expect.parameters.values())[1:])
+    from deephaul.core import engine
     vectors=load("transition_vectors")
     for v in vectors["transitions"]:
-        s=materialize(v["case"],backend=E)
+        s=materialize(v["case"],backend=engine)
         assert state_hash(s)==v["state_hashes"][0]
         for i,(a,expected) in enumerate(zip(v["actions"],v["expected"],strict=True),1):
             before=state_hash(s)
-            next_state,reply=E.step(s,a)
+            next_state,reply=engine.step(s,a)
             assert state_hash(s)==before and reply==expected and state_hash(next_state)==v["state_hashes"][i]
             validate("reply_full",reply)
             s=next_state
@@ -215,8 +216,11 @@ def test_public_package_in_isolation_and_active_builds(tmp_path):
         validate("observation",v["observation"])
         assert state_record(E.decode_obs(v["observation"]))==v["view"]
         pairs.append([v["observation"],dict(target=v["target"],objective="fuel",avoid_flagged=True,expected=v["expected"])])
-    frames.write_bytes(canon(pairs))
-    subprocess.run([sys.executable,"-I","-B","-c",'''
+    # Each fixture launcher carries default geometry plus its one active profile.
+    for profile in ("tiny-stub", "tiny-route-merge"):
+        package = dest if profile == "tiny-stub" else build(tmp_path / profile, active_profile=profile)
+        frames.write_bytes(canon([p for p in pairs if p[0]["profile"] in ("default", profile)]))
+        subprocess.run([sys.executable,"-I","-B","-c",'''
 import sys,json
 sys.path.insert(0,sys.argv[1])
 from dh_api.policy import Policy,EpisodeInfo,Action,Obs
@@ -226,12 +230,13 @@ from dh_api.public_rules import profile
 for obs,row in json.load(open(sys.argv[2])):
     kv=decode_obs(obs)
     assert plan_path(kv,tuple(row["target"]),row["objective"],row["avoid_flagged"])==row["expected"]
-for fn in (lambda:decode_obs({}),lambda:plan_path(kv,(-1,-1)),lambda:profile("default-a4")):
+assert plan_path(kv,(-1,-1)) is None
+for fn in (lambda:decode_obs({}),lambda:profile("default-a4")):
     try: fn()
     except ValueError: pass
     else: raise AssertionError("unknown fixture accepted")
 assert not any(n.startswith("deephaul") for n in sys.modules)
-''',str(tmp_path),str(frames)],cwd=tmp_path,check=True)
+''',str(package.parent),str(frames)],cwd=tmp_path,check=True)
     for profile in (None,"default-a4"):
         installed=build(tmp_path/str(profile),active_profile=profile)
         subprocess.run([sys.executable,"-I","-B","-c",'''
