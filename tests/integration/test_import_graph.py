@@ -295,6 +295,9 @@ OWNER_EDGES = {
     "tests/S1/test_real_recovery.py": ("harness.budget", "harness.cli_adapters", "harness.prompts",
                                       "harness.run", "harness.step_loop"),
     "tests/S1/test_real_stdio.py": ("harness.budget", "harness.run"),
+    # orchestrator 2026-11-18: wave-3 tests merged after V1 branched (T10 needs the engine; H3 real-server smoke)
+    "tests/H2/test_calibration_probes.py": ("core.engine",),
+    "tests/H3/test_real_server.py": ("core.engine", "tools.replay"),
 }
 
 
@@ -318,7 +321,7 @@ def test_owner_unit_tests_use_their_declared_backends():
 
 @pytest.mark.parametrize("path,edge", [
     pytest.param(p, e, marks=pytest.mark.xfail(strict=True, raises=AssertionError,
-                 reason=f"{Path(p).parts[1]}: H1 integration dependency outside declared test backend"))
+                 reason=f"{Path(p).parts[1]}: integration dependency outside declared test backend"))
     for p, edges in OWNER_EDGES.items() for e in edges])
 def test_external_owner_backend(path, edge):
     assert (path, edge) not in owner_edges()
