@@ -1,0 +1,36 @@
+assay examples ok: aurelith 137, core 11, quorzel 100 -> (81, 140)
+preview UURR: 24 fu 18 ticks; RRUU: 22 fu 16 ticks; mass after UURR 147
+lead(fuel objective): UURR 24018  RRUU with 1 flagged 72016
+receipt example: ticks 7 fuel 8 gas applied 27
+gas raw 27: hull T1 -> 25 ; shield 4 + hull T1 -> 13 ; raw 15 and 16 at S4/H0 -> 8 8
+heat per tick after armour (rate 9): [9, 9, 8, 7, 6]  fall tile 8 hp: [8, 8, 7, 6, 5]
+first-30 multiplier mean 71.0 ; price 5 first 30 pay 93 ; price 20: 0.69
+4 Nyxshard at 280 fresh: [280, 274, 268, 263] 1085 ; at 40%: 448
+tessaline 41, first 6 units: [41, 40, 39, 38, 37, 36] 231
+surface_market_pct for sold 5,2,8: [90, 96, 84]
+y=5: gas 0.22% cave 0.19%
+y=57: gas 0.67% cave 0.56%
+y=110: gas 1.12% cave 0.94%
+mult 40: expected hazards on a fresh full-depth column 0.49
+mult 100: expected hazards on a fresh full-depth column 1.23
+mult 200: expected hazards on a fresh full-depth column 2.47
+ring_permille 40/100/200: [160, 400, 600]
+P(>=3 of 6 ring tiles hazardous) at 0.4: 0.45568
+P(>=3 of 6 ring tiles hazardous) at 0.6: 0.8208
+disk 5 81; disk 7 149; disk 9 253; disk 11 377; disk 13 529; 
+  refusal threshold into unlearned vent glass, stock: fuel < 14 (+ lift)
+  refusal threshold into unlearned vent glass, frazil: fuel < 21 (+ lift)
+  refusal threshold into unlearned vent glass, seam: fuel < 20 (+ lift)
+  refusal threshold into unlearned vent glass, metered: fuel < 7 (+ lift)
+T1 tank + 3 cells: 840 fu
+stage B: 52 x 230 = 11960 ; +108 = 12068 ; hard max 52 x 421 + 108 = 22000
+sprint cross-score bound for a 2,980-tick Haul plan with a_ref 1714: 0.1275 (timeout credit ceiling, max_depth 119)
+  60-row return at 140 kg: recall pays when v > 5.03 cr/tick
+  60-row return at 230 kg: recall pays when v > 4.72 cr/tick
+  60-row return at 360 kg: recall pays when v > 4.10 cr/tick
+  60-row return at 560 kg: recall pays when v > 1.25 cr/tick
+R2 disk at y=57: true hazards 3.1, flagged 2.5, false flags 1.5
+lode-vein / other-vein / scatter chunks: 100.8 46.8 84.0
+z(0.9875)/z(0.975) = 1.144
+stage A forecast CPU-h: random 0.43 ; dive+greedy+expert 0.16 - 1.6 ; oracle 0.11 - 1.07
+stage B per vendor: 5980 calls

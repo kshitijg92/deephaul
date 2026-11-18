@@ -1,0 +1,23 @@
+dev         2.00  tiny suite: exact solver cap 80 min + 2 planners x 40 fixtures x 30 s
+dev        10.67  dev 0-31 cold P_A + P_B Haul, 10 min each
+dev         1.07  dev 32-63 feasibility witnesses, 1 min per planner
+dev        21.33  dev 64-127 cold P_A + P_B Haul, 10 min each (A7, script selection, FRP check a)
+dev         5.33  dev 64-127 polish, 5 min
+dev        21.33  acceptance planner variants on dev 0-31: A1 + A4 (P_A) + A3 Sprint P_A + Sprint P_B, 10 min each
+dev        24.00  dev convergence pre-check, dev 0-23, resume to 4x (30 more min per planner)
+heldout    32.00  K1 cold P_A + P_B Haul, 10 min each
+heldout     8.00  K1 polish, 5 min
+heldout     5.33  Sprint references H000-H015, 2 planners x 10 min
+heldout    24.00  held-out convergence H000-H023, resume to 4x
+{'dev': 85.73, 'heldout': 69.33} total 155.07
+conditional: K1x planners 96 x (2x10 + 5) min = 40.0 ; one violation rescue 2 x 40 min = 1.33 ; optional LP bound K1 at 60 s = 1.6
+budget escalation (cold Haul budgets double): K1 cold 32 -> 64 -> 128 h; convergence 24 -> 48 -> 96 h
+FRP: K1 2 variants at 65 s mean = 3.47 h; ceiling 600 s = 32.0 h
+FRP dev episodes: {'ladder 3 rungs x 64 seeds x 2 variants': 384, 'ordinary 64-127': 128, 'singleton truth 64-127': 128, 'cadence tuning 6 cadences x dev 0-63': 768, 'cadence check 64-127': 128} total 1536 = 27.73 h at 65 s
+expert grid episodes: 49152 -> 13.65 h at 1 s, 136.53 h at 10 s
+stage A policy episodes on K1: {'random 8 rollouts x 2 variants': 1536, 'dive': 192, 'greedy': 192, 'expert': 192, 'FRP': 192, '4 controllers': 768, 'oracle (i) and (ii)': 384} total 3456
+planner trajectories: Haul cold 192 + polish 96 + Sprint cold 32 = 320 ; convergence 48
+K1x extension policy episodes: {'script x2 variants': 192, 'FRP': 192, 'random': 1536, 'oracle': 384} total 2304 ; planner trajectories 288
+LLM stage B: 52 episodes -> expected 11960 calls at 230/episode; 12068 with the shared reserve; hard maximum 22000
+LLM S4 dev-seed diagnostic (optional, post-verdict, outside the stage-B budget): 8 episodes -> at most 3368
+dev A7 episodes (64 seeds x 2 variants): FRP, expert, expert-(ii), 4 controllers = 896

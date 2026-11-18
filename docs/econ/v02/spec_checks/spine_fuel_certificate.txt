@@ -1,0 +1,7 @@
+seeds 600; worlds 600
+complete surface-to-depot sum: min 503 median 626 p95 709 p99 737 max 755
+  solid part rows>=70 at max burn: median 528 max 668
+  steps above row 70: median 85 max 106; open/depot tiles rows>=70: median 11 max 33
+  seeds with complete sum > 750 (T0 tank 300 + 3 cells): 1 of 600
+  seeds with complete sum > 840 (T1 tank 390 + 3 cells): 0 of 600
+  seeds with complete sum > 990 (T2 tank 540 + 3 cells): 0 of 600

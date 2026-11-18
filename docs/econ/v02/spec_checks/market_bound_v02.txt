@@ -1,0 +1,4 @@
+exhaustive two-ore cross-checks: 64/64 equal
+hold caps [100, 140, 230, 360, 560] cumulative costs [0, 600, 840, 1170, 1820]; gate 1150
+seeds 32: UB_market min 5337 median 7966.5 max 17521; UB_list median 13054.5; median reduction 36.063%
+CPU per seed incl. geometry: 52.7 ms
