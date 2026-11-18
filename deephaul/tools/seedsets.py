@@ -11,6 +11,7 @@ import platform
 from statistics import median
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 
 import numpy as np
@@ -159,6 +160,14 @@ def convergence(pairs):
         after_sum += b
     return (before_sum > 0 and 100 * after_sum <= 101 * before_sum and median(gains) <= Fraction(1, 100)
             and max(gains) <= Fraction(1, 10) and sum(v > Fraction(3, 100) for v in gains) <= 2)
+
+
+def check_budget(job_id, budget, result, outer_cpu_s=None):
+    """§6.4: budget_s covers all work after entering plan_state (P0-01). Zero tolerance."""
+    if result["cpu_s"] > budget:
+        raise ValueError(f"{job_id} reported {result['cpu_s']} CPU seconds with a {budget}-second budget")
+    if outer_cpu_s is not None and outer_cpu_s > budget:
+        raise ValueError(f"{job_id} used {outer_cpu_s} outer CPU seconds with a {budget}-second budget")
 
 
 def code_hash(planner):
@@ -375,13 +384,17 @@ class MeasuredRun:
                         saved = run.document(self.root,strict_loads(plan_path.read_bytes()))
                         if saved["inputs"]!=search_inputs:
                             raise ValueError("search inputs changed on retry")
-                        result = saved["result"]
+                        result, outer = saved["result"], saved.get("outer_cpu_s")
                     else:
+                        start = time.process_time()
                         result = (plan_a if name == "P_A" else plan_b)(
                             initial, budget, schedule=schedule, search_seed=search_seed, incumbent=incumbent,
                             checkpoint_in=previous, checkpoint_out=checkpoint)
-                        atomic_write(plan_path,canon(save(self.root,dict(inputs=search_inputs,result=result))))
+                        outer = time.process_time() - start
+                        atomic_write(plan_path,canon(save(self.root,dict(inputs=search_inputs,result=result,
+                                                                         outer_cpu_s=outer))))
                 schema("plan_result", result)
+                check_budget(job_id, budget, result, outer)
                 if (result["code_hash"] != agent["code_sha256"] or result["initial_state_hash"] != state_hash(initial)
                     or result["checkpoint_id"] != digest(checkpoint.read_bytes())
                     or result["checkpoint_parent_sha"] != (parent["result"]["checkpoint_id"] if parent else None)
