@@ -14,6 +14,7 @@ import zlib
 
 import numpy as np
 
+from deephaul.core import engine
 from deephaul.core.constants import ASSAY_BUCKETS, BURN_RANGE, SCAN_R, assay_interval, burn_slot, profile
 from deephaul.core.hashing import canon, state_hash, state_record
 from deephaul.core.state import GameState, Ledger, Plan
@@ -23,11 +24,6 @@ from . import trip_kernel as kernel
 from .bound import market_bound
 from .evidence import rank
 from .sites import decompose
-
-
-def _engine():
-    from deephaul.core import engine
-    return engine
 
 
 def _digest(data):
@@ -356,7 +352,7 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
         raise ValueError("invalid search seed or cumulative work target")
     identity = _identity(initial)
     search = _Search(initial, identity, search_seed)
-    step = _engine().step
+    step = engine.step
     if checkpoint_in is not None or checkpoint_out is not None:
         core = Path(__file__).parents[2] / "core"
         search.cache_scope = _digest(canon([
@@ -397,4 +393,4 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
 
 
 def plan(seed: int, config: Config, budget_s: float, **kw) -> PlanResult:
-    return plan_state(_engine().reset(seed, config), budget_s, **kw)
+    return plan_state(engine.reset(seed, config), budget_s, **kw)

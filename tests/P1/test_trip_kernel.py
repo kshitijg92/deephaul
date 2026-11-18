@@ -1,18 +1,22 @@
-"""Wave-one literal physics vectors and C0's public trip ABI."""
+"""Literal physics vectors and C0's public trip ABI."""
 import ast
 from dataclasses import asdict, fields, replace
 import inspect
+import json
 from pathlib import Path
 import subprocess
 import sys
+from typing import Literal
 
 import numpy as np
 import pytest
 
-from deephaul.core import constants as C
+from deephaul.core import constants as C, engine
+from deephaul.core.types import ActionSet, Rig
+from deephaul.harness.bundle import build_bundle
 from deephaul.planners.a import trip_kernel as K
-from deephaul.testing import stub_engine as engine, stub_trip_kernel as stub
 from deephaul.testing.fixtures import corpus, tiny_world
+from deephaul.tools.build_dh_api import build
 
 
 def inputs(name="stub", **overrides):
@@ -39,6 +43,29 @@ def walk(scn, rs):
     return K._Walk(scn, rs, K._Work(1000))
 
 
+def physical_opening(scn, rs):
+    config = engine.make_config(profile=scn.profile, tick_budget=rs.tick_budget,
+                                call_cap=rs.call_cap, action_set=rs.action_set)
+    world = engine.generate_world(0, config) if scn.profile == "default" else tiny_world(scn.profile)
+    world = replace(world, rules=replace(world.rules, price=scn.price, burn=scn.burn, gas_dmg=scn.gas_dmg,
+                                         cave_dmg=scn.cave_dmg, heat_rate=scn.heat_rate))
+    state = engine.initial_state(world, config, rig=rs.rig, tick=rs.tick, sold_surface=rs.sold_surface,
+                                 terrain=scn.terrain.copy(), ore=scn.ore.copy(), hazard=scn.hazard.copy())
+    return replace(state, calls=rs.calls, know=replace(state.know, burn_hi=rs.burn_hi))
+
+
+def assert_real_prefix(w):
+    w.close()
+    state = physical_opening(w.scn, w.rs)
+    for action in w.actions:
+        state, receipt = engine.step(state, action)
+        assert receipt["ok"] and receipt["executed"] == len(action.get("seq", ""))
+    assert (w.rig, w.tick, w.calls, w.outcome) == (state.rig, state.tick, state.calls, state.outcome)
+    assert (w.hi, w.sold) == (state.know.burn_hi, state.sold_surface)
+    for field in ("terrain", "ore", "hazard"):
+        np.testing.assert_array_equal(getattr(w, field), getattr(state, field))
+
+
 def proposals(scn, rs, **kw):
     return K.propose(scn, rs, **(dict(objective="haul", work_units=500, max_plans=64,
                                      route_alts=2, seed=1) | kw))
@@ -49,26 +76,34 @@ def episodes(scn, rs, **kw):
                                       max_trips=3, beam=4, seed=1) | kw))
 
 
-def test_signatures_and_frozen_slots_match_stub():
-    for name in ("Scenario", "RigState", "TripPlan", "EpisodePlan"):
-        ours, theirs = getattr(K, name), getattr(stub, name)
-        assert [(f.name, str(f.type).replace(K.__name__, "")) for f in fields(ours)] == [
-            (f.name, str(f.type).replace(stub.__name__, "")) for f in fields(theirs)]
-        assert ours.__dataclass_params__.frozen
-        assert ours.__slots__ == theirs.__slots__
-    for name in ("propose", "complete"):
-        ours, theirs = inspect.signature(getattr(K, name)), inspect.signature(getattr(stub, name))
-        for p, q in zip(ours.parameters.values(), theirs.parameters.values(), strict=True):
-            assert (p.name, p.kind, p.default) == (q.name, q.kind, q.default)
+def test_frozen_kernel_abi():
+    ints = tuple[int, ...]
+    records = {
+        K.Scenario: dict(profile=str, terrain=np.ndarray, ore=np.ndarray, hazard=np.ndarray,
+                         price=ints, burn=ints, gas_dmg=int, cave_dmg=int, heat_rate=int),
+        K.RigState: dict(rig=Rig, tick=int, calls=int, tick_budget=int, call_cap=int,
+                         action_set=ActionSet, sold_surface=ints, burn_hi=ints),
+        K.TripPlan: dict(actions=tuple[dict, ...], ends=Literal["base", "arrival"], est_tick=int,
+                         est_calls=int, est_credits=int, est_haul=int | None),
+        K.EpisodePlan: dict(trips=tuple[K.TripPlan, ...], arrival_tick=int, calls=int, haul=int),
+    }
+    for cls, expected in records.items():
+        assert cls.__dataclass_params__.frozen and cls.__slots__ == tuple(expected)
+        assert [(f.name, f.type) for f in fields(cls)] == list(expected.items())
+    for fn, options in ((K.propose, ("max_plans", "route_alts")), (K.complete, ("beam", "max_trips", "max_plans"))):
+        params = inspect.signature(fn).parameters
+        assert tuple(params) == ("scn", "rs", "objective", *options, "work_units", "seed")
+        for name, param in params.items():
+            kind = param.POSITIONAL_OR_KEYWORD if name in ("scn", "rs") else param.KEYWORD_ONLY
+            assert param.kind == kind and param.default is param.empty
 
 
 @pytest.mark.parametrize("action_set", ["macro", "primitive"])
-def test_direct_and_nested_completions_match_stub_and_replay(action_set):
+def test_direct_and_nested_completions_replay(action_set):
     scn, rs, initial = inputs(action_set=action_set)
     rs = replace(rs, tick_budget=20, call_cap=10)
     kw = dict(objective="haul", beam=2, max_trips=2, max_plans=2, work_units=12, seed=1)
     result = K.complete(scn, rs, **kw)
-    assert [asdict(p) for p in result] == [asdict(p) for p in stub.complete(scn, rs, **kw)]
     assert len(K.complete(scn, rs, **(kw | {"work_units": 11}))) == 1
     assert [tuple(t.ends for t in p.trips) for p in result] == [("arrival",), ("base", "arrival")]
     for p in result:
@@ -93,6 +128,11 @@ def test_packing_on_last_call_and_tick(steps, batch, available, expected):
     if expected:
         assert (result[0].arrival_tick, result[0].calls) == (3000, 400)
         assert not episodes(scn, rs, work_units=steps-1, max_trips=1)
+        state = physical_opening(scn, rs)
+        for action in result[0].trips[0].actions:
+            state, reply = engine.step(state, action)
+            assert reply["executed"] == len(action["seq"])
+        assert (state.outcome, state.tick, state.calls, state.rig.credits) == ("arrived", 3000, 400, result[0].haul)
 
 
 @pytest.mark.parametrize("case", corpus("regressions")[:16], ids=lambda c: c["id"])
@@ -123,6 +163,9 @@ def test_literal_physics_regressions(case):
             scn = replace(scn, burn=scn.burn[:4] + (true,) + scn.burn[5:])
             w = walk(scn, replace(rs, burn_hi=rs.burn_hi[:4] + (src["burn_hi"],) + rs.burn_hi[5:]))
             assert w.move("D") == "insufficient_fuel" and w.tick == 0 and w.rig == rs.rig
+            state, receipt = engine.step(physical_opening(scn, w.rs), {"type": "moves", "seq": "D"})
+            assert receipt["interrupted"] == exp["interrupt"] and receipt["executed"] == 0
+            assert state.rig == w.rig and state.tick == w.tick and state.calls == w.calls + 1
     else:
         scn, rs = synthetic("tiny-long-macro", y=4, hull=100)
         scn.terrain[5, 1], scn.hazard[5, 1] = 2, 2
@@ -133,6 +176,7 @@ def test_literal_physics_regressions(case):
         assert w.tick == 2 + exp["expected_falls"]
         assert (w.outcome == "timeout") == exp["end_if_exhausted"]
         assert list(w.terrain[2:5, 1]) == [1, 8, 8]
+    assert_real_prefix(w)
 
 
 @pytest.mark.parametrize("tile", range(2, 9))
@@ -152,6 +196,7 @@ def test_dig_and_learn_true_base_burn_for_readmission(tile, bit):
         assert w.tick == y * C.dig_ticks(tile, bit)
         assert w.rig.fuel == start_fuel - y * cost and w.hi[slot] == lo
         assert scn.terrain[y, 2] == tile and w.terrain[y, 2] == 1
+    assert_real_prefix(w)
 
 
 def test_lethal_cave_skips_rubble_and_falls_and_heat_is_not_a_batch_interrupt():
@@ -160,11 +205,13 @@ def test_lethal_cave_skips_rubble_and_falls_and_heat_is_not_a_batch_interrupt():
     w = walk(scn, rs)
     assert w.move("D") is None and w.outcome == "destroyed"
     assert (w.rig.y, w.rig.hull, w.tick, w.terrain[69, 16], w.hazard[70, 16]) == (70, 0, 2, 1, 0)
+    assert_real_prefix(w)
     scn.hazard[70, 16] = 0
     w = walk(scn, replace(rs, rig=replace(rs.rig, hull=100)))
     assert w.move("D") is None and w.move("D") is None
     assert w.actions == ({"type": "moves", "seq": "DD"},)
     assert w.rig.hull == 100 - 3 * scn.heat_rate
+    assert_real_prefix(w)
 
 
 def test_cave_replans_at_fallen_position_and_splits_call():
@@ -183,6 +230,7 @@ def test_stranded_before_field_charge_but_not_inside_open_macro():
     assert w.move("D") is None and w.packing == 1
     assert not w.transaction({"type": "use", "item": "charge", "dir": "D"})
     assert w.outcome == "stranded" and w.calls == 1
+    assert_real_prefix(w)
 
 
 def test_charge_at_profile_edge_preserves_surface_and_depot_and_branches():
@@ -195,6 +243,7 @@ def test_charge_at_profile_edge_preserves_surface_and_depot_and_branches():
     assert w.rig.items[2] == 0 and w.tick == 4 and not w.ore.any() and not w.hazard.any()
     assert (w.terrain[1:3, :2] == 1).all() and (other.terrain[1:3, :2] == 9).all()
     assert np.array_equal(w.terrain[[0, -1]], scn.terrain[[0, -1]])
+    assert_real_prefix(w)
 
 
 def test_partial_sale_and_retained_cargo_fresh_depot_on_return():
@@ -204,6 +253,7 @@ def test_partial_sale_and_retained_cargo_fresh_depot_on_return():
     assert (w.rig.credits, w.sold[0], w.rig.cargo[0]) == (404, 31, 2)
     assert K._navigate(w, "depot", 0)
     assert (w.rig.credits, w.rig.cargo, w.sold[0]) == (413, (0,) * 6, 31)
+    assert_real_prefix(w)
 
 
 def test_all_affordable_service_and_consumable_quantities_switch_and_jettison():
@@ -216,11 +266,13 @@ def test_all_affordable_service_and_consumable_quantities_switch_and_jettison():
     assert w.transaction({"type": "switch_bit", "bit": "comb"})
     assert w.transaction({"type": "buy", "item": "refuel", "qty": 200})
     assert (w.rig.fuel, w.rig.credits, w.rig.bit_active) == (300, 0, 1)
+    assert_real_prefix(w)
     w = walk(scn, replace(rs, rig=replace(rs.rig, credits=330)))
     assert {a["qty"] for a in K._base_actions(w) if a.get("item") == "fuel_cell"} == {1, 2, 3}
     assert w.transaction({"type": "buy", "item": "fuel_cell", "qty": 3})
     assert w.transaction({"type": "use", "item": "fuel_cell"})
     assert (w.rig.fuel, w.rig.credits, w.rig.items[0], w.tick) == (300, 0, 2, 4)
+    assert_real_prefix(w)
 
 
 def test_core_return_by_foot_or_recall_and_four_site_partial_harvests():
@@ -243,10 +295,13 @@ def test_kernel_uses_only_vendored_public_imports(tmp_path):
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.ImportFrom) and node.module.startswith("deephaul"):
             assert node.module in {"deephaul.core.types", "deephaul.core.constants"}
-    target = tmp_path / "trip_kernel.py"
-    target.write_text(source.replace("deephaul.core.constants", "dh_api.public_rules")
-                      .replace("deephaul.core.types", "dh_api.types"))
-    root = Path(engine.__file__).parent / "fixtures/stub_api"
+    api = build(tmp_path, active_profile="tiny-stub")
+    policy = tmp_path / "submission"
+    policy.mkdir()
+    (policy / "policy.py").write_text("from trip_kernel import complete, propose\n")
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    root = build_bundle(tmp_path / "bundle", submission=policy, api=api, kernel=path,
+                        rules=docs / "RULES.md", api_doc=docs / "API.md").root
     program = """
 import json, sys
 from dataclasses import asdict
@@ -257,15 +312,18 @@ import numpy as np
 a=np.ones((6,5),dtype='u1')
 s=k.Scenario('tiny-stub',a,a*0,a*0,(1,)*6,(1,)*6,15,10,4)
 r=k.RigState(Rig(2,0,300,100,400,(0,)*6,(0,)*5,1,0,(0,)*4),0,0,20,10,'macro',(0,)*6,(14,)*6)
-print(json.dumps([asdict(p) for p in k.complete(s,r,objective='haul',beam=2,max_trips=2,max_plans=2,work_units=12,seed=1)],sort_keys=True))
+kw=dict(objective='haul',max_plans=2,work_units=12,seed=1)
+plans=k.propose(s,r,route_alts=2,**kw)
+episodes=k.complete(s,r,beam=2,max_trips=2,**kw)
+print(json.dumps([[asdict(p) for p in group] for group in (plans,episodes)],sort_keys=True))
 assert not any(n.startswith('deephaul') for n in sys.modules)
 """
-    out = subprocess.check_output([sys.executable, "-I", "-B", "-c", program, str(tmp_path), str(root)])
+    out = subprocess.check_output([sys.executable, "-I", "-B", "-c", program, str(root / "submission"), str(root)])
     scn, rs, _ = inputs()
-    import json
-    expected = episodes(scn, replace(rs, tick_budget=20, call_cap=10), beam=2, max_trips=2,
-                        max_plans=2, work_units=12)
-    assert json.loads(out) == json.loads(json.dumps([asdict(p) for p in expected]))
+    rs = replace(rs, tick_budget=20, call_cap=10)
+    options = dict(max_plans=2, work_units=12)
+    groups = (proposals(scn, rs, **options), episodes(scn, rs, beam=2, max_trips=2, **options))
+    assert json.loads(out) == json.loads(json.dumps([[asdict(p) for p in group] for group in groups]))
 
 
 @pytest.mark.parametrize("cargo,up_ticks,up_fuel", [
@@ -286,6 +344,7 @@ def test_upward_cost_uses_mass_before_the_pickup(cargo,up_ticks,up_fuel,tile):
     assert w.move("U") is None
     assert w.tick == up_ticks and w.rig.fuel == rs.rig.fuel-up_fuel
     assert w.rig.cargo[4] == int(tile==8)
+    assert_real_prefix(w)
 
 
 def test_hold_full_release_and_heat_lock_refuse_before_fuel():
@@ -301,11 +360,32 @@ def test_hold_full_release_and_heat_lock_refuse_before_fuel():
     assert w.move("D") is None and w.rig.cargo == (1,0,0,3,0,0)
 
 
+@pytest.mark.parametrize("direction,tile,ore,row,fuel,ticks,reason,interrupt", [
+    ("U", 1, 0, 0, 10, 10, "out_of_bounds", "blocked"),
+    ("D", 9, 0, 0, 10, 10, "keel", "unexpected_terrain"),
+    ("D", 6, 0, 73, 10, 10, "heat_lock", "heat_lock"),
+    ("D", 2, 1, 0, 0, 10, "hold_full", "hold_full"),
+    ("D", 6, 0, 0, 13, 10, "insufficient_fuel", "fuel_low"),
+    ("D", 2, 0, 0, 10, 1, "budget", "budget"),
+])
+def test_refused_speculation_matches_engine_interrupt(direction, tile, ore, row, fuel, ticks, reason, interrupt):
+    scn, rs = synthetic("default", y=row, fuel=fuel, cargo=(0, 0, 0, 4, 0, 0))
+    scn.terrain[row + 1, rs.rig.x], scn.ore[row + 1, rs.rig.x] = tile, ore
+    w = walk(scn, replace(rs, tick_budget=ticks))
+    assert w.move(direction) == reason and w.actions == ()
+    assert (w.rig, w.tick, w.calls) == (rs.rig, rs.tick, rs.calls)
+    end, reply = engine.step(physical_opening(scn, w.rs), {"type": "moves", "seq": direction})
+    assert reply["interrupted"] == interrupt and reply["executed"] == 0
+    assert end.tick == w.tick and end.rig.fuel == w.rig.fuel and end.calls == w.calls + 1
+    assert end.outcome == ("timeout" if reason == "budget" else "running")
+
+
 def test_hot_kit_applies_heat_before_successful_clipped_heal():
     scn, rs = synthetic("default", y=78, hull=35, tiers=(0,0,0,2,0), items=(0,1,0,0))
     w = walk(replace(scn, heat_rate=9),rs)
     assert w.transaction({"type":"use","item":"repair_kit"})
     assert (w.rig.hull, w.rig.items[1], w.tick) == (78,0,3)
+    assert_real_prefix(w)
 
 
 def test_elective_charge_bypasses_known_lethal_hazard():

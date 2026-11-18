@@ -1,4 +1,4 @@
-"""T43 on materialized openings, C0's injected engine, and registered synthetic jobs."""
+"""T43 on materialized openings, the real engine, and registered synthetic jobs."""
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -8,24 +8,18 @@ import zlib
 import numpy as np
 import pytest
 
-from deephaul.core import constants as C
+from deephaul.core import constants as C, engine as E
 from deephaul.core.hashing import state_hash
 from deephaul.planners.a import bound, evidence, plan as P
 from deephaul.planners.a.sites import decompose
 from deephaul.schemas.validate import validate
-from deephaul.testing import stub_engine as E
+from deephaul.testing import fixtures
 from deephaul.testing.fixtures import tiny_world, tiny_world_cases
-
-
-@pytest.fixture
-def backend(monkeypatch):
-    monkeypatch.setattr(P, "_engine", lambda: E)
-    return E
 
 
 @pytest.fixture(scope="module")
 def reference():
-    return json.loads((Path(E.__file__).parent/"fixtures/reference_vectors.json").read_bytes())
+    return json.loads((Path(fixtures.__file__).parent/"fixtures/reference_vectors.json").read_bytes())
 
 
 def initial(variant="fog", name="stub", **kwargs):
@@ -46,7 +40,7 @@ def replay(state, result):
     return state
 
 
-def test_same_physical_result_on_both_variants_and_converted_witness(backend):
+def test_same_physical_result_on_both_variants_and_converted_witness():
     fog, full = initial(), initial("full")
     cold = P.plan_state(fog, 1, stop_after_units=6)
     other = P.plan_state(full, 1, stop_after_units=6)
@@ -62,14 +56,14 @@ def test_same_physical_result_on_both_variants_and_converted_witness(backend):
 
 
 @pytest.mark.parametrize("field", ["config_hash", "initial_state_hash", "world_hash"])
-def test_foreign_incumbent_rejected(backend, field):
+def test_foreign_incumbent_rejected(field):
     s = initial()
     r = P.plan_state(s, 1, stop_after_units=2)
     with pytest.raises(ValueError, match="opening"):
         P.plan_state(s, 1, incumbent=incumbent(r) | {field: "0" * 64})
 
 
-def test_65_step_last_call_not_a_portable_incumbent(backend):
+def test_65_step_last_call_not_a_portable_incumbent():
     s = initial("full", name="long-macro", call_cap=1)
     s = E.initial_state(s.world, s.config, terrain=np.ones_like(s.terrain), ore=np.zeros_like(s.ore),
                         rig=replace(s.rig, y=1))
@@ -97,7 +91,7 @@ def image(path):
 
 
 @pytest.mark.parametrize("split", [0, 1, 3, 8, 17])
-def test_resume_preserves_frontier_pending_block_counters_and_curve(backend, tmp_path, split):
+def test_resume_preserves_frontier_pending_block_counters_and_curve(tmp_path, split):
     s = initial(action_set="primitive", tick_budget=18, call_cap=15)
     first, resumed, direct = [tmp_path / f"{n}.bin" for n in ("first", "resumed", "direct")]
     a = P.plan_state(s, 5, search_seed=7, stop_after_units=split, checkpoint_out=first)
@@ -119,7 +113,7 @@ def test_resume_preserves_frontier_pending_block_counters_and_curve(backend, tmp
         assert image(first)["pending"]["index"] == 2
 
 
-def test_checkpoint_rejects_different_opening_and_damage(backend, tmp_path):
+def test_checkpoint_rejects_different_opening_and_damage(tmp_path):
     path = tmp_path / "pa.bin"
     s = initial()
     P.plan_state(s, 1, stop_after_units=3, checkpoint_out=path)
@@ -133,8 +127,8 @@ def test_checkpoint_rejects_different_opening_and_damage(backend, tmp_path):
         P.plan_state(s, 1, checkpoint_in=path)
 
 
-def test_full_checkpoint_history_absolute_calls_and_zero_credit_arrival(backend):
-    s = dict(tiny_world_cases(backend=E))["excavated"]
+def test_full_checkpoint_history_absolute_calls_and_zero_credit_arrival():
+    s = dict(tiny_world_cases())["excavated"]
     assert s.calls == 1 and s.tick > 0
     r = P.plan_state(s, 0)
     assert r["initial_state_hash"] == state_hash(s) and r["calls"] == s.calls+1
@@ -146,7 +140,7 @@ def test_full_checkpoint_history_absolute_calls_and_zero_credit_arrival(backend)
     validate("plan_result", r)
 
 
-def test_plan_routes_through_reset(backend, monkeypatch):
+def test_plan_routes_through_reset(monkeypatch):
     cfg = E.make_config(variant="full")
     seen = []
     reset = E.reset
@@ -190,9 +184,9 @@ def test_sites_index_live_cells_empty_vein_boundaries_and_each_charge_orientatio
 
 def test_coverage_rotates_individual_cells_across_scatter_bins():
     s = E.reset(0, E.make_config())
-    ore = s.ore.copy()
+    ore = np.zeros_like(s.ore)
     ore[1:3] = 1
-    idx = decompose(s.world, C.DEFAULT, ore=ore)
+    idx = decompose(replace(s.world, vein_id0=np.zeros_like(s.world.vein_id0)), C.DEFAULT, ore=ore)
     assert len(idx.sites) == 4
     targets = [idx.entries(16,0,ore,s.world.rules.price,k) for k in range(48)]
     assert all(len(t) == len(set(t)) == 17 for t in targets)
@@ -200,7 +194,7 @@ def test_coverage_rotates_individual_cells_across_scatter_bins():
 
 
 def test_all_frozen_cases_index_current_arrays_only():
-    for _, s in tiny_world_cases(backend=E):
+    for _, s in tiny_world_cases():
         idx = decompose(s.world, C.profile(s.config.profile), terrain=s.terrain, ore=s.ore)
         cells = [(x,y) for site in idx.sites for x,y in site.ore_cells]
         assert len(cells) == len(set(cells)) == np.count_nonzero(s.ore)
@@ -212,12 +206,14 @@ def test_e016_bound_against_registered_matched_openings(reference):
         record = case["inputs"]["start"]
         cfg = E.make_config()
         w = E.generate_world(case["world_seed"],cfg)
-        ore = w.ore0.copy()
+        w = replace(w, rules=replace(w.rules, price=tuple(case["inputs"]["prices"])))
+        ore = np.zeros_like(w.ore0)
+        terrain = w.terrain0.copy()
         for x,y,t,i in case["map_ore"]:
-            ore[y,x] = i
+            terrain[y,x], ore[y,x] = t, i
         rig = replace(E.initial_state(w,cfg).rig, y=case["y"], credits=record["credits"],
                       cargo=tuple(record["cargo"]), tiers=(0,0,record["hold_tier"],record["shield_tier"],0))
-        state = E.initial_state(w,cfg,rig=rig,ore=ore,sold_surface=tuple(record["sold_surface"]))
+        state = E.initial_state(w,cfg,rig=rig,terrain=terrain,ore=ore,sold_surface=tuple(record["sold_surface"]))
         assert bound.bound_start(state) == record
         assert bound.remaining_gate_cost(C.DEFAULT,rig.y,rig.tiers[3]) == case["unpaid_shield"]
         assert bound.market_bound(state) == case["ub_market"]
