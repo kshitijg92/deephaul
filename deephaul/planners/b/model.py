@@ -261,6 +261,8 @@ class Sim:
             return None, 0, None
         if kind in ("move_to", "return_to_base"):
             return "not_available", 0, None        # never part of P_B's alphabet
+        if kind == "buy" and not self._sold_here(a["item"], prof):
+            return "not_available", 0, None        # §4.4: not_available precedes not_at_base
         if kind in ("sell", "buy", "switch_bit") and not self.at_base():
             return "not_at_base", 0, None
         if kind == "scan":
@@ -307,6 +309,16 @@ class Sim:
         if kind == "use":
             return self._use(a, prof)
         return "bad_action", 0, None
+
+    @staticmethod
+    def _sold_here(item: str, prof) -> bool:
+        if item in LINE:
+            return len(prof.tier_value[LINE[item]]) > 1
+        if item in BIT:
+            return BIT[item] != 0 and prof.bit_price[BIT[item]] >= 0
+        if item in ITEM:
+            return prof.item_max[ITEM[item]] > 0
+        return True
 
     def _buy(self, a, prof):
         item = a["item"]
@@ -391,7 +403,8 @@ class Sim:
                 for xx in range(cx - 1, cx + 2):
                     if 0 <= xx < self.w and 0 < yy < prof.depot_row:
                         j = yy * self.w + xx
-                        self.t[j], self.o[j], self.z[j] = OPEN, 0, 0
+                        if self.t[j] != OPEN:              # the engine blasts only tiles not yet open
+                            self.t[j], self.o[j], self.z[j] = OPEN, 0, 0
         return None, 0, None
 
     def _assay(self) -> None:

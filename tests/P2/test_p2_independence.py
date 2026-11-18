@@ -55,20 +55,20 @@ for f in FORBIDDEN:
 from deephaul.planners.b import evidence
 for p in evidence.sources():
     importlib.import_module("deephaul.planners.b." + p.stem)
-from deephaul.planners.b.plan import plan_state_with_backend
-from deephaul.testing import stub_engine as E
+from deephaul.planners.b.plan import plan_state
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import tiny_world_cases
-import p2_model_backend as MB
 cases = dict(tiny_world_cases(backend=E))
-a = plan_state_with_backend(cases["straight"], 10, backend=E, stop_after_units=200)
-b = plan_state_with_backend(cases["cave-fall"], 10, backend=MB, stop_after_units=400)
-assert a["arrived"] and a["haul"] == 24 and b["arrived"], (a["outcome"], b["outcome"])
+a = plan_state(cases["straight"], 10, stop_after_units=200)
+b = plan_state(cases["cave-fall"], 10, stop_after_units=400)
+c = plan_state(E.reset(2, E.make_config("haul", "full")), 60, stop_after_units=300)
+assert a["arrived"] and a["haul"] == 24 and b["arrived"] and c["arrived"], (a["outcome"], b["outcome"], c["outcome"])
 assert not [m for m in sys.modules if m.startswith(FORBIDDEN)]
 print("OK", a["haul"], b["haul"])
 """
 
 
-def test_planner_b_works_with_pathing_and_planner_a_unimportable():
+def test_planner_b_works_on_the_real_engine_with_pathing_and_planner_a_unimportable():
     out = subprocess.run([sys.executable, "-c", BLOCKED_RUN], cwd=ROOT, capture_output=True, text=True,
                          env={"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin"})
     assert out.returncode == 0, out.stderr[-2000:]

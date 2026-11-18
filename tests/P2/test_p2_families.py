@@ -1,14 +1,10 @@
-"""§6.4 obligation 6: every action family has a dedicated fixture on which P_B emits it.
-
-The generator half runs now on fixture arrays (and, where execution is needed, on the
-SHIM(E1) model double). The engine-verified half of each family is wave 3.
-"""
+"""§6.4 obligation 6: every action family has a dedicated fixture on which P_B emits it,
+compiled and executed exactly by the real engine (core.engine)."""
 from dataclasses import replace
 
 import numpy as np
 import pytest
 
-import p2_model_backend as MB
 from deephaul.core import constants as C
 from deephaul.planners.b.bound import Bounds
 from deephaul.planners.b.construct import (Policy, _ceiling_binds, annotations, construct, expansions, final_ops,
@@ -19,7 +15,7 @@ from deephaul.planners.b.macros import Ctx, _scan_relaxes, compile_intent, trip_
 from deephaul.planners.b.model import SCANNER, SHIELD, Sim
 from deephaul.planners.b.plan import plan_state_with_backend
 from deephaul.planners.b.routes import Router
-from deephaul.testing import stub_engine as E
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import tiny_world, tiny_world_cases
 
 CASES = dict(tiny_world_cases(backend=E))
@@ -28,7 +24,7 @@ FAMILIES = ("partial-veins", "four-plus-sites", "underfill-80-400", "retained-an
             "final-marginal-prices", "scans-and-scanner", "batch-across-base-visit", "underground-first-trip")
 
 
-def context(state, backend=MB):
+def context(state, backend=E):
     ex = Exact(backend, state.world, world_digest(state.world), b"families")
     return Ctx(ex, Router(), Bounds(), state)
 
@@ -177,12 +173,16 @@ def test_final_marginal_surface_versus_depot():
 
 
 def scan_case():
+    """An open default-geometry map with one vent-glass row above the depot (shield 4, scanner R1)."""
     cfg = E.make_config()
     world = E.generate_world(0, cfg)
-    terrain = world.terrain0.copy()
+    terrain = np.ones_like(world.terrain0)
+    terrain[0, 12:20] = 10
+    terrain[119, :] = 11
     terrain[118, :] = 6                                 # one vent-glass dig just above the depot
+    empty = np.zeros_like(world.ore0)
     rig = replace(E.initial_state(world, cfg).rig, fuel=130, tiers=(0, 0, 0, 4, 1))
-    return E.initial_state(world, cfg, rig=rig, terrain=terrain)
+    return E.initial_state(world, cfg, rig=rig, terrain=terrain, ore=empty, hazard=empty.copy())
 
 
 def test_scans_relax_a_binding_burn_ceiling():
@@ -212,23 +212,46 @@ def test_underground_start_offers_a_partial_first_trip_to_base_or_depot():
     assert any(chain[-1][0] == "trip" and chain[-1][1] == [] for chain in trips)
 
 
-@pytest.mark.skip(reason="wave 3: real engine")
+FIXTURE_OF = {"partial-veins": "ore-subsets", "four-plus-sites": "retained-cargo", "underfill-80-400": "lift-400",
+              "retained-and-partial-sales": "partial-sale", "elective-recall": "elective-recall",
+              "charges": "charge-gap", "jettison": "cargo-aboard", "bits-and-switches": "owned-bits",
+              "core-to-surface": "return-from-core", "final-cargo-any-depth": "hot-checkpoint",
+              "sku-quantities": "fuel-upper", "final-marginal-prices": "saturation",
+              "scans-and-scanner": "scanner-assay", "batch-across-base-visit": "dig-one",
+              "underground-first-trip": "gas-odd"}
+
+
 @pytest.mark.parametrize("family", FAMILIES)
-def test_family_is_engine_verified(family):
-    """Each family's fixture replayed through core.engine with the same Haul in fog and full."""
+def test_family_fixture_is_planned_and_replayed_by_the_real_engine(family):
+    from deephaul.planners.b import evidence as EV
+    from deephaul.testing.fixtures import _load, materialize
+    case = next(c for c in _load("tiny_cases")["cases"] if c["name"] == FIXTURE_OF[family])
+    pair = {v: materialize(case, backend=E, variant=v) for v in ("fog", "full")}
+    r = plan_state_with_backend(pair["fog"], 30, backend=E, stop_after_units=600)
+    assert r["arrived"]
+    out = EV.replay_variants(r["actions"], pair, E)
+    assert EV.portable(out) and out["full"]["haul"] == r["haul"]
 
 
-@pytest.mark.skip(reason="wave 3: real engine")
-def test_reference_trajectories_have_the_same_haul_in_fog_and_full_on_the_real_engine():
-    """T43: P_B's validated reference trajectories replay with equal Haul in both variants."""
+def test_dev_seed_trajectory_has_the_same_haul_in_fog_and_full():
+    from deephaul.planners.b import evidence as EV
+    cfg = E.make_config("haul", "fog")
+    pair = {"fog": E.reset(1, cfg), "full": E.reset(1, replace(cfg, variant="full"))}
+    r = plan_state_with_backend(pair["fog"], 60, backend=E, stop_after_units=400)
+    out = EV.replay_variants(r["actions"], pair, E)
+    assert r["arrived"] and EV.portable(out) and out["full"]["haul"] == r["haul"] > 0
 
 
-@pytest.mark.skip(reason="wave 3: real engine")
-def test_checkpoint_resume_continues_the_same_search_on_the_real_engine():
-    """T43: stop_after_units + checkpoint_in reproduces the uninterrupted real-engine search."""
-
-
-@pytest.mark.skip(reason="wave 3: real engine")
 def test_unconvertible_final_call_witness_falls_back_to_a_cold_rescue():
-    """T43/E-013: a 65-step final-call commit is unconvertible (V1 converts; that case is V1's);
-    P_B then rescues cold (incumbent=None)."""
+    """E-013/T43: a 65-step final-call commit cannot become a portable action list (V1 converts and
+    keeps the original); P_B rejects such an incumbent and the rescue runs cold."""
+    from deephaul.planners.b.exact import world_digest
+    from deephaul.planners.b.evidence import config_hash
+    from deephaul.core.hashing import state_hash
+    s = CASES["two-columns"]
+    bad = {"actions": [{"type": "moves", "seq": "D" * 65}], "world_hash": world_digest(s.world).hex(),
+           "config_hash": config_hash(s.config), "initial_state_hash": state_hash(s), "source_log_hash": "0" * 64}
+    with pytest.raises(ValueError):
+        plan_state_with_backend(s, 10, backend=E, incumbent=bad, stop_after_units=0)
+    cold = plan_state_with_backend(s, 10, backend=E, incumbent=None, stop_after_units=200)
+    assert cold["arrived"] and cold["checkpoint_parent_sha"] is None

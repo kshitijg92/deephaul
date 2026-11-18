@@ -15,8 +15,8 @@ import math
 from deephaul.core import constants as C
 from deephaul.core.canon import canon
 
-from .construct import (POLICIES, Beam, Traj, complete, construct, make_traj, node_at, policy_for,
-                        run_chain)
+from .construct import (POLICIES, Beam, Traj, complete, construct, make_traj, node_at, node_at_cut,
+                        policy_for, run_chain)
 from .exact import Label
 from .macros import Ctx
 from .routes import BLAST_PREF, PREFS
@@ -167,6 +167,9 @@ class Search:
                 return k, [["base", [a for a in ops if a["type"] != "buy"]]], policy, None
         if op == "final":
             f = max((k for k, it in enumerate(ints) if it[0] in ("final", "raw")), default=len(ints))
+            inside = [c for c in traj.cuts() if c[0] == f]
+            if inside and float(rng.random()) < 0.5:   # rebuild the rest of the final excursion mid-way
+                return inside[int(rng.integers(len(inside)))], [], policy, None
             cut = f - 1 if f > 0 and ints[f - 1][0] == "base" else f
             if cut < len(traj.marks):
                 return cut, [], policy, self._retains(traj.marks[cut].state)
@@ -175,6 +178,19 @@ class Search:
             a = int(rng.choice(trips))
             it = list(ints[a])
             sub = int(rng.integers(6))
+            inside = [c for c in traj.cuts() if c[0] == a]
+            if inside and sub in (0, 2, 3) and float(rng.random()) < 0.5:
+                # re-decide the rest of this trip from a checkpoint inside it
+                c = inside[int(rng.integers(len(inside)))]
+                if sub == 0:
+                    it[3] = int(rng.choice([p for p in range(len(PREFS)) if p != it[3]]))
+                elif sub == 2 and len(it[1]) >= 2:
+                    sites = list(it[1])
+                    del sites[int(rng.integers(len(sites)))]
+                    it[1] = sites
+                elif sub == 3:
+                    it[1] = it[1] + self._nearby(traj.marks[a].state, it[1], 1)
+                return c, [it] + ints[a + 1:], policy, None
             if sub == 0:                                # another route preference (tunnel replacement)
                 it[3] = int(rng.choice([p for p in range(len(PREFS)) if p != it[3]]))
             elif sub == 1:                              # recall as the elective return, or back on foot
@@ -211,6 +227,9 @@ class Search:
             return a, ints[a:], policy, None
         # suffix: rebuild 50-100% of the trajectory from an early checkpoint under another policy
         n = len(ints)
+        early = [c for c in traj.cuts() if c[1] * 2 <= len(traj.end.actions)]
+        if early and float(rng.random()) < 0.5:          # the early checkpoint may lie inside a trip
+            return early[int(rng.integers(len(early)))], [], policy, None
         cut = int(rng.integers(0, max(1, n // 2) + 1))
         return min(cut, len(traj.marks)) if n else 0, [], policy, None
 
@@ -231,8 +250,11 @@ class Search:
         return ["all", "none", "dense"]
 
     # ---- repair --------------------------------------------------------------------
-    def repair(self, parent: Traj, cut: int, suffix, policy, retains) -> Traj | None:
-        node = node_at(parent, cut)
+    def repair(self, parent: Traj, cut, suffix, policy, retains) -> Traj | None:
+        """`cut` is an intent index (a mark) or an (intent, actions, primitives) cut inside an intent."""
+        node = node_at(parent, cut) if isinstance(cut, int) else node_at_cut(self.ctx, parent, cut)
+        if node is None:
+            return None
         for intent in suffix:
             if not node[0].live():
                 break

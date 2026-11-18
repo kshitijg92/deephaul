@@ -12,12 +12,12 @@ from hypothesis import given, settings, strategies as st
 
 from deephaul.core import constants as C
 from deephaul.core.types import Config
-from deephaul.planners.b.bound import _revenue, market_bound, sprint_bound, unpaid_shield
+from deephaul.planners.b.bound import _revenue, market_bound_numbers, sprint_bound, unpaid_shield
 from deephaul.planners.b.macros import Ctx, _blast_tree
 from deephaul.planners.b.model import CELL, SHIELD, Sim
 from deephaul.planners.b.quantities import base_choices, consumable_buys, sells, service_buys, submaps
 from deephaul.planners.b.routes import PREFS, Router, build, depot_tiles, nearest
-from deephaul.testing import stub_engine as E
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import _load, tiny_world_cases
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,7 +98,7 @@ def test_router_cache_hits_equal_recomputation_and_miss_on_map_change():
 
 
 def test_routes_are_identical_across_hash_seeds():
-    code = ("import json;from deephaul.testing import stub_engine as E;"
+    code = ("import json;from deephaul.core import engine as E;"
             "from deephaul.testing.fixtures import tiny_world_cases;"
             "from deephaul.planners.b.model import Sim;from deephaul.planners.b.routes import PREFS,build;"
             "out={n:[build(Sim.of(s),p).par for p in PREFS[:4]] for n,s in tiny_world_cases(backend=E)};"
@@ -132,18 +132,12 @@ def test_market_dp_equals_exhaustive_enumeration(counts, prices, sold, cap):
 
 @pytest.mark.parametrize("vector", _load("reference_vectors")["bounds"], ids=lambda v: f"y{v['y']}")
 def test_checkpoint_relative_bound_matches_the_e016_vectors(vector):
+    # The vectors' numeric record (E-016 BoundStart plus remaining ore) is world-independent.
     inputs, start = vector["inputs"], vector["inputs"]["start"]
-    w = E.generate_world(vector["world_seed"], Config())
-    rig = E.initial_state(w, Config()).rig
-    t, o = w.terrain0.copy(), w.ore0.copy()
-    for x, y, terrain, ore in vector["map_ore"]:
-        t[y, x], o[y, x] = terrain, ore
-    s = E.initial_state(w, Config(), rig=replace(rig, y=start["y"], credits=start["credits"], cargo=tuple(start["cargo"]),
-                        tiers=(0, 0, start["hold_tier"], start["shield_tier"], 0)), terrain=t, ore=o,
-                        sold_surface=tuple(start["sold_surface"]))
-    s = replace(s, world=replace(s.world, rules=replace(s.world.rules, price=tuple(inputs["prices"]))))
+    counts = [a + b for a, b in zip(inputs["ore_counts"], start["cargo"])]
     assert unpaid_shield(C.DEFAULT, start["y"], start["shield_tier"]) == vector["unpaid_shield"]
-    assert market_bound(s) == vector["ub_market"]
+    assert market_bound_numbers(C.DEFAULT, start["y"], start["credits"], counts, start["sold_surface"],
+                                start["hold_tier"], start["shield_tier"], inputs["prices"]) == vector["ub_market"]
 
 
 def test_sprint_bound_is_tick_plus_rows_to_the_depot():

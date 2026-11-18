@@ -20,7 +20,7 @@ from __future__ import annotations
 from deephaul.core import constants as C
 
 from .exact import Label, push, push_moves
-from .model import CELL, CHARGE, FREE, HOLD, HULL, KEEL, KIT, OFF, SCANNER, SHIELD, TANK, Sim
+from .model import CELL, CHARGE, FREE, HOLD, HULL, KEEL, KIT, OFF, RECALL, SCANNER, SHIELD, TANK, Sim
 from .routes import PREFS, Pref, base_tiles, depot_tiles, falls, nearest
 
 
@@ -215,6 +215,15 @@ def compile_intent(ctx: Ctx, lab: Label, intent) -> Label | None:
         return lab
     if kind == "raw":
         for action in intent[1]:
+            o = lab.open
+            if (o is not None and action["type"] == "moves" and len(action["seq"]) > len(o.prefix)
+                    and action["seq"].startswith(o.prefix) and lab.state.outcome in ("running", "call_cap")):
+                # the recorded batch extends the open batch it starts with: re-execute it from that start
+                state, reply = ex.step(o.start, action)
+                if not reply["ok"] or reply["executed"] < len(o.prefix):
+                    return None
+                lab = Label(state, lab.actions[:-1] + (action,), None)
+                continue
             if lab.state.outcome != "running":
                 return None
             state, reply = ex.step(lab.state, action)
@@ -282,20 +291,26 @@ def final_estimate(ctx: Ctx, sim: Sim, pref: int = 0) -> tuple[int, int] | None:
     probe = sim.clone()
     required = max([0] + [C.heat_level(r, probe.prof) - 1 for r in range(probe.y + 1, probe.prof.depot_row + 1)])
     probe.tiers[SHIELD] = max(probe.tiers[SHIELD], min(required, len(probe.prof.tier_value[SHIELD]) - 1))
-    probe.hull = probe.value(HULL)
-    probe.fuel = probe.value(TANK)
+    probe.hull = probe.fuel = 10 ** 6         # fuel, repairs, kits and cells are bought before departure
     probe.items[KIT] = probe.prof.item_max[KIT]
     if required > len(probe.prof.tier_value[SHIELD]) - 1:
         return None                          # no purchasable shield crosses: no final from here
     depot = depot_tiles(probe)
-    for tree in (lambda: ctx.router.tree(probe, PREFS[pref], depot, relief=_relief(probe)),
-                 lambda: _blast_tree(ctx, probe, PREFS[pref], depot),
-                 lambda: ctx.router.tree(probe, PREFS[pref]._replace(cave=True), depot, relief=_relief(probe))):
-        tr = tree()
-        goal = nearest(tr, depot)
-        if goal is not None:
-            steps = tr.steps[goal]
-            return tr.ticks[goal] + 12, (steps + C.MOVES_MAX - 1) // C.MOVES_MAX + 8
+    # optimistic reserve: the fastest bit through vent glass and core rock that is owned or for sale
+    # (finals are tried exactly at every financed base visit, so optimism only widens exploration)
+    bits = sorted((C.dig_ticks(6, b) + C.dig_ticks(7, b), b) for b in range(len(C.BITS))
+                  if probe.owned >> b & 1 or (b and probe.prof.bit_price[b] >= 0))
+    for _, bit in bits[:2]:
+        probe.bit = bit
+        for tree in (lambda: ctx.router.tree(probe, PREFS[pref], depot, relief=_relief(probe)),
+                     lambda: _blast_tree(ctx, probe, PREFS[pref], depot),
+                     lambda: ctx.router.tree(probe, PREFS[pref]._replace(cave=True), depot,
+                                             relief=_relief(probe))):
+            tr = tree()
+            goal = nearest(tr, depot)
+            if goal is not None:
+                steps = tr.steps[goal]
+                return tr.ticks[goal] + 12, (steps + C.MOVES_MAX - 1) // C.MOVES_MAX + 8
     rows = probe.prof.depot_row - probe.y      # unresolved (e.g. a fall on the way): coarse estimate
     return 8 * rows + 12, rows // C.MOVES_MAX + 10
 
@@ -306,6 +321,9 @@ def score_site(value: int, ticks: int, fuel: int, dmg: int, w_time: int) -> int:
     return net * 10 // max(1, w_time * max(1, ticks))
 
 
+GROW_RADIUS = 60     # ticks-equivalent radius of the next-site search while growing a trip
+
+
 def grow_trip(ctx: Ctx, sim: Sim, first: int, policy, reserve: int, rng=None) -> list[int]:
     """Greedy cluster from `first`: add the best marginal ore tile while it pays and fits."""
     pref = PREFS[policy.pref]
@@ -314,7 +332,9 @@ def grow_trip(ctx: Ctx, sim: Sim, first: int, policy, reserve: int, rng=None) ->
     sites = []
     target = first
     for _ in range(policy.max_sites):
-        tr = ctx.router.tree(s, pref, None if sites else frozenset((target,)), relief=_relief(s))
+        # later sites are searched within a neighbourhood of the current one (GROW_RADIUS ticks)
+        tr = ctx.router.tree(s, pref, None if sites else frozenset((target,)), relief=_relief(s),
+                             limit=(pref.wt + pref.wf) * GROW_RADIUS if sites else None)
         if not sites:
             if not tr.reached(target):
                 return []
@@ -343,13 +363,26 @@ def grow_trip(ctx: Ctx, sim: Sim, first: int, policy, reserve: int, rng=None) ->
             if pick is None:
                 break
         seq = tr.seq(pick)
-        s.moves(seq)
-        if not s.running() or s.y * s.w + s.x != pick:
-            break
+        nxt = s.clone()
+        nxt.moves(seq)
+        if not nxt.running() or nxt.y * nxt.w + nxt.x != pick or not home_reachable(ctx, nxt, pref, reserve):
+            break                   # the model cannot bring this load home in time and fuel: stop growing
+        s = nxt
         sites.append(pick)
         if s.mass >= cap:
             break
     return sites
+
+
+def home_reachable(ctx: Ctx, s: Sim, pref, reserve: int) -> bool:
+    """The model can return to base from `s` (on foot through its current map, or by a carried recall)
+    and still leave `reserve` ticks for the final excursion."""
+    if s.items[RECALL]:
+        return s.tick + C.USE_TICKS[RECALL] + reserve <= s.budget
+    base = base_tiles(s)
+    tr = ctx.router.tree(s, pref, base, relief=_relief(s))
+    goal = nearest(tr, base)
+    return goal is not None and s.tick + tr.ticks[goal] + reserve <= s.budget
 
 
 def trip_proposals(ctx: Ctx, sim: Sim, policy, reserve: int, k: int, rng=None) -> list[list[int]]:

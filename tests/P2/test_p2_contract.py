@@ -1,6 +1,5 @@
 """T43 (P2 part) contract checks on C0's stub engine: shapes, incumbents, rescue, dual replay."""
 from dataclasses import replace
-from importlib.util import find_spec
 
 import pytest
 
@@ -11,14 +10,14 @@ from deephaul.planners.b.construct import rank_key
 from deephaul.planners.b.exact import ALPHABET, Label
 from deephaul.planners.b.plan import plan_state, plan_state_with_backend
 from deephaul.schemas.validate import validate
-from deephaul.testing import stub_engine as E
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import _load, materialize
 
 DESCRIPTORS = {c["name"]: c for c in _load("tiny_cases")["cases"]}
 
 
 class Spy:
-    """The stub engine behind a gate that fails on any coordinate-routing action."""
+    """The real engine behind a gate that fails on any coordinate-routing action."""
 
     def __init__(self, inner=E):
         self.inner, self.types = inner, []
@@ -64,9 +63,18 @@ def test_plan_result_shape_and_open_space_arrival():
     assert set(spy.types) <= ALPHABET and not hasattr(spy, "plan_path")
 
 
+def unaffordable_gate():
+    """shield-two with no credits and no ore: the gate can never be financed. One counted call
+    (a step off and back onto the base) makes the opening's call counter nonzero."""
+    s = materialize(DESCRIPTORS["shield-two"], backend=E)
+    s = E.initial_state(s.world, s.config, rig=replace(s.rig, credits=0), ore=s.ore * 0)
+    s, reply = E.step(s, {"type": "moves", "seq": "RL"})
+    assert reply["ok"] and s.calls == 1 and s.outcome == "running"
+    return s
+
+
 def test_failure_is_a_replayable_end_run_with_absolute_calls():
-    s = materialize(DESCRIPTORS["excavated"], backend=E)         # opens at calls == 1; the stub cannot dig
-    assert s.calls == 1
+    s = unaffordable_gate()
     r = plan_state_with_backend(s, 10, backend=Spy(), stop_after_units=300)
     validate("plan_result", r)
     assert (r["arrived"], r["haul"], r["arrival_tick"], r["outcome"]) == (False, 0, None, "abandoned")
@@ -186,10 +194,10 @@ def test_bad_arguments_raise(bad):
         plan_state_with_backend(starts("straight")["fog"], kw.pop("budget_s"), backend=E, **kw)
 
 
-@pytest.mark.skipif(find_spec("deephaul.core.engine") is not None, reason="real engine present (wave 2+)")
-def test_frozen_entry_point_binds_the_production_engine_lazily():
-    with pytest.raises(ModuleNotFoundError):
-        plan_state(starts("straight")["fog"], 1)
+def test_frozen_entry_point_binds_the_production_engine():
+    s = starts("straight")["fog"]
+    r = plan_state(s, 10, stop_after_units=50)
+    assert r["arrived"] and r["haul"] == 24 and r["actions"] == [{"type": "moves", "seq": "DDDDD"}]
 
 
 def test_canonical_actions_are_information_free():
