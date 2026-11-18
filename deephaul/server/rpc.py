@@ -26,7 +26,7 @@ from deephaul.schemas.validate import validate
 from . import logwriter
 from .logwriter import CorruptLog
 from .resume import Episode, abort_fields, action_result, final_fields, restore, runner_matches, step_fields
-from .seeds import diagnostic_bundle_matches, opening, registered_jobs, validate_agent_record
+from .seeds import diagnostic_bundle_matches, opening, registered_jobs
 
 _ERRORS = {-32700: "parse error", -32600: "invalid request", -32601: "unknown method",
            -32602: "bad params", -32001: "forbidden method for this role",
@@ -139,7 +139,7 @@ class Dispatch:
                 raise RpcError(-32600)
             stem = "rpc_" + method.replace(".", "_")
             try:
-                validate_agent_record(stem + "_request", request)
+                validate(stem + "_request", request)
             except SchemaError:
                 raise RpcError(-32602) from None
             with self.lock:

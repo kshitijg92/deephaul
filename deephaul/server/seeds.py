@@ -13,7 +13,7 @@ from deephaul.core.canon import canon, strict_loads
 from deephaul.core.hashing import state_hash, state_record
 from deephaul.core.rng import heldout_seed, salt_commitment, seed_commitment
 from deephaul.core.state import HiddenRules, World
-from deephaul.core.types import Config, Rig, SchemaError
+from deephaul.core.types import Config, Rig
 from deephaul.schemas.validate import validate
 
 
@@ -125,32 +125,6 @@ def diagnostic_bundle_matches(run_dir, row):
     return launcher["bundle_sha"] == row["grant"]["bundle_sha"]
 
 
-def validate_agent_record(schema, value):
-    """Use the installed C0 schema, including W1-04's required nullable Agent field."""
-    try:
-        validate(schema, value)
-    except SchemaError as exc:
-        # SHIM(C0): the wave-1 Agent schema requires a string even for an offline
-        # llm_step. Recheck the complete structure on a private validation copy.
-        if not exc.path.endswith("/agent/canary_run_id") or exc.message != "expected string":
-            raise
-        copy = deepcopy(value)
-        if schema == "job_registry":
-            owners = copy["rows"]
-        elif schema == "rpc_episode_start_request":
-            owners = [copy["params"]]
-        elif schema in ("log", "log_header") and copy.get("rec") == "header":
-            owners = [copy]
-        else:
-            raise
-        for owner in owners:
-            agent = owner.get("agent") if isinstance(owner, dict) else None
-            if (isinstance(agent, dict) and agent.get("kind") == "llm_step"
-                    and "canary_run_id" in agent and agent["canary_run_id"] is None):
-                agent["canary_run_id"] = "offline"
-        validate(schema, copy)
-
-
 def registered_jobs(head, run_dir):
     """The caller supplies the authorized head. Follow only its content-addressed parents."""
     head = deepcopy(head)
@@ -158,7 +132,7 @@ def registered_jobs(head, run_dir):
     seen = set()
     run_id = head["run_id"]
     while True:
-        validate_agent_record("job_registry", head)
+        validate("job_registry", head)
         if head["run_id"] != run_id:
             raise ValueError("registry belongs to a different run")
         if chain and head["prereg_sha"] not in (None, chain[-1]["prereg_sha"]):

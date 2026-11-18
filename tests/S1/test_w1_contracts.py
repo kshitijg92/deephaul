@@ -78,11 +78,15 @@ def test_w1_04_step_canaries_must_match_and_scored_binding_is_required(run):
     scored = step_job()
     head = dict(run.head, phase=scored["phase"], prereg_sha="a" * 64)
     assert registered_jobs(dict(head, rows=[scored]), run.path)[scored["job_id"]] == scored
-    for agent_id, row_id in ((None, "canary"), ("canary", None), ("canary", "other")):
+    for agent_id, row_id, error, message in (
+        (None, "canary", SchemaError, "/rows/0/agent/canary_run_id"),
+        ("canary", None, SchemaError, "/rows/0/agent/canary_run_id"),
+        ("canary", "other", ValueError, "registered canary mismatch"),
+    ):
         agent = dict(scored["agent"], canary_run_id=agent_id)
         row = dict(run.row, agent=agent, agent_tag="sha256:" + sha(canon(agent)), canary_run_id=row_id,
                    launcher_key=scored["launcher_key"], purpose="preflight")
-        with pytest.raises(ValueError, match="canary mismatch"):
+        with pytest.raises(error, match=message):
             registered_jobs(dict(run.head, rows=[row]), run.path)
     agent = dict(scored["agent"], canary_run_id=None)
     unbound = dict(scored, agent=agent, agent_tag="sha256:" + sha(canon(agent)), canary_run_id=None)
