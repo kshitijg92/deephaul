@@ -45,12 +45,11 @@ def test_injected_callback_order_and_arguments(vector):
         primitive(after, "U")
 
 
-def test_ordinary_binding(monkeypatch):
-    monkeypatch.setattr(physics, "_bound_knowledge", lambda: stub_knowledge)
+def test_ordinary_binding():
     start = opening("single-pickup")
     after, events, refusal = physics.primitive_step(start, "D")
     assert refusal is None and events[0]["e"] == "dig"
-    assert state_hash(after) == state_hash(primitive(start, "D")[0])
+    assert state_hash(after) == state_hash(physics.make_primitive(stub_knowledge, stub_market.sell)(start, "D")[0])
 
 
 @pytest.mark.parametrize("bit", range(4))

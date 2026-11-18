@@ -1,22 +1,22 @@
 from dataclasses import replace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pytest
 
-from deephaul.core import constants as C, macros, physics
+from deephaul.core import constants as C, engine, macros, physics
 from deephaul.core.hashing import state_hash
 from deephaul.core.state import Plan
 from deephaul.core.types import Rig
 from deephaul.core.wire import public_reply
 from deephaul.schemas.validate import validate, validate_action
-from deephaul.testing import fixtures, stub_engine, stub_knowledge
+from deephaul.testing import fixtures, stub_knowledge
 from e1_cases import action_result, opening, primitive, vectors
 
 
 @pytest.mark.parametrize("row", vectors()["transitions"], ids=lambda r: r["case"]["name"])
 def test_c0_complete_transitions(row):
-    s = fixtures.materialize(row["case"], backend=stub_engine)
+    s = fixtures.materialize(row["case"], backend=engine)
     for i, (action, expected) in enumerate(zip(row["actions"], row["expected"], strict=True)):
         assert state_hash(s) == row["state_hashes"][i]
         s, reply = action_result(s, action)
@@ -27,14 +27,14 @@ def test_c0_complete_transitions(row):
 def test_long_macro_receipt_and_progressive_reveal():
     case, = fixtures.corpus("long_macro")
     v = case["input"]
-    config = stub_engine.make_config(**v["config"])
+    config = engine.make_config(**v["config"])
     rig = Rig(**{k: tuple(val) if isinstance(val, list) else val for k, val in v["rig"].items()})
     world = fixtures.tiny_world(v["world"])
-    start = stub_engine.initial_state(world, config, rig=rig)
+    start = engine.initial_state(world, config, rig=rig)
     after, reply = action_result(start, v["action"])
     assert reply == case["expected"]["full"] and public_reply(reply) == case["expected"]["public"]
     assert after.know_rev == 1 and after.calls == 1
-    fog = stub_engine.initial_state(world, replace(config, variant="fog"), rig=rig)
+    fog = engine.initial_state(world, replace(config, variant="fog"), rig=rig)
     after, reply = action_result(fog, v["action"])
     assert reply["revealed_tiles"] == np.count_nonzero(fog.know.terrain_k == 0)
     assert reply["learned"] == case["expected"]["full"]["learned"]
@@ -49,8 +49,8 @@ def test_t9_t32_e006_preview_and_cross_family_commit(kind, calls):
     action = {"type": kind}
     if kind == "move_to":
         action.update(x=2, y=0)
-    path = Mock(wraps=stub_engine.plan_path)
-    saved, seq, preview, error = macros.prepare_macro(counted, action, stub_engine.knowledge_view, path)
+    path = Mock(wraps=engine.plan_path)
+    saved, seq, preview, error = macros.prepare_macro(counted, action, engine.knowledge_view, path)
     assert path.call_args.args[1:] == ((2, 0), "fuel", True)
     assert action.keys() == ({"type", "x", "y"} if kind == "move_to" else {"type"})
     assert seq is error is None
@@ -60,11 +60,11 @@ def test_t9_t32_e006_preview_and_cross_family_commit(kind, calls):
     commit = dict(type="return_to_base" if kind == "move_to" else "move_to",
                   plan_id=preview["plan_id"], confirm=True)
     assert validate_action(commit, saved.config) is None
-    consumed, seq, preview, error = macros.prepare_macro(saved, commit, stub_engine.knowledge_view, path)
+    consumed, seq, preview, error = macros.prepare_macro(saved, commit, engine.knowledge_view, path)
     assert consumed.plan is None and seq == "" and preview is error is None
     assert path.call_count == 1
     for changed in [replace(saved, tick=1), replace(saved, know_rev=1), consumed]:
-        kept, _, _, error = macros.prepare_macro(changed, commit, stub_engine.knowledge_view, path)
+        kept, _, _, error = macros.prepare_macro(changed, commit, engine.knowledge_view, path)
         assert error == "stale_plan" and kept is changed
 
 
@@ -73,7 +73,8 @@ def test_t32_preview_replacement_refusal_and_plan_invalidation():
     first, p = action_result(start, dict(type="move_to", x=2, y=1))
     second, _ = action_result(first, dict(type="return_to_base"))
     assert first.plan.plan_id == p["plan_id"] and second.plan.plan_id != first.plan.plan_id
-    unreachable, reply = action_result(second, dict(type="return_to_base"), plan_path=lambda *args: None)
+    with patch.object(engine, "plan_path", return_value=None):
+        unreachable, reply = action_result(second, dict(type="return_to_base"))
     assert reply["error"] == "unreachable" and unreachable.plan is second.plan
     for action in [None, dict(type="use", item="charge", dir="D"), dict(type="moves", seq="U"),
                    dict(type="move_to", x=2, y=0, confirm=True)]:
@@ -82,8 +83,9 @@ def test_t32_preview_replacement_refusal_and_plan_invalidation():
     moved, _ = action_result(second, dict(type="moves", seq="D"))
     assert moved.plan is None and moved.know_rev == second.know_rev
     planned = dict(type="return_to_base", objective="ticks", avoid_flagged=False, confirm=True)
-    path = Mock(wraps=stub_engine.plan_path)
-    returned, _ = action_result(moved, planned, plan_path=path)
+    path = Mock(wraps=engine.plan_path)
+    with patch.object(engine, "plan_path", path):
+        returned, _ = action_result(moved, planned)
     assert (returned.rig.x, returned.rig.y) == (2, 0)
     assert path.call_args.args[1:] == ((2, 0), "ticks", False)
 
@@ -228,7 +230,7 @@ def test_t53_charge_clips_footprint_preserves_surface_depot(y, dy):
 
 
 def test_t53_literal_recall_and_fall_stops():
-    cases = dict(fixtures.tiny_world_cases(backend=stub_engine))
+    cases = dict(fixtures.tiny_world_cases(backend=engine))
     original = cases["elective-recall"]
     s, r = action_result(original, dict(type="use", item="recall"))
     assert r["error"] is None and (s.rig.x, s.rig.y) == C.profile(s.config.profile).spawn == (1, 0)
@@ -292,7 +294,7 @@ def test_t53_scan_assay_reading_only_revision_and_callback_inputs():
 @pytest.mark.parametrize("tile", ["comb", "punch", "auger", "hull", "hold", "scanner"])
 def test_t54_restricted_a4_unavailable_before_location(tile):
     s = opening("default", y=1)
-    s = stub_engine.initial_state(s.world, replace(s.config, profile="default-a4"), rig=s.rig)
+    s = engine.initial_state(s.world, replace(s.config, profile="default-a4"), rig=s.rig)
     after, events, error = physics.nonmovement(s, dict(type="buy", item=tile), stub_knowledge)
     assert after is s and events == () and error == "not_available"
 
@@ -461,7 +463,7 @@ def test_t27_zero_read_scan_and_zero_clear_charge_after_surviving_heat():
 
 
 def test_t24_literal_charge_gap_from_spawn_then_arrival():
-    s = dict(fixtures.tiny_world_cases(backend=stub_engine))["charge-gap"]
+    s = dict(fixtures.tiny_world_cases(backend=engine))["charge-gap"]
     s, bought = action_result(s, dict(type="buy", item="charge"))
     assert bought["error"] is None
     s, fired = action_result(s, dict(type="use", item="charge", dir="D"))

@@ -6,6 +6,7 @@ from typing import Literal
 import numpy as np
 
 from . import constants as C
+from . import knowledge as real_knowledge
 from . import market
 from .state import GameState, KnowledgeOps, PrimitiveFn, SellFn
 from .types import (Action, ActionType, Direction, Error, Event, Interrupt, Knowledge, Learned,
@@ -136,30 +137,34 @@ def _cave(state: GameState, prof: RulesProfile, knowledge: KnowledgeOps,
     return state
 
 
-def _dig(state: GameState, tile: int, ore_id: int, ticks: int, fuel: int, burn: int,
-         knowledge: KnowledgeOps, events: list[Event]) -> GameState:
-    rig = state.rig
-    x, y = rig.x, rig.y
-    terrain = state.terrain.copy()
-    terrain[y, x] = 1
-    ore, hazard, ledger = state.ore, state.hazard, state.ledger
-    events.append(dict(e="dig", pos=[x, y], terrain=C.TERRAIN_GLYPHS[tile],
-                       ticks=ticks, fuel=fuel, burn=burn))
-    if ore_id:
-        i = ore_id - 1
-        ore = ore.copy()
-        ore[y, x] = 0
-        ore.flags.writeable = False
-        rig = replace(rig, cargo=_add_at(rig.cargo, i, 1))
-        ledger = replace(ledger, ore_mined=_add_at(ledger.ore_mined, i, 1))
-        events.append(dict(e="pickup", pos=[x, y], ore=C.ORE_GLYPHS[i], mass=C.ORE_MASS[i]))
-    if hazard[y, x]:
-        hazard = hazard.copy()
-        hazard[y, x] = 0
-    terrain.flags.writeable = False
-    know = knowledge.learn_burn(state.know, tile, burn)
-    know = knowledge.sync_tiles(know, terrain, ore, [(x, y)], True)
-    return replace(state, rig=rig, ledger=ledger, terrain=terrain, ore=ore, hazard=hazard, know=know)
+def _enter_tile(state: GameState, x: int, y: int, tile: int, ore_id: int, ticks: int,
+                fuel: int, burn: int, knowledge: KnowledgeOps, events: list[Event]) -> GameState:
+    rig, ledger, know = state.rig, state.ledger, state.know
+    terrain, ore, hazard = state.terrain, state.ore, state.hazard
+    cargo, mined = rig.cargo, ledger.ore_mined
+    if 2 <= tile <= 8:
+        terrain = terrain.copy()
+        terrain[y, x] = 1
+        events.append(dict(e="dig", pos=[x, y], terrain=C.TERRAIN_GLYPHS[tile],
+                           ticks=ticks, fuel=fuel, burn=burn))
+        if ore_id:
+            i = ore_id - 1
+            ore = ore.copy()
+            ore[y, x] = 0
+            cargo, mined = _add_at(cargo, i, 1), _add_at(mined, i, 1)
+            events.append(dict(e="pickup", pos=[x, y], ore=C.ORE_GLYPHS[i], mass=C.ORE_MASS[i]))
+        if hazard[y, x]:
+            hazard = hazard.copy()
+            hazard[y, x] = 0
+        terrain.flags.writeable = ore.flags.writeable = False
+        know = knowledge.learn_burn(know, tile, burn)
+        know = knowledge.sync_tiles(know, terrain, ore, [(x, y)], True)
+    else:
+        events.append(dict(e="move", pos=[x, y], ticks=ticks, fuel=fuel))
+    return replace(state, rig=replace(rig, x=x, y=y, fuel=rig.fuel - fuel, cargo=cargo),
+                   ledger=replace(ledger, fuel_burned=ledger.fuel_burned + fuel, ore_mined=mined),
+                   terrain=terrain, ore=ore, hazard=hazard, know=know,
+                   tick=state.tick + ticks, max_depth=max(state.max_depth, y))
 
 
 def _primitive_step(state: GameState, direction: Direction, knowledge: KnowledgeOps, settle: SellFn
@@ -194,23 +199,17 @@ def _primitive_step(state: GameState, direction: Direction, knowledge: Knowledge
 
     burn = state.world.rules.burn[C.burn_slot(tile)] if digging else 0
     fuel = lift + (C.dig_fuel(burn, tile, rig.bit_active) if digging else C.OPEN_MOVE_FUEL)
-    state = replace(state, rig=replace(rig, x=x, y=y, fuel=rig.fuel - fuel),
-                    ledger=replace(state.ledger, fuel_burned=state.ledger.fuel_burned + fuel),
-                    tick=state.tick + ticks, max_depth=max(state.max_depth, y))
+    hazard = int(state.hazard[y, x]) if digging else 0
     events: list[Event] = []
-    if digging:
-        hazard = int(state.hazard[y, x])
-        state = _dig(state, tile, ore_id, ticks, fuel, burn, knowledge, events)
-        if hazard == 1:
-            raw = state.world.rules.gas_dmg
-            damage = C.armour(C.gas_after_shield(raw, rig.tiers[3]), rig.tiers[1])
-            know = knowledge.learn_damage(state.know, "gas", raw)
-            state, lost = _lose_hull(state, damage, know)
-            events.append(dict(e="gas", pos=[x, y], raw_dmg=raw, dmg=lost))
-        elif hazard == 2:
-            state = _cave(state, prof, knowledge, events)
-    else:
-        events.append(dict(e="move", pos=[x, y], ticks=ticks, fuel=fuel))
+    state = _enter_tile(state, x, y, tile, ore_id, ticks, fuel, burn, knowledge, events)
+    if hazard == 1:
+        raw = state.world.rules.gas_dmg
+        damage = C.armour(C.gas_after_shield(raw, rig.tiers[3]), rig.tiers[1])
+        know = knowledge.learn_damage(state.know, "gas", raw)
+        state, lost = _lose_hull(state, damage, know)
+        events.append(dict(e="gas", pos=[x, y], raw_dmg=raw, dmg=lost))
+    elif hazard == 2:
+        state = _cave(state, prof, knowledge, events)
 
     # Impacts and all affordable fall relocations precede even the first heat tick.
     for row in range(y, state.rig.y + 1):
@@ -233,15 +232,9 @@ def make_primitive(knowledge: KnowledgeOps, settle: SellFn) -> PrimitiveFn:
     return primitive_step
 
 
-def _bound_knowledge() -> KnowledgeOps:
-    # SHIM(E3): the fixture binding is supplied by tests until the knowledge module lands.
-    from . import knowledge
-    return knowledge
-
-
 def primitive_step(state: GameState, direction: Direction
                    ) -> tuple[GameState, tuple[Event, ...], PrimitiveRefusal | None]:
-    return _primitive_step(state, direction, _bound_knowledge(), market.sell)
+    return _primitive_step(state, direction, real_knowledge, market.sell)
 
 
 def _charge_centre(state: GameState, direction: Direction) -> tuple[int, int]:
@@ -397,7 +390,7 @@ def nonmovement(state: GameState, action: Action, knowledge: KnowledgeOps, settl
     return state, tuple(events), None
 
 
-def _knowledge_delta(before: Knowledge, after: Knowledge, scan: bool) -> tuple[Learned, int, bool]:
+def _knowledge_delta(before: Knowledge, after: Knowledge, scan: bool, fog: bool) -> tuple[Learned, int, bool]:
     if before is after:
         return {}, 0, False
     learned: Learned = {}
@@ -405,6 +398,8 @@ def _knowledge_delta(before: Knowledge, after: Knowledge, scan: bool) -> tuple[L
     for field, glyphs in (("price", C.ORE_GLYPHS), ("burn", C.TERRAIN_GLYPHS[2:8])):
         old_lo, old_hi = getattr(before, field + "_lo"), getattr(before, field + "_hi")
         lo, hi = getattr(after, field + "_lo"), getattr(after, field + "_hi")
+        if old_lo == lo and old_hi == hi:
+            continue
         for i, glyph in enumerate(glyphs):
             if lo[i] != old_lo[i] or hi[i] != old_hi[i]:
                 if scan:
@@ -419,8 +414,9 @@ def _knowledge_delta(before: Knowledge, after: Knowledge, scan: bool) -> tuple[L
     if before.heat_rate_seen != after.heat_rate_seen:
         learned["heat_rate"] = after.heat_rate_seen
     revealed = 0
-    if before.terrain_k is not after.terrain_k:
-        revealed = int(np.count_nonzero((before.terrain_k == 0) & (after.terrain_k != 0)))
+    if fog and before.terrain_k is not after.terrain_k:
+        # Known cells never revert to unknown, even during a multi-step macro.
+        revealed = int(np.count_nonzero(after.terrain_k)) - int(np.count_nonzero(before.terrain_k))
     changed = bool(learned or revealed) or any(
         a is not b and not np.array_equal(a, b) for a, b in
         ((before.terrain_k, after.terrain_k), (before.ore_k, after.ore_k),
@@ -452,7 +448,8 @@ def finish_action(before: GameState, state: GameState, action: ActionType | None
         elif state.calls == state.config.call_cap:
             outcome = "call_cap"
 
-    learned, revealed, changed = _knowledge_delta(before.know, state.know, action == "scan")
+    learned, revealed, changed = _knowledge_delta(before.know, state.know, action == "scan",
+                                                  state.config.variant == "fog")
     if changed:
         state = replace(state, know_rev=before.know_rev + 1)
     if outcome != "running":
