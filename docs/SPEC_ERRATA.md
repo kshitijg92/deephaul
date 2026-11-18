@@ -405,3 +405,26 @@ E-003 provisionally gates on `"durable"` and reports both scopes with item frequ
 1. **`core.canon` is importable by H1, H2 and the H3 trusted parent.** `core.canon` is stdlib-only and carries no game state, and V2 may already import it. §7.1's "May import" column for H1, H2 and H3 (trusted parent) therefore gains `core.canon`. The isolated runner and dev client still import only stdlib, NumPy and `dh_api`. V1's T20 allowed-edge table adds these edges.
 2. **B1 baselines are standalone modules.** Each B1 baseline is packed and run as its own bundle, so `agents.dive` and `agents.greedy` must NOT import `agents.random_agent` or each other. The §7.2 phrase "their own files" means files inside that policy's own bundle. Shared helpers are duplicated or come from `dh_api`.
 3. **No exceptions are added for the other T20 findings.** `core.physics` must not import `core.wire`; only the foundation modules, E1 market and E3 knowledge are allowed. Production `server/*` must not import `deephaul.testing`; a fixture loader that serves registered `fixture:<name>` starts reads the C0 fixture JSON bytes as data and does not import the testing package. Each owner fixes its own edge.
+
+## E-019: replacement of the exact tiny suite
+
+**Lines §6.4 1903–1926, E-005, E-011. Owners C0, X1, P1, P2, V1. Wave 3.**
+
+On the real engine, 39 of the 40 registered tiny openings and all 8 spares exceeded the 2,000,000-label E-011 cap, so the exact solver returned UNKNOWN (X1-05). The specified suite therefore could not be certified.
+
+**What was done.** C0 and X1 froze a replacement suite with ordered SHA `2e3a7c35469e7daabb5ebc17cf9340e090e4cc06717b97956dd9a99903f5cf4c`, recorded in `deephaul/testing/fixtures/frozen_tiny_suite.json`.
+- It keeps the same 40 names, maps, hidden rules and order, with shorter horizons and explicit E-005 checkpoint endowments.
+- Every case has an OPTIMAL ExactReport.
+
+**Results.** Both planners are individually exact on all 40 cases in both variants at the 30 CPU-second budget (P1 and P2 check 1, 80/80 each).
+
+**What the replacement loses** (C0-18, C0-19):
+- Most openings now allow only one or a few calls.
+- Multi-trip coverage is gone on `surface` and `return-from-core`.
+- The live purchase on `late-upgrades` is gone.
+- Sale, switch and charge sequences are shorter.
+- None of the 8 spares is viable.
+
+Check 1 on this suite is therefore **weaker evidence of planner exactness** than §6.4 intended.
+
+**Status.** The replacement is provisional. It is acceptable for phase 0.
