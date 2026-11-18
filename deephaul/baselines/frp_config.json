@@ -1,0 +1,16 @@
+{
+  "particles": 24,
+  "beam": 64,
+  "outer": 12,
+  "inner": 8,
+  "max_trips": 12,
+  "max_plans": 24,
+  "max_options": 16,
+  "finalists": 4,
+  "call_reserve": 12,
+  "kernel_work": 4,
+  "geometry_attempts": 32,
+  "terrain_beta": 0.6219851147417046,
+  "public_seed": 213650377,
+  "ladder": [[16,48,8,8],[24,64,12,8],[48,128,24,16]]
+}
