@@ -4,9 +4,6 @@ import pytest
 
 # Match complete node IDs including parameters so the rest of each sweep stays live.
 HANDOFFS = {
-    "tests/P1/test_engine_parity.py": {
-        "test_fixture_proposals_and_completions[surface]": "surface allows only one call for its six-step arrival",
-    },
     "tests/P2/test_p2_contract.py": {
         "test_incumbent_is_returned_unchanged_when_nothing_better_is_found": "two-call incumbent on one-call two-columns",
         "test_rescue_is_portable_incumbent_or_cold_with_one_shape": "two-call incumbent on one-call two-columns",
