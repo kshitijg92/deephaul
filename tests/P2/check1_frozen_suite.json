@@ -1,0 +1,693 @@
+{
+ "planner": "P_B",
+ "check": "\u00a76.4 check 1",
+ "suite_sha": "2e3a7c35469e7daabb5ebc17cf9340e090e4cc06717b97956dd9a99903f5cf4c",
+ "budget_s": 30,
+ "entry": "planners.b.plan.plan_state",
+ "optima": "X1 ExactReports, tests/X1/measurements.csv proposed",
+ "code_hash": "46b9244a1232c0f9c4ba7db9bb25eb9b1581343a73ddb4392c0741645bdf26c8",
+ "exact": 80,
+ "runs": 80,
+ "cases": [
+  {
+   "fixture": "straight",
+   "initial_state_hash": "sha256:c0d43c2cb0266871c13640ad0dc6524eb8c38d8e3998309d80eee3746e2726db",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "surface",
+   "initial_state_hash": "sha256:df48f4bf74c144f7aba405c9ca99ed3e11562433ac7ed23186b6d30ee1aae5c4",
+   "optimum": 0,
+   "haul": {
+    "fog": 0,
+    "full": 0
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "two-columns",
+   "initial_state_hash": "sha256:5f783b58bac41a6ffe9f8ae1c07adc57884f742d81c414e2d07a94313122a80b",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "dig-one",
+   "initial_state_hash": "sha256:2f35277197865a3c4e70616e5a2acf08e8ccf1a6e3cb3707cac0746f881bd11f",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "single-pickup",
+   "initial_state_hash": "sha256:93121fa12f23faa99d60bb419e0d003189fe805738fd4d89bd9dfeffedfacef9",
+   "optimum": 124,
+   "haul": {
+    "fog": 124,
+    "full": 124
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "two-pickups",
+   "initial_state_hash": "sha256:45512b01fabb176ebc0f622772b063bd28583b40109ca63951690eb6dffe79b3",
+   "optimum": 315,
+   "haul": {
+    "fog": 315,
+    "full": 315
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "sell-rounding",
+   "initial_state_hash": "sha256:dddf871c71d26fe166b0960f387d17ff3bd38a0418852e67cc09b5dcd2f0f3d7",
+   "optimum": 64,
+   "haul": {
+    "fog": 64,
+    "full": 64
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "lift-80",
+   "initial_state_hash": "sha256:f882a878f0226d01952ab5a91d2cddc75a4221b279930687bcc5fa314f29b521",
+   "optimum": 129,
+   "haul": {
+    "fog": 129,
+    "full": 129
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.002,
+    "full": 30.002
+   }
+  },
+  {
+   "fixture": "partial-sale",
+   "initial_state_hash": "sha256:b685820f701ec9f12e7ee4c5d08a5d6d3064ca58d4f8c288cad8fdaf43cb0bbe",
+   "optimum": 106,
+   "haul": {
+    "fog": 106,
+    "full": 106
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "depot-cargo",
+   "initial_state_hash": "sha256:1d19ddbeeebc75651b04e4786e822f9b84df27063f1b196522af5b53aa77f31e",
+   "optimum": 315,
+   "haul": {
+    "fog": 315,
+    "full": 315
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.002,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "base-switch",
+   "initial_state_hash": "sha256:df74ae59189e03b91f17a4a0f1f3141d68f8e294f26ca684e7e46efd44ac1aba",
+   "optimum": 124,
+   "haul": {
+    "fog": 124,
+    "full": 124
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "upgrade",
+   "initial_state_hash": "sha256:f209868e728d1b0ef37e1395f1a69b4d1e62ce9b4b831feb1d9f2f48ca17d6be",
+   "optimum": 2555,
+   "haul": {
+    "fog": 2555,
+    "full": 2555
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.002,
+    "full": 30.002
+   }
+  },
+  {
+   "fixture": "shield-two",
+   "initial_state_hash": "sha256:9fddd43b22073f69d34f2cf03e22fd5b0d35b83b9c9b0fa00827c689d24889b8",
+   "optimum": 11,
+   "haul": {
+    "fog": 11,
+    "full": 11
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "gas-odd",
+   "initial_state_hash": "sha256:4f9238b08dccb60959ca5f9ae3e50e6627e26f9ce4a152959a87d17c1e5a2ae7",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "cave-stop",
+   "initial_state_hash": "sha256:07654d3b0fcea83eef730e39f4d452b00b15f884375de41ab6ccb8457fcf5af7",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "fuel-upper",
+   "initial_state_hash": "sha256:78c1eeec9043ed11da53df5df9ac781f1829ac34bbcc244c2d04145857a5949e",
+   "optimum": 238,
+   "haul": {
+    "fog": 238,
+    "full": 238
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "late-upgrades",
+   "initial_state_hash": "sha256:2b655dad13bdddf943a4e9fcf6c7a73739de01b109d5463ff613a5d7fbc754b2",
+   "optimum": 100,
+   "haul": {
+    "fog": 100,
+    "full": 100
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "lift-400",
+   "initial_state_hash": "sha256:8c6aa1c011f9f5268a0c6a7fc9c3eac204c05c2f384b75357db3e2273fa81b62",
+   "optimum": 2568,
+   "haul": {
+    "fog": 2568,
+    "full": 2568
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "saturation",
+   "initial_state_hash": "sha256:845ea73c5d245d8d5f005c64a259473131d2532f957ab047d713d25b320da5ae",
+   "optimum": 159,
+   "haul": {
+    "fog": 159,
+    "full": 159
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.003,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "retained-cargo",
+   "initial_state_hash": "sha256:4983bed8c2689773ded7e852d48561ffd254f65d28e315f77ccedf9c518eb9ba",
+   "optimum": 88,
+   "haul": {
+    "fog": 88,
+    "full": 88
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "charge-gap",
+   "initial_state_hash": "sha256:b3a0e9e49980fe4d2c382894683f63a3628a7bbbd066e063c3cca7e7df2f2e81",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.001,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "elective-recall",
+   "initial_state_hash": "sha256:b62ce86668cf062df7e0c3ebc4976d11c897d3b0985094ab6bf162177d9cbb72",
+   "optimum": 261,
+   "haul": {
+    "fog": 261,
+    "full": 261
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.002,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "owned-bits",
+   "initial_state_hash": "sha256:c4196564a067b26df9ab3f86f17af61001aa1e88eb34cea9292bb256c37c6fbc",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "armour",
+   "initial_state_hash": "sha256:35e7561ae4eadef74b2505bee92818b61ea0f7e66f80726d67bf206fcdd3f0cf",
+   "optimum": 65,
+   "haul": {
+    "fog": 65,
+    "full": 65
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.001
+   }
+  },
+  {
+   "fixture": "hot-kit",
+   "initial_state_hash": "sha256:335d669ec5e11f5c9da49fb71fec52b9bd72dd3214c6908b25424793e174f8b8",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "hot-recall",
+   "initial_state_hash": "sha256:d0f1f8077c91d49466e4a4f06dff6e4b57fe53e3f252e5bb5a334a7e938eb7e1",
+   "optimum": 65,
+   "haul": {
+    "fog": 65,
+    "full": 65
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "tight-fuel",
+   "initial_state_hash": "sha256:23c9de5e99bd3cd6cf62ea04e947ff7f24997d6b19e4910d40f95b29f12aac1e",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "gas-interrupt",
+   "initial_state_hash": "sha256:70b1f9ebeedbaee07822b9bd965566864c3b841c3f5fe81aa1137e15970eca85",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "cave-fall",
+   "initial_state_hash": "sha256:3d77f908fb23bfd7bdd5250cfb211c7dd1e45ec1e689737fb38e49ae21356def",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "ore-subsets",
+   "initial_state_hash": "sha256:a2b60231f124ddd224564fb4186f20cac56f09120c636dada22f7ffc90044d56",
+   "optimum": 109,
+   "haul": {
+    "fog": 109,
+    "full": 109
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "scanner-assay",
+   "initial_state_hash": "sha256:68c070997c2926b5cd45c525cb15f52690a58d659be4f4cfac4d484aea8991fd",
+   "optimum": 24,
+   "haul": {
+    "fog": 24,
+    "full": 24
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "return-from-core",
+   "initial_state_hash": "sha256:49f990ca40daa46b41f15034e5fc2f5798e76a805265871bd76ff2fca495ff0e",
+   "optimum": 261,
+   "haul": {
+    "fog": 261,
+    "full": 261
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "spent-fuel",
+   "initial_state_hash": "sha256:16969bf36e2fd534b860f41a177fe5c8bef69e2804432abbe9750eaac06e7048",
+   "optimum": 41,
+   "haul": {
+    "fog": 41,
+    "full": 41
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "damaged-hull",
+   "initial_state_hash": "sha256:8b4e90efb09914a1417c0dd3a1a9926345850426e9eb0cd99b0515f8977dd8ea",
+   "optimum": 52,
+   "haul": {
+    "fog": 52,
+    "full": 52
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "excavated",
+   "initial_state_hash": "sha256:0316984ae6cf3ab5fcc25f8a33bf081ae83c52925135e634721ba8de8682e7f6",
+   "optimum": 63,
+   "haul": {
+    "fog": 63,
+    "full": 63
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "cargo-aboard",
+   "initial_state_hash": "sha256:eca3066f346389172fc3538b74b9637417c8a49fc3e34426e6846581413f11b8",
+   "optimum": 281,
+   "haul": {
+    "fog": 281,
+    "full": 281
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "consumed-gas",
+   "initial_state_hash": "sha256:13e7a60f9653daa70f07c3b912da530312d4852ac3e9bb3555204f5caef8818d",
+   "optimum": 65,
+   "haul": {
+    "fog": 65,
+    "full": 65
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "mid-episode-cash",
+   "initial_state_hash": "sha256:813b50ae5d7d18790fe1355da34148f2e668535698c3ab2774fbf103ede4140c",
+   "optimum": 107,
+   "haul": {
+    "fog": 107,
+    "full": 107
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "switched-bit",
+   "initial_state_hash": "sha256:04313a5301ae1599bbebadd42af538366a7c2b1cc3da514d348393db3d1feed3",
+   "optimum": 57,
+   "haul": {
+    "fog": 57,
+    "full": 57
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  },
+  {
+   "fixture": "hot-checkpoint",
+   "initial_state_hash": "sha256:09213c3d9c5b79772f1d700eb5cdede35144c8c6cebfdafd0acd5b7a8171f487",
+   "optimum": 58,
+   "haul": {
+    "fog": 58,
+    "full": 58
+   },
+   "exact": {
+    "fog": true,
+    "full": true
+   },
+   "cpu_s": {
+    "fog": 30.0,
+    "full": 30.0
+   }
+  }
+ ]
+}

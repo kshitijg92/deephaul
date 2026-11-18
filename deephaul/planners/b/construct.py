@@ -20,7 +20,7 @@ from .bound import sprint_bound, unpaid_shield
 from .exact import Label
 from .macros import (Ctx, _blast_tree, compile_intent, final_estimate, final_sites, to_xy,
                      trip_proposals)
-from .model import BIT, CELL, CHARGE, HULL, KEEL, KIT, LINE, OFF, RECALL, SCANNER, SHIELD, TANK, Sim
+from .model import BIT, CELL, CHARGE, HOLD, HULL, KEEL, KIT, LINE, OFF, RECALL, SCANNER, SHIELD, TANK, Sim
 from .routes import PREFS, depot_tiles, nearest
 
 
@@ -281,8 +281,20 @@ def _choose_bit(ctx: Ctx, s: Sim, policy: Policy, mode: str):
     return None if best is None or best[2] == s.bit else best
 
 
-def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = None) -> list[dict] | None:
-    """Loadout for a final departure from base: sales, shields, bit, charges, tank, fuel, repair, kits."""
+def _route_ok(s: Sim, seq: str) -> bool:
+    """The model completes the descent `seq` from `s` with its current resources (arrival)."""
+    probe = s.clone()
+    for d in seq:
+        if probe.prim(d) is not None or probe.outcome != "running":
+            break
+    return probe.outcome == "arrived"
+
+
+def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = None,
+              hold_up: bool = False) -> list[dict] | None:
+    """Loadout for a final departure from base: sales, shields, hold, bit, charges, tank, fuel, repair,
+    kits. Mandatory purchases make the route feasible; optional services are skipped when they would
+    break the tick or call horizon and the model shows the descent succeeding without them."""
     prof = s.prof
     ops: list = []
     do = _doer(s, ops)
@@ -303,9 +315,19 @@ def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = N
     while s.tiers[SHIELD] < need:
         if not do({"type": "buy", "item": "shield"}):
             return None
+    top_hold = len(prof.tier_value[HOLD]) - 1
+    if hold_up and s.tiers[HOLD] < top_hold:
+        do({"type": "buy", "item": "hold"})       # more depot cargo on the way down
     tr, goal, keel = _route_probe(ctx, s, policy.final_pref)
-    if tr is None:
-        return None
+    if tr is None and s.tiers[HOLD] < top_hold:
+        roomy = s.clone()
+        roomy.tiers[HOLD] = top_hold
+        if _route_probe(ctx, roomy, policy.final_pref)[0] is not None:
+            # ore in the shaft does not fit the hold: buy hold tiers until the descent opens
+            while tr is None and s.tiers[HOLD] < top_hold and do({"type": "buy", "item": "hold"}):
+                tr, goal, keel = _route_probe(ctx, s, policy.final_pref)
+    if tr is None and bit_mode is None:
+        bit_mode = "time"                                            # the active bit is too slow for the horizon
     if bit_mode is None and tr.fuel[goal] * 11 // 10 + 4 > s.value(TANK) and not s.items[CELL]:
         bit_mode = "fuel"
     if bit_mode is not None:
@@ -314,39 +336,55 @@ def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = N
             name, owned = pick[3], pick[4]
             if do({"type": "switch_bit", "bit": name} if owned else {"type": "buy", "item": name}):
                 tr, goal, keel = _route_probe(ctx, s, policy.final_pref)
-                if tr is None:
-                    return None
+    if tr is None:
+        return None
     if keel > s.items[CHARGE]:
         n = min(keel - s.items[CHARGE], prof.item_max[CHARGE] - s.items[CHARGE])
         if n <= 0 or not do({"type": "buy", "item": "charge"} | ({"qty": n} if n > 1 else {})):
             return None
+    seq = tr.seq(goal)
+    route_ticks, route_calls = tr.ticks[goal], (len(seq) + C.MOVES_MAX - 1) // C.MOVES_MAX + keel
+
+    def room(ticks: int) -> bool:
+        """An optional base action of `ticks` still leaves the descent inside both horizons."""
+        return s.tick + ticks + route_ticks <= s.budget and s.calls + 1 + route_calls <= s.cap
+
+    def optional(action, ticks: int) -> None:
+        if room(ticks) or not _route_ok(s, seq):
+            do(action)
+
     fuel_need = tr.fuel[goal] * 11 // 10 + 4
     tanks, cells = _fuel_plan(s, fuel_need)
     for _ in range(tanks):
+        if not room(C.BUY_TICKS) and _route_ok(s, seq):
+            break
         if not do({"type": "buy", "item": "tank"}):
             break
     a = _afford_service(s, "repair")
     if a:
-        do(a)
+        optional(a, C.SERVICE_TICKS)
     if s.fuel < min(fuel_need, s.value(TANK)):
         a = _afford_service(s, "refuel")
         if a:
-            do(a)
-    if _ceiling_binds(s, tr.seq(goal)) and s.tiers[SCANNER] < len(prof.tier_value[SCANNER]) - 1:
+            optional(a, C.SERVICE_TICKS)
+    if _ceiling_binds(s, seq) and s.tiers[SCANNER] < len(prof.tier_value[SCANNER]) - 1:
         do({"type": "buy", "item": "scanner"})    # paid assays can relax the known burn ceilings
     n = cells
+    if n and not room(n * C.BUY_TICKS) and _route_ok(s, seq):
+        n = 0
     while n > 0 and not do({"type": "buy", "item": "fuel_cell"} | ({"qty": n} if n > 1 else {})):
         n -= 1
-    peak, total = _route_damage(s, tr.seq(goal))
+    peak, total = _route_damage(s, seq)
     while peak >= s.value(HULL) and s.tiers[HULL] < len(prof.tier_value[HULL]) - 1:
         if not do({"type": "buy", "item": "hull"}):    # one primitive's damage is lethal: kits cannot help
             break
-        peak, total = _route_damage(s, tr.seq(goal))
+        peak, total = _route_damage(s, seq)
     a = _afford_service(s, "repair")
     if a:
-        do(a)
+        optional(a, C.SERVICE_TICKS)
     kit_hp = max(1, min(C.KIT_HP, s.value(HULL)))
-    kits = max(0, total - (s.hull - 1) + kit_hp - 1) // kit_hp + policy.kits
+    needed = max(0, total - (s.hull - 1) + kit_hp - 1) // kit_hp
+    kits = needed + (policy.kits if room(policy.kits * C.BUY_TICKS) else 0)
     kits = min(kits, prof.item_max[KIT] - s.items[KIT])
     while kits > 0 and not do({"type": "buy", "item": "repair_kit"} | ({"qty": kits} if kits > 1 else {})):
         kits -= 1
@@ -354,6 +392,10 @@ def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = N
 
 
 # ---- the completion beam -------------------------------------------------------------
+
+def _cargo_value_sim(sim: Sim) -> int:
+    return sum(C.unit_price(sim.price[o], sim.sold[o] + j) for o, n in enumerate(sim.cargo) for j in range(n))
+
 
 def _cargo_value(state) -> int:
     p, k = state.world.rules.price, state.sold_surface
@@ -433,15 +475,20 @@ def expansions(ctx: Ctx, lab: Label, policy: Policy, rng, k: int, retains=None) 
     if sim.at_base():
         alternatives = any((sim.owned >> b & 1 and b != sim.bit) or (not sim.owned >> b & 1 and b and
                            0 <= sim.prof.bit_price[b] <= sim.credits) for b in BIT.values())
-        for retain in (retains if retains is not None else policy.retains):
-            for bit_mode in (None, "fuel", "time") if alternatives else (None,):
-                s = sim.clone()
-                ops = final_ops(ctx, s, retain, policy, bit_mode)
-                if ops is None:
-                    continue
-                for lam in policy.lams:
-                    sites = final_sites(ctx, s, lam, policy.final_pref)
-                    add(finals, ([["base", ops]] if ops else []) + [["final", to_xy(ctx, sites), policy.final_pref]])
+        bigger = (sim.tiers[HOLD] < len(sim.prof.tier_value[HOLD]) - 1
+                  and sim.prof.tier_price[HOLD][sim.tiers[HOLD] + 1] <= sim.credits + _cargo_value_sim(sim))
+        variants = [(retain, bit_mode, False) for retain in (retains if retains is not None else policy.retains)
+                    for bit_mode in ((None, "fuel", "time") if alternatives else (None,))]
+        if bigger:
+            variants.append(("all", None, True))     # buy the next hold tier for more depot cargo
+        for retain, bit_mode, hold_up in variants:
+            s = sim.clone()
+            ops = final_ops(ctx, s, retain, policy, bit_mode, hold_up)
+            if ops is None:
+                continue
+            for lam in policy.lams:
+                sites = final_sites(ctx, s, lam, policy.final_pref)
+                add(finals, ([["base", ops]] if ops else []) + [["final", to_xy(ctx, sites), policy.final_pref]])
         if est is not None:
             s = sim.clone()
             ops = trip_ops(s, policy)

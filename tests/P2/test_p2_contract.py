@@ -13,6 +13,8 @@ from deephaul.schemas.validate import validate
 from deephaul.core import engine as E
 from deephaul.testing.fixtures import _load, materialize
 
+from p2_starts import literal
+
 DESCRIPTORS = {c["name"]: c for c in _load("tiny_cases")["cases"]}
 
 
@@ -130,10 +132,10 @@ def test_ranking_orders_haul_and_sprint():
     assert rank_key("haul", lab(0, 99, 99)) < rank_key("haul", failed)
 
 
-# C0-13 cut `straight` to five ticks and one call; multi-call cases use `two-columns`, the same open
-# 3 x 6 map with 48 ticks and 24 calls.
-def test_incumbent_is_returned_unchanged_when_nothing_better_is_found():
-    s = starts("two-columns")["full"]
+# Multi-call cases use a literal open start (the two-columns world, 48 ticks, 24 calls): the frozen
+# tiny suite allows one call on these maps (C0-13, C0-18).
+def test_incumbent_is_returned_unchanged_on_a_literal_open_start():
+    s = literal("two-columns", ticks=48, variant="full")
     inc = incumbent_for(s, [{"type": "moves", "seq": "DD"}, {"type": "moves", "seq": "DDD"}])
     r = plan_state_with_backend(s, 10, backend=E, incumbent=inc, stop_after_units=0)
     assert r["actions"] == inc["actions"] and r["arrived"] and r["calls"] == 2
@@ -170,8 +172,8 @@ def test_incompatible_or_infeasible_incumbents_raise(mutation):
         plan_state_with_backend(s, 10, backend=E, incumbent=inc, stop_after_units=0)
 
 
-def test_rescue_is_portable_incumbent_or_cold_with_one_shape():
-    s = starts("two-columns")["fog"]
+def test_rescue_is_portable_incumbent_or_cold_on_a_literal_open_start():
+    s = literal("two-columns", ticks=48)
     inc = incumbent_for(s, [{"type": "moves", "seq": "DD"}, {"type": "moves", "seq": "DDD"}])
     warm = plan_state_with_backend(s, 10, backend=E, incumbent=inc, stop_after_units=200)
     cold = plan_state_with_backend(s, 10, backend=E, incumbent=None, stop_after_units=200)

@@ -18,6 +18,8 @@ from deephaul.planners.b.routes import Router
 from deephaul.core import engine as E
 from deephaul.testing.fixtures import tiny_world, tiny_world_cases
 
+from p2_starts import literal
+
 CASES = dict(tiny_world_cases(backend=E))
 FAMILIES = ("partial-veins", "four-plus-sites", "underfill-80-400", "retained-and-partial-sales", "elective-recall",
             "charges", "jettison", "bits-and-switches", "core-to-surface", "final-cargo-any-depth", "sku-quantities",
@@ -30,7 +32,10 @@ def context(state, backend=E):
 
 
 def chains(name, **kw):
-    s = CASES[name]
+    return chains_of(CASES[name], **kw)
+
+
+def chains_of(s, **kw):
     ctx = context(s)
     return ctx, expansions(ctx, Label(s, (), None), policy_for(0), rng_for(0, 0), 2, **kw)
 
@@ -64,10 +69,10 @@ def test_underfilled_loads_either_side_of_the_lift_thresholds():
         assert threshold in masses and any(m < threshold for m in masses) and 0 in masses
 
 
-def test_retained_cargo_and_partial_sales():
-    state = CASES["retained-cargo"]
+def test_retained_cargo_and_partial_sales_on_a_literal_start():
+    state = literal("retained-cargo", rig={"cargo": (4, 1, 0, 0, 0, 0)})     # at the Wellhead, 80 kg aboard
     loads = [d for d in Search._retains(None, state) if isinstance(d, dict) and d]
-    ctx, (finals, _) = chains("retained-cargo", retains=loads)
+    ctx, (finals, _) = chains_of(state, retains=loads)
     node = (Label(state, (), None), (), ())
     kept = []
     for chain in finals:
@@ -76,7 +81,7 @@ def test_retained_cargo_and_partial_sales():
         if r and r[0].state.outcome == "arrived" and partial:
             kept.append(r[0].state.rig.credits)
     assert kept                                     # an exact partial sale with retained depot cargo arrives
-    s = Sim.of(CASES["partial-sale"])
+    s = Sim.of(literal("partial-sale", rig={"cargo": (4, 1, 0, 0, 0, 0)}))
     ops = final_ops(ctx, s, {"h": 2}, policy_for(0))
     assert {"type": "sell", "items": {"h": 2, "c": 1}} in ops
 
@@ -106,14 +111,14 @@ def test_a_second_charge_direction_blasts_sideways():
     assert (lab.state.rig.x, lab.state.rig.y) == (3, 1) and lab.state.ore[1, 3] == 0   # the blast took the ore
 
 
-def test_trajectory_annotations():
-    s = CASES["two-pickups"]
+def test_trajectory_annotations_on_literal_starts():
+    s = literal("two-pickups", ticks=48)
     traj = construct(context(s), Label(s, (), None), 0, rng_for(0, 0), work_cap=2000)
     notes = annotations(traj)
     assert len(notes) == len(traj.intents)
     assert sorted(t for n in notes for t in map(tuple, n["ore_taken"])) == [(1, 1, 6), (1, 2, 1)]
     assert sum(n["map_changes"] for n in notes) >= 3
-    s = CASES["charge-gap"]
+    s = literal("charge-gap")                          # no charge aboard: it must be bought
     traj = construct(context(s), Label(s, (), None), 0, rng_for(0, 0), work_cap=2000)
     notes = annotations(traj)
     assert {"type": "buy", "item": "charge"} in [a for n in notes for a in n["services"]]
@@ -127,15 +132,17 @@ def test_jettison_is_clipped_to_the_hold():
     assert lab.actions == ({"type": "jettison", "items": {"h": 1}},) and sum(lab.state.rig.cargo) == 0
 
 
-def test_bit_purchases_and_base_switches():
-    _, (finals, _) = chains("owned-bits")
+def test_bit_purchases_and_base_switches_on_literal_starts():
+    _, (finals, _) = chains_of(literal("owned-bits", rig={"bits_owned": 7, "bit_active": 2}))
     assert any(a["type"] == "switch_bit" for a in flat(finals))
-    _, (finals, _) = chains("shield-two")
+    _, (finals, _) = chains_of(literal("shield-two", ticks=48))
     assert any(a == {"type": "buy", "item": "auger"} for a in flat(finals))
 
 
-def test_trips_from_the_core_back_to_the_surface():
-    _, (_, trips) = chains("return-from-core")
+def test_trips_from_the_core_back_to_the_surface_on_a_literal_start():
+    s = literal("return-from-core", rig={"x": 1, "y": 5, "tiers": (0, 0, 0, 2, 0), "items": (0, 1, 0, 1)},
+                open_tiles=[(1, 5)])
+    _, (_, trips) = chains_of(s)
     homes = [chain for chain in trips if chain[-1][0] == "trip"]
     assert any(chain[-1][1] == [] for chain in homes) and any(chain[-1][1] for chain in homes)
 
@@ -149,13 +156,11 @@ def test_final_depot_cargo_from_any_depth():
         assert arrived and max(r[0].state.rig.credits for r in arrived) > s.rig.credits
 
 
-def test_sku_quantities_in_the_loadout():
-    ctx = context(CASES["hot-kit"])
-    s = Sim.of(CASES["hot-kit"])
-    s.items[1] = 0
-    s.x, s.y = 1, 0
-    s.credits = 100
-    s.hull = 5
+def test_sku_quantities_in_the_loadout_on_a_literal_start():
+    start = literal("hot-kit", rig={"tiers": (0, 0, 0, 2, 0)})
+    ctx = context(start)
+    s = Sim.of(start)
+    s.credits, s.hull = 100, 5
     ops = final_ops(ctx, s, "none", policy_for(0))
     assert any(a["item"] == "repair" and a["type"] == "buy" for a in ops)
 
@@ -198,8 +203,8 @@ def test_scans_relax_a_binding_burn_ceiling():
     assert lab is not None and lab.state.outcome == "arrived" and {"type": "scan"} in lab.actions
 
 
-def test_a_base_visit_does_not_split_an_uninterrupted_batch():
-    s = CASES["dig-one"]
+def test_a_base_visit_does_not_split_an_uninterrupted_batch_on_a_literal_start():
+    s = literal("dig-one", ticks=48)
     ctx = context(s)
     node = (Label(s, (), None), (), ())
     r = run_chain(ctx, node, [["trip", [[1, 3]], "foot", 0], ["final", [], 0]])

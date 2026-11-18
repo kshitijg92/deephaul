@@ -1,0 +1,368 @@
+{
+ "planner": "P_B",
+ "phase": "cold",
+ "objective": "haul",
+ "schedule": "standard",
+ "budget_s": 600,
+ "search_seed": 0,
+ "incumbent": null,
+ "workers": 6,
+ "code_hash": "ce22de2f473057d6b75bf8de70f9c522a92398c650051b4ce281e5a9f0f7bf88",
+ "bound": "tools.upper_bound.market_bound (X1), fresh reset",
+ "replay": "tools.replay.validate on the real S1 server; planner + planner_replay job per run",
+ "note": "produced by the wave-3 code; later P2 changes (P2-26) alter code_hash, so a new cold run is needed before these numbers stand for the current sources",
+ "runs": [
+  {
+   "seed_ref": "dev:000",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 10696,
+   "arrival_tick": 2948,
+   "calls": 74,
+   "cpu_s": 600.169,
+   "work_units": 109053,
+   "ub_market": 15852,
+   "haul_over_ub": 0.6747,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 10696,
+    "full": 10696
+   },
+   "initial_state_hash": "sha256:b9d91c394006f603e3f1f707d660d2e3c3fc09c5fdff21f814d98e54a20b05be",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:000",
+   "variant": "full",
+   "arrived": true,
+   "haul": 10696,
+   "arrival_tick": 2948,
+   "calls": 74,
+   "cpu_s": 600.297,
+   "work_units": 110778,
+   "ub_market": 15852,
+   "haul_over_ub": 0.6747,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 10696,
+    "fog": 10696
+   },
+   "initial_state_hash": "sha256:00db7bab3f798e103323a5ff7c851850e2de7dd6526b118bbc29c246ac4b1752",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:001",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 3154,
+   "arrival_tick": 2803,
+   "calls": 93,
+   "cpu_s": 600.126,
+   "work_units": 128611,
+   "ub_market": 7881,
+   "haul_over_ub": 0.4002,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 3154,
+    "full": 3154
+   },
+   "initial_state_hash": "sha256:4402559187b2bd71d54407868a788217cfd1d2d125146b96450fe0741f1a0ff3",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:001",
+   "variant": "full",
+   "arrived": true,
+   "haul": 3154,
+   "arrival_tick": 2803,
+   "calls": 93,
+   "cpu_s": 600.197,
+   "work_units": 130258,
+   "ub_market": 7881,
+   "haul_over_ub": 0.4002,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 3154,
+    "fog": 3154
+   },
+   "initial_state_hash": "sha256:531671bda404c6f615a4f61a7f3225a3b05688ea753091b7f2af7d85ae99e86b",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:002",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 4516,
+   "arrival_tick": 2819,
+   "calls": 80,
+   "cpu_s": 600.092,
+   "work_units": 117546,
+   "ub_market": 10488,
+   "haul_over_ub": 0.4306,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 4516,
+    "full": 4516
+   },
+   "initial_state_hash": "sha256:8bf2fb9295aa977832b22059ed5d2e275a3feca7bd3c4c9c0bd9221be5c42bd9",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:002",
+   "variant": "full",
+   "arrived": true,
+   "haul": 4516,
+   "arrival_tick": 2819,
+   "calls": 80,
+   "cpu_s": 600.35,
+   "work_units": 119209,
+   "ub_market": 10488,
+   "haul_over_ub": 0.4306,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 4516,
+    "fog": 4516
+   },
+   "initial_state_hash": "sha256:6e2652ba21fc92b2cc0529423409e05e80cbe73408b9f0b6ace690beab0b4e54",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:003",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 2305,
+   "arrival_tick": 2976,
+   "calls": 91,
+   "cpu_s": 600.339,
+   "work_units": 121945,
+   "ub_market": 7597,
+   "haul_over_ub": 0.3034,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 2305,
+    "full": 2305
+   },
+   "initial_state_hash": "sha256:ba6743d9c875663198bb180b2006a3fdd146dece6218c4fe343f26f6216e8455",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:003",
+   "variant": "full",
+   "arrived": true,
+   "haul": 2305,
+   "arrival_tick": 2976,
+   "calls": 91,
+   "cpu_s": 600.172,
+   "work_units": 124053,
+   "ub_market": 7597,
+   "haul_over_ub": 0.3034,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 2305,
+    "fog": 2305
+   },
+   "initial_state_hash": "sha256:8fa8291aae4f1f9898f7f9660e11ac5ed220a483fc1290f5b1bc3b3d34fe3f45",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:004",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 4495,
+   "arrival_tick": 2953,
+   "calls": 86,
+   "cpu_s": 600.081,
+   "work_units": 111711,
+   "ub_market": 9251,
+   "haul_over_ub": 0.4859,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 4495,
+    "full": 4495
+   },
+   "initial_state_hash": "sha256:11ec11afef712ae7804c4889d7a3e7b980e50e3dd382edc8ece487a4382668ae",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:004",
+   "variant": "full",
+   "arrived": true,
+   "haul": 4495,
+   "arrival_tick": 2953,
+   "calls": 86,
+   "cpu_s": 600.073,
+   "work_units": 114160,
+   "ub_market": 9251,
+   "haul_over_ub": 0.4859,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 4495,
+    "fog": 4495
+   },
+   "initial_state_hash": "sha256:dc459301e486e4669e12b6b316de0c7c52ab97c197e2ebaf435a4ae00cdcb910",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:005",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 3895,
+   "arrival_tick": 2931,
+   "calls": 75,
+   "cpu_s": 600.074,
+   "work_units": 128328,
+   "ub_market": 11272,
+   "haul_over_ub": 0.3455,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 3895,
+    "full": 3895
+   },
+   "initial_state_hash": "sha256:9a0abb76096f194918a57da410f84f350c24ea5ebe6c382441c954b6dda1ade6",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:005",
+   "variant": "full",
+   "arrived": true,
+   "haul": 3895,
+   "arrival_tick": 2931,
+   "calls": 75,
+   "cpu_s": 600.235,
+   "work_units": 129646,
+   "ub_market": 11272,
+   "haul_over_ub": 0.3455,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 3895,
+    "fog": 3895
+   },
+   "initial_state_hash": "sha256:c357ff511db51ada8028ef54cb70e0feabc3748cd5c85be83f483164efdc8569",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:006",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 4755,
+   "arrival_tick": 2995,
+   "calls": 88,
+   "cpu_s": 600.085,
+   "work_units": 132811,
+   "ub_market": 10630,
+   "haul_over_ub": 0.4473,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 4755,
+    "full": 4755
+   },
+   "initial_state_hash": "sha256:56fc3ef80ab362005a5ab7efad3a105b3deaf40b59a87b31658968e414d35e55",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:006",
+   "variant": "full",
+   "arrived": true,
+   "haul": 4805,
+   "arrival_tick": 2930,
+   "calls": 84,
+   "cpu_s": 600.191,
+   "work_units": 133762,
+   "ub_market": 10630,
+   "haul_over_ub": 0.452,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 4805,
+    "fog": 4805
+   },
+   "initial_state_hash": "sha256:0eb043cad3cc255485a75b7bf6e8f62a8f4ee7ddd4543e5f068f296f3224878a",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  },
+  {
+   "seed_ref": "dev:007",
+   "variant": "fog",
+   "arrived": true,
+   "haul": 3486,
+   "arrival_tick": 2980,
+   "calls": 89,
+   "cpu_s": 600.245,
+   "work_units": 148612,
+   "ub_market": 9202,
+   "haul_over_ub": 0.3788,
+   "replay": {
+    "fog": "valid_final",
+    "full": "valid_final"
+   },
+   "replay_haul": {
+    "fog": 3486,
+    "full": 3486
+   },
+   "initial_state_hash": "sha256:4346c02953224c936dc85bf52c5885014033098e0ae3f7fae078b127a49c4031",
+   "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1"
+  },
+  {
+   "seed_ref": "dev:007",
+   "variant": "full",
+   "arrived": true,
+   "haul": 3486,
+   "arrival_tick": 2980,
+   "calls": 89,
+   "cpu_s": 600.113,
+   "work_units": 150537,
+   "ub_market": 9202,
+   "haul_over_ub": 0.3788,
+   "replay": {
+    "full": "valid_final",
+    "fog": "valid_final"
+   },
+   "replay_haul": {
+    "full": 3486,
+    "fog": 3486
+   },
+   "initial_state_hash": "sha256:e8936608227031b11268f8726c4acbbd799e8d701d64dcec0138c8ff4bb53f50",
+   "config_hash": "6e705cf5fee334953b89467941bb9ad7290484a8ede7ab2349dddf691da11fbd"
+  }
+ ]
+}
