@@ -29,7 +29,7 @@ from conftest import params, request, sha, vector
 def test_spent_grants_after_probe_and_terminal_crashes(tmp_path):
     root = tmp_path / "recovery"
     seeds = SeedStore(backend=engine)
-    ref = "fixture:straight"
+    ref = "fixture:two-columns"
     opening = seeds.fixture(ref)
     template = (TEMPLATES / "step.txt").read_bytes()
     rules = Path("docs/RULES.md").read_bytes()
@@ -81,7 +81,13 @@ def test_spent_grants_after_probe_and_terminal_crashes(tmp_path):
     eid = loop.start(row)
     episode = dict(episode_id=eid)
     log = root / (eid + ".jsonl")
-    history = [loop.advance(eid)["result"]["reply"] for _ in range(20)]
+    history = []
+    for _ in range(20):
+        result = loop.advance(eid)
+        assert result["status"] == "step"
+        reply = result["result"]["reply"]
+        assert reply["kind"] == "preview"
+        history.append(reply)
 
     def crash_after_append(kind):
         append = logwriter.append

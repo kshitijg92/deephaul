@@ -10,7 +10,7 @@ from pathlib import Path
 from deephaul.core.canon import canon as _ordinary_encoder
 from deephaul.core.canon import request_canon, strict_loads
 from deephaul.core.types import SchemaError
-from .seeds import validate_agent_record
+from deephaul.schemas.validate import validate
 
 GENESIS = "0" * 64
 
@@ -49,7 +49,7 @@ def seal(fields, previous):
     if record["rec"] != "probe":
         data = _ordinary_canon(_ordinary_loads(data))
     record["hash"] = sha256(data).hexdigest()
-    validate_agent_record("log_" + fields["rec"], record)
+    validate("log_" + fields["rec"], record)
     return record
 
 
@@ -58,7 +58,7 @@ def decode(line, previous):
         if not line.endswith(b"\n"):
             raise ValueError("unterminated record")
         exact = strict_loads(line)
-        validate_agent_record("log", exact)
+        validate("log", exact)
         record = exact.copy()
         if exact["rec"] != "probe":
             # Preserve e.g. 1.0 vs 1 for the ordinary Python canon hash.
