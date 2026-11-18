@@ -163,22 +163,49 @@ def _moves(state, seq, events):
         x, y = rig.x + dx, rig.y + dy
         if not (0 <= x < prof.width and 0 <= y < prof.height):
             return state, executed, "blocked"
-        if state.terrain[y, x] not in (1, 10, 11):
+        tile = int(state.terrain[y, x])
+        # The paid-hold prefix uses a comb in quiet snowpack. The rest of
+        # this wave-0 double's movement surface remains open-space only.
+        digging = (tile == 2 and rig.bit_active == C.BITS.index("comb")
+                   and not state.hazard[y, x] and C.heat_level(y, prof) == 0)
+        if tile not in (1, 10, 11) and not digging:
             return state, executed, "unexpected_terrain"
         mass = C.cargo_mass(rig.cargo)
-        fuel = 1 + (C.lift_fuel(mass) if direction == "U" else 0)
-        ticks = 1 + (C.lift_ticks(mass) if direction == "U" else 0)
-        if rig.fuel < fuel:
+        lift = C.lift_fuel(mass) if direction == "U" else 0
+        ore_id = int(state.ore[y, x]) if digging else 0
+        if ore_id and mass + C.ORE_MASS[ore_id - 1] > prof.tier_value[2][rig.tiers[2]]:
+            return state, executed, "hold_full"
+        upper = C.dig_fuel(state.know.burn_hi[0], tile, rig.bit_active) if digging else 1
+        if rig.fuel < upper + lift:
             return state, executed, "fuel_low"
+        ticks = C.dig_ticks(tile, rig.bit_active) if digging else C.OPEN_MOVE_TICKS
+        if direction == "U":
+            ticks += C.lift_ticks(mass)
         if state.tick + ticks > state.config.tick_budget:
             return state, executed, "budget"
+        know, ledger = state.know, state.ledger
+        fuel = 1 + lift
+        if digging:
+            burn = state.world.rules.burn[0]
+            fuel = C.dig_fuel(burn, tile, rig.bit_active) + lift
+            terrain, ore = state.terrain.copy(), state.ore.copy()
+            terrain[y, x], ore[y, x] = 1, 0
+            know = stub_knowledge.sync_tiles(know, terrain, ore, [(x, y)], True)
+            know = stub_knowledge.learn_burn(know, tile, burn)
+            state = replace(state, terrain=terrain, ore=ore)
+            events.append(dict(e="dig", pos=[x, y], terrain=":", ticks=ticks, fuel=fuel, burn=burn))
+            if ore_id:
+                pickup = tuple(int(i == ore_id) for i in range(1, len(C.ORE_GLYPHS) + 1))
+                rig = replace(rig, cargo=tuple(a + b for a, b in zip(rig.cargo, pickup)))
+                ledger = replace(ledger, ore_mined=tuple(a + b for a, b in zip(ledger.ore_mined, pickup)))
+                events.append(dict(e="pickup", pos=[x, y], ore=C.ORE_GLYPHS[ore_id - 1], mass=C.ORE_MASS[ore_id - 1]))
+        else:
+            events.append(dict(e="move", pos=[x, y], ticks=ticks, fuel=fuel))
         rig = replace(rig, x=x, y=y, fuel=rig.fuel - fuel)
-        know = state.know
-        ledger = replace(state.ledger, fuel_burned=state.ledger.fuel_burned + fuel)
+        ledger = replace(ledger, fuel_burned=ledger.fuel_burned + fuel)
         state = replace(state, rig=rig, tick=state.tick + ticks, know=know, ledger=ledger,
                         max_depth=max(state.max_depth, y))
         executed += 1
-        events.append(dict(e="move", pos=[x, y], ticks=ticks, fuel=fuel))
         if y == prof.depot_row:
             credits, _, lines = stub_market.sell(state.world.rules.price, rig.cargo, ZEROS)
             for line in lines:
@@ -206,7 +233,7 @@ def primitive_step(state: GameState, direction: Direction) -> tuple[GameState, t
     events = []
     next_state, _, stop = _moves(state, direction, events)
     refusals = {"blocked": "out_of_bounds", "unexpected_terrain": "keel", "fuel_low": "insufficient_fuel",
-                "budget": "budget", None: None}
+                "budget": "budget", "hold_full": "hold_full", None: None}
     return next_state, tuple(events), refusals[stop]
 
 
@@ -271,6 +298,27 @@ def step(state: GameState, action: Action | None) -> tuple[GameState, ReplyFull]
                         plan = Plan(f"p-{state.calls:04d}", estimate["seq"], state.tick, state.know_rev)
                         state = replace(state, plan=plan)
                         preview = dict(ok=True, kind="preview", plan_id=plan.plan_id, **estimate)
+            elif act == "buy" and action["item"] == "hold":
+                prof, rig = C.profile(state.config.profile), state.rig
+                tier = rig.tiers[2] + 1
+                prices = prof.tier_price[2]
+                if len(prices) == 1:
+                    error = "not_available"
+                elif not _base(knowledge_view(state)):
+                    error = "not_at_base"
+                elif tier >= len(prices):
+                    error = "tier_max"
+                elif rig.credits < prices[tier]:
+                    error = "insufficient_credits"
+                elif state.tick + C.BUY_TICKS > state.config.tick_budget:
+                    error = "budget"
+                else:
+                    cost = prices[tier]
+                    tiers = (*rig.tiers[:2], tier, *rig.tiers[3:])
+                    state = replace(state, tick=state.tick + C.BUY_TICKS,
+                                    rig=replace(rig, tiers=tiers, credits=rig.credits - cost),
+                                    ledger=replace(state.ledger, credits_spent=state.ledger.credits_spent + cost))
+                    events.append(dict(e="buy", item="hold", qty=1, cost=cost, tier=tier))
             elif act == "scan":
                 if state.rig.fuel < C.SCAN_FUEL:
                     error = "insufficient_fuel"
@@ -333,6 +381,8 @@ def step(state: GameState, action: Action | None) -> tuple[GameState, ReplyFull]
             events.append(dict(e="end", outcome=state.outcome))
         elif state.tick != before.tick:
             state = replace(state, plan=None)
+        if before.know.burn_hi != state.know.burn_hi or before.know.burn_lo != state.know.burn_lo:
+            learned["burn"] = {":": state.know.burn_lo[0]}
         if any(before.know.price_lo[i] != state.know.price_lo[i] or before.know.price_hi[i] != state.know.price_hi[i]
                for i in range(6)):
             learned["price"] = {line["ore"]: state.world.rules.price[C.ORE_GLYPHS.index(line["ore"])]

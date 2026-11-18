@@ -1251,8 +1251,8 @@
           "profile": "tiny-hot-checkpoint",
           "variant": "full",
           "mode": "haul",
-          "tick_budget": 96,
-          "call_cap": 24,
+          "tick_budget": 25,
+          "call_cap": 2,
           "obs_format": "ascii_json",
           "view_radius": 5,
           "action_set": "macro"
@@ -1987,7 +1987,7 @@
           ]
         }
       },
-      "digest": "sha256:2a44a812ebc3aaff9194a56cfc13fa1e0bcb47e2d2bee3dd55135589da1df13b"
+      "digest": "sha256:09213c3d9c5b79772f1d700eb5cdede35144c8c6cebfdafd0acd5b7a8171f487"
     }
   ],
   "observation": {

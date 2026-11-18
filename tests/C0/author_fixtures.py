@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 import argparse
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 
@@ -37,15 +38,10 @@ def initial_maps(prof, fill):
     terrain[-1] = ["_"] * prof.width
     return terrain
 
-worlds, cases = {}, {}
-checkpoints = dict(zip(C.CHECKPOINT_NAMES, (
-    "late-upgrades", "armour", "cave-fall", "retained-cargo",
-    "gas-interrupt", "saturation", "owned-bits", "hot-kit")))
+worlds = {}
 for index, name in enumerate((*C.TINY_NAMES, *C.SPARE_NAMES)):
     prof = C.profile("tiny-" + name)
-    desc = dict(profile=prof.name, world=checkpoints.get(name, name), config={"variant":"full" if index % 2 else "fog"})
-    cases[name] = desc
-    if name in checkpoints:
+    if name in C.CHECKPOINT_NAMES:
         continue
     t = initial_maps(prof, "X")
     x = prof.spawn[0]
@@ -86,42 +82,10 @@ for index, name in enumerate((*C.TINY_NAMES, *C.SPARE_NAMES)):
                         rules=asdict(replace(DEFAULT_RULES, gas_dmg=27 if index%2 else 28,
                                              heat_rate=9 if "hot" in name else 4+index%6)),
                         noise_key=5000+index)
-    rig = default_rig(prof)
-    if name in {"lift-80","partial-sale","depot-cargo","retained-cargo","lift-400"}:
-        rig = replace(rig, cargo=(4,1,0,0,0,0))
-        if name == "lift-400":
-            rig = replace(rig, cargo=(0,0,0,0,0,10),tiers=(0,0,4,0,0))
-    elif name in {"hot-kit","hot-recall","return-from-core"}:
-        rig = replace(rig,y=5 if name=="return-from-core" else 4,hull=20 if name=="hot-kit" else 32,
-                      tiers=(0,0,0,2,0),items=(0,1,0,1))
-    elif name in {"base-switch","owned-bits"}:
-        rig = replace(rig,bits_owned=7,bit_active=2)
-    elif name in {"fuel-upper","tight-fuel"}:
-        rig = replace(rig,fuel=1)
-        t = [list(row) for row in worlds[name]["terrain"]]
+
+    if name in {"fuel-upper", "tight-fuel"}:
         t[1][x] = ":"
         worlds[name]["terrain"] = ["".join(row) for row in t]
-    elif name=="gas-odd":
-        rig = replace(rig,y=3,tiers=(0,1,0,0,0))
-    elif name == "elective-recall":
-        rig = replace(rig,y=4,items=(0,0,0,1))
-    if rig.y and worlds[name]["terrain"][rig.y][rig.x] != ".":
-        desc["tiles"] = [[rig.x, rig.y, "."]]
-    if rig != default_rig(prof):
-        desc["rig"]=asdict(rig)
-    if name in {"saturation","sell-rounding"}:
-        desc["sold_surface"]=(29,30,31,0,0,0)
-
-for i,name in enumerate(C.CHECKPOINT_NAMES):
-    prof=C.profile("tiny-"+name)
-    rig=replace(default_rig(prof),y=4 if name in {"consumed-gas","hot-checkpoint"} else 2,
-                fuel=23-i,hull=18+i,credits=30+i,cargo=(1+i%3,0,0,0,0,0))
-    if name=="switched-bit":
-        rig=replace(rig,bits_owned=11,bit_active=3)
-    if name=="hot-checkpoint":
-        rig=replace(rig,tiers=(0,0,0,2,0),items=(0,1,0,1))
-    cases[name].update(rig=asdict(rig),tick=8+i,
-        tiles=[[1,1,"."],[1,rig.y,"."]])
 
 def named_map(name):
     prof=C.profile("tiny-"+name)
@@ -161,23 +125,11 @@ for name, raw in worlds.items():
                                vein_id0=state_record(veins), rules=raw["rules"], noise_key=raw["noise_key"],
                                spine=state_record(np.array(raw["spine"],dtype="i2").reshape((-1,2))), attempt=0)
 dump("tiny_worlds", {"worlds": [dict(name=n, world=w) for n,w in world_records.items()]})
-cases["excavated"]["prefix"] = [dict(type="moves", seq="U")]
-cases["lift-400"]["sold_surface"] = [0,0,0,0,0,30]
-for name, desc in cases.items():
-    world = world_records[desc["world"]]
-    tiles = desc.pop("tiles", [])
-    desc.update(name=name, config=asdict(E.make_config(profile=desc.pop("profile"), **desc["config"])))
-    for key in ("terrain","ore","hazard"):
-        desc[key] = None
-        if tiles:
-            raw = world[key+"0"]
-            a = np.array(raw["values"], dtype="u1").reshape(raw["shape"])
-            for x,y,g in tiles:
-                a[y,x] = C.TERRAIN_GLYPHS.index(g) if key == "terrain" else 0
-            desc[key] = state_record(a)
-    for key, default in (("rig",None),("tick",0),("sold_surface",Z),("prefix",[])):
-        desc.setdefault(key,default)
-dump("tiny_cases", dict(cases=[cases[n] for n in C.TINY_NAMES], spares=[cases[n] for n in C.SPARE_NAMES]))
+# X1's measured input is the authoring source. Clean builds never read back
+# the installed descriptors, or re-run the solver to obtain timing-dependent data.
+with ZipFile(ROOT / "tests/X1/wave3-evidence.zip") as archive:
+    suite = json.loads(archive.read("proposed_tiny_cases.json"))
+dump("tiny_cases", suite)
 
 def tiny_world(name):
     return _world(world_records[name])
@@ -187,7 +139,7 @@ def opening(case, *, backend, variant=None):
     return _materialize(case, tiny_world(case["world"]), backend=backend, variant=variant)
 
 
-openings = {name: opening(cases[name], backend=E) for name in C.TINY_NAMES}
+openings = {case["name"]: opening(case, backend=E) for case in suite["cases"]}
 
 action_examples = [
     dict(type="move_to", x=26,y=53,confirm=False,objective="fuel",avoid_flagged=True),
@@ -515,5 +467,9 @@ write_transitions(DIR, tiny_world("stub"))
 write_public_api(DIR)
 write_reference(DIR, opening=opening)
 write_gates(DIR)
-(DIR / "real_openings.json").write_bytes(canon(commitments(E, directory=DIR, opening=opening)) + b"\n")
+real_hashes = commitments(E, directory=DIR, opening=opening)
+(DIR / "real_openings.json").write_bytes(canon(real_hashes) + b"\n")
+# E-011 and the study design both commit these exact bytes.
+frozen = [[case["name"], real_hashes[case["name"]][case["config"]["variant"]]] for case in suite["cases"]]
+(DIR / "frozen_tiny_suite.json").write_bytes(canon(frozen))
 (DIR / "known_worlds.json").write_bytes((ROOT / "tests/E2/kat_worlds.json").read_bytes())

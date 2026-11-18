@@ -160,6 +160,10 @@ def test_descriptor_interval_and_conformance_index():
     cases, spares = tiny_world_cases(backend=E), tiny_world_spares(backend=E)
     assert len(cases) == 40 and len(spares) == 8 and tuple(k for k,_ in spares) == C.SPARE_NAMES
     for name, state in cases + spares:
+        if name == "late-upgrades":
+            assert (state.calls, state.tick, state.rig.y, state.rig.tiers[2]) == (2, 5, 4, 4)
+            assert state.ledger.credits_spent == 16 and sum(state.ledger.ore_mined) == 1
+            continue
         if name == "excavated":
             assert state.calls == 1 and state.ledger.fuel_burned > 0 and state.max_depth > state.rig.y
             continue
