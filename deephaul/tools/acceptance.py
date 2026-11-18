@@ -5,6 +5,7 @@ Each submission carries its frozen acceptance_config.json. A phase job reuses th
 signed dev snapshot. Standalone runs measure their own standard cold references.
 """
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict, replace
 from fractions import Fraction
 from pathlib import Path
@@ -17,6 +18,8 @@ from deephaul.harness import run
 from deephaul.harness.bundle import bundle_digest
 from deephaul.schemas.validate import validate
 from deephaul.tools import seedsets as seeds
+# P0-02: the probe-capable B2 expert needs H2's prior paired with B2's own forecast.
+from deephaul.tools.phase0 import forecasts as public_forecasts, public_api
 
 FIXED = dict(priority="A", truncated=False, R=300, k1=1.4, k2=40, k_end=1.25, reconnaissance="off")
 DURABLE = tuple(f"{line}.{i}" for line in C.LINES for i in range(1,5)) + C.BITS[1:]
@@ -240,11 +243,13 @@ def phase(job, *, commit=None, probes=None, forecasts=None):
     inputs = job["inputs"]
     snapshot = run.document(root, inputs["seeds"])
     session = seeds.MeasuredRun(root,snapshot,registry_sha=inputs["registry"]["sha256"],authority_sha=inputs["authority"]["sha256"],
-                                commit=commit,probes=probes,forecasts=forecasts)
+                                commit=commit,probes=probes,
+                                forecasts=public_forecasts if forecasts is None else forecasts)
     reports = seeds.restore_evidence(session, inputs["evidence"])
     for slot in range(32):
         run.check_reference_jobs(snapshot["rows"][slot],session.registered,session.logs,reports)
-    report, ref = publish(session, snapshot, list(range(32)), frozen_policies(root))
+    with public_api(root) if forecasts is None else nullcontext():
+        report, ref = publish(session, snapshot, list(range(32)), frozen_policies(root))
     seeds.atomic_write(root/"acceptance/results.ref.json",canon(ref))
     return seeds.outputs(acceptance=ref) if passes(report) else run.blocked("acceptance_hold")
 
@@ -267,9 +272,10 @@ def main(argv=None):
     slots = seeds.slots_arg(args.seeds,31)
     policies = frozen_policies(args.run_dir)
     membership = seeds.admission()
-    session = seeds.MeasuredRun(args.run_dir,membership)
+    session = seeds.MeasuredRun(args.run_dir,membership,forecasts=public_forecasts)
     snapshot = seeds.measure(session,slots)
-    report, ref = publish(session,snapshot,slots,policies,strict_loads(args.q10.read_bytes()) if args.q10 else None)
+    with public_api(session.root):
+        report, ref = publish(session,snapshot,slots,policies,strict_loads(args.q10.read_bytes()) if args.q10 else None)
     print(canon(ref).decode())
     return int(not passes(report) or any(snapshot["rows"][i]["qualification"]["status"]!="ok" for i in slots))
 

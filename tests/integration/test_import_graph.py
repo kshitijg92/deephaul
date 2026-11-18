@@ -48,6 +48,9 @@ RULES = [
     (("planners.a.*",), ("planners.a.*", "core.*")),
     (("planners.b.*",), ("planners.b.*", "core.*")),
     (X1, (*X1, "core.*", "testing.fixtures")),
+    # P0-02: acceptance reuses phase0's paired public forecast provider and API context.
+    (("tools.acceptance",), (*V1, "tools.phase0", "core.*", "server.*", "schemas.*", "harness.*",
+                             "planners.a.plan", "planners.b.plan", *X1, "testing.fixtures")),
     (V1, (*V1, "core.*", "server.*", "schemas.*", "harness.*", "planners.a.plan", "planners.b.plan",
           *X1, "testing.fixtures")),
     (("tools.phase0",), ("tools.seedsets", "tools.check_frp", "tools.build_dh_api", "agents.expert",
