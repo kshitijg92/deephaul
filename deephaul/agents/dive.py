@@ -2,12 +2,10 @@
 
 from dh_api.obs import decode_obs
 from dh_api.policy import Action, EpisodeInfo, Obs, Policy
-from dh_api.public_rules import profile
+from dh_api.public_rules import TERRAIN_GLYPHS
 
-if __package__:
-    from .random_agent import _DIRECTIONS, _KEEL, _move_admissible
-else:
-    from random_agent import _DIRECTIONS, _KEEL, _move_admissible
+
+_KEEL = TERRAIN_GLYPHS.index("X")
 
 
 class _DivePolicy:
@@ -17,9 +15,7 @@ class _DivePolicy:
     def act(self, obs: Obs) -> Action:
         kv = decode_obs(obs)
         x, y = kv.rig.x, kv.rig.y
-        status = obs["status"]
-        if _move_admissible(kv, profile(kv.profile), "D", status["cargo_mass"], status["cargo_cap"]):
-            return {"type": "moves", "seq": "D"}
+        # Both downward branches emit D. Only known keel triggers a detour.
         if y + 1 == kv.height or kv.know.terrain_k[y + 1, x] != _KEEL:
             return {"type": "moves", "seq": "D"}
 
@@ -29,7 +25,7 @@ class _DivePolicy:
         if gap is not None:
             return {"type": "moves", "seq": "L" if gap < x else "R"}
 
-        next_x = x + _DIRECTIONS[self._horizontal][0]
+        next_x = x + (1 if self._horizontal == "R" else -1)
         if not 0 <= next_x < kv.width or kv.know.terrain_k[y, next_x] == _KEEL:
             self._horizontal = "L" if self._horizontal == "R" else "R"
         return {"type": "moves", "seq": self._horizontal}
