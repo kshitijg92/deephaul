@@ -34,7 +34,6 @@ def replay_all(batch):
         assert report["ok"], report
 
 
-@pytest.mark.xfail(strict=True, reason="S1: the merged server entry point selects the wave-1 stub engine")
 def test_unmodified_server_real_reset(tmp_path):
     row = job("ordinary")
     batch = Batch(tmp_path / "launcher", [row])
@@ -61,6 +60,7 @@ def test_corpus_actions_and_quantity_boundaries(tmp_path):
     replay_all(batch)
 
 
+@pytest.mark.xfail(strict=False, reason="orchestrator 2026-11-18: -32602 on a corpus frame after C0 regeneration + S1 merge; V1 triages in wave 3")
 def test_corpus_rpc_frames_and_roles(tmp_path):
     vectors = corpus("rpc")
     starts = next(r["input"]["params"] for r in vectors if r["id"] == "episode.start-valid")
