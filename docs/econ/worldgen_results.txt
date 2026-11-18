@@ -1,0 +1,17 @@
+seeds 300; attempts run 300; failed attempts 0 (0.0%): {}
+seeds needing more than one attempt: 0; seeds unsolved after 8 attempts: 0
+ore tiles: min 175 / median 218 / max 255 (limits 150..300)
+lode-vein ore tiles: min 70 / median 101 / max 130 (minimum 60)
+spine fuel rows 70-118 at max burn: median 531 / max 663 (limit 800)
+spine length: median 139 / max 160 tiles
+lode veins left of the spawn column, per seed: {0: 12, 1: 64, 2: 69, 3: 15, 4: 43, 5: 74, 6: 23}
+distinct lode vein types per seed (before the >=3 redraw rule): {2: 48, 3: 172, 4: 80}
+RESULT wg_fail_rate = 0.0000
+RESULT wg_unsolved = 0
+RESULT wg_seeds = 300
+RESULT wg_ore_min = 175
+RESULT wg_lode_min = 70
+RESULT wg_ore_median = 218
+RESULT wg_ore_max = 255
+RESULT wg_fuel_max = 663
+PASS (no unsolved seed and at most 10% failed attempts)

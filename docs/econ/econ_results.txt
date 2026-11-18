@@ -1,0 +1,307 @@
+================================================================================================
+1. WORLD CONTENTS BY BAND (prior-mean prices, expected tile counts)
+  crust rows   1- 17 tiles   544 | scatter  16.3 chunks    265 cr | veins  15.6 chunks    292 cr |  1.03 cr/tile
+  shelf rows  18- 45 tiles   832 | scatter  25.0 chunks    636 cr | veins  31.2 chunks   1045 cr |  2.02 cr/tile
+  lode  rows  46- 69 tiles   736 | scatter  14.7 chunks    785 cr | veins 100.8 chunks  10004 cr | 14.66 cr/tile
+  vent  rows  70- 81 tiles   384 | scatter   0.0 chunks      0 cr | veins   0.0 chunks      0 cr |  0.00 cr/tile
+  core  rows  82-118 tiles  1120 | scatter  28.0 chunks   2584 cr | veins   0.0 chunks      0 cr |  2.31 cr/tile
+  total expected ore: 232 chunks worth 15613 cr at prior-mean list prices
+  value per ORE tile: lode veins 99.2 cr, core scatter 92.3 cr; value per GROUND tile: lode 14.66, core 2.31
+================================================================================================
+2. (a) PURE DIVE from the start loadout (no upgrades)
+  heat lock: shield S0 is refused entry at row 74 (level 2); S1 at row 78 (level 3). Minimum shield to cross = S2, price S1+S2 = 1150 cr vs start credits 400 cr.
+  straight column to row 73 (min burns, keel rows excluded):   170 fu,  240 ticks   (tank T0 300 fu; + 3 fuel cells bought with 330 of the 400 cr = 750 fu)
+  straight column to row 73 (mean burns, keel rows excluded):   272 fu,  240 ticks   (tank T0 300 fu; + 3 fuel cells bought with 330 of the 400 cr = 750 fu)
+  straight column to row 73 (max burns, keel rows excluded):   374 fu,  240 ticks   (tank T0 300 fu; + 3 fuel cells bought with 330 of the 400 cr = 750 fu)
+  rows 70-73 at S0 (deficit 1): 4 rows x 5 ticks x heat_rate 4..9 = 80..180 hp vs start hull 100 hp
+  keel bands: 3 bands, gaps at least 6 columns from the spawn column, or a charge (200 cr each)
+  => the dive stops at depth <= 73 (heat lock, or destroyed in rows 70-73, or stranded): outcome != arrived, Haul = 0
+  S2 crossing damage, rows 78-81 fresh dig (4 rows x vent dig ticks x heat_rate):
+    drill D0: 20 ticks ->  80..180 hp
+    drill D1: 16 ticks ->  64..144 hp
+    drill D2: 12 ticks ->  48..108 hp
+    drill D3:  8 ticks ->  32.. 72 hp
+    drill D4:  8 ticks ->  32.. 72 hp
+    heat_rate 4, hull T0, drill D0: survivable with 0 repair kit(s) (best timing)
+    heat_rate 9, hull T0, drill D0: survivable with 2 repair kit(s) (best timing)
+================================================================================================
+4a. (d) FOG: cost of finding veins, and exposure in guard rings (inputs to the strategy model)
+  scanner R0 (r_p 2, r_s  5): blind search digs  44.0 extra tiles per lode vein ( 145 ticks,  212 fu at D1) | scanning: 2.7 scans ( 16 ticks,  11 fu) + 3.5 stub tiles
+  scanner R1 (r_p 3, r_s  7): blind search digs  43.2 extra tiles per lode vein ( 142 ticks,  208 fu at D1) | scanning: 2.3 scans ( 14 ticks,   9 fu) + 1.9 stub tiles
+  scanner R2 (r_p 3, r_s  9): blind search digs  42.8 extra tiles per lode vein ( 141 ticks,  207 fu at D1) | scanning: 1.9 scans ( 11 ticks,   8 fu) + 0.8 stub tiles
+  scanner R3 (r_p 4, r_s 11): blind search digs  26.7 extra tiles per lode vein (  88 ticks,  129 fu at D1) | scanning: 1.6 scans ( 10 ticks,   6 fu) + 0.1 stub tiles
+  scanner R4 (r_p 5, r_s 13): blind search digs  25.9 extra tiles per lode vein (  85 ticks,  125 fu at D1) | scanning: 1.3 scans (  8 ticks,   5 fu) + 0.0 stub tiles
+  guard ring density at multipliers 100/100: 0.40; at 40/40: 0.16; at 200/200: 0.60 (cap)
+    per-vein expected ring hits, no scan: 2.40 ->  62.4 hp ( 125 cr repair)
+    per-vein expected ring hits, scan R0: 1.08 ->  28.1 hp (  56 cr repair)
+    per-vein expected ring hits, scan R1: 0.72 ->  18.7 hp (  37 cr repair)
+    per-vein expected ring hits, scan R2: 0.43 ->  11.2 hp (  22 cr repair)
+    per-vein expected ring hits, scan R3: 0.19 ->   5.0 hp (  10 cr repair)
+    per-vein expected ring hits, scan R4: 0.07 ->   1.9 hp (   4 cr repair)
+    hull 100: P(>= 3 hits among 6 unscanned ring tiles) = 0.456 at multipliers 100/100 (lethal when the seed rolls max gas damage 45)
+    hull 100: P(>= 3 hits among 6 unscanned ring tiles) = 0.821 at multipliers 200/200 (lethal when the seed rolls max gas damage 45)
+    hull 160: P(>= 4 hits among 6 unscanned ring tiles) = 0.179 at multipliers 100/100 (lethal when the seed rolls max gas damage 45)
+    hull 160: P(>= 4 hits among 6 unscanned ring tiles) = 0.544 at multipliers 200/200 (lethal when the seed rolls max gas damage 45)
+    hull 240: P(>= 6 hits among 6 unscanned ring tiles) = 0.004 at multipliers 100/100 (lethal when the seed rolls max gas damage 45)
+    hull 240: P(>= 6 hits among 6 unscanned ring tiles) = 0.047 at multipliers 200/200 (lethal when the seed rolls max gas damage 45)
+================================================================================================
+3. (b) (c) TRIP-LEVEL STRATEGIES under prior-mean rules (abstract lower-bound model)
+  HAUL-oriented plan: best of 40 upgrade plans is order A prefix 3: ['hold1', 'tank1', 'drill1'], gate kit last:
+      t=    1   buy hold1 (220)
+      t=  129 crust-scatter  mass 175/180 fuel  138/300 gross   180 credits    332
+      t=  130   buy tank1 (200)
+      t=  522 lode-vein-Q2   mass 180/180 fuel  499/450 (+1 cells) gross   728 credits    623
+      t=  523   buy drill1 (240)
+      t=  846 lode-vein-N    mass 172/180 fuel  501/450 (+1 cells) gross  1128 credits   1273
+      t= 1071 lode-vein-N    mass 164/180 fuel  358/450 gross   780 credits   1962
+      t= 1361 lode-vein-A2   mass 160/180 fuel  444/450 gross   952 credits   2768
+      t= 1587 lode-vein-A2   mass 175/180 fuel  362/450 gross   691 credits   3367
+      t= 1765 lode-vein-Q2   mass 126/180 fuel  232/450 gross   414 credits   3716
+      t= 1986 lode-vein-A2   mass 150/180 fuel  291/450 gross   510 credits   4148
+      t= 2241 lode-vein-A1   mass 175/180 fuel  388/450 gross   500 credits   4513
+      t= 2427 lode-vein-A1   mass 175/180 fuel  300/450 gross   397 credits   4831
+      t= 2516 crust-vein-2   mass 100/180 fuel   89/450 gross   108 credits   4920
+      t= 2985 FINAL leg fuel 743 (+2 cells) heat 104 haz 8 (+1 kits) depot cargo {'nyxshard': 3, 'quorzel': 1} -> HAUL 4293; upgrades bought 1810
+    -> Haul 4293 at tick 2985; 11 trips, about 19 scans, about 152 macro calls
+  SPRINT-oriented plan (fastest of 5 light upgrade orders: ['tank1', 'drill1']; leaves as soon as the last leg is affordable):
+      t=    1   buy tank1 (200)
+      t=   89 crust-scatter  mass 100/100 fuel   89/450 gross   120 credits    302
+      t=   90   buy drill1 (240)
+      t=  287 shelf-scatter  mass  92/100 fuel  276/450 gross   262 credits    268
+      t=  625 lode-vein-N    mass  92/100 fuel  464/450 (+1 cells) gross   591 credits    629
+      t=  824 lode-vein-N    mass  92/100 fuel  259/450 gross   568 credits   1126
+      t= 1023 lode-vein-N    mass  92/100 fuel  259/450 gross   545 credits   1600
+      t= 1432 FINAL leg fuel 626 (+2 cells) heat 104 haz 9 (+1 kits) depot cargo {} -> HAUL 70; upgrades bought 1590
+    -> arrives at tick 1432 with Haul 70; 5 trips, about 80 macro calls
+  SHALLOW FARM variants (rows <= 45 only):
+    no upgrades at all, never buys a shield: banks 1246 cr on the surface, heat-locked -> Haul 0
+    shallow farm, gate kit only           : Haul 0 (fails: credits)
+    shallow farm, tank1 + gate kit        : Haul 0 (fails: no_shield)
+    shallow farm, tank1 + hold1 + gate kit: Haul 0 (fails: no_shield)
+  MINIMAL-KIT play with every source allowed:
+    gate kit only           : Haul 1962 (tick 2978)
+    tank1 + gate kit        : Haul 2554 (tick 2949)
+  cross-scores: Sprint score of the Haul plan = min(1.15, 1432/2985)^2 = 0.230; Haul of the Sprint plan = 70 = 0.016 of the Haul plan
+================================================================================================
+4b. (d) FOG VALUE: the same plan under four information conditions
+  Haul of the Haul-oriented plan (best upgrade plan) under four information conditions (prior-mean rules):
+    fog, scanning         : Haul  4293 at tick 2985 (11 trips, plan A3)
+    fog, no scanning      : Haul  2454 at tick 2984 (8 trips, plan A2)
+    full map, scanning    : Haul  4634 at tick 2994 (12 trips, plan C5)
+    full map, no scanning : Haul  3445 at tick 2986 (12 trips, plan A9)
+    scanning decisions in fog:       no-scan / scan = 0.57  (drop 43%)
+    blind discovery alone (fog only): fog no-scan / full no-scan = 0.71  (drop 29%)
+    hazard scans alone (both variants): full no-scan / full scan = 0.74  (drop 26%)
+    cost of exploring by scanning:    fog scan / full scan = 0.93
+================================================================================================
+5. HIDDEN RULES: decision impact
+  5.1 prices: rank flips against the prior-mean ranking (200k draws)
+      tessaline vs aurelith : value/kg rank flips on 0.385 of seeds; value/chunk rank flips on 0.099
+      quorzel   vs nyxshard : value/kg rank flips on 0.249 of seeds; value/chunk rank flips on 0.038
+      aurelith  vs quorzel  : value/kg rank flips on 0.463 of seeds; value/chunk rank flips on 0.340
+      tessaline vs quorzel  : value/kg rank flips on 0.358 of seeds; value/chunk rank flips on 0.187
+      best value/kg lode ore at prior means = nyxshard; the true best differs on 0.361 of seeds
+  5.2 prices: which lode veins to harvest in a 1100-tick window (6 veins, exact enumeration, 2000 seeds)
+      prior means           : subset differs on 0.43 of seeds; regret mean 0.043 p90 0.145; P(regret > 10%) 0.17
+      assay R1 (2 buckets)  : subset differs on 0.25 of seeds; regret mean 0.015 p90 0.056; P(regret > 10%) 0.04
+      assay R2 (4 buckets)  : subset differs on 0.14 of seeds; regret mean 0.005 p90 0.011; P(regret > 10%) 0.01
+      assay R3 (8 buckets)  : subset differs on 0.07 of seeds; regret mean 0.001 p90 0.000; P(regret > 10%) 0.00
+  5.3 whole-episode plan (best upgrade plan, true-rule beliefs) over 300 hidden-rule draws on the same expected map:
+      Haul mean 4308, sd 1777, p10 2028, p90 6736, min 0; arrival rate 0.990; failures: {'credits': 2, 'no_shield': 1}
+      number of upgrades in the best plan varies with the rules: {0: 3, 2: 19, 3: 47, 4: 103, 5: 63, 6: 47, 7: 8, 8: 10}; best order: {'A': 132, 'B': 17, 'C': 108, 'D': 43}
+      prices believed = prior means, never updated: Haul / true-belief Haul mean 0.875, p10 0.748, share of seeds losing > 10%: 0.49
+      prices learned at first sale                : Haul / true-belief Haul mean 0.927, p10 0.834, share of seeds losing > 10%: 0.30
+      prices from scan assays, then first sale    : Haul / true-belief Haul mean 0.931, p10 0.835, share of seeds losing > 10%: 0.26
+      one fixed upgrade plan for every seed (the prior-mean optimum A3): sum of Haul / sum of best-plan Haul = 0.899; arrival rate 0.983
+  5.4 the gate: consumables for the final leg under each belief (the Haul-plan rig: tank T1 450 fu, drill D1, hull T0 100 hp, shield S2)
+      final-leg fuel from the surface: min 335 / prior-mean 565 / max 795 fu vs tank 450 fu
+      clairvoyant needs: fuel cells {0: 2601, 1: 9834, 2: 7237, 3: 328}, repair kits {0: 2601, 1: 9635, 2: 7003, 3: 717, 4: 44} (of 20000 draws)
+      clairvoyant           : mean spend   346 cr ( 8.1% of the Haul plan), run lost on  0.002 of seeds
+      max-roll insurance    : mean spend   766 cr (17.8% of the Haul plan), run lost on  0.002 of seeds
+      prior-mean beliefs    : mean spend   281 cr ( 6.5% of the Haul plan), run lost on  0.589 of seeds
+      recon dip + assay R2  : mean spend   567 cr (13.2% of the Haul plan), run lost on  0.012 of seeds
+  5.5 hazard multipliers (hidden 40..200%): expected hits on a fresh full-depth column, and what a fixed hull faces
+      multiplier  40%: 0.50 expected hits unscanned (P(>=3 hits) 0.014); scanned at R1 0.15 (P(>=3) 0.000)
+      multiplier 100%: 1.24 expected hits unscanned (P(>=3 hits) 0.130); scanned at R1 0.37 (P(>=3) 0.007)
+      multiplier 200%: 2.49 expected hits unscanned (P(>=3 hits) 0.453); scanned at R1 0.75 (P(>=3) 0.040)
+================================================================================================
+6. KILL-TEST POWER AND COST
+  clause 1, n =  96 held-out seeds, per-seed SD 0.15: 95% CI half-width 0.030
+  clause 1, n =  96 held-out seeds, per-seed SD 0.20: 95% CI half-width 0.040
+  clause 1, n = 192 held-out seeds, per-seed SD 0.15: 95% CI half-width 0.021
+  clause 1, n = 192 held-out seeds, per-seed SD 0.20: 95% CI half-width 0.028
+  clause 2, n =  8 seeds, SD of paired differences 0.20: minimum detectable effect 0.176 (one-sided alpha .05, power .8)
+  clause 2, n =  8 seeds, SD of paired differences 0.30: minimum detectable effect 0.264 (one-sided alpha .05, power .8)
+  clause 2, n = 16 seeds, SD of paired differences 0.20: minimum detectable effect 0.124 (one-sided alpha .05, power .8)
+  clause 2, n = 16 seeds, SD of paired differences 0.30: minimum detectable effect 0.187 (one-sided alpha .05, power .8)
+  LLM step play: 2 models x (8 fog + 4 full) seeds = 24 episodes x 220 calls (+1 probe per 20) = 5,544 CLI calls; 46 h serial at 30 s/call, 5.8 h at 8-way parallel
+  LLM step play: 2 models x (8 fog + 4 full) seeds = 24 episodes x 400 calls (+1 probe per 20) = 10,080 CLI calls; 84 h serial at 30 s/call, 10.5 h at 8-way parallel
+  LLM step play: 2 models x (16 fog + 4 full) seeds = 40 episodes x 220 calls (+1 probe per 20) = 9,240 CLI calls; 77 h serial at 30 s/call, 9.6 h at 8-way parallel
+  planners: 96 held-out seeds x (2 planners x 10 CPU-min + 5 CPU-min polish pass) for Haul + 16 seeds x 2 x 10 for Sprint = 45 CPU-h; 4x convergence rerun on 24 seeds = 32 CPU-h
+================================================================================================
+SUMMARY OF ASSERTED CLAIMS
+  [PASS] deep is gated but not richer (per ground tile): core 2.31 <= lode 14.66 cr/tile
+  [PASS] deep is not richer per ore tile: core 92.3 <= lode 99.2 cr/ore tile
+  [PASS] ore-tile invariant has headroom: expected 232 ore tiles vs cap 300
+  [PASS] (a) pure dive cannot afford the gate kit: 400 < 1150
+  [PASS] (a) pure dive is heat-locked above the floor: max depth 73 < floor 119
+  [PASS] max-roll heat crossing is survivable with start hull and <=3 kits: kits needed at heat_rate 9, D0, hull 100: 2
+  [PASS] (b) no-upgrade shallow farm scores 0: no shield => heat lock at row 74 < floor 119 => never arrives => Haul 0
+  [PASS] (b) shallow farm with any minimal kit stays below 0.25 of the Haul plan: best shallow variant 0 vs Haul plan 4293 (0.00)
+  [PASS] (b) minimal-kit play (any depth) stays below 0.65 of the Haul plan: 2554 vs 4293 (0.59)
+  [PASS] (c) Haul plan scores low on Sprint: 0.230 <= 0.40
+  [PASS] (c) Sprint plan scores low on Haul: 0.016 <= 0.35
+  [PASS] (c) the two plans arrive at very different times: 2985 vs 1432
+  [PASS] Haul plan fits the tick budget and uses most of it: tick 2985 of 3000
+  [PASS] Haul call cap has >= 2x headroom over an efficient macro player: 400 vs about 152
+  [PASS] Sprint budget has headroom: tick 1432 of 2400; calls about 80 of 150
+  [PASS] (d) in fog, playing without scans loses >= 15% of Haul: 2454 vs 4293 (0.57)
+  [PASS] (d) blind vein discovery alone (fog-only effect) loses >= 10%: 2454 vs 3445 (0.71)
+  [PASS] (d) hazard scans matter in the full-map variant too (>= 3%): 3445 vs 4634 (0.74)
+  [PASS] (d) fog with scanning stays below full map with scanning: 4293 < 4634
+  [PASS] prices move the vein-selection decision (prior-mean regret >= 4%): mean regret 0.043
+  [PASS] paid assays recover most of that regret (R2 <= half of prior): R2 0.005 vs prior 0.043
+  [PASS] the abstract plan arrives on >= 97% of hidden-rule draws: arrival rate 0.990
+  [PASS] the best upgrade plan depends on the hidden rules (>= 5 distinct plans are optimal somewhere): 21 distinct plans
+  [PASS] the gate decision has stakes: prior-mean insurance loses the run on >= 10% of seeds: 0.589
+  [PASS] max-roll insurance costs materially more than clairvoyant purchases (>= 150 cr): 766 vs 346
+  [PASS] paid reconnaissance beats max-roll insurance on spend and prior-mean on survival: recon spend 567, lost 0.012
+  [PASS] this rig configuration can always be made safe (clairvoyant never exceeds item limits): 0.0022
+  [PASS] hazard multiplier range changes risk by >= 4x: 2.49 vs 0.50
+================================================================================================
+KEY RESULTS (machine-readable; check_spec_numbers.py reads this block)
+  RESULT best_kg_differs = 0.3612
+  RESULT blind_only_ratio = 0.7123
+  RESULT blind_ticks_r1 = 142.4405
+  RESULT blind_tiles_r0 = 43.9847
+  RESULT blind_tiles_r1 = 43.1638
+  RESULT ci_192_15 = 0.0212
+  RESULT ci_192_20 = 0.0283
+  RESULT ci_96_15 = 0.0300
+  RESULT ci_96_20 = 0.0400
+  RESULT col_hits_100 = 1.2446
+  RESULT col_hits_200 = 2.4893
+  RESULT col_hits_40 = 0.4978
+  RESULT col_p3_100 = 0.1303
+  RESULT col_p3_200 = 0.4534
+  RESULT col_p3_40 = 0.0142
+  RESULT core_density = 2.3075
+  RESULT core_per_ore = 92.3000
+  RESULT dive_fuel_max = 373.8500
+  RESULT dive_fuel_mean = 271.8750
+  RESULT dive_fuel_min = 169.9000
+  RESULT dive_heat_hi = 180
+  RESULT dive_heat_lo = 80
+  RESULT dive_max_depth = 73
+  RESULT draw_arrive = 0.9900
+  RESULT draw_mean = 4308.0267
+  RESULT draw_min = 0.0000
+  RESULT draw_p10 = 2028.2000
+  RESULT draw_p90 = 6735.9000
+  RESULT draw_sd = 1777.0484
+  RESULT fixed_prefix_arrive = 0.9833
+  RESULT fixed_prefix_ratio = 0.8995
+  RESULT flip_kg_aq = 0.4627
+  RESULT flip_kg_qn = 0.2487
+  RESULT flip_kg_ta = 0.3849
+  RESULT flip_kg_tq = 0.3580
+  RESULT flip_tile_aq = 0.3403
+  RESULT flip_tile_qn = 0.0378
+  RESULT flip_tile_ta = 0.0988
+  RESULT flip_tile_tq = 0.1875
+  RESULT fog_noscan = 2453.7100
+  RESULT fog_noscan_ratio = 0.5715
+  RESULT fog_scan = 4293.4800
+  RESULT fog_vs_full_scan = 0.9265
+  RESULT full_noscan = 3444.9600
+  RESULT full_scan = 4634.2000
+  RESULT gate_dead_clairvoyant = 0.0022
+  RESULT gate_dead_max = 0.0022
+  RESULT gate_dead_prior = 0.5887
+  RESULT gate_dead_recon = 0.0120
+  RESULT gate_fuel_max = 795.0000
+  RESULT gate_fuel_mean = 564.8000
+  RESULT gate_fuel_min = 334.6000
+  RESULT gate_spend_clairvoyant = 346.4980
+  RESULT gate_spend_max = 766.1650
+  RESULT gate_spend_prior = 281.0330
+  RESULT gate_spend_recon = 566.5105
+  RESULT gate_unsurvivable = 0.0022
+  RESULT greedy_assay = 0.9310
+  RESULT greedy_learn = 0.9274
+  RESULT greedy_prior = 0.8754
+  RESULT greedy_prior_lose10 = 0.4882
+  RESULT haul_calls = 152
+  RESULT haul_n_upgrades = 3
+  RESULT haul_of_sprint = 0.0164
+  RESULT haul_plan = 4293.4800
+  RESULT haul_spent = 1810
+  RESULT haul_tick = 2985.2922
+  RESULT haul_trips = 11
+  RESULT hazscan_only_ratio = 0.7434
+  RESULT llm_calls_16_220 = 9240.0000
+  RESULT llm_calls_8_220 = 5544.0000
+  RESULT llm_calls_8_400 = 10080.0000
+  RESULT lode_density = 14.6589
+  RESULT lode_per_ore = 99.2500
+  RESULT mde_16_20 = 0.1244
+  RESULT mde_16_30 = 0.1865
+  RESULT mde_8_20 = 0.1759
+  RESULT mde_8_30 = 0.2638
+  RESULT min_kits_rate4 = 0
+  RESULT min_kits_rate9 = 2
+  RESULT minimal_kit = 2554.0000
+  RESULT pf_changed_assay_R1 = 0.2545
+  RESULT pf_changed_assay_R2 = 0.1410
+  RESULT pf_changed_assay_R3 = 0.0710
+  RESULT pf_changed_prior_means = 0.4280
+  RESULT pf_p90_assay_R1 = 0.0555
+  RESULT pf_p90_assay_R2 = 0.0114
+  RESULT pf_p90_assay_R3 = 0.0000
+  RESULT pf_p90_prior_means = 0.1449
+  RESULT pf_regret_assay_R1 = 0.0149
+  RESULT pf_regret_assay_R2 = 0.0046
+  RESULT pf_regret_assay_R3 = 0.0013
+  RESULT pf_regret_prior_means = 0.0428
+  RESULT planner_conv_cpu_h = 32.0000
+  RESULT planner_cpu_h = 45.3333
+  RESULT prefix_modes = 21
+  RESULT ring_hits_0 = 1.0800
+  RESULT ring_hits_1 = 0.7200
+  RESULT ring_hits_2 = 0.4320
+  RESULT ring_hits_3 = 0.1920
+  RESULT ring_hits_4 = 0.0720
+  RESULT ring_hits_none = 2.4000
+  RESULT ring_lethal_h100_m100 = 0.4557
+  RESULT ring_lethal_h100_m200 = 0.8208
+  RESULT ring_lethal_h160_m100 = 0.1792
+  RESULT ring_lethal_h160_m200 = 0.5443
+  RESULT ring_lethal_h240_m100 = 0.0041
+  RESULT ring_lethal_h240_m200 = 0.0467
+  RESULT s2_cross_d0_hi = 180
+  RESULT s2_cross_d0_lo = 80
+  RESULT s2_cross_d1_hi = 144
+  RESULT s2_cross_d1_lo = 64
+  RESULT s2_cross_d2_hi = 108
+  RESULT s2_cross_d2_lo = 48
+  RESULT s2_cross_d3_hi = 72
+  RESULT s2_cross_d3_lo = 32
+  RESULT s2_cross_d4_hi = 72
+  RESULT s2_cross_d4_lo = 32
+  RESULT scan_count_r1 = 2.2890
+  RESULT scan_ticks_r1 = 19.8619
+  RESULT shallow_banked_noup = 1246.2100
+  RESULT shallow_best = 0
+  RESULT sprint_calls = 80
+  RESULT sprint_haul = 70.2600
+  RESULT sprint_of_haul = 0.2302
+  RESULT sprint_tick = 1432.2704
+  RESULT value_core = 2584.4000
+  RESULT value_crust = 557.7000
+  RESULT value_lode = 10788.9760
+  RESULT value_shelf = 1681.6800
+  RESULT value_vent = 0.0000
+  RESULT world_total_chunks = 231.6000
+  RESULT world_total_cr = 15612.7560
+
+28 of 28 checks passed

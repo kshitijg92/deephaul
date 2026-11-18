@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+codex.log
+# large intermediate data
+docs/reviews/astra_econ/trip_sweep.json
+docs/reviews/astra_econ/payback_decomposition.json
+runs/
