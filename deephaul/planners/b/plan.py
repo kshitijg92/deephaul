@@ -42,17 +42,30 @@ def production_backend():
                            haul=scoring.haul)
 
 
+# §6.4 line 1762: budget_s covers all work after entering plan_state. Discretionary search stops at
+# budget_s - tail; the tail pays for the rollback of an interrupted iteration, result assembly and the
+# checkpoint encode/write (P2-29).
+TAIL_BASE_S = 0.25
+TAIL_FRACTION = 0.005
+
+
+def search_tail(budget_s: float) -> float:
+    return TAIL_BASE_S + TAIL_FRACTION * budget_s
+
+
 def plan_state(initial, budget_s: float, *, incumbent=None, search_seed: int = 0, schedule="standard",
                stop_after_units: int | None = None, checkpoint_in: Path | None = None,
                checkpoint_out: Path | None = None) -> dict:
+    started = time.process_time()             # the clock starts on entry, before the engine is bound
     return plan_state_with_backend(initial, budget_s, backend=production_backend(), incumbent=incumbent,
                                    search_seed=search_seed, schedule=schedule, stop_after_units=stop_after_units,
-                                   checkpoint_in=checkpoint_in, checkpoint_out=checkpoint_out)
+                                   checkpoint_in=checkpoint_in, checkpoint_out=checkpoint_out, started=started)
 
 
 def plan(seed: int, config, budget_s: float, **kw) -> dict:
+    started = time.process_time()             # conservative: the reset is charged to the budget too
     backend = production_backend()
-    return plan_state_with_backend(backend.reset(seed, config), budget_s, backend=backend, **kw)
+    return plan_state_with_backend(backend.reset(seed, config), budget_s, backend=backend, started=started, **kw)
 
 
 def _at_base(state) -> bool:
@@ -109,8 +122,9 @@ def _rollback(search, curve, snap) -> None:
 
 def plan_state_with_backend(initial, budget_s: float, *, backend, incumbent=None, search_seed: int = 0,
                             schedule="standard", stop_after_units: int | None = None,
-                            checkpoint_in: Path | None = None, checkpoint_out: Path | None = None) -> dict:
-    t0 = time.process_time()
+                            checkpoint_in: Path | None = None, checkpoint_out: Path | None = None,
+                            started: float | None = None) -> dict:
+    t0 = time.process_time() if started is None else started
     if schedule not in SCHEDULES:
         raise ValueError(f"unknown schedule {schedule!r}")
     if isinstance(budget_s, bool) or not isinstance(budget_s, (int, float)) or not math.isfinite(budget_s) \
@@ -149,7 +163,7 @@ def plan_state_with_backend(initial, budget_s: float, *, backend, incumbent=None
             search.pending += AUDIT_SEEDS          # the audit adds at least two new restart seeds
     if incumbent is not None:
         search.offer(load_incumbent(ctx, root, incumbent, hashes))
-    ex.deadline = t0 + budget_s
+    ex.deadline = ctx.router.deadline = t0 + max(0.0, budget_s - search_tail(budget_s))
     if initial.outcome == "running":
         while not search.exhausted():
             if stop_after_units is not None and ex.units >= stop_after_units:
@@ -162,25 +176,31 @@ def plan_state_with_backend(initial, budget_s: float, *, backend, incumbent=None
             except Deadline:
                 _rollback(search, curve, snap)
                 break
-    ex.deadline = None
+    ex.deadline = ctx.router.deadline = None
     best = search.best
     if best is not None:
-        actions = best.actions
+        # The best label's state IS the exact engine state after its action list from `initial`: every
+        # label is built by exact engine steps (an open batch is re-executed from its start), so a replay
+        # would recompute the same state. S1 and V1 still execute and validate the actions.
+        actions, final = best.actions, best.end.state
     else:
         actions = [{"type": "end_run"}] if initial.outcome == "running" else []
-    final = replay(ex, initial, actions)[-1]
+        final = replay(ex, initial, actions)[-1]
     arrived = final.outcome == "arrived"
-    cpu_s = time.process_time() - t0
     checkpoint_id = None
     if checkpoint_out is not None:
-        data = ckpt.encode(search, meta | {"schedule": schedule}, clock["before"] + cpu_s, curve)
+        # cpu_s_total in the checkpoint is the cumulative CPU through its own encode (used only to
+        # offset the anytime curve of a continuation); cpu_s below is sampled after the write.
+        data = ckpt.encode(search, meta | {"schedule": schedule}, clock["before"] + time.process_time() - t0, curve)
         checkpoint_id = ckpt.write(checkpoint_out, data)
-    return {
+    result = {
         "objective": objective, "arrived": arrived, "outcome": final.outcome,
         "haul": backend.haul(final) if arrived else 0, "arrival_tick": final.tick if arrived else None,
         "calls": final.calls, "actions": [dict(a) for a in actions],
         "initial_state_hash": hashes["initial_state_hash"], "config_hash": hashes["config_hash"],
         "code_hash": code, "world_hash": hashes["world_hash"], "cpu_model": cpu_model(), "schedule": schedule,
-        "checkpoint_parent_sha": parent, "cpu_s": cpu_s, "work_units": ex.units, "search_seed": search_seed,
+        "checkpoint_parent_sha": parent, "cpu_s": 0.0, "work_units": ex.units, "search_seed": search_seed,
         "checkpoint_id": checkpoint_id, "curve": [dict(p) for p in curve],
     }
+    result["cpu_s"] = time.process_time() - t0       # the last step: all work after entering plan_state
+    return result

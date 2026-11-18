@@ -85,7 +85,10 @@ def test_own_checkpoint_continuation_reproduces_an_uninterrupted_run(tmp_path):
     assert [p["work_units"] for p in second["curve"]] == [p["work_units"] for p in straight["curve"]]
     assert CK.logical_digest((tmp_path / "2.bin").read_bytes()) == CK.logical_digest((tmp_path / "s.bin").read_bytes())
     body = json.loads((tmp_path / "2.bin").read_bytes())
-    assert abs(body["cpu_s_total"] - (first["cpu_s"] + second["cpu_s"])) < 1e-9     # budget_s is additional CPU
+    # budget_s is additional CPU; a checkpoint's cumulative clock stops at its own encode (P2-29)
+    first_body = json.loads((tmp_path / "1.bin").read_bytes())
+    assert first_body["cpu_s_total"] <= first["cpu_s"]
+    assert second["cpu_s"] - 0.25 <= body["cpu_s_total"] - first_body["cpu_s_total"] <= second["cpu_s"]
     validate("plan_result", second)
 
 
@@ -105,7 +108,7 @@ def test_audit_continuation_resumes_its_own_population_with_new_seeds(tmp_path):
                    "initial_state_hash": audit["initial_state_hash"], "config_hash": audit["config_hash"]}
                for i, v in enumerate(("fog", "full"), 1)}
     row = EV.planner_run(audit, phase="audit", budget_s=60, job_id="pb-audit-fog", log="e-00000001.jsonl",
-                         log_final_hash="1" * 64, replays=replays, cpu_s_total=body["cpu_s_total"],
+                         log_final_hash="1" * 64, replays=replays, cpu_s_total=cold["cpu_s"] + audit["cpu_s"],
                          work_units_this_run=audit["work_units"] - cold["work_units"])
     validate("planner_run", row)
     assert row["work_units_total"] == cold["work_units"] + row["work_units_this_run"]
