@@ -12,12 +12,14 @@ hit always equals a recomputation and caching never changes a decision.
 from __future__ import annotations
 
 import heapq
+import time
 from collections import OrderedDict
 from hashlib import sha256
 from typing import NamedTuple
 
 from deephaul.core import constants as C
 
+from .exact import Deadline
 from .model import CHARGE, DIRS, FREE, HOLD, HULL, KEEL, OFF, OPEN, SCANNER, SHIELD, Sim
 
 
@@ -65,9 +67,12 @@ class Router:
         self.cache: OrderedDict[tuple, Tree] = OrderedDict()
         self.limit = limit
         self.hits = self.misses = 0
+        self.deadline: float | None = None      # time.process_time() limit of discretionary search
 
     def tree(self, sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
              relief: tuple[int, int] = (0, 0), limit: int | None = None, blast: bool = False) -> Tree:
+        if self.deadline is not None and time.process_time() > self.deadline:
+            raise Deadline                     # route work is search work: it stops at the same deadline
         key = (_digest(sim), sim.x, sim.y, sim.fuel, sim.hull, tuple(sim.cargo), tuple(sim.tiers), sim.bit,
                tuple(sim.bhi), sim.tick, sim.budget, pref, targets, relief, limit, blast)
         found = self.cache.get(key)

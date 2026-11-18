@@ -5,7 +5,7 @@
  "budget_s": 30,
  "entry": "planners.b.plan.plan_state",
  "optima": "X1 ExactReports, tests/X1/measurements.csv proposed",
- "code_hash": "46b9244a1232c0f9c4ba7db9bb25eb9b1581343a73ddb4392c0741645bdf26c8",
+ "code_hash": "a91b1c4d791550aafdd3d50a0260befe0dc7f376e4ebee8b2277f115cc192e72",
  "exact": 80,
  "runs": 80,
  "cases": [
@@ -22,8 +22,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.0
+    "fog": 29.601,
+    "full": 29.6
    }
   },
   {
@@ -39,8 +39,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -56,8 +56,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -73,8 +73,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -90,8 +90,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -107,8 +107,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -124,8 +124,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -141,8 +141,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.002,
-    "full": 30.002
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -158,8 +158,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -175,8 +175,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.002,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -192,8 +192,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -209,8 +209,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.002,
-    "full": 30.002
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -226,8 +226,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -243,8 +243,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -260,8 +260,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -277,8 +277,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -294,8 +294,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -311,8 +311,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -328,8 +328,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.003,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -345,8 +345,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -362,8 +362,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.001,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -379,8 +379,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.002,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -396,8 +396,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -413,8 +413,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.001
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -430,8 +430,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -447,8 +447,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -464,8 +464,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -481,8 +481,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -498,8 +498,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -515,8 +515,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -532,8 +532,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -549,8 +549,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -566,8 +566,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -583,8 +583,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -600,8 +600,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -617,8 +617,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -634,8 +634,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -651,8 +651,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -668,8 +668,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   },
   {
@@ -685,8 +685,8 @@
     "full": true
    },
    "cpu_s": {
-    "fog": 30.0,
-    "full": 30.0
+    "fog": 29.6,
+    "full": 29.6
    }
   }
  ]
