@@ -1,5 +1,6 @@
 """Immutable physical transitions and accounting for DeepHaul."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from typing import Literal
 
@@ -9,9 +10,8 @@ from . import constants as C
 from . import knowledge as real_knowledge
 from . import market
 from .state import GameState, KnowledgeOps, PrimitiveFn, SellFn
-from .types import (Action, ActionType, Direction, Error, Event, Interrupt, Knowledge, Learned,
+from .types import (Action, ActionDelta, ActionType, Direction, Error, Event, Interrupt, Knowledge, Learned,
                     Preview, PrimitiveRefusal, ReplyFull, RulesProfile)
-from .wire import state_delta
 
 
 _EMPTY_HOLD = (0,) * len(C.ORE_GLYPHS)
@@ -425,6 +425,7 @@ def _knowledge_delta(before: Knowledge, after: Knowledge, scan: bool, fog: bool)
 
 
 def finish_action(before: GameState, state: GameState, action: ActionType | None, *,
+                  state_delta: Callable[[GameState, GameState], ActionDelta],
                   events: tuple[Event, ...] = (), interrupted: Interrupt | None = None,
                   executed: int = 0, error: Error | None = None, preview: Preview | None = None
                   ) -> tuple[GameState, ReplyFull]:

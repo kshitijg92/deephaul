@@ -17,6 +17,7 @@ from .types import (
     Action, Config, ConfigOverrides, Direction, KnowledgeView, Mode, Obs, ObsFormat,
     PlanEstimate, ProbeTruth, ReplyFull, Rig, SchemaError, Variant,
 )
+from .wire import state_delta
 from .worldgen import generate_world
 
 
@@ -86,22 +87,23 @@ def plan_path(kv: KnowledgeView, target: tuple[int, int], objective: Literal["fu
 
 def step(state: GameState, action: Action | None) -> tuple[GameState, ReplyFull]:
     if state.outcome != "running":
-        return physics.finish_action(state, state, None)
+        return physics.finish_action(state, state, None, state_delta=state_delta)
     valid = action is not None and validate_action(action, state.config) is None
     counted = replace(state, calls=state.calls + 1,
                       invalid_streak=0 if valid else state.invalid_streak + 1)
     if not valid:
-        return physics.finish_action(state, counted, None, error="bad_action")
+        return physics.finish_action(state, counted, None, state_delta=state_delta, error="bad_action")
 
     kind = action["type"]
     if kind in ("moves", "move_to", "return_to_base"):
         ready, seq, preview, error = macros.prepare_macro(counted, action, knowledge_view, plan_path)
         if seq is None:
-            return physics.finish_action(state, ready, kind, preview=preview, error=error)
+            return physics.finish_action(state, ready, kind, state_delta=state_delta, preview=preview, error=error)
         after, events, stop, executed = macros.execute(ready, seq, primitive_step)
-        return physics.finish_action(state, after, kind, events=events, interrupted=stop, executed=executed)
+        return physics.finish_action(state, after, kind, state_delta=state_delta,
+                                     events=events, interrupted=stop, executed=executed)
     after, events, error = physics.nonmovement(counted, action, knowledge)
-    return physics.finish_action(state, after, kind, events=events, error=error)
+    return physics.finish_action(state, after, kind, state_delta=state_delta, events=events, error=error)
 
 
 def _fuel_to_surface(state: GameState) -> tuple[int | None, Literal["bound", "no_route"] | None]:

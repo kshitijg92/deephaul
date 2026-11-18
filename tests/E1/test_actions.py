@@ -8,7 +8,7 @@ from deephaul.core import constants as C, engine, macros, physics
 from deephaul.core.hashing import state_hash
 from deephaul.core.state import Plan
 from deephaul.core.types import Rig
-from deephaul.core.wire import public_reply
+from deephaul.core.wire import public_reply, state_delta
 from deephaul.schemas.validate import validate, validate_action
 from deephaul.testing import fixtures, stub_knowledge
 from e1_cases import action_result, opening, primitive, vectors
@@ -376,7 +376,7 @@ def test_scanner_purchase_expands_passive_view_only_once():
     after, events, error = physics.nonmovement(s, dict(type="buy", item="scanner"), spy)
     assert error is None and events[0]["tier"] == 1
     assert spy.reveal_passive.call_count == 1 and spy.reveal_passive.call_args.args[3:] == (2, 0, 3)
-    _, r = physics.finish_action(s, after, "buy", events=events)
+    _, r = physics.finish_action(s, after, "buy", state_delta=state_delta, events=events)
     assert r["revealed_tiles"] == 5 and r["learned"] == {}
 
 
