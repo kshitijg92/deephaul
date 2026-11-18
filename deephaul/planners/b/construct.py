@@ -41,15 +41,15 @@ class Policy:
 
 
 # Frozen construction policies; seed index k >= len uses POLICIES[k % len] with jitter.
-POLICIES = (
+POLICIES = (                       # the first COLD_SEEDS entries are the cold-run constructors
     Policy("cheap-gate"),
     Policy("time-bit", pref=1, upgrades=(("punch", 1),)),
     Policy("hold-first", max_sites=12, upgrades=(("hold", 1), ("hold", 2))),
-    Policy("recall-haul", recall=True, upgrades=(("tank", 1),)),
+    Policy("big-trips", max_sites=16, upgrades=(("hold", 1), ("tank", 1), ("hold", 2), ("punch", 1))),
     Policy("fuel-comb", pref=2, upgrades=(("comb", 1), ("tank", 1))),
     Policy("safe-auger", pref=3, upgrades=(("auger", 1),), kits=1),
     Policy("underfill", fill=70, max_sites=4),
-    Policy("big-trips", max_sites=16, upgrades=(("hold", 1), ("tank", 1), ("hold", 2), ("punch", 1))),
+    Policy("recall-haul", recall=True, upgrades=(("tank", 1),)),
 )
 
 
@@ -59,6 +59,9 @@ def policy_for(index: int) -> Policy:
 
 
 # ---- trajectories --------------------------------------------------------------
+
+CUT_STRIDE = 32          # §6.4: exact checkpoints at most every 32 movement primitives
+
 
 @dataclass(frozen=True, slots=True)
 class Traj:
@@ -73,6 +76,25 @@ class Traj:
 
     def starts(self) -> list[list[int]]:
         return [[len(m.actions), 0 if m.open is None else len(m.open.prefix)] for m in self.marks]
+
+    def cuts(self, stride: int = CUT_STRIDE) -> list[tuple[int, int, int]]:
+        """Exact cut points inside intents (§6.4: at most every 32 movement primitives).
+
+        (i, n, k): inside intent i, after the first n actions, the n-th action being a `moves` batch
+        cut to its first k primitives (k == its length: the whole action). Intent boundaries are the
+        marks themselves; every action boundary inside an intent and every `stride` submitted
+        primitives of each batch are cut points."""
+        ends = [len(m.actions) for m in self.marks[1:]] + [len(self.end.actions)]
+        acts = self.end.actions
+        out = []
+        for i, mark in enumerate(self.marks):
+            for j in range(len(mark.actions), ends[i]):
+                seq = acts[j].get("seq") if acts[j]["type"] == "moves" else None
+                stops = list(range(stride, len(seq), stride)) + [len(seq)] if seq else [0]
+                for k in stops:
+                    if (i, j + 1, k) != (i, ends[i], len(seq) if seq else 0):    # the next mark is not a cut
+                        out.append((i, j + 1, k))
+        return out
 
     def arrived(self) -> bool:
         return self.end.state.outcome == "arrived"
@@ -292,6 +314,8 @@ def final_ops(ctx: Ctx, s: Sim, retain, policy: Policy, bit_mode: str | None = N
             name, owned = pick[3], pick[4]
             if do({"type": "switch_bit", "bit": name} if owned else {"type": "buy", "item": name}):
                 tr, goal, keel = _route_probe(ctx, s, policy.final_pref)
+                if tr is None:
+                    return None
     if keel > s.items[CHARGE]:
         n = min(keel - s.items[CHARGE], prof.item_max[CHARGE] - s.items[CHARGE])
         if n <= 0 or not do({"type": "buy", "item": "charge"} | ({"qty": n} if n > 1 else {})):
@@ -465,7 +489,7 @@ def complete(ctx: Ctx, node, policy: Policy, *, width: int, rng, work_cap: int, 
     """Best arrival reachable from `node` = (label, intents, marks) by the macro beam."""
     stats = stats or Beam()
     start_units = ctx.ex.units
-    k = 1 if width == 1 else 2
+    k = 2                                    # a second proposal backs up a trip the engine rejects
     rate = 1000 * floor.haul() // max(1, ctx.initial.config.tick_budget) if floor and floor.arrived() else 1000
     frontier = [node]
     best = None
@@ -490,8 +514,9 @@ def complete(ctx: Ctx, node, policy: Policy, *, width: int, rng, work_cap: int, 
                     best = cand
             if ctx.objective == "sprint" and arrived_here:
                 continue
+            made = 0
             for chain in trips:
-                if ctx.ex.units - start_units >= work_cap:
+                if ctx.ex.units - start_units >= work_cap or (width == 1 and made):
                     break
                 result = run_chain(ctx, lab_node, chain)
                 if result is None or not result[0].live():
@@ -501,6 +526,7 @@ def complete(ctx: Ctx, node, policy: Policy, *, width: int, rng, work_cap: int, 
                     stats.pruned += 1
                     continue
                 children.append(result)
+                made += 1
         stats.children += len(children)
         frontier, proved = select(ctx, children, width, rate)
         stats.proved += proved
@@ -513,6 +539,41 @@ def complete(ctx: Ctx, node, policy: Policy, *, width: int, rng, work_cap: int, 
 def construct(ctx: Ctx, root: Label, index: int, rng, *, work_cap: int, floor=None) -> Traj | None:
     """Constructor seed `index`: a width-1 beam under its own frozen policy."""
     return complete(ctx, (root, (), ()), policy_for(index), width=1, rng=rng, work_cap=work_cap, floor=floor)
+
+
+def node_at_cut(ctx: Ctx, traj: Traj, cut: tuple[int, int, int]):
+    """The exact search node at a cut inside intent i, or None.
+
+    The executed part of intent i becomes a raw intent; a cleanly executed partial batch stays open,
+    so a repair can extend it without paying another call."""
+    from .exact import LIVE, Open, batch_cap
+    i, n, k = cut
+    mark = traj.marks[i]
+    acts = traj.end.actions
+    first = len(mark.actions)
+    if mark.open is not None and len(acts[first - 1]["seq"]) > len(mark.open.prefix):
+        first -= 1                                   # intent i began by extending the mark's open batch
+    raw = [dict(a) for a in acts[first:n]]
+    if not raw:
+        return None
+    if raw[-1]["type"] == "moves" and 0 < k < len(raw[-1]["seq"]):
+        raw[-1] = {"type": "moves", "seq": raw[-1]["seq"][:k]}
+    before = compile_intent(ctx, mark, ["raw", raw[:-1]])
+    if before is None:
+        return None
+    last = raw[-1]
+    o = before.open
+    extends = (o is not None and last["type"] == "moves" and len(last["seq"]) > len(o.prefix)
+               and last["seq"].startswith(o.prefix))
+    start = o.start if extends else before.state
+    lab = compile_intent(ctx, before, ["raw", [last]])
+    if lab is None:
+        return None
+    if last["type"] == "moves" and len(last["seq"]) < batch_cap(start) and lab.state.outcome in LIVE:
+        _, reply = ctx.ex.step(start, last)          # the exact cache holds this very transition
+        if reply["interrupted"] is None and reply["executed"] == len(last["seq"]):
+            lab = Label(lab.state, lab.actions, Open(start, last["seq"]))
+    return lab, tuple(traj.intents[:i]) + (["raw", raw],), tuple(traj.marks[:i]) + (mark,)
 
 
 def node_at(traj: Traj, i: int):

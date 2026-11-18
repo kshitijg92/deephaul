@@ -1,17 +1,28 @@
-"""P_B's own integer model against C0's literal vectors (never against itself)."""
+"""P_B's own integer model against C0's literal vectors and against the real engine."""
 from dataclasses import replace
 
+import numpy as np
 import pytest
 from hypothesis import given, settings, strategies as st
 
 from deephaul.core import constants as C
 from deephaul.planners.b.model import CELL, HULL, KIT, RECALL, SHIELD, Sim
-from deephaul.testing import stub_engine as E
+from deephaul.core import engine as E
 from deephaul.testing.fixtures import _load, corpus, materialize, tiny_world
 
 
+def open_default_state():
+    """Default geometry with every interior tile open (literal vectors place their own tiles)."""
+    cfg = E.make_config()
+    world = E.generate_world(0, cfg)
+    terrain = np.ones_like(world.terrain0)
+    terrain[0, 12:20], terrain[119, :] = 10, 11
+    empty = np.zeros_like(world.ore0)
+    return E.initial_state(world, cfg, terrain=terrain, ore=empty, hazard=empty.copy())
+
+
 def default_sim(**rig):
-    s = Sim.of(E.reset(0, E.make_config()))
+    s = Sim.of(open_default_state())
     for k, v in rig.items():
         setattr(s, k, v)
     return s
@@ -149,7 +160,7 @@ def test_transition_vectors(vector):
 @settings(max_examples=150, deadline=None)
 @given(st.integers(0, 4), st.integers(0, 4), st.text("UDLR", min_size=1, max_size=12),
        st.integers(0, 6), st.integers(14, 20))
-def test_open_space_moves_agree_with_the_stub_engine(x, y, seq, fuel, budget):
+def test_open_space_moves_agree_with_the_real_engine(x, y, seq, fuel, budget):
     cfg = E.make_config("haul", "full", profile="tiny-stub", tick_budget=budget, call_cap=10)
     world = tiny_world("stub")
     start = E.initial_state(world, cfg, rig=replace(E.initial_state(world, cfg).rig, x=x, y=y, fuel=fuel))
@@ -159,3 +170,61 @@ def test_open_space_moves_agree_with_the_stub_engine(x, y, seq, fuel, budget):
     assert (executed, interrupt) == (reply["executed"], reply["interrupted"])
     assert (s.x, s.y, s.fuel, s.tick, s.credits, s.outcome) == (
         after.rig.x, after.rig.y, after.rig.fuel, after.tick, after.rig.credits, after.outcome)
+
+
+# ---- differential checks against core.engine (mismatch classes are reported in ISSUES) ----------
+
+def test_model_agrees_with_the_engine_on_random_play_from_every_fixture():
+    from p2_diff import fuzz
+    from deephaul.testing.fixtures import tiny_world_cases
+    states = [s for _, s in tiny_world_cases(backend=E)]
+    assert fuzz(states, 8, 12, seed=11) == []
+
+
+def test_model_agrees_with_the_engine_on_generated_worlds_and_deep_openings():
+    from p2_diff import compare, random_actions
+    rng = np.random.Generator(np.random.PCG64(3))
+    found = []
+    for seed in range(3):
+        for variant in ("fog", "full"):
+            cfg = E.make_config("haul", variant)
+            w = E.generate_world(seed, cfg)
+            base = E.initial_state(w, cfg)
+            found += [m for m in (compare(base, random_actions(rng, 25)) for _ in range(6)) if m]
+            for y in (29, 56, 69, 72, 76, 80, 97, 116):
+                x = int(rng.integers(0, 32))
+                t, o, z = w.terrain0.copy(), w.ore0.copy(), w.hazard0.copy()
+                t[y, x], o[y, x], z[y, x] = 1, 0, 0
+                rig = replace(base.rig, x=x, y=y, fuel=int(rng.integers(5, 300)), hull=int(rng.integers(5, 101)),
+                              tiers=tuple(int(rng.integers(0, 5)) for _ in range(5)),
+                              items=tuple(int(rng.integers(0, 2)) for _ in range(4)),
+                              cargo=tuple(int(rng.integers(0, 3)) for _ in range(6)))
+                s = E.initial_state(w, cfg, rig=rig, terrain=t, ore=o, hazard=z, tick=int(rng.integers(0, 2990)))
+                found += [m for m in (compare(s, random_actions(rng, 15, at_base_bias=0.05)) for _ in range(4)) if m]
+    assert found == []
+
+
+def test_model_agrees_with_the_engine_along_planner_trajectories():
+    from p2_diff import snapshot_engine, snapshot_model
+    from deephaul.planners.b.plan import plan_state_with_backend
+
+    class Checked:
+        checks, bad = 0, []
+
+        def step(self, state, action):
+            out, reply = E.step(state, action)
+            if state.outcome == "running":
+                sim = Sim.of(state)
+                got = sim.act(action)
+                if out.outcome not in ("running", "arrived"):
+                    sim.cargo = [0] * 6
+                Checked.checks += 1
+                if got != (reply["error"], reply["executed"], reply["interrupted"]) or \
+                        snapshot_engine(out) != snapshot_model(sim):
+                    Checked.bad.append(action)
+            return out, reply
+        initial_state, haul = staticmethod(E.initial_state), staticmethod(E.haul)
+
+    r = plan_state_with_backend(E.reset(4, E.make_config("haul", "fog")), 120, backend=Checked(),
+                                stop_after_units=1500)
+    assert r["arrived"] and Checked.checks > 1000 and Checked.bad == []

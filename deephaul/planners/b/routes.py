@@ -67,24 +67,46 @@ class Router:
         self.hits = self.misses = 0
 
     def tree(self, sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
-             relief: tuple[int, int] = (0, 0)) -> Tree:
+             relief: tuple[int, int] = (0, 0), limit: int | None = None) -> Tree:
         key = (_digest(sim), sim.x, sim.y, sim.fuel, sim.hull, tuple(sim.cargo), tuple(sim.tiers), sim.bit,
-               tuple(sim.bhi), sim.tick, sim.budget, pref, targets, relief)
+               tuple(sim.bhi), sim.tick, sim.budget, pref, targets, relief, limit)
         found = self.cache.get(key)
         if found is not None:
             self.hits += 1
             self.cache.move_to_end(key)
             return found
         self.misses += 1
-        result = build(sim, pref, targets, relief=relief)
+        result = build(sim, pref, targets, relief=relief, limit=limit)
         self.cache[key] = result
         if len(self.cache) > self.limit:
             self.cache.popitem(last=False)
         return result
 
 
+def _heuristic(sim: Sim, pref: Pref, targets):
+    """A consistent lower bound on the remaining cost to the nearest target, or None.
+
+    Every move costs at least one tick and one fuel (a fall tile at least one tick), so the
+    Manhattan distance to a single target, or the row/column distance to a target row segment,
+    times that minimum never overestimates."""
+    if targets is None:
+        return None
+    w = sim.w
+    unit = pref.wt if pref.cave else pref.wt + pref.wf
+    ys = {t // w for t in targets}
+    if len(ys) == 1:
+        ty = next(iter(ys))
+        xs = [t % w for t in targets]
+        lo, hi = min(xs), max(xs)
+        if hi - lo + 1 == len(xs):                      # one contiguous row segment (base, depot, a tile)
+            return lambda x, y: unit * (abs(y - ty) + (lo - x if x < lo else x - hi if x > hi else 0))
+    return None
+
+
 def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
-          relief: tuple[int, int] = (0, 0)) -> Tree:
+          relief: tuple[int, int] = (0, 0), limit: int | None = None) -> Tree:
+    """Label search (A* toward a target segment, Dijkstra otherwise). With targets, it stops at the
+    first target popped: the cheapest reachable target, which is what every caller asks for."""
     w, h = sim.w, sim.h
     n = w * h
     tr = Tree()
@@ -102,62 +124,83 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
     heat = [sim.heat_tick(y) for y in range(h)]
     lock = [sim.locked(y) for y in range(h)]
     t_map, o_map, z_map = sim.t, sim.o, sim.z
-    remaining = set(targets) if targets is not None else None
     budget_left = sim.budget - sim.tick
     tier = sim.tiers[SCANNER]
     # with an assaying scanner, admission can be relaxed to the assayed ceiling (travel inserts the scan)
     ceiling = [min(sim.bhi[k], C.assay_interval(sim.burn[k], *C.BURN_RANGE[k], C.ASSAY_BUCKETS[tier])[1])
                if tier >= 1 else sim.bhi[k] for k in range(6)]
-    heap = [(0, 0, 0, tr.start, -1, "", 0, 0, 0, sim.mass, 0)]
+    # per terrain code: (ticks, true fuel, unlearned admission need, burn slot); slot -1 = no dig
+    table = []
+    for t in range(len(C.TERRAIN_GLYPHS)):
+        if t in FREE:
+            table.append((1, 1, 1, -1))
+        elif 2 <= t <= 8:
+            k = C.burn_slot(t)
+            table.append((C.dig_ticks(t, sim.bit), C.dig_fuel(sim.burn[k], t, sim.bit),
+                          C.dig_fuel(ceiling[k], t, sim.bit), k))
+        else:
+            table.append(None)
+    ore_mass = (0,) + C.ORE_MASS
+    wt, wf, wh, cave_ok, avoid = pref.wt, pref.wf, pref.wh, pref.cave, pref.avoid_ore
+    heur = _heuristic(sim, pref, targets)
+    goal = targets if targets is not None else ()
+    moves = [(d, OFF[d][0], OFF[d][1]) for d in DIRS]
+    h0 = heur(sim.x, sim.y) if heur else 0
+    heap = [(h0, 0, 0, 0, tr.start, -1, "", 0, 0, 0, sim.mass, 0)]
     counter = 0
+    found = targets is None
     while heap:
-        c, st, _, i, pi, d, tk, fu, dm, ms, lm = heapq.heappop(heap)
+        _, c, st, _, i, pi, d, tk, fu, dm, ms, lm = heapq.heappop(heap)
         if cost[i] >= 0:
             continue
+        if limit is not None and c > limit:
+            break                                            # a bounded neighbourhood search
         cost[i], par[i], prev[i], ticks[i], fuel[i], dmg[i], mass[i], steps[i] = c, d, pi, tk, fu, dm, ms, st
-        if remaining is not None:
-            remaining.discard(i)
-            if not remaining:
-                break
+        if i in goal:
+            found = True
+            break
         x, y = i % w, i // w
-        for dd in DIRS:
-            dx, dy = OFF[dd]
+        for dd, dx, dy in moves:
             nx, ny = x + dx, y + dy
-            if not (0 <= nx < w and 0 <= ny < h):
+            if not (0 <= nx < w and 0 <= ny < h) or lock[ny]:
                 continue
             j = ny * w + nx
             if cost[j] >= 0:
                 continue
-            t = t_map[j]
-            if t == KEEL or lock[ny]:
+            row = table[t_map[j]]
+            if row is None:                                  # keel (or unknown): impassable
                 continue
             ore = o_map[j]
             m2 = ms
             if ore:
-                if pref.avoid_ore and (targets is None or j not in targets):
+                if avoid and j not in goal:
                     continue
-                m2 = ms + C.ORE_MASS[ore - 1]
+                m2 = ms + ore_mass[ore]
                 if m2 > cap:
                     continue
-            up = dd == "U"
-            lf, lt = (C.lift_fuel(ms), C.lift_ticks(ms)) if up else (0, 0)
-            lm2 = lm
+            if dd == "U":
+                lf, lt = ms // C.UP_FUEL_KG, ms // C.UP_TICKS_KG
+            else:
+                lf = lt = 0
+            tk2, f2, need, k = row
+            tk2 += lt
+            f2 += lf
             hit = 0
             land, drop = j, 0
-            if t in FREE:
-                tk2, f2, need = 1 + lt, 1 + lf, 1 + lf
+            lm2 = lm
+            if k < 0:
+                need = 1 + lf
             else:
-                slot = C.burn_slot(t)
-                hi = sim.burn[slot] if (lm >> slot) & 1 else ceiling[slot]
-                tk2 = C.dig_ticks(t, sim.bit) + lt
-                f2 = C.dig_fuel(sim.burn[slot], t, sim.bit) + lf
-                need = C.dig_fuel(hi, t, sim.bit) + lf
-                lm2 = lm | (1 << slot)
+                if (lm >> k) & 1:
+                    need = f2
+                else:
+                    need += lf
+                lm2 = lm | (1 << k)
                 z = z_map[j]
                 if z == 1:
                     hit = gas_hit
                 elif z == 2:
-                    if not pref.cave:
+                    if not cave_ok:
                         continue
                     drop = falls(sim, j, lock)
                     land = j + drop * w
@@ -167,15 +210,16 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
             hit += heat[ny] * tk2
             if hull - dm - hit <= 0 or cost[land] >= 0:
                 continue
-            c2 = c + pref.wt * (tk2 + drop) + pref.wf * f2 + pref.wh * hit
+            c2 = c + wt * (tk2 + drop) + wf * f2 + wh * hit
             if c2 >= best.get(land, c2 + 1):
                 continue
             best[land] = c2
             counter += 1
-            heapq.heappush(heap, (c2, st + 1, counter, land, i, dd, tk + tk2 + drop, fu + f2, dm + hit, m2, lm2))
+            f = c2 + (heur(land % w, land // w) if heur else 0)
+            heapq.heappush(heap, (f, c2, st + 1, counter, land, i, dd, tk + tk2 + drop, fu + f2, dm + hit, m2, lm2))
     tr.cost, tr.par, tr.prev, tr.ticks, tr.fuel, tr.dmg, tr.mass, tr.steps = (cost, par, prev, ticks, fuel, dmg,
                                                                               mass, steps)
-    tr.done = remaining is None or not remaining
+    tr.done = found
     return tr
 
 
