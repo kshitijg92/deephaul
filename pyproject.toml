@@ -16,7 +16,7 @@ include = ["deephaul*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-deephaul = ["schemas/*.schema.json", "testing/fixtures/*.json", "testing/fixtures/*.jsonl", "testing/fixtures/stub_api/dh_api/*.py", "harness/templates/*.txt"]
+deephaul = ["schemas/*.schema.json", "testing/fixtures/*.json", "testing/fixtures/*.jsonl", "testing/fixtures/stub_api/dh_api/*.py", "harness/templates/*.txt", "agents/*.json", "baselines/*.json"]
 
 [tool.pytest.ini_options]
 addopts = "-p tests.C0.wave2_xfails"
