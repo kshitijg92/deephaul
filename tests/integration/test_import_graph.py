@@ -298,6 +298,8 @@ OWNER_EDGES = {
     # orchestrator 2026-11-18: wave-3 tests merged after V1 branched (T10 needs the engine; H3 real-server smoke)
     "tests/H2/test_calibration_probes.py": ("core.engine",),
     "tests/H3/test_real_server.py": ("core.engine", "tools.replay"),
+    "tests/P2/p2_cold.py": ("tools.replay", "tools.upper_bound"),
+    "tests/P2/test_p2_search.py": ("tools.upper_bound",),
 }
 
 

@@ -4,31 +4,6 @@ import pytest
 
 # Match complete node IDs including parameters so the rest of each sweep stays live.
 HANDOFFS = {
-    "tests/P2/test_p2_contract.py": {
-        "test_incumbent_is_returned_unchanged_when_nothing_better_is_found": "two-call incumbent on one-call two-columns",
-        "test_rescue_is_portable_incumbent_or_cold_with_one_shape": "two-call incumbent on one-call two-columns",
-    },
-    "tests/P2/test_p2_families.py": {
-        "test_retained_cargo_and_partial_sales": "retained-cargo starts underground",
-        "test_charges_blast_the_keel": "constructor misses the endowed charge within eight ticks",
-        "test_trajectory_annotations": "charge-gap now starts with its charge",
-        "test_bit_purchases_and_base_switches": "owned-bits starts underground with one call",
-        "test_trips_from_the_core_back_to_the_surface": "return-from-core allows six ticks",
-        "test_sku_quantities_in_the_loadout": "hot-kit horizon excludes the constructed surface loadout",
-        "test_a_base_visit_does_not_split_an_uninterrupted_batch": "dig-one allows only the direct descent time",
-    },
-    "tests/P2/test_p2_proposals.py": {
-        "test_keel_needs_a_charge_and_the_blast_route_finds_one": "blast proposal misses the eight-tick route",
-    },
-    "tests/P2/test_p2_search.py": {
-        **{f"test_constructors_arrive_on_every_fixture_within_the_market_bound[{name}]":
-           "400-work-unit model constructor misses the frozen arrival"
-           for name in ("depot-cargo", "base-switch", "upgrade", "charge-gap", "tight-fuel")},
-        "test_primitive_action_set_packs_one_direction_per_call[two-columns-deephaul.testing.stub_engine]":
-            "five primitive calls exceed the one-call opening",
-        "test_primitive_action_set_packs_one_direction_per_call[two-pickups-p2_model_backend]":
-            "five primitive calls exceed the one-call opening",
-    },
 }
 
 
