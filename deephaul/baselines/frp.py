@@ -10,8 +10,8 @@ import numpy as np
 from dh_api.obs import decode_obs
 from dh_api import public_rules as R
 from frp_belief import Belief
-from frp_model import fallback, safe_prefix
-from frp_rollout import decide
+from frp_model import fallback
+from frp_rollout import ArrivalPlan, Option, arrival_rollouts, decide
 
 
 class WorkLimit(Exception):
@@ -34,7 +34,7 @@ class Policy:
         self.rng = np.random.default_rng([self.cfg["public_seed"],int(info["variant"]=="fog")])
         self.info = dict(info)
         self.previous = self.belief = None
-        self.queued = ""
+        self.plan = ArrivalPlan()
         self.guards = 0
         self.cpu = process_time()-start
 
@@ -53,35 +53,27 @@ class Policy:
             self.belief = Belief(view,self.cfg)
         b = self.belief
         counts = b.proposals,b.accepted,b.rebuilds
-        interrupted = receipt and (not receipt.get("ok") or receipt.get("interrupted"))
-        if interrupted:
-            self.queued = ""
-        action = fallback(view,aset,self.queued)
+        ordinary = view.profile=="default"
+        action = self.plan.plan(view,aset,receipt) if ordinary else fallback(view,aset)
+        backbone = Option(self.plan.kind,action,action.get("seq",""),sense=action["type"]=="scan") if ordinary else None
         checkpoint = deepcopy(self.rng.bit_generator.state)
         guarded = 0
         incumbent = []
         try:
-            guard()
             if b.update(view,receipt,self.previous,self.rng,guard):
-                safe = safe_prefix(view,self.queued,aset)
-                predictable = safe and receipt and not (receipt.get("revealed_tiles") or
-                                 receipt.get("learned") or receipt["d"]["hull"] or interrupted)
-                if predictable and not obs["status"]["at_base"]:
-                    action = {"type":"moves","seq":safe}
-                    self.queued = self.queued[len(safe):]
-                elif not (view.rig.y==view.height-2 and action=={"type":"moves","seq":"D"}):
-                    option = decide(view,b,self.rng,self.cfg,aset,guard,incumbent)
-                    if option:
-                        action = option.action
-                        self.queued = option.seq[len(action.get("seq","")):] if action["type"]=="moves" else ""
+                if ordinary and self.plan.kind=="arrival" and self.plan.options:
+                    option=arrival_rollouts(view,b,backbone,self.plan,self.rng,self.cfg,aset,guard)
+                    action=option.action
+                    if option.kind=="collect":
+                        self.plan.begin_collect(view,option)
+                elif not ordinary or self.plan.admit is not None:
+                    option=decide(view,b,self.rng,self.cfg,aset,guard,incumbent,backbone,self.plan)
+                    if option is not None:
+                        action=option.action
         except WorkLimit:
             guarded = 1
             self.guards += 1
-            if incumbent:
-                action = incumbent[-1].action
-            else:
-                self.rng.bit_generator.state = checkpoint
-            self.queued = ""
+            self.rng.bit_generator.state = checkpoint
         self.previous = action
         self.cpu += process_time()-start
         print("DH_METRICS",json.dumps(dict(i=view.calls+1,guard_hits=guarded,ess=b.ess,

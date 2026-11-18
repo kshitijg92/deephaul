@@ -131,7 +131,7 @@
     "unit_price": 30
   },
   "kernel": {
-    "source_sha256": "8586a1290da67ebac4fa7b9a67e2f167af27b3527030ba745bf747d46671b213",
+    "source_sha256": "848bd2ce496145dfcbd39e9c0e4203b69b106da5f271df67425433b33e946fa3",
     "facts": "Movement, settlement, equipment, damage and consumable constants resolve in rules_manifest. Route preferences, target quotas and ranking constants are P1 proposal search parameters."
   },
   "terrain_surrogate": {
@@ -163,6 +163,7 @@
   "decision_quota": {
     "rungs": "particles, beam, outer and inner plus adjacent-rung selection follow SPEC 6.6. Nominal settings are not a phase-0 selection.",
     "screen": "The site, fixture and equipment screen coefficients rank proposals. Q is terminal Haul with failed completions worth zero.",
-    "hard_limits": "SPEC 4.6 and 6.6 govern per-call, episode, reserve, option and sample limits. Sizes and constants used to bound search are not environmental priors."
+    "hard_limits": "SPEC 4.6 and 6.6 govern per-call, episode, reserve, option and sample limits. Sizes and constants used to bound search are not environmental priors.",
+    "reserve": "Route admission uses public upper burn and lift, the cheapest universally visible gap survey, actual sale counters, and incremental mandatory and heat-protective shielding. Route, risk, and equipment screening weights are search preferences."
   }
 }
