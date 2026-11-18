@@ -11,7 +11,7 @@ from deephaul.server import rpc
 from deephaul.server.seeds import SeedStore
 from deephaul.testing import stub_engine as engine
 from deephaul.testing.fixtures import corpus, materialize
-from conftest import Run, params, request, sha, vector
+from tests.S1.conftest import Run, params, request, sha, vector
 
 
 @pytest.mark.parametrize("case", corpus("rpc"), ids=lambda c: c["id"])

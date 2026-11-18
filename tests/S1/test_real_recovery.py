@@ -23,7 +23,7 @@ from deephaul.server.rpc import RpcError, make_dispatch
 from deephaul.server.seeds import SeedStore
 from deephaul.testing import stub_probes
 from deephaul.testing.fixtures import corpus
-from conftest import params, request, sha, vector
+from tests.S1.conftest import params, request, sha, vector
 
 
 def test_spent_grants_after_probe_and_terminal_crashes(tmp_path):

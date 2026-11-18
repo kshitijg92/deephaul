@@ -5,11 +5,13 @@ import os
 
 import pytest
 
+from deephaul.core import engine
 from deephaul.core.canon import canon, request_canon, strict_loads
 from deephaul.schemas.validate import validate
 from deephaul.server import logwriter, rpc
+from deephaul.server.seeds import SeedStore
 from deephaul.testing.fixtures import corpus
-from conftest import DATA, Run, params, request, sha, vector
+from tests.S1.conftest import DATA, Run, params, request, sha, vector
 
 
 def test_exact_request_identity_and_bad_outputs(run, monkeypatch):
@@ -297,16 +299,19 @@ def test_unbounded_integer_quantity_is_replayable(run):
 
 
 def test_existing_c0_log_can_be_resumed_without_reallocation(tmp_path):
-    rows = [strict_loads(line) for line in (DATA / "log_example.jsonl").read_bytes().splitlines()]
-    header = rows[0]
-    run = Run(tmp_path, agent=header["agent"])
-    run.head.update(run_id=header["run_id"])
-    run.row.update(job_id=header["job_id"])
-    run.dispatch = run.server()
+    original = (DATA / "log_example.jsonl").read_bytes()
+    header, *_, final = map(strict_loads, original.splitlines())
+    registry = vector("rpc_protocol_examples")["registry"]
+    job = next(row for row in registry["rows"] if row["job_id"] == header["job_id"])
+    dispatch = rpc.make_dispatch(backend=engine, seeds=SeedStore(backend=engine), run_dir=tmp_path,
+                                 role="harness", registry=registry)
+    episode = dict(episode_id=header["episode_id"])
     saved = tmp_path / (header["episode_id"] + ".jsonl")
-    saved.write_bytes((DATA / "log_example.jsonl").read_bytes())
-    start = run.start()
+    saved.write_bytes(original)
+    start = dispatch(request("episode.start", params(registry, job)))["result"]
     assert start == dict(episode_id=header["episode_id"], observation=header["initial_observation"])
-    assert run.cursor()["result"]["done"]
-    assert run.call("episode.finalize")["result"]["final_hash"] == rows[-1]["hash"]
+    cursor = dispatch(request("episode.resume", dict(episode, run_id=header["run_id"])))["result"]
+    assert cursor["done"] and cursor["calls"] == final["calls"]
+    assert dispatch(request("episode.finalize", episode))["result"]["final_hash"] == final["hash"]
     assert list(tmp_path.glob("*.jsonl")) == [saved]
+    assert saved.read_bytes() == original
