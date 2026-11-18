@@ -83,7 +83,7 @@ class _PlannerWork(kernel._Work):
         self.deadline = deadline
 
     def check(self):
-        if self.deadline is not None and process_time() >= self.deadline:
+        if self.deadline is not None and process_time() >= self.deadline():
             raise _Pause
         super().check()
 
@@ -347,7 +347,7 @@ class _Search:
             raise ValueError("incumbent did not arrive")
         self.consider(state, inc["actions"], elapsed)
 
-    def checkpoint(self, path, identity, elapsed, parent_sha, prior_work, schedule):
+    def stage_checkpoint(self, path, identity, parent_sha, prior_work, schedule):
         data = dict(identity=identity, planner="P_A", seed=self.seed, cache_scope=self.cache_scope,
                     states=self.states.records, arrays=self.states.arrays, pruned=self.pruned,
                     constructor_index=self.constructor_index, constructor_cursor=self.constructor_cursor,
@@ -356,34 +356,20 @@ class _Search:
                     cache=[[k, a, v] for (k, a), v in self.cache.items()], seen=self.seen,
                     standard_expanded=self.standard_expanded, fallback_checked=self.fallback_checked,
                     work=self.work, best=self.best, curve=self.curve)
-        # Compress the potentially large search image before sampling the CPU total.
         body = zlib.compress(canon(data), level=1)
         file_hash = sha256(body)
-        body_sha = file_hash.hexdigest()
-        path = Path(path)
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
-            temp = Path(f.name)
+        footer = dict(body_sha=file_hash.hexdigest(), schedule=schedule, constructor_cpu=self.constructor_cpu,
+                      checkpoint_parent_sha=parent_sha, work_units_total=self.work,
+                      work_units_this_run=self.work-prior_work)
+        with tempfile.NamedTemporaryFile(dir=Path(path).parent, delete=False) as f:
             try:
                 f.write(body)
                 f.flush()
                 os.fsync(f.fileno())
-                cpu_s = elapsed()
-                trailer = b"\n" + canon(dict(body_sha=body_sha, schedule=schedule, constructor_cpu=self.constructor_cpu,
-                                            checkpoint_parent_sha=parent_sha, cpu_s=cpu_s,
-                                            cpu_s_total=self.previous_cpu + cpu_s,
-                                            work_units_total=self.work, work_units_this_run=self.work-prior_work))
-                f.write(trailer)
-                f.flush()
-                os.fsync(f.fileno())
-                file_hash.update(trailer)
             except BaseException:
-                temp.unlink(missing_ok=True)
+                os.unlink(f.name)
                 raise
-        try:
-            os.replace(temp, path)
-        finally:
-            temp.unlink(missing_ok=True)
-        return file_hash.hexdigest(), cpu_s
+        return Path(f.name), file_hash, len(body), footer
 
     def restore(self, path, initial, identity, schedule):
         image = Path(path).read_bytes()
@@ -425,6 +411,57 @@ class _Search:
         return _digest(image)
 
 
+def _publish(path, staged, previous_cpu, result, elapsed):
+    temp, prefix_hash, size, footer = staged
+    # The durable footer and the final clock reading must name the same instant
+    # at reporting precision. Round upward so a completed write is fully charged.
+    # On a bin crossing, restage the immutable prefix and retry the small footer.
+    quantum_ms = 1
+    while True:
+        before = math.ceil(elapsed() * 1000 / quantum_ms) * quantum_ms / 1000
+        footer.update(cpu_s=before, cpu_s_total=previous_cpu + before)
+        trailer = b"\n" + canon(footer)
+        digest = prefix_hash.copy()
+        digest.update(trailer)
+        try:
+            with temp.open("ab") as f:
+                f.write(trailer)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp, path)
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+        result["checkpoint_id"] = digest.hexdigest()
+        after = math.ceil(elapsed() * 1000 / quantum_ms) * quantum_ms / 1000
+        if after == before:
+            result["cpu_s"] = after
+            return result
+
+        # Use a fresh inode so readers always see a whole, checksummed image.
+        # Check the prefix too in case another publisher replaced the pathname.
+        with Path(path).open("rb") as source, tempfile.NamedTemporaryFile(dir=Path(path).parent, delete=False) as f:
+            temp = Path(f.name)
+            try:
+                copied = sha256()
+                remaining = size
+                while remaining:
+                    chunk = source.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    copied.update(chunk)
+                    f.write(chunk)
+                    remaining -= len(chunk)
+                if copied.digest() != prefix_hash.digest():
+                    raise ValueError("checkpoint replaced during publication")
+                del chunk
+                f.flush()
+            except BaseException:
+                temp.unlink(missing_ok=True)
+                raise
+        quantum_ms *= 2
+
+
 def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | None = None, search_seed: int = 0,
                schedule: Literal["standard", "audit"] = "standard",
                stop_after_units: int | None = None, checkpoint_in: Path | None = None,
@@ -461,14 +498,23 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
     construction_start = process_time()
     constructor_deadline = construction_start + max(0., 30. - search.constructor_cpu)
     deadline = start + budget_s
-    # Reserve the cost of encoding and hashing the checkpoint, including prefix
-    # and array tables. The recorded CPU still measures actual elapsed process CPU.
-    def closing_reserve():
-        return (0.003 + 0.00012 * len(search.states.records) + 0.000035 * len(search.queue)
-                + 0.00005 * len(search.overflow)) if checkpoint_out is not None else 0.
+    # Cached iterators share the current cutoff as the retained image grows.
+    def search_deadline():
+        return cutoff
 
-    while ((search.queue or search.pending or search.constructor_active) and process_time() < deadline-closing_reserve()
+    def construction_deadline():
+        return min(cutoff, constructor_deadline)
+
+    while ((search.queue or search.pending or search.constructor_active)
            and (stop_after_units is None or search.work < stop_after_units)):
+        nstates = len(search.states.records)
+        tail = 0.10 + 0.00002 * nstates
+        if checkpoint_out is not None:
+            labels = len(search.queue) + len(search.overflow) + len(search.standard_expanded)
+            tail = 0.10 + 0.0005 * nstates + 0.0002 * labels
+        cutoff = deadline - tail
+        if process_time() >= cutoff:
+            break
         if not search.fallback_checked and not search.best["arrived"]:
             terminal, _ = step(initial, {"type": "end_run"})
             search.work += 1
@@ -477,12 +523,12 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
         elif search.pending is None:
             try:
                 if search.constructor_active and process_time() < constructor_deadline:
-                    search.next_constructor(initial, min(deadline-closing_reserve(), constructor_deadline))
+                    search.next_constructor(initial, construction_deadline)
                 else:
                     search.constructor_active = False
                     if not search.queue:
                         break
-                    search.next_block(schedule, deadline-closing_reserve())
+                    search.next_block(schedule, search_deadline)
             except _Pause:
                 if search.constructor_active and process_time() >= constructor_deadline:
                     search.constructor_active = False
@@ -492,11 +538,18 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
             search.advance(step, schedule, elapsed)
     if search.constructor_active:
         search.constructor_cpu += process_time() - construction_start
-    checkpoint_id, cpu_s = (search.checkpoint(checkpoint_out, identity, elapsed, parent_sha, prior_work, schedule)
-                            if checkpoint_out is not None else (None, elapsed()))
     result = dict(**search.best, **identity, cpu_model=cpu_model, schedule=schedule, checkpoint_parent_sha=parent_sha,
-                  work_units=search.work, search_seed=search_seed, checkpoint_id=checkpoint_id, curve=search.curve)
-    result["cpu_s"] = cpu_s
+                  work_units=search.work, search_seed=search_seed, checkpoint_id=None, curve=search.curve)
+    previous_cpu = search.previous_cpu
+    if checkpoint_out is not None:
+        staged = search.stage_checkpoint(checkpoint_out, identity, parent_sha, prior_work, schedule)
+    # Break both bound-method LRU cycles and release the frontier before timing
+    # the return. Otherwise a later invocation can pay to dismantle this one.
+    del search.states.get, search.states.array
+    del search
+    if checkpoint_out is not None:
+        return _publish(checkpoint_out, staged, previous_cpu, result, elapsed)
+    result["cpu_s"] = elapsed()
     return result
 
 
