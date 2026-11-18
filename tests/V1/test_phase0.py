@@ -35,6 +35,8 @@ def factory(tmp, *, rung, cadence, singleton):
     config = p.read(p.s.PACKAGE / "baselines/frp_config.json")
     config.update(zip(("particles", "beam", "outer", "inner"), config["ladder"][rung], strict=True))
     config.update(cadence=cadence, singleton=singleton)
+    # Match B3's merged encoding (tests/B3/dev_panel.py deploy_cadence).
+    config["scan_policy"] = "voi" if cadence is None else "never" if cadence == "never" else {"cadence": cadence}
     source = tmp / "source"
     p.write(source / "frp_config.json", config)
     (source / "policy.py").write_text("def make_policy(): return None\n")
