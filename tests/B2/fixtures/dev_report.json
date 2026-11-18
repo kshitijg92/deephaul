@@ -1,0 +1,415 @@
+{
+ "haul_dev_0_31": {
+  "A-S1-dip": {
+   "config_sha256": "afe4dbe53d4ed85a073d1063df5a0e49fc02bdc013b04cd78118f37fbf0790cd",
+   "fog": {
+    "arrived": 13,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.098,
+    "mean_haul": 1195.8,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 13,
+     "destroyed": 12,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 38264
+   },
+   "full": {
+    "arrived": 21,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.624,
+    "mean_haul": 1864.1,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 21,
+     "destroyed": 7,
+     "timeout": 2
+    },
+    "repeats": 0,
+    "total_haul": 59651
+   }
+  },
+  "A-S2-dip": {
+   "config_sha256": "81b29c47a639847547114140e3f5f1cfc904fe6373a3505f88e2bf2433d2c2c3",
+   "fog": {
+    "arrived": 14,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.15,
+    "mean_haul": 1396.6,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 14,
+     "destroyed": 11,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 44691
+   },
+   "full": {
+    "arrived": 21,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.57,
+    "mean_haul": 1844.7,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 21,
+     "destroyed": 7,
+     "timeout": 2
+    },
+    "repeats": 0,
+    "total_haul": 59029
+   }
+  },
+  "A-cut": {
+   "config_sha256": "9ba4b02cb1cf17257c0de59bbca787f0783c047219a0cce68812d9ef8f33ab3e",
+   "fog": {
+    "arrived": 8,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.113,
+    "mean_haul": 454.8,
+    "outcomes": {
+     "abandoned": 5,
+     "arrived": 8,
+     "destroyed": 13,
+     "stranded": 1,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 14553
+   },
+   "full": {
+    "arrived": 14,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.605,
+    "mean_haul": 1252.8,
+    "outcomes": {
+     "abandoned": 7,
+     "arrived": 14,
+     "destroyed": 9,
+     "stranded": 1,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 40088
+   }
+  },
+  "A-low": {
+   "config_sha256": "c7693177a783c8778c7e80cd6ca67e29e98070f293b7805a16a4bf4e7cf79de8",
+   "fog": {
+    "arrived": 16,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.133,
+    "mean_haul": 1321.7,
+    "outcomes": {
+     "abandoned": 6,
+     "arrived": 16,
+     "destroyed": 9,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 42294
+   },
+   "full": {
+    "arrived": 23,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.681,
+    "mean_haul": 1866.8,
+    "outcomes": {
+     "abandoned": 3,
+     "arrived": 23,
+     "destroyed": 6
+    },
+    "repeats": 0,
+    "total_haul": 59739
+   }
+  },
+  "B": {
+   "config_sha256": "12dda0b4e75523519016e2c5edfdafe86d512c7f07d8c74adbde717cb730c5d2",
+   "fog": {
+    "arrived": 13,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.179,
+    "mean_haul": 1295.8,
+    "outcomes": {
+     "abandoned": 4,
+     "arrived": 13,
+     "destroyed": 9,
+     "stranded": 1,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 41467
+   },
+   "full": {
+    "arrived": 19,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.694,
+    "mean_haul": 1852.8,
+    "outcomes": {
+     "abandoned": 8,
+     "arrived": 19,
+     "destroyed": 4,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 59291
+   }
+  },
+  "B-cut": {
+   "config_sha256": "870175a09a9500eb7a4c3114994ac0d788f77e36469573263656ff2b7265c712",
+   "fog": {
+    "arrived": 7,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.137,
+    "mean_haul": 440.3,
+    "outcomes": {
+     "abandoned": 8,
+     "arrived": 7,
+     "destroyed": 11,
+     "stranded": 1,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 14089
+   },
+   "full": {
+    "arrived": 10,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.658,
+    "mean_haul": 808.1,
+    "outcomes": {
+     "abandoned": 13,
+     "arrived": 10,
+     "destroyed": 7,
+     "stranded": 1,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 25859
+   }
+  },
+  "C": {
+   "config_sha256": "3e897182ed1e5ec3db6fe51b3f426936089572ad5255b8e071a3a656cac00695",
+   "fog": {
+    "arrived": 14,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.216,
+    "mean_haul": 1167.3,
+    "outcomes": {
+     "abandoned": 5,
+     "arrived": 14,
+     "destroyed": 10,
+     "timeout": 3
+    },
+    "repeats": 0,
+    "total_haul": 37354
+   },
+   "full": {
+    "arrived": 18,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.516,
+    "mean_haul": 1659.8,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 18,
+     "destroyed": 9,
+     "timeout": 3
+    },
+    "repeats": 0,
+    "total_haul": 53115
+   }
+  },
+  "C-cut": {
+   "config_sha256": "91d315bd42fd6e934f79b986cb196167484c2d7b9187f675c4b12baa49fceb5c",
+   "fog": {
+    "arrived": 10,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.102,
+    "mean_haul": 692.4,
+    "outcomes": {
+     "abandoned": 5,
+     "arrived": 10,
+     "destroyed": 14,
+     "timeout": 3
+    },
+    "repeats": 0,
+    "total_haul": 22157
+   },
+   "full": {
+    "arrived": 12,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.465,
+    "mean_haul": 1301.9,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 12,
+     "destroyed": 15,
+     "timeout": 3
+    },
+    "repeats": 0,
+    "total_haul": 41660
+   }
+  },
+  "D": {
+   "config_sha256": "c23043a21291a6d61bfb47a78187ed9c9e517bc2fd758c412fd8f01d463bae76",
+   "fog": {
+    "arrived": 12,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.259,
+    "mean_haul": 912.6,
+    "outcomes": {
+     "abandoned": 3,
+     "arrived": 12,
+     "destroyed": 10,
+     "timeout": 7
+    },
+    "repeats": 0,
+    "total_haul": 29202
+   },
+   "full": {
+    "arrived": 20,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.786,
+    "mean_haul": 1726.5,
+    "outcomes": {
+     "abandoned": 4,
+     "arrived": 20,
+     "destroyed": 7,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 55248
+   }
+  },
+  "D-cut": {
+   "config_sha256": "78525007f85b3f55830f8e6b80eafd976c26c8f4eb64cd5e22949c8c522686ac",
+   "fog": {
+    "arrived": 9,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.113,
+    "mean_haul": 538.7,
+    "outcomes": {
+     "abandoned": 1,
+     "arrived": 9,
+     "destroyed": 15,
+     "timeout": 7
+    },
+    "repeats": 0,
+    "total_haul": 17238
+   },
+   "full": {
+    "arrived": 11,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.725,
+    "mean_haul": 774.1,
+    "outcomes": {
+     "abandoned": 4,
+     "arrived": 11,
+     "destroyed": 16,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 24770
+   }
+  },
+  "acceptance": {
+   "config_sha256": "b78f8b733af972ef9316853b88e50bd3715b71943d93b36f9f5fb7974efd10c7",
+   "fog": {
+    "arrived": 14,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.141,
+    "mean_haul": 1479.7,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 14,
+     "destroyed": 11,
+     "timeout": 5
+    },
+    "repeats": 0,
+    "total_haul": 47349
+   },
+   "full": {
+    "arrived": 21,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.741,
+    "mean_haul": 1920.3,
+    "outcomes": {
+     "abandoned": 3,
+     "arrived": 21,
+     "destroyed": 6,
+     "timeout": 2
+    },
+    "repeats": 0,
+    "total_haul": 61449
+   }
+  },
+  "acceptance-scan-off": {
+   "config_sha256": "1c1107ef57ea203a2fda16fc05471a783416080e7cd8348d0d23b0e271692341",
+   "fog": {
+    "arrived": 13,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.12,
+    "mean_haul": 761.3,
+    "outcomes": {
+     "abandoned": 5,
+     "arrived": 13,
+     "destroyed": 10,
+     "timeout": 4
+    },
+    "repeats": 0,
+    "total_haul": 24363
+   },
+   "full": {
+    "arrived": 20,
+    "bad": 0,
+    "episodes": 32,
+    "max_cpu_per_act_s": 0.673,
+    "mean_haul": 1921.3,
+    "outcomes": {
+     "abandoned": 2,
+     "arrived": 20,
+     "destroyed": 9,
+     "timeout": 1
+    },
+    "repeats": 0,
+    "total_haul": 61483
+   }
+  }
+ },
+ "haul_wall_s": 1663,
+ "server_dev_0_7": {
+  "bad_actions": 0,
+  "completed": 192,
+  "episodes": 192,
+  "inprocess_mismatches": 0,
+  "max_cpu_per_act_s": 0.856,
+  "valid_final": 192,
+  "wall_s": 988,
+  "zero_progress_repeats": 0
+ }
+}
