@@ -300,6 +300,11 @@ OWNER_EDGES = {
     "tests/H3/test_real_server.py": ("core.engine", "tools.replay"),
     "tests/P2/p2_cold.py": ("tools.replay", "tools.upper_bound"),
     "tests/P2/test_p2_search.py": ("tools.upper_bound",),
+    "tests/B3/conftest.py": ('harness.bundle',),
+    "tests/B3/dev_panel.py": ('core.engine', 'harness.bundle', 'harness.sandbox', 'tools.replay'),
+    "tests/B3/fit_terrain.py": ('core.engine',),
+    "tests/B3/test_frp_evidence.py": ('core.engine',),
+    "tests/B3/test_frp_model.py": ('core.engine',),
 }
 
 
