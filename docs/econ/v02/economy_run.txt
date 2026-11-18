@@ -1,0 +1,67 @@
+economy fog draws 16/128
+economy fog draws 32/128
+economy fog draws 48/128
+economy fog draws 64/128
+economy fog draws 80/128
+economy fog draws 96/128
+economy fog draws 112/128
+economy fog draws 128/128
+economy full draws 16/128
+economy full draws 32/128
+economy full draws 48/128
+economy full draws 64/128
+economy full draws 80/128
+economy full draws 96/128
+economy full draws 112/128
+economy full draws 128/128
+[PASS] Drill ladder is replaced by four sidegrades: ['stock', 'frazil', 'seam', 'metered']
+[PASS] Dig fuel ceilings before terrain averaging: 148 bit × terrain × burn cases
+[PASS] Armour follows D7: (100, 90, 80, 70, 60)
+[PASS] Owned bits, first equip, base-only three-tick switches: first buy 1 tick; two switches 6 ticks; one purchase charged
+[PASS] Capacity upgrades add no resources: fuel=300, hp=100; caps=390/130
+[PASS] No resale or salvage: all equipment and unused items excluded from terminal proceeds
+[PASS] Shield4 gas halving precedes armour: ceil(ceil(45/2) × .60) = 14 hp
+[PASS] Originals unchanged and frozen copies identical: 4 SHA-256 comparisons
+[PASS] (a) Pure dive cannot afford the gate kit: 400 < 1150 cr
+[PASS] (a) Pure dive is heat-locked above floor: S0 stops before row 74; S1 before 78; Floor=119
+[PASS] (b) No-upgrade shallow farm scores zero: no S2 → no arrival → Haul 0, regardless of banked credits
+[PASS] Maximum-roll Stock/S2 crossing remains survivable: H0, heat rate 9: 2 kits (heat before healing)
+[PASS] deep is gated but not richer (per ground tile): core 2.31 <= lode 14.66 cr/tile
+[PASS] deep is not richer per ore tile: core 92.3 <= lode 99.2 cr/ore tile
+[PASS] ore-tile invariant has headroom: expected 232 ore tiles vs cap 300
+[PASS] hazard multiplier range changes risk by >= 4x: 2.49 vs 0.50
+[PASS] D7 bit stock has a strict terrain witness: 25 rock, burn 6, tau=4.0, phi=0.2; margin=205.00 cr
+[PASS] D7 bit frazil has a strict terrain witness: 120 ice, burn 4, tau=2.0, phi=0.2; margin=339.00 cr
+[PASS] D7 bit seam has a strict terrain witness: 120 slab, burn 9, tau=2.0, phi=0.2; margin=234.00 cr
+[PASS] D7 bit metered has a strict terrain witness: 240 core, burn 14, tau=0.2, phi=0.2; margin=78.00 cr
+[PASS] (c) Haul plan scores low on Sprint: 0.1275 (upper bound on timeout credit when over Sprint budget)
+[PASS] (c) Sprint plan scores low on Haul: 31.26/3431.18 = 0.0091
+[PASS] (c) Plans have different arrival times: 2980/1714 = 1.739
+[PASS] Haul uses its tick budget: 2980/3000
+[PASS] Haul macro-call proxy has 2x headroom: proxy 164, cap 400; not a primitive replay
+[PASS] Sprint budget has headroom: 1714/2400 ticks; proxy 92/150 calls
+[PASS] (d) Fog no-scan loses at least 15%: 1458.61/3431.18 = 0.4251
+[PASS] (d) Blind discovery alone loses at least 10%: 1458.61/3031.65 = 0.4811
+[PASS] (d) Full-map hazard scans gain at least 3%: 3031.65/4061.00 = 0.7465
+[PASS] (d) Fog scan stays below full scan: 3431.18 < 4061.00
+[PASS] Prior-mean shallow minimal kits stay below 0.25: 0.00/3431.18; not a universal funding prohibition
+[PASS] Prior-mean gate/tank1 kit stays below 0.65: 2226.13/3431.18 = 0.6488
+[PASS] prices move the vein-selection decision (prior-mean regret >= 4%): mean regret 0.052
+[PASS] paid assays recover most of that regret (R2 <= half of prior): R2 0.005 vs prior 0.052
+[PASS] Gate uncertainty: prior insurance loses >=10%: 0.3328 on 20000 draws
+[PASS] Max-roll insurance costs >=150 cr above oracle: premium 350.24 cr
+[PASS] Recon beats worst spend and halves prior failure: recon 215.39 vs worst 421.75 cr; loss 0.0042 vs prior 0.3328
+[PASS] Reference gate rig can be made safe within item limits: oracle loss 0.00000; fuel limits 1.00000
+[PASS] fog: Arrival on at least 97% of rule draws: 127/128 = 0.9922
+[PASS] fog: At least five different best tested plans: 83 plans on 128 rule draws
+[PASS] fog: D7 discretionary purchases at most 95%: max tank1 = 114/128 (0.8906)
+[FAIL] fog: D7 literal ALL purchases at most 95%: S1=127/128, S2=127/128; sequential gate purchases are compulsory
+[PASS] fog: At least one T3 investment pays on >=10% of draws: {'tank': 49, 'hull': 0, 'hold': 35, 'shield': 20, 'scanner': 6}
+[PASS] fog: T4 is rare but selected (0 < rate <= 15%): 1/128 = 0.0078
+[PASS] full: Arrival on at least 97% of rule draws: 128/128 = 1.0000
+[PASS] full: At least five different best tested plans: 91 plans on 128 rule draws
+[PASS] full: D7 discretionary purchases at most 95%: max hold1 = 116/128 (0.9062)
+[FAIL] full: D7 literal ALL purchases at most 95%: S1=128/128, S2=128/128; sequential gate purchases are compulsory
+[PASS] full: At least one T3 investment pays on >=10% of draws: {'tank': 40, 'hull': 0, 'hold': 31, 'shield': 21, 'scanner': 5}
+[PASS] full: T4 is rare but selected (0 < rate <= 15%): 2/128 = 0.0156
+48/50 assertions pass; effective failures=2

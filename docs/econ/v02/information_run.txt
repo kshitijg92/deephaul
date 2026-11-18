@@ -1,0 +1,53 @@
+information draws 16/128
+information draws 32/128
+information draws 48/128
+information draws 64/128
+information draws 80/128
+information draws 96/128
+information draws 112/128
+information draws 128/128
+{
+  "n": 128,
+  "clair_mean": 4731.6953125,
+  "clair_arrivals": 128,
+  "full_true": 0.8263951378420459,
+  "full_assay": 0.8144560369978388,
+  "fog_assay": 0.741147216989154,
+  "table": [
+    {
+      "condition": "Zero hazard premium; assays + recon",
+      "full": 0.9510217829563598,
+      "fog": 0.8730486067196449
+    },
+    {
+      "condition": "Hazard premium \u00d7 0.333333; assays + recon",
+      "full": 0.8953731237317492,
+      "fog": 0.8190207768863674
+    },
+    {
+      "condition": "Hazard premium \u00d7 0.5; assays + recon",
+      "full": 0.8675487941194437,
+      "fog": 0.7920068619697287
+    },
+    {
+      "condition": "Hazard premium \u00d7 1; assays + recon",
+      "full": 0.7840758052825278,
+      "fog": 0.7109651172198125
+    },
+    {
+      "condition": "Model hazard premium; max-roll gate insurance",
+      "full": 0.7412264697675417,
+      "fog": 0.6681686168904182
+    }
+  ],
+  "recon_mean": 143.75,
+  "worst_mean": 348.4375,
+  "fuel_limits_ok": true,
+  "reference_violations": {
+    "full_true": 0,
+    "full_assay": 0,
+    "fog_assay": 0,
+    "full_nohaz": 0,
+    "fog_nohaz": 0
+  }
+}
