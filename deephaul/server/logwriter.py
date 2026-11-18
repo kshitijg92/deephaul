@@ -7,9 +7,10 @@ import json
 import os
 from pathlib import Path
 
-from deephaul.core.canon import canon, request_canon, strict_loads
+from deephaul.core.canon import canon as _ordinary_encoder
+from deephaul.core.canon import request_canon, strict_loads
 from deephaul.core.types import SchemaError
-from deephaul.schemas.validate import validate
+from .seeds import validate_agent_record
 
 GENESIS = "0" * 64
 
@@ -19,15 +20,15 @@ class CorruptLog(RuntimeError):
 
 
 def _ordinary_canon(value):
-    # SHIM(C0): Python's int-to-text limit can reject a legal unbounded action quantity.
-    # Keep canon's ordinary float spellings without changing process-wide integer limits.
+    # SHIM(C0): switch the _ordinary_encoder import to C0's unbounded log codec when it lands.
     try:
-        return canon(value)
-    except ValueError:
-        if type(value) is int:
+        return _ordinary_encoder(value)
+    except (TypeError, ValueError):
+        if type(value) in (int, Decimal):
+            # Persist fractional ingress exactly so recovery can verify the request SHA.
             return request_canon(value)
         if isinstance(value, dict):
-            pairs = (canon(k) + b":" + _ordinary_canon(value[k]) for k in sorted(value))
+            pairs = (_ordinary_encoder(k) + b":" + _ordinary_canon(value[k]) for k in sorted(value))
             return b"{" + b",".join(pairs) + b"}"
         if isinstance(value, list):
             return b"[" + b",".join(map(_ordinary_canon, value)) + b"]"
@@ -39,14 +40,7 @@ def _ordinary_loads(data):
 
 
 def _encode(record):
-    if record["rec"] == "probe":
-        return request_canon(record)
-    try:
-        return _ordinary_canon(record)
-    except TypeError:
-        # Strict ingress retains fractional Decimals, e.g. a CLI quota percentage.
-        # Preserve their exact text in JSONL for reconstruction of the request SHA.
-        return request_canon(record)
+    return request_canon(record) if record["rec"] == "probe" else _ordinary_canon(record)
 
 
 def seal(fields, previous):
@@ -55,7 +49,7 @@ def seal(fields, previous):
     if record["rec"] != "probe":
         data = _ordinary_canon(_ordinary_loads(data))
     record["hash"] = sha256(data).hexdigest()
-    validate("log_" + fields["rec"], record)
+    validate_agent_record("log_" + fields["rec"], record)
     return record
 
 
@@ -64,7 +58,7 @@ def decode(line, previous):
         if not line.endswith(b"\n"):
             raise ValueError("unterminated record")
         exact = strict_loads(line)
-        validate("log", exact)
+        validate_agent_record("log", exact)
         record = exact.copy()
         if exact["rec"] != "probe":
             # Preserve e.g. 1.0 vs 1 for the ordinary Python canon hash.

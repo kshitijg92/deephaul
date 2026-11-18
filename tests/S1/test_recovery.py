@@ -220,7 +220,7 @@ def test_log_corpus(case):
 def test_crash_between_header_link_and_unlink(run, monkeypatch):
     from copy import deepcopy
     first = params(run.head, run.row)
-    second = dict(deepcopy(run.row), job_id="test-job-2")
+    second = dict(deepcopy(run.row), job_id="test-job-2", purpose="preflight")
     run.head["rows"].append(second)
     run.dispatch = run.server()
     link = os.link
@@ -244,7 +244,7 @@ def test_crash_between_header_link_and_unlink(run, monkeypatch):
 
 def test_opaque_id_collision_keeps_both_jobs(run, monkeypatch):
     monkeypatch.setattr(rpc, "_episode_id", lambda run, job, n: f"e-{n:08x}")
-    second = dict(run.row, job_id="test-job-2")
+    second = dict(run.row, job_id="test-job-2", purpose="preflight")
     run.head["rows"].append(second)
     run.dispatch = run.server()
     first = run.start()

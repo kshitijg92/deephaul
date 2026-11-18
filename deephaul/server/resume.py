@@ -111,8 +111,9 @@ def verify_request(header, record):
                 digests.append(sha256(request_canon(["play.act", params])).hexdigest())
             elif not runner_matches(provenance["runner"], params["action"]):
                 raise ValueError("inconsistent runner failure evidence")
-        params["provenance"] = provenance
-        digests.append(sha256(request_canon(["harness.act", params])).hexdigest())
+        if request_canon(params["action"]) == request_canon(record["parsed"]):
+            params["provenance"] = provenance
+            digests.append(sha256(request_canon(["harness.act", params])).hexdigest())
         if record["request_sha"] not in digests:
             raise ValueError("request identity mismatch")
     except (SchemaError, TypeError, ValueError, KeyError) as exc:
