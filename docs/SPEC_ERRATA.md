@@ -397,3 +397,11 @@ Here an available move has a nonempty reachable public path with an admissible f
 ## Q-10 — Which D7 purchase scope gates?
 
 E-003 provisionally gates on `"durable"` and reports both scopes with item frequencies. Sections 3 and 8.3 apply.
+
+## E-018: import table clarifications from T20
+
+**Owners V1, H1, H2, H3, B1 and E1. Applies from wave 3.**
+
+1. **`core.canon` is importable by H1, H2 and the H3 trusted parent.** `core.canon` is stdlib-only and carries no game state, and V2 may already import it. §7.1's "May import" column for H1, H2 and H3 (trusted parent) therefore gains `core.canon`. The isolated runner and dev client still import only stdlib, NumPy and `dh_api`. V1's T20 allowed-edge table adds these edges.
+2. **B1 baselines are standalone modules.** Each B1 baseline is packed and run as its own bundle, so `agents.dive` and `agents.greedy` must NOT import `agents.random_agent` or each other. The §7.2 phrase "their own files" means files inside that policy's own bundle. Shared helpers are duplicated or come from `dh_api`.
+3. **No exceptions are added for the other T20 findings.** `core.physics` must not import `core.wire`; only the foundation modules, E1 market and E3 knowledge are allowed. Production `server/*` must not import `deephaul.testing`; a fixture loader that serves registered `fixture:<name>` starts reads the C0 fixture JSON bytes as data and does not import the testing package. Each owner fixes its own edge.
