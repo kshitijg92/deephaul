@@ -57,13 +57,10 @@ RULES = [
 # External producer violations get their own strict xfail. A new edge in
 # the same file is independently reported by test_source_edges.
 PENDING = {
-    ("core.physics", "core.wire"): "E1: physics imports wire outside the five foundation modules",
     **{(f, "core.canon"): "H1: direct canon edge outside the section 7.1 table" for f in
        ("harness.budget", "harness.run", "harness.prompts", "harness.step_loop", "harness.cli_adapters")},
     **{(f, "core.canon"): "H3: direct canon edge outside the section 7.1 table" for f in
        ("harness.authoring", "harness.bundle", "harness.sandbox")},
-    **{(f, "agents.random_agent"): "B1: baseline imports a sibling outside the dh_api-only row" for f in
-       ("agents.dive", "agents.greedy")},
 }
 
 
