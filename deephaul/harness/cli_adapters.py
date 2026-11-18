@@ -309,6 +309,17 @@ def recorded_invoker(vendor, *, effort, credential_root, cli_path, baseline, cou
     return invoke
 
 
+def live_invoker(vendor, *, live=False, a7_released=False, launch, **settings):
+    """Bind the dedicated OS-user launcher only after the initial A7 release.
+
+    launch receives the disposable Launch and returns capture and delivered bytes.
+    The phase supervisor owns the account, process timeout and canary controls.
+    """
+    if live is not True or a7_released is not True:
+        raise ValueError("live invocation requires explicit enablement and initial A7 release")
+    return recorded_invoker(vendor, read_capture=launch, **settings)
+
+
 def canary_hits(channels, captures):
     """Report only channel names whose planted token has an eight-byte hit."""
     hits = []
@@ -343,8 +354,10 @@ def preflight(job, *, released, calibrate, canary, enabled, journal):
     if not released(job["inputs"]["a7"], job["inputs"]["release"]):
         return blocked("a7_hold")
     measured = calibrate(journal)
+    if not measured or measured.get("accepted") is False:
+        return blocked("preflight_failed")
     report = canary(enabled, journal)
-    if not measured or not report or any(not r["passed"] for r in report["bindings"]):
+    if not enabled or not report or any(not r["passed"] for r in report["bindings"]):
         return blocked("preflight_failed")
     if {r["launcher_key"] for r in report["bindings"]} != set(enabled):
         return blocked("preflight_failed")
