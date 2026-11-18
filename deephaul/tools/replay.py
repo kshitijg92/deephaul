@@ -13,7 +13,7 @@ import re
 import numpy as np
 
 from deephaul.core import engine
-from deephaul.core.canon import canon, request_canon, strict_loads
+from deephaul.core.canon import canon, log_record_hash, log_record_loads, request_canon, strict_loads
 from deephaul.core.hashing import obs_hash, state_hash, state_record
 from deephaul.core.parse import parse_envelope
 from deephaul.core.rng import seed_commitment
@@ -192,21 +192,6 @@ def _opening(seeds, job, jobs, check):
     return engine.initial_state(engine.generate_world(seed, replace(cfg, profile="default")), cfg)
 
 
-def _ordinary(obj):
-    # SHIM(C0): preserve §4.1 float spelling and support unbounded integral
-    # quantities even when Python's ordinary JSON encoder rejects an int.
-    try:
-        return canon(obj)
-    except ValueError:
-        if type(obj) is int:
-            return request_canon(obj)
-        if isinstance(obj, dict):
-            return b"{" + b",".join(canon(k) + b":" + _ordinary(obj[k]) for k in sorted(obj)) + b"}"
-        if isinstance(obj, list):
-            return b"[" + b",".join(map(_ordinary, obj)) + b"]"
-        raise
-
-
 def _record(line, prev, check, calls=None):
     check.field = "log"
     _require(line.endswith(b"\n"), "log.newline")
@@ -217,13 +202,7 @@ def _record(line, prev, check, calls=None):
     _require(kind in ("header", "step", "probe", "attempt_final", "final"), "rec")
     schema("log_" + kind, rec)
     check.equal("prev", rec["prev"], prev)
-    if kind == "probe":
-        body = request_canon({k: v for k, v in rec.items() if k != "hash"})
-    else:
-        ordinary = json.loads(line, parse_int=lambda token: int(Decimal(token)))
-        del ordinary["hash"]
-        body = _ordinary(ordinary)
-    check.equal("hash", rec["hash"], _sha(body))
+    check.equal("hash", rec["hash"], log_record_hash(log_record_loads(line)))
     return rec
 
 
@@ -461,6 +440,10 @@ def _launcher(job, run_start, root, study, files, check, inputs):
             ref = idx["calibration"]
             calibration = strict_loads(_bytes(root / ref["path"], ref["sha256"]))
 
+    controllers = {}
+    if live and agent["kind"] == "controller":
+        controllers = _index(root, study["design"]["controllers"], "controllers")
+
     def key_for(binding):
         raw = _archive(root, "evidence/v1", binding["launcher_key"])
         key = strict_loads(raw)
@@ -469,6 +452,9 @@ def _launcher(job, run_start, root, study, files, check, inputs):
         bundle = agent.get("bundle_sha256", agent.get("policy_sha256", job["grant"].get("bundle_sha")))
         if bundle is not None:
             check.equal("launcher.bundle_sha", key["bundle_sha"], bundle)
+        if controllers:
+            from deephaul.tools.canary import check_registered_bundle
+            check_registered_bundle(root, controllers["bundle/"+agent["name"]], files, agent, key)
         if agent["kind"] == "llm_step":
             check.fields(key, cli_sha=agent["cli_sha256"], model=agent["model"], effort=agent["effort"],
                          argv=agent["argv"])
@@ -485,8 +471,9 @@ def _launcher(job, run_start, root, study, files, check, inputs):
         renewal = binding if "first_invocation_id" in binding else None
         check_canary(job, preflight["bindings"], key, instant(started), renewal=renewal)
         if live:
-            verify = inputs.get("verify_canary")
-            _require(verify is not None and verify(preflight, binding) is True, "canary.controls")
+            from deephaul.tools.canary import verify_report
+            verify = inputs.get("verify_canary") or verify_report
+            _require(verify(preflight, binding) is True, "canary.controls")
 
     if preflight:
         verify_binding(job, initial[0], run_start)
@@ -758,3 +745,147 @@ def validate(log_path: Path, seeds: SeedStore, run_dir: Path, *, manifest_sha: s
             field += exc.path
         return dict(ok=False, status="invalid", log=name, first_divergence=dict(i=check.i, field=field),
                     checks=check.count)
+
+
+def _atomic_choices(s):
+    """Generate whole nonmovement submissions independently of X1's search."""
+    from itertools import product
+    from deephaul.core import constants as c
+
+    rig, profile = s.rig, c.profile(s.config.profile)
+    base = rig.y == 0 and profile.base_x[0] <= rig.x <= profile.base_x[1]
+    yield {"type": "end_run"}
+    yield {"type": "scan"}
+    for amounts in product(*(range(n+1) for n in rig.cargo)):
+        items = {g:n for g,n in zip(ORE_GLYPHS,amounts) if n}
+        if items:
+            yield dict(type="jettison",items=items)
+            if base:
+                yield {"type":"sell"} if amounts==rig.cargo else dict(type="sell",items=items)
+    for sku,n in zip(c.ITEMS,rig.items):
+        if n:
+            if sku=="charge":
+                for d in "UDLR":
+                    yield dict(type="use",item=sku,dir=d)
+            else:
+                yield dict(type="use",item=sku)
+    if not base:
+        return
+    for sku in c.LINES + c.BITS[1:]:
+        yield dict(type="buy",item=sku)
+    for bit in c.BITS:
+        yield dict(type="switch_bit",bit=bit)
+    for sku,capacity,owned in zip(c.ITEMS,profile.item_max,rig.items):
+        for quantity in range(1,capacity-owned+1):
+            yield dict(type="buy",item=sku,**({"qty":quantity} if quantity>1 else {}))
+    for item,capacity,present in (("repair",profile.tier_value[1][rig.tiers[1]],rig.hull),
+                                  ("refuel",profile.tier_value[0][rig.tiers[0]],rig.fuel)):
+        needed = capacity-present
+        for units in range(1,needed+1):
+            yield dict(type="buy",item=item,**({"qty":units} if units<needed else {}))
+
+
+def _proof_edges(state, start, prefix):
+    if state.outcome!="running":
+        return
+    if prefix:
+        act = dict(type="moves",seq=prefix)
+        after,_ = engine.step(start,act)
+        yield {"kind":"close"}, after, None, "", act
+    else:
+        for act in _atomic_choices(state):
+            after,reply = engine.step(state,act)
+            if reply["ok"]:
+                yield dict(kind="act",action=act), after, None, "", act
+    origin = start if prefix else state
+    counted = state if prefix else replace(state,calls=state.calls+1,invalid_streak=0)
+    for d in "UDLR":
+        seq = prefix+d
+        after,events,refusal = engine.primitive_step(counted,d)
+        choice = dict(kind="extend",dir=d)
+        if (refusal is not None or after.outcome!="running" or after.tick>=after.config.tick_budget
+            or any(e["e"] in ("gas","cave") for e in events) or len(seq)==64 or state.config.action_set=="primitive"):
+            act = dict(type="moves",seq=seq)
+            closed,_ = engine.step(origin,act)
+            yield choice,closed,None,"",act
+        else:
+            yield choice,after,origin,seq,None
+
+
+def verify_exact(initial, report, table):
+    """Rebuild the complete E-011 graph from the opening. Return false for a cap exit."""
+    from graphlib import TopologicalSorter
+
+    schema("exact_report",report)
+    _require(report["initial_state_hash"]==state_hash(initial) and
+             report["config_hash"]==_sha(canon(state_record(initial.config))),"exact.opening")
+    if report["status"]=="UNKNOWN":
+        return False
+    schema("exact_labels",table)
+    _require(report["labels_sha"]==_sha(canon(table)) and table["fixture"]==report["fixture"]
+             and table["initial_state_hash"]==report["initial_state_hash"],"exact.labels")
+    def key(s,start,prefix):
+        return dict(state=state_record(s),batch=dict(mode="open" if prefix else "idle",
+                    start=state_record(start) if prefix else None,prefix=prefix,remaining=64-len(prefix) if prefix else 0))
+    root = _sha(canon(key(initial,None,"")))
+    rows = {r["id"]:r for r in table["rows"]}
+    _require(table["root"]==root and [r["id"] for r in table["rows"]]==sorted(rows)
+             and report["unique_labels"]==len(rows),"exact.root")
+    pending = [(root,initial,None,"")]
+    graph, terminals, pruned = {}, {}, []
+    order = TopologicalSorter()
+    expanded = edges = 0
+    while pending:
+        ident,state,start,prefix = pending.pop()
+        if ident in graph:
+            continue
+        row = rows[ident]
+        _require(row["key"]==key(state,start,prefix),"exact.key")
+        if state.outcome=="arrived":
+            h,t = engine.haul(state),state.tick
+            terminals[ident] = (t,-h,state.calls,h) if initial.config.mode=="sprint" else (-h,t,state.calls,h)
+        expected = sorted(_proof_edges(state,start,prefix),key=lambda e:canon(e[0]))
+        _require([e[0] for e in expected]==[e["choice"] for e in row["edges"]],"exact.choices")
+        expanded += state.outcome=="running"
+        edges += len(expected)
+        graph[ident] = []
+        order.add(ident)
+        for edge,(_,after,origin,seq,act) in zip(row["edges"],expected,strict=True):
+            actual = key(after,origin,seq)
+            target = _sha(canon(actual))
+            _require(target==edge["successor"],"exact.successor")
+            if edge["dominated_by"] is None:
+                pending.append((target,after,origin,seq))
+                order.add(target,ident)
+                graph[ident].append((target,act))
+                continue
+            kept_id = edge["dominated_by"]
+            kept = rows[kept_id]["key"]
+            _require(kept["batch"]==actual["batch"] and after.outcome=="running","exact.dominance")
+            limits = ("calls","tick")
+            resources = ("hull","fuel","credits")
+            a,b = actual["state"],kept["state"]
+            _require(all(b[k]<=a[k] for k in limits) and all(b["rig"][k]>=a["rig"][k] for k in resources),
+                     "exact.dominance")
+            same = dict(b,rig=b["rig"]|{k:a["rig"][k] for k in resources},**{k:a[k] for k in limits})
+            _require(a==same and kept_id!=target,"exact.dominance")
+            pruned.append((ident,act,kept_id))
+    _require(graph.keys()==rows.keys() and (expanded,edges)==(report["expanded_labels"],report["successor_count"]),
+             "exact.reachability")
+    # Compare canonical complete prefixes after every incoming edge is known.
+    paths = {root:()}
+    for node in order.static_order():
+        for successor,act in graph[node]:
+            path = paths[node] + ((canon(act),) if act else ())
+            if successor not in paths or path<paths[successor]:
+                paths[successor]=path
+    for node,act,kept in pruned:
+        path = paths[node] + ((canon(act),) if act else ())
+        _require(len(paths[kept])<len(path) or paths[kept]<=path,"exact.dominance_prefix")
+    if not terminals:
+        _require(report["status"]=="NO_ARRIVAL","exact.no_arrival")
+    else:
+        best = min(terminals,key=lambda k:(*terminals[k][:3],paths[k]))
+        _require(report["status"]=="OPTIMAL" and terminals[best][3]==report["optimum"] and
+                 paths[best]==tuple(map(canon,report["witness_actions"])),"exact.optimum")
+    return True
