@@ -90,8 +90,10 @@ def check_panel(state, predictions, *, seed, units):
 ])
 def test_fixture_proposals_and_completions(name, state, predictions):
     proposals, episodes = check_panel(state, predictions, seed=0, units=1024)
-    if name == "straight":
+    if name in ("straight", "surface"):
         assert proposals and episodes
+    # The one-call straight fixture covers direct arrival. Surface covers return trips.
+    if name == "surface":
         assert any(len(e.trips) > 1 for e in episodes)
 
 
