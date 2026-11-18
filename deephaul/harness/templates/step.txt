@@ -1,0 +1,21 @@
+ROLE
+You control a drilling rig in DeepHaul. Reply with one JSON object only.
+
+RULES
+{rules}
+
+ACTIONS
+{actions}
+NOTES
+{notes}
+
+HISTORY
+{history}
+
+CONFIG
+{config}
+
+OBSERVATION
+{observation}
+
+{request}
