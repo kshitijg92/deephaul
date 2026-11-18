@@ -337,7 +337,7 @@ def safe_prefix(view, seq, action_set="macro"):
     return end
 
 
-def fallback(view, action_set="macro", cached=""):
+def fallback(view, action_set="macro", cached="", *, allow_scan=True):
     p, r = R.profile(view.profile), view.rig
     if r.y+1 == p.depot_row and safe_prefix(view, "D", action_set):
         return {"type":"moves", "seq":"D"}
@@ -349,6 +349,6 @@ def fallback(view, action_set="macro", cached=""):
         return {"type":"use", "item":"fuel_cell"}
     if r.items[3] and view.tick+R.USE_TICKS[3] <= view.tick_budget:
         return {"type":"use", "item":"recall"}
-    if r.fuel >= R.SCAN_FUEL and view.tick+R.SCAN_TICKS <= view.tick_budget:
+    if allow_scan and r.fuel >= R.SCAN_FUEL and view.tick+R.SCAN_TICKS <= view.tick_budget:
         return {"type":"scan"}
     return {"type":"moves", "seq":"D"}

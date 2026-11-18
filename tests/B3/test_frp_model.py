@@ -168,7 +168,8 @@ def test_fallback_finances_crossing_before_departure(frp,monkeypatch,degraded):
     assert "repair_kit" in purchases
 
 
-def test_unseen_keel_survey_covers_every_compatible_pair(frp):
+@pytest.mark.parametrize("voi_scans",[True,False])
+def test_unseen_keel_survey_covers_every_compatible_pair(frp,voi_scans):
     s=engine.reset(0,engine.make_config())
     v=engine.knowledge_view(s)
     p=frp.rules.profile(v.profile)
@@ -178,7 +179,7 @@ def test_unseen_keel_survey_covers_every_compatible_pair(frp):
     t[r.y,r.x]=1
     t[list(band),r.x-2:r.x+3]=9
     k=replace(v.know,terrain_k=t,ore_k=np.zeros_like(t))
-    plan=frp.rollout.ArrivalPlan()
+    plan=frp.rollout.ArrivalPlan(voi_scans=voi_scans)
     plan.departed=True
     assert plan.plan(replace(v,rig=r,know=k),"macro")=={"type":"scan"}
     _,_,masks=frp.sampler.gap_law(p.width)
