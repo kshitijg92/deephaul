@@ -1,10 +1,10 @@
 """T17 and the simple-policy portion of T42."""
 
 import ast
+from contextlib import contextmanager
 from dataclasses import replace
 from functools import lru_cache
 from importlib import import_module
-from importlib.util import find_spec
 import json
 from pathlib import Path
 import subprocess
@@ -13,58 +13,55 @@ import sys
 import numpy as np
 import pytest
 
-from deephaul.core import constants, knowledge, observe, pathing, physics, scoring, worldgen
+from deephaul.core import constants, engine
 from deephaul.core.rng import stream
 from deephaul.core.types import Config
 from deephaul.schemas.validate import validate, validate_action
-from deephaul.testing import fixtures, stub_engine
+from deephaul.testing import fixtures
+from deephaul.tools.build_dh_api import build
 
 
 ROOT = Path(__file__).resolve().parents[2]
 AGENTS = ROOT / "deephaul/agents"
-STUB_API = ROOT / "deephaul/testing/fixtures/stub_api"
 NAMES = ("random_agent", "dive", "greedy")
 
 
-@pytest.fixture
-def agents(monkeypatch):
-    monkeypatch.syspath_prepend(str(AGENTS))
-    monkeypatch.syspath_prepend(str(STUB_API))
-    return {name: import_module(name) for name in NAMES}
+@pytest.fixture(scope="session")
+def public_api(tmp_path_factory):
+    @lru_cache(maxsize=None)
+    def deploy(profile):
+        return build(tmp_path_factory.mktemp("b1-api"), active_profile=profile).parent
+
+    return deploy
 
 
 @pytest.fixture
-def public_agents(agents, monkeypatch):
-    # SHIM(C0): keep the recorded ABI and supply missing public queries from E3/E4.
-    from dh_api import local_preview, obs, public_rules
+def load_agents(public_api, monkeypatch):
+    def owned_modules():
+        return [name for name in sys.modules
+                if name in NAMES or name == "dh_api" or name.startswith("dh_api.")]
 
-    def decode(frame):
-        try:
-            return obs.decode_obs(frame)
-        except ValueError as error:
-            if str(error) != "unknown recorded observation":
-                raise
-            return observe.decode_obs(frame)
+    @contextmanager
+    def load(profile):
+        # Swap the package as a unit so its modules all use the same geometry.
+        with monkeypatch.context() as patch:
+            for name in owned_modules():
+                patch.delitem(sys.modules, name)
+            patch.syspath_prepend(str(AGENTS))
+            patch.syspath_prepend(str(public_api(profile)))
+            try:
+                yield {name: import_module(name) for name in NAMES}
+            finally:
+                for name in owned_modules():
+                    sys.modules.pop(name)
 
-    def route(kv, target, objective="fuel", avoid_flagged=True):
-        try:
-            return local_preview.plan_path(kv, target, objective, avoid_flagged)
-        except ValueError as error:
-            if str(error) != "unknown recorded plan request":
-                raise
-            return pathing.plan_path(kv, target, objective, avoid_flagged)
+    return load
 
-    def profile(name):
-        if name == "tiny-route-merge":
-            return constants.profile(name)
-        return public_rules.profile(name)
 
-    for module in agents.values():
-        monkeypatch.setattr(module, "decode_obs", decode)
-        monkeypatch.setattr(module, "profile", profile)
-    for name in ("random_agent", "greedy"):
-        monkeypatch.setattr(agents[name], "plan_path", route)
-    return agents
+@pytest.fixture
+def public_agents(load_agents):
+    with load_agents("tiny-stub") as agents:
+        yield agents
 
 
 def _info(obs, action_set="macro", *, rollout=None):
@@ -88,89 +85,70 @@ def _recordings():
     return observations
 
 
-def _opening(profile="tiny-stub", **overrides):
-    config = Config(profile=profile, variant="full", obs_format="json", **overrides)
-    return stub_engine.initial_state(fixtures.tiny_world(profile), config)
+def _opening():
+    config = Config(profile="tiny-stub", variant="full", obs_format="json")
+    return engine.initial_state(fixtures.tiny_world(config.profile), config)
 
 
-def _obs(state):
-    return observe.render(stub_engine.knowledge_view(state), state.config.obs_format, state.config.view_radius)
+_obs = engine.observe
 
 
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("action_set", ("macro", "primitive"))
-def test_recorded_actions_are_deterministic_and_schema_valid(public_agents, name, action_set):
-    policies = [public_agents[name].make_policy() for _ in range(2)]
+def test_recorded_actions_are_deterministic_and_schema_valid(load_agents, name, action_set):
+    by_profile = {}
     for obs in _recordings():
-        cfg = Config(profile=obs["profile"], action_set=action_set)
-        if obs["status"]["calls_used"] == 0 or obs is _recordings()[0]:
-            info = _info(obs, action_set, rollout=3 if name == "random_agent" else None)
-            for policy in policies:
-                policy.reset(info)
-        first, second = (policy.act(obs) for policy in policies)
-        assert first == second
-        assert validate_action(first, cfg) is None
-        if name == "random_agent" and action_set == "primitive":
-            assert first["type"] != "move_to"
+        by_profile.setdefault(obs["profile"], []).append(obs)
+    for profile, frames in by_profile.items():
+        with load_agents(profile) as agents:
+            policies = [agents[name].make_policy() for _ in range(2)]
+            cfg = Config(profile=profile, action_set=action_set)
+            for i, obs in enumerate(frames):
+                if i == 0 or obs["status"]["calls_used"] == 0:
+                    info = _info(obs, action_set, rollout=3 if name == "random_agent" else None)
+                    for policy in policies:
+                        policy.reset(info)
+                first, second = (policy.act(obs) for policy in policies)
+                assert first == second
+                assert validate_action(first, cfg) is None
+                if name == "random_agent" and action_set == "primitive":
+                    assert first["type"] != "move_to"
 
 
 def test_import_closure_has_only_public_dependencies():
-    files = {name: AGENTS / f"{name}.py" for name in NAMES}
-    files.update({f"dh_api.{p.stem}": p for p in (STUB_API / "dh_api").glob("*.py")})
-    files["dh_api"] = files.pop("dh_api.__init__")
-    checked = set()
-
-    def walk(module):
-        if module in checked:
-            return
-        checked.add(module)
-        tree = ast.parse(files[module].read_text(encoding="utf-8"))
+    for name in NAMES:
+        tree = ast.parse((AGENTS / f"{name}.py").read_bytes())
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 imports = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom):
-                prefix = ""
-                if node.level:
-                    assert node.level == 1
-                    prefix = "dh_api." if module.split(".")[0] == "dh_api" else ""
-                imports = ([prefix + node.module] if node.module else
-                           [prefix + alias.name for alias in node.names])
+                assert node.level == 0
+                imports = [node.module]
             else:
                 continue
-            for dependency in imports:
-                if dependency == "dh_api":
-                    walk(dependency)
-                    if isinstance(node, ast.ImportFrom):
-                        for alias in node.names:
-                            walk(f"dh_api.{alias.name}")
-                elif dependency in files:
-                    walk(dependency)
-                else:
-                    assert dependency.split(".")[0] in sys.stdlib_module_names | {"numpy"}
-
-    for name in NAMES:
-        walk(name)
+            assert all(module.split(".")[0] in sys.stdlib_module_names | {"dh_api", "numpy"}
+                       for module in imports)
 
 
-def test_flat_bundle_loads_in_isolated_process(tmp_path):
-    for name in NAMES:
-        source = AGENTS / f"{name}.py"
-        (tmp_path / source.name).write_bytes(source.read_bytes())
-    obs = _recordings()[0]
+@pytest.mark.parametrize("name", NAMES)
+def test_flat_bundle_loads_in_isolated_process(tmp_path, public_api, name):
+    source = AGENTS / f"{name}.py"
+    (tmp_path / "policy.py").write_bytes(source.read_bytes())
+    obs = _obs(_opening())
+    info = _info(obs, rollout=0 if name == "random_agent" else None)
     subprocess.run(
         [sys.executable, "-I", "-B", "-c", """
-import importlib
 import json
 import sys
 sys.path[:0] = sys.argv[1:]
+from policy import make_policy
 data = json.load(sys.stdin)
-for name in ('random_agent', 'dive', 'greedy'):
-    policy = importlib.import_module(name).make_policy()
-    policy.reset(data['random'] if name == 'random_agent' else data['ordinary'])
-    assert isinstance(policy.act(data['obs']), dict)
+policy = make_policy()
+policy.reset(data['info'])
+assert isinstance(policy.act(data['obs']), dict)
 assert not any(name.split('.')[0] == 'deephaul' for name in sys.modules)
-""", str(STUB_API), str(tmp_path)],
-        input=json.dumps(dict(obs=obs, ordinary=_info(obs), random=_info(obs, "primitive", rollout=0))),
+""", str(public_api(obs["profile"])), str(tmp_path)],
+        input=json.dumps(dict(obs=obs, info=info)),
         cwd=tmp_path, text=True, check=True,
     )
 
@@ -197,7 +175,7 @@ def _trace(module, *, rollout=None):
         action = policy.act(frame)
         assert validate_action(action, state.config) is None
         actions.append(action)
-        state, _ = stub_engine.step(state, action)
+        state, _ = engine.step(state, action)
         if state.outcome != "running":
             break
     return actions
@@ -386,49 +364,22 @@ def test_t42_greedy_phase_trace(public_agents):
     ]
 
 
-def _engine():
-    name = "deephaul.core.engine"
-    return import_module(name) if find_spec(name) is not None else None
-
-
-def _dive_step(state, action):
-    # SHIM(E1): only the counted single-primitive path until core.engine lands.
-    next_state, _, refusal = physics.primitive_step(state, action["seq"])
-    calls = state.calls + 1
-    result = next_state.outcome
-    if result == "running":
-        if physics.stranded(next_state):
-            result = "stranded"
-        elif refusal == "budget" or next_state.tick == state.config.tick_budget:
-            result = "timeout"
-        elif calls == state.config.call_cap:
-            result = "call_cap"
-    return replace(next_state, calls=calls, outcome=result)
-
-
-def test_t17_no_arrival_on_all_128_dev_seeds(agents, monkeypatch):
-    engine = _engine()
-    monkeypatch.setattr(agents["dive"], "decode_obs", observe.decode_obs)
-    for seed in range(128):
-        world = worldgen.generate_world(seed, Config())
-        for variant in ("fog", "full"):
-            cfg = Config(variant=variant, obs_format="json", view_radius=0)
-            if engine is None:
-                state = stub_engine.initial_state(world, cfg)
-                state = replace(state, know=knowledge.initial_knowledge(state.terrain, state.ore, state.rig, cfg))
-            else:
+def test_t17_no_arrival_on_all_128_dev_seeds(load_agents):
+    configs = [Config(variant=variant, obs_format="json", view_radius=0) for variant in ("fog", "full")]
+    locked = next(y for y in range(constants.DEFAULT.height)
+                  if constants.heat_level(y, constants.DEFAULT) >= 2)
+    moves = [_moves(direction) for direction in "DLRU"]
+    with load_agents("default") as agents:
+        for seed in range(128):
+            world = engine.generate_world(seed, configs[0])
+            for cfg in configs:
                 state = engine.initial_state(world, cfg)
-            policy = agents["dive"].make_policy()
-            policy.reset(_info(_obs(state)))
-            locked = next(y for y in range(constants.DEFAULT.height)
-                          if constants.heat_level(y, constants.DEFAULT) >= 2)
-            while state.outcome == "running":
-                action = policy.act(_obs(state))
-                assert action in [_moves(direction) for direction in "DLRU"], (seed, variant)
-                if engine is None:
-                    state = _dive_step(state, action)
-                else:
+                policy = agents["dive"].make_policy()
+                policy.reset(_info(_obs(state)))
+                while state.outcome == "running":
+                    action = policy.act(_obs(state))
+                    assert action in moves, (seed, cfg.variant)
                     state, _ = engine.step(state, action)
-                assert state.rig.y < locked, (seed, variant)
-                assert state.rig.tiers[3] == 0
-            assert scoring.haul(state) == 0, (seed, variant)
+                    assert state.rig.y < locked, (seed, cfg.variant)
+                    assert state.rig.tiers[3] == 0
+                assert engine.haul(state) == 0, (seed, cfg.variant)

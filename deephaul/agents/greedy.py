@@ -4,15 +4,9 @@ from dh_api.local_preview import plan_path
 from dh_api.obs import KnowledgeView, decode_obs
 from dh_api.policy import Action, EpisodeInfo, Obs, Policy
 from dh_api.public_rules import (
-    BITS, LINES, ORE_GLYPHS, ORE_MASS, PRICE_RANGE, SCAN_FUEL, RulesProfile, profile,
+    BITS, LINES, ORE_GLYPHS, ORE_MASS, PRICE_RANGE, SCAN_FUEL, TERRAIN_GLYPHS,
+    RulesProfile, burn_slot, dig_fuel, heat_level, profile,
 )
-
-if __package__:
-    from .random_agent import _REFUEL_FU_PER_CREDIT, _REPAIR_CREDITS_PER_HP, _SHIELD
-    from .random_agent import _bit_buyable, _line_buyable, _move_admissible
-else:
-    from random_agent import _REFUEL_FU_PER_CREDIT, _REPAIR_CREDITS_PER_HP, _SHIELD
-    from random_agent import _bit_buyable, _line_buyable, _move_admissible
 
 
 _PRIORITY = ("tank", "hold", "hold", "punch", "tank", "tank", "scanner", "hold", "hull")
@@ -20,6 +14,56 @@ _DEADLINE = 600
 _LIGHTEST_ORE = min(ORE_MASS)
 _MASS = dict(zip(ORE_GLYPHS, ORE_MASS))
 _NEG_DOUBLE_MEAN = {glyph: -sum(bounds) for glyph, bounds in zip(ORE_GLYPHS, PRICE_RANGE)}
+_SHIELD = LINES.index("shield")
+_KEEL = TERRAIN_GLYPHS.index("X")
+_ROCK = TERRAIN_GLYPHS.index("#")
+_OPEN_TILES = tuple(TERRAIN_GLYPHS.index(glyph) for glyph in ".$_")
+
+# SHIM(C0): E-012 omits these public §1.5 and §1.8 costs from the allowlist.
+_OPEN_MOVE_FUEL = 1
+_REFUEL_FU_PER_CREDIT = 5
+_REPAIR_CREDITS_PER_HP = 2
+
+
+def _down_admissible(kv: KnowledgeView, prof: RulesProfile, room: int) -> bool:
+    rig = kv.rig
+    x, y = rig.x, rig.y + 1
+    if y >= kv.height or heat_level(y, prof) - rig.tiers[_SHIELD] >= 2:
+        return False
+    terrain = int(kv.know.terrain_k[y, x])
+    ore = int(kv.know.ore_k[y, x])
+    if terrain == _KEEL or (ore and ORE_MASS[ore - 1] > room):
+        return False
+    if terrain in _OPEN_TILES or (terrain == 0 and y == prof.depot_row):
+        return rig.fuel >= _OPEN_MOVE_FUEL
+
+    terrains = (terrain,)
+    if terrain == 0:
+        # A partial fixture view uses the same upper cost as §4.3.
+        if any(y in rows for rows in prof.keel_rows):
+            terrains = (_ROCK,)
+        else:
+            terrains = next(
+                (codes for (_, lo, hi), codes in zip(prof.bands, prof.band_terrains)
+                 if lo <= y <= hi),
+                (),
+            )
+        if not terrains:
+            return False
+    cost = max(dig_fuel(kv.know.burn_hi[burn_slot(code)], code, rig.bit_active)
+               for code in terrains)
+    return rig.fuel >= cost
+
+
+def _line_buyable(kv: KnowledgeView, prof: RulesProfile, index: int) -> bool:
+    prices = prof.tier_price[index]
+    next_tier = kv.rig.tiers[index] + 1
+    return next_tier < len(prices) and 0 <= prices[next_tier] <= kv.rig.credits
+
+
+def _bit_buyable(kv: KnowledgeView, prof: RulesProfile, index: int) -> bool:
+    return (not kv.rig.bits_owned & (1 << index)
+            and 0 <= prof.bit_price[index] <= kv.rig.credits)
 
 
 def _target(obs: Obs, kv: KnowledgeView, room: int) -> tuple[int, int] | None:
@@ -44,12 +88,12 @@ def _target(obs: Obs, kv: KnowledgeView, room: int) -> tuple[int, int] | None:
 
 def _mine(obs: Obs, kv: KnowledgeView, prof: RulesProfile) -> Action | None:
     status = obs["status"]
-    mass, capacity = status["cargo_mass"], status["cargo_cap"]
-    target = _target(obs, kv, capacity - mass)
+    room = status["cargo_cap"] - status["cargo_mass"]
+    target = _target(obs, kv, room)
     if target is not None:
         x, y = target
         return {"type": "move_to", "x": x, "y": y, "confirm": True}
-    if _move_admissible(kv, prof, "D", mass, capacity):
+    if _down_admissible(kv, prof, room):
         return {"type": "moves", "seq": "D"}
     if kv.rig.fuel >= SCAN_FUEL:
         return {"type": "scan"}
