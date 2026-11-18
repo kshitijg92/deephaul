@@ -1,0 +1,1190 @@
+"""The frozen scripted expert (spec dh-0.2.1 §6.5 and E-017): a latched state machine.
+
+Agent-side bundle entry point. It reads the observation JSON only, prices routes with
+``dh_api.local_preview`` at no call cost and imports nothing but ``dh_api`` and its
+own helper module. The configuration comes from ``expert_configs.json`` next to this
+file: ``selected[variant]`` names a configuration by its SHA-256, and the §8.3
+acceptance configuration is the default until tuning freezes a selection.
+"""
+
+from dataclasses import dataclass
+from fractions import Fraction
+from functools import cached_property
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+
+from dh_api.obs import KnowledgeView, decode_obs
+from dh_api.policy import Action, EpisodeInfo, Obs, Policy
+from dh_api.public_rules import (
+    BITS, CELL_FU, KIT_HP, LINES, MOVES_MAX, ORE_GLYPHS, ORE_MASS, RING_DIST, SCAN_FUEL, SCAN_R,
+    SCAN_TICKS, USE_TICKS, armour, burn_slot, dig_fuel, dig_ticks, heat_level, lift_fuel, lift_ticks,
+    profile, unit_price,
+)
+
+from .expert_helpers import (
+    OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
+    DEADLINE_MARGIN_TICKS, DIRS, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
+    HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
+    RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
+    REPAIR_BELOW_PCT, REPAIR_CREDITS_PER_HP, RETURN_CARGO_PCT, RETURN_HULL_PCT, RUBBLE, SCANNER,
+    SCAN_UNKNOWN_PCT, SHIELD, SWITCH_SAVING_TICKS, TANK, UNKNOWN, Beliefs, Geometry, Mods,
+    MultEstimator, Router, TripContext, best_target, cargo_mass, trip_estimate, ceil_div, find_clusters,
+    financing_sale, fuel_low, fuel_ok, geometry, hazard_probability_map, last_leg, make_beliefs,
+    map_digest, pct_le, planning_view, probe_answer, ring_class_map, root_mods, route_cells, shaft,
+)
+
+CONFIG_PATH = Path(__file__).with_name("expert_configs.json")
+
+
+@dataclass(frozen=True)
+class Last:
+    """The previous call's emitted action, its rule, and the state it was chosen in."""
+    action: Action
+    purpose: tuple
+    pos: tuple[int, int]
+    tick: int
+RECON_MODES = ("off", "S1-dip", "S2-dip")
+
+
+# ----------------------------------------------------------------------------------
+# Configuration
+# ----------------------------------------------------------------------------------
+
+def config_sha256(config: dict) -> str:
+    """Bare SHA-256 of the canonical JSON of one configuration (agent.config_sha256)."""
+    data = json.dumps(config, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(data.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class ExpertConfig:
+    name: str
+    priority: tuple[str, ...]
+    R: int
+    k1: Fraction
+    k2: int
+    k_end: Fraction
+    recon: str
+    scan: bool
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ExpertConfig":
+        if data["recon"] not in RECON_MODES:
+            raise ValueError("unknown reconnaissance mode")
+        return cls(data["name"], tuple(data["priority"]), int(data["R"]), Fraction(data["k1"]),
+                   int(data["k2"]), Fraction(data["k_end"]), data["recon"], bool(data["scan"]))
+
+
+def load_configs(path: Path = CONFIG_PATH) -> dict:
+    data = json.loads(path.read_bytes())
+    records = {}
+    for record in [*data["grid"], data["acceptance"], data["acceptance_scan_disabled"]]:
+        if config_sha256(record["config"]) != record["config_sha256"]:
+            raise ValueError("expert configuration digest mismatch")
+        records[record["config_sha256"]] = record["config"]
+    data["by_sha"] = records
+    return data
+
+
+def selected_config(variant: str, path: Path = CONFIG_PATH) -> ExpertConfig:
+    data = load_configs(path)
+    return ExpertConfig.from_dict(data["by_sha"][data["selected"][variant]])
+
+
+# ----------------------------------------------------------------------------------
+# Per-call context: every estimate is a lazy function of the public observation
+# ----------------------------------------------------------------------------------
+
+class Ctx:
+    def __init__(self, policy: "ExpertPolicy", obs: Obs, kv0: KnowledgeView):
+        self.p = policy
+        self.obs = obs
+        self.kv0 = kv0
+        self.kv = planning_view(kv0, policy.oracle)
+        self.geo: Geometry = policy.geometry(kv0.profile)
+        self.prof = self.geo.prof
+        self.rig = kv0.rig
+        self.pos = (self.rig.x, self.rig.y)
+        self.bel: Beliefs = make_beliefs(kv0, policy.oracle)
+        self.digest = map_digest(self.kv)
+        tiers = self.rig.tiers
+        self.fuel_cap = self.prof.tier_value[TANK][tiers[TANK]]
+        self.hull_cap = self.prof.tier_value[HULL][tiers[HULL]]
+        self.cap = self.prof.tier_value[HOLD][tiers[HOLD]]
+        self.mass = cargo_mass(self.rig.cargo)
+        self.at_base = self.geo.at_base(*self.pos)
+        self.fog = kv0.variant == "fog"
+        self.cfg: ExpertConfig = policy.cfg
+        self.root = root_mods(self.kv)
+
+    def plan(self, target, objective="fuel", mods: Mods | None = None, avoid=True):
+        return self.p.router.plan(self.kv, self.digest, mods or self.root, target, objective, avoid)
+
+    @cached_property
+    def clusters(self):
+        return find_clusters(self.kv, self.geo)
+
+    @cached_property
+    def rings(self):
+        return ring_class_map(self.kv, self.clusters)
+
+    @cached_property
+    def pmap(self):
+        return hazard_probability_map(self.kv, self.geo, self.rings, self.p.mult.value, self.bel)
+
+    @cached_property
+    def shaft(self):
+        return shaft(self.kv, self.geo)
+
+    @cached_property
+    def ret_route(self):
+        """The rig -> spawn fuel preview (the route return_to_base would take)."""
+        return self.plan(self.geo.spawn, "fuel")
+
+    @cached_property
+    def return_fuel(self) -> int | None:
+        """Actual rig->base upper fuel estimate: 0 at base, None (+inf) without a route."""
+        if self.at_base:
+            return 0
+        return None if self.ret_route is None else self.ret_route["est_fuel"]["hi"]
+
+    def recall_ok(self) -> bool:
+        items = self.rig.items
+        return bool(items[RECALL]) or (self.at_base and self.rig.credits >= self.prof.item_price[RECALL]
+                                       and items[RECALL] < self.prof.item_max[RECALL])
+
+    def trip_context(self, bit: int | None = None) -> TripContext:
+        kv = self.kv
+        if bit is not None and bit != self.rig.bit_active:
+            kv = self.p.router.view(self.kv, Mods(self.rig.x, self.rig.y, self.rig.cargo, self.rig.tiers, bit))
+        ret = (self.ret_route if kv is self.kv else
+               self.p.router.plan(self.kv, self.digest, root_mods(kv), self.geo.spawn, "fuel", True))
+        return TripContext(kv, self.digest, self.geo, self.bel, self.p.router, self.pmap, self.cap,
+                           self.rig.fuel, self.cfg.k1, self.cfg.k2, ret, self.recall_ok())
+
+    def invalid_keys(self):
+        sig = (self.rig.cargo, self.digest)
+        return frozenset(k for k, s in self.p.invalid.items() if s == sig)
+
+    @cached_property
+    def best_trip(self):
+        return best_target(self.trip_context(), self.clusters, self.invalid_keys())
+
+    @cached_property
+    def est_next_trip(self) -> int:
+        return self.best_trip.ticks if self.best_trip is not None else NO_TARGET_TRIP_TICKS
+
+    @cached_property
+    def last_leg(self):
+        return last_leg(self.kv, self.digest, self.geo, self.p.router, self.shaft[0], self.at_base)
+
+    @cached_property
+    def deadline(self) -> bool:
+        """tick + est_next_trip + k_end * est_last_leg.ticks + 60 > tick_budget (E-017: needs the leg)."""
+        leg = self.last_leg
+        if leg is None:
+            return False
+        k = self.cfg.k_end
+        lhs = (self.kv.tick + self.est_next_trip + DEADLINE_MARGIN_TICKS) * k.denominator + k.numerator * leg.ticks
+        return lhs > self.kv.tick_budget * k.denominator
+
+    @cached_property
+    def fuel_supply(self) -> int:
+        """Fuel aboard plus carried cells that rule 2 can ever use (a cell may not overflow
+        the tank by more than half, so a tank below half a cell never uses one)."""
+        usable = CELL_OVERFLOW_DIVISOR * self.fuel_cap >= CELL_FU
+        return self.rig.fuel + (CELL_FU * self.rig.items[CELL] if usable else 0)
+
+    @cached_property
+    def late(self) -> bool:
+        return PERCENT * self.kv.tick >= LATE_GAME_PCT * self.kv.tick_budget
+
+    # --- endgame quantities (rule 5) ---
+    def heat_per_tick(self, y: int) -> int:
+        """Applied heat per tick in row y at the current shield and hull (estimated rate)."""
+        if heat_level(y, self.prof) - self.rig.tiers[SHIELD] != 1:
+            return 0
+        return armour(self.bel.heat, self.rig.tiers[HULL])
+
+    def cells_needed(self, leg) -> int:
+        return min(ENDGAME_CELLS_MAX, self.prof.item_max[CELL],
+                   ceil_div(max(0, leg.fuel - self.fuel_cap), CELL_FU))
+
+    def kits_needed(self, leg) -> int:
+        need = leg.heat + ENDGAME_KIT_HITS * self.bel.hit_hp - (self.hull_cap - 1)
+        return min(ENDGAME_KITS_MAX, self.prof.item_max[KIT], ceil_div(max(0, need), KIT_HP))
+
+    def charge_needed(self) -> bool:
+        if not self.fog or not self.prof.keel_rows or self.prof.item_max[CHARGE] == 0:
+            return False
+        rows = self.prof.keel_rows[-1]
+        known = self.kv.know.terrain_k[min(rows):max(rows) + 1]
+        return not np.any((known != UNKNOWN) & (known != KEEL))
+
+    @cached_property
+    def unpaid_gate(self) -> int:
+        tier = self.rig.tiers[SHIELD]
+        return sum(self.prof.tier_price[SHIELD][k] for k in range(tier + 1, self.geo.mandatory + 1))
+
+    @cached_property
+    def reserve(self) -> int:
+        """R, raised after 0.45 budget by the unpaid gate kit and the last-leg consumables."""
+        r = self.cfg.R
+        if self.late:
+            r += self.unpaid_gate
+            leg = self.last_leg
+            if leg is not None:
+                price = self.prof.item_price
+                r += max(0, self.cells_needed(leg) - self.rig.items[CELL]) * price[CELL]
+                r += max(0, self.kits_needed(leg) - self.rig.items[KIT]) * price[KIT]
+                if self.charge_needed() and not self.rig.items[CHARGE]:
+                    r += price[CHARGE]
+        return r
+
+
+# ----------------------------------------------------------------------------------
+# The policy
+# ----------------------------------------------------------------------------------
+
+def _buy(item: str, qty: int | None = None) -> Action:
+    return {"type": "buy", "item": item} if qty is None else {"type": "buy", "item": item, "qty": qty}
+
+
+def _use(item: str, direction: str | None = None) -> Action:
+    return {"type": "use", "item": item} if direction is None else {"type": "use", "item": item, "dir": direction}
+
+
+SCAN: Action = {"type": "scan"}
+
+
+class ExpertPolicy:
+    """§6.5 expert. One instance plays one episode (reset is called once)."""
+
+    def __init__(self, config: ExpertConfig | None = None):
+        self._fixed = config
+        self.cfg = config
+        self.oracle = None
+        self.router = Router()
+        self._geo = {}
+
+    # --- Policy API ---
+    def reset(self, info: EpisodeInfo) -> None:
+        self.info = dict(info)
+        self.cfg = self._fixed or selected_config(info["variant"])
+        self.oracle = info.get("oracle")
+        self.macro = info["action_set"] == "macro"
+        self.mult = MultEstimator()
+        self.router = Router()
+        self.returning = False
+        self.return_method = None
+        self.endgame = None             # None | "procure" | "finance" | "descend"
+        self.recon = "off" if self.cfg.recon == "off" else "idle"   # idle | pending | active | done
+        self.recon_step = None
+        self.recon_scanned = set()
+        self.invalid = {}
+        self.last = None
+        self.explore = None
+        self.declined = set()
+        self.left_base = False
+        self.switched_at_base = False
+        self.deadline_intent = False
+
+    def geometry(self, name: str) -> Geometry:
+        if name not in self._geo:
+            self._geo[name] = geometry(profile(name))
+        return self._geo[name]
+
+    def act(self, obs: Obs) -> Action:
+        kv = decode_obs(obs)
+        if kv.outcome != "running":
+            return {"type": "move_to", "x": kv.rig.x, "y": kv.rig.y, "confirm": False}
+        c = Ctx(self, obs, kv)
+        self._ingest(c)
+        action, purpose = self._decide(c)
+        if not self.macro:
+            action = self._primitive(c, action)
+        self.last = Last(action, purpose, c.pos, c.kv.tick)
+        return action
+
+    def answer_probe(self, obs: Obs, probe: dict) -> dict | None:
+        kv = decode_obs(obs)
+        geo = self.geometry(kv.profile)
+        mult = self.mult.copy()
+        clusters = find_clusters(kv, geo)
+        rings = ring_class_map(kv, clusters)
+        mult.update(kv, geo, rings)
+        bel = make_beliefs(kv, self.oracle)
+        pmap = hazard_probability_map(kv, geo, rings, mult.value, bel)
+        return probe_answer(planning_view(kv, self.oracle), geo, bel, pmap, probe["seq"])
+
+    # --- bookkeeping from the public reply ---
+    def _ingest(self, c: Ctx) -> None:
+        self.mult.update(c.kv0, c.geo, c.rings)
+        receipt = c.obs.get("last_receipt") or {}
+        if self.last is not None and receipt:
+            purpose = self.last.purpose
+            if purpose and purpose[0] == "target" and (
+                    receipt.get("error") == "unreachable"
+                    or receipt.get("interrupted") in ("hold_full", "fuel_low")):
+                self.invalid[purpose[1]] = (c.rig.cargo, c.digest)
+            if purpose and purpose[0] == "recon" and receipt.get("ok") is False:
+                self.recon = "done"
+        if not c.at_base:
+            self.switched_at_base = False
+        if c.at_base:
+            if self.left_base:
+                # Back in the base zone: RETURN and the trip's return method are released.
+                self.returning = False
+                self.return_method = None
+                if self.endgame in ("descend", "finance") or (self.endgame is None and self.deadline_intent):
+                    self.endgame = "procure"
+                self.deadline_intent = False
+            self.left_base = False
+        else:
+            self.left_base = True
+
+    # --- decision order ---
+    def _decide(self, c: Ctx):
+        a = self._emergency(c)
+        if a:
+            return a, ("emergency",)
+        if self.endgame is None and c.deadline:
+            if c.at_base:
+                self.endgame = "procure"
+            else:
+                # Latch the deadline intent: ENDGAME starts on arrival, before base service.
+                self.returning = True
+                self.deadline_intent = True
+        if not c.at_base and self.endgame != "descend":
+            if not self.returning and self._return_triggers(c):
+                self.returning = True
+            if self.endgame == "procure" and c.last_leg is not None:
+                self.returning = True
+            if self.returning:
+                a = self._return_action(c)
+                if a:
+                    return a, ("return",)
+        if self.endgame is not None and not self._leg_available(c):
+            return self._guard(c)
+        if c.at_base:
+            if self.endgame == "procure":
+                a = self._procure(c)
+                if a:
+                    return a
+            if self.endgame == "finance":
+                a = self._base_service(c, finance=True)
+                if a:
+                    return a, ("finance",)
+            elif self.endgame is None:
+                a = self._base_service(c)
+                if a:
+                    return a, ("base",)
+        if self.endgame == "descend":
+            a = self._descent(c)
+            if a:
+                return a, ("descend",)
+            return self._guard(c)
+        return self._field(c)
+
+    def _leg_available(self, c: Ctx) -> bool:
+        """E-017's availability test: the live descent route once descending, else est_last_leg."""
+        if self.endgame == "descend" and not c.at_base:
+            return self._descent_route(c) is not None
+        return c.last_leg is not None
+
+    def _field(self, c: Ctx, guard: bool = False):
+        """Rules 6-9: reconnaissance, scan, target and explore."""
+        if not guard:
+            a = self._recon(c)
+            if a:
+                return a, ("recon",)
+            if self._scan_allowed(c) and c.fog and self._unknown_disk(c):
+                return SCAN, ("scan",)
+        move = self._target_move(c)
+        if move is None and c.fog:
+            move = self._explore(c)
+        if move is None:
+            if guard:
+                return None
+            if self.endgame == "finance":
+                # Financing failed and nothing is left to mine: bring any cargo home, then stop.
+                if not c.at_base and any(c.rig.cargo):
+                    self.returning = True
+                    a = self._return_action(c)
+                    if a:
+                        return a, ("return",)
+                return self._guard(c)
+            if self.endgame is None and not c.at_base:
+                # No feasible target from here: return, sell and refuel, then re-plan (B2-07).
+                self.returning = True
+                a = self._return_action(c)
+                if a:
+                    return a, ("return",)
+            # Rule 9: nothing to explore (fog) or no feasible target (full): latch ENDGAME.
+            if self.endgame is None:
+                self.endgame = "procure"
+            if c.last_leg is None:
+                return self._guard(c)
+            if c.at_base:
+                a = self._procure(c)
+                return a if a else self._guard(c)
+            self.returning = True
+            a = self._return_action(c)
+            return (a, ("return",)) if a else self._guard(c)
+        action, purpose, cells = move
+        k = None if guard or not self.cfg.scan else self._ring_stop(c, cells)
+        if k == 0 and self._scan_allowed(c):
+            return SCAN, ("scan",)
+        if k is not None and k > 0:
+            seq = _seq_of(c.pos, cells[:k])
+            action = {"type": "moves", "seq": seq[:MOVES_MAX]}
+        if purpose[0] == "target" and c.at_base:
+            self.return_method = self._elective(c, c.best_trip, carried=True)
+        return action, purpose
+
+    # --- rule 2 ---
+    def _emergency(self, c: Ctx) -> Action | None:
+        rig, items = c.rig, c.rig.items
+        if items[KIT] and rig.hull < c.hull_cap and pct_le(rig.hull, KIT_HULL_PCT, c.hull_cap):
+            if rig.hull > USE_TICKS[KIT] * c.heat_per_tick(rig.y):
+                return _use("repair_kit")
+        if self.endgame == "descend":
+            route = self._descent_route(c)
+            need = None if route is None else route["est_fuel"]["hi"]
+        else:
+            need = c.return_fuel
+        unaffordable = need is None or rig.fuel < need
+        if items[CELL] and unaffordable and need is not None and rig.fuel < c.fuel_cap:
+            overflow = max(0, rig.fuel + CELL_FU - c.fuel_cap)
+            if CELL_OVERFLOW_DIVISOR * overflow <= CELL_FU:
+                return _use("fuel_cell")
+        if items[RECALL] and not c.at_base:
+            if (unaffordable and (need is None or not items[CELL])) or pct_le(rig.hull, RECALL_HULL_PCT, c.hull_cap):
+                return _use("recall")
+        return None
+
+    # --- rule 3 ---
+    def _return_triggers(self, c: Ctx) -> bool:
+        if PERCENT * c.mass >= RETURN_CARGO_PCT * c.cap:
+            return True
+        if c.return_fuel is None or fuel_low(c.rig.fuel, self.cfg.k1, c.return_fuel, self.cfg.k2):
+            return True
+        return pct_le(c.rig.hull, RETURN_HULL_PCT, c.hull_cap)
+
+    def _return_action(self, c: Ctx) -> Action | None:
+        if c.rig.items[RECALL] and (self.return_method == "recall" or c.ret_route is None):
+            return _use("recall")
+        if c.ret_route is None:
+            return None
+        action = {"type": "return_to_base", "confirm": True}
+        if self._no_progress(c, action):
+            return {"type": "end_run"}
+        return action
+
+    # --- rule 4 ---
+    def _priority_next(self, c: Ctx):
+        """The first unsatisfied entry of the priority list, skipping unavailable ones."""
+        counts = {}
+        rig, prof = c.rig, c.prof
+        for item in self.cfg.priority:
+            counts[item] = counts.get(item, 0) + 1
+            if item in LINES:
+                i = LINES.index(item)
+                if rig.tiers[i] >= counts[item]:
+                    continue
+                if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
+                    continue
+                return item, prof.tier_price[i][rig.tiers[i] + 1]
+            b = BITS.index(item)
+            if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0:
+                continue
+            return item, prof.bit_price[b]
+        return None
+
+    def _base_service(self, c: Ctx, finance: bool = False) -> Action | None:
+        """Rule 4, one action per call. While financing the gate kit (B2-17) only the
+        servicing steps run: the rig leaves for feasible mining repaired and refuelled."""
+        rig = c.rig
+        if any(rig.cargo):
+            return {"type": "sell"}
+        if PERCENT * rig.hull < REPAIR_BELOW_PCT * c.hull_cap:
+            qty = min(c.hull_cap - rig.hull, rig.credits // REPAIR_CREDITS_PER_HP)
+            if qty >= 1:
+                return _buy("repair", qty)
+        if rig.fuel < c.fuel_cap:
+            qty = min(c.fuel_cap - rig.fuel, REFUEL_FU_PER_CREDIT * rig.credits)
+            if qty >= 1:
+                return _buy("refuel", qty)
+        if finance:
+            return None
+        entry = self._priority_next(c)
+        if entry is not None and rig.credits - entry[1] >= c.reserve:
+            return _buy(entry[0])
+        a = self._switch_for_trip(c)
+        if a:
+            return a
+        if (not rig.items[RECALL] and c.best_trip is not None and c.recall_ok()
+                and self._elective(c, c.best_trip, carried=False) == "recall"):
+            return _buy("recall", 1)
+        return None
+
+    def _switch_for_trip(self, c: Ctx) -> Action | None:
+        """Rule 4: the owned bit minimising the next trip's est_round_trip_ticks (the trip
+        rule 8 picks now, re-estimated per bit), if it saves >= 6 ticks; once per visit (B2-20)."""
+        rig = c.rig
+        owned = [b for b in range(len(BITS)) if rig.bits_owned & (1 << b)]
+        trip = c.best_trip
+        if len(owned) <= 1 or trip is None or self.switched_at_base:
+            return None
+        ticks = {rig.bit_active: trip.ticks}
+        for b in owned:
+            if b != rig.bit_active:
+                other = trip_estimate(c.trip_context(b), trip.cluster)
+                if other is not None:
+                    ticks[b] = other.ticks
+        best, b = min((t, k) for k, t in ticks.items())
+        if b != rig.bit_active and trip.ticks - best >= SWITCH_SAVING_TICKS:
+            self.switched_at_base = True
+            return {"type": "switch_bit", "bit": BITS[b]}
+        return None
+
+    def _elective(self, c: Ctx, trip, *, carried: bool) -> str:
+        """Rule 8 elective recall: recall iff cost < walk cost; walk on equality."""
+        if trip is None:
+            return "walk"
+        if trip.recall_only:
+            return "recall" if c.rig.items[RECALL] or not carried else "walk"
+        v = Fraction(trip.v)
+        walk = Fraction(trip.walk_fuel, FUEL_VALUE_DIVISOR) + trip.walk_ticks * v
+        if carried:
+            return "recall" if c.rig.items[RECALL] and RECALL_USE_TICKS * v < walk else "walk"
+        return "recall" if c.prof.item_price[RECALL] + RECALL_BUY_USE_TICKS * v < walk else "walk"
+
+    # --- rule 5 at the base ---
+    def _endgame_costs(self, c: Ctx, leg):
+        rig, prof = c.rig, c.prof
+        steps = []
+        for k in range(rig.tiers[SHIELD] + 1, c.geo.mandatory + 1):
+            steps.append(prof.tier_price[SHIELD][k])
+        steps.append((c.hull_cap - rig.hull) * REPAIR_CREDITS_PER_HP)
+        steps.append(ceil_div(c.fuel_cap - rig.fuel, REFUEL_FU_PER_CREDIT))
+        steps.append(max(0, c.cells_needed(leg) - rig.items[CELL]) * prof.item_price[CELL])
+        steps.append(max(0, c.kits_needed(leg) - rig.items[KIT]) * prof.item_price[KIT])
+        if c.charge_needed() and not rig.items[CHARGE]:
+            steps.append(prof.item_price[CHARGE])
+        return sum(steps)
+
+    def _procure(self, c: Ctx):
+        rig, prof, leg = c.rig, c.prof, c.last_leg
+        need = self._endgame_costs(c, leg) - rig.credits
+        if need > 0 and any(rig.cargo):
+            sel = financing_sale(rig.cargo, c.bel.price, c.kv.sold_surface, need)
+            if any(sel):
+                return {"type": "sell", "items": {g: n for g, n in zip(ORE_GLYPHS, sel) if n}}, ("procure",)
+        if rig.tiers[SHIELD] < c.geo.mandatory:
+            price = prof.tier_price[SHIELD][rig.tiers[SHIELD] + 1]
+            if rig.credits >= price:
+                return _buy("shield"), ("procure",)
+            # Financing is short after selling the available cargo: return to feasible mining.
+            self.endgame = "finance"
+            a = self._base_service(c, finance=True)
+            return (a, ("finance",)) if a else None
+        if rig.hull < c.hull_cap:
+            qty = min(c.hull_cap - rig.hull, rig.credits // REPAIR_CREDITS_PER_HP)
+            if qty >= 1:
+                return _buy("repair", qty), ("procure",)
+        if rig.fuel < c.fuel_cap:
+            qty = min(c.fuel_cap - rig.fuel, REFUEL_FU_PER_CREDIT * rig.credits)
+            if qty >= 1:
+                return _buy("refuel", qty), ("procure",)
+        for item, idx, n in (("fuel_cell", CELL, c.cells_needed(leg)), ("repair_kit", KIT, c.kits_needed(leg))):
+            qty = min(n - rig.items[idx], rig.credits // prof.item_price[idx])
+            if qty >= 1:
+                return _buy(item, qty), ("procure",)
+        if c.charge_needed() and not rig.items[CHARGE] and rig.credits >= prof.item_price[CHARGE]:
+            return _buy("charge", 1), ("procure",)
+        active = dict(leg.by_bit).get(rig.bit_active)
+        if leg.bit != rig.bit_active and (active is None or active - leg.ticks >= SWITCH_SAVING_TICKS):
+            return {"type": "switch_bit", "bit": BITS[leg.bit]}, ("procure",)
+        self.endgame = "descend"
+        a = self._descent(c)
+        return (a, ("descend",)) if a else None
+
+    # --- rule 5 descent ---
+    def _descent_target(self, c: Ctx):
+        return (c.shaft[0], c.prof.depot_row)
+
+    def _descent_route(self, c: Ctx):
+        """The rule-5 descent route (objective ticks). When its upper fuel exceeds the fuel
+        and cells aboard, the fuel-objective route is used if it is cheaper (B2-13)."""
+        if not hasattr(c, "_descent"):
+            target = self._descent_target(c)
+            route = c.plan(target, "ticks")
+            supply = c.fuel_supply
+            if route is not None and route["est_fuel"]["hi"] > supply:
+                alt = c.plan(target, "fuel")
+                if alt is not None and alt["est_fuel"]["hi"] < route["est_fuel"]["hi"]:
+                    route = alt
+            c._descent = route
+        return c._descent
+
+    def _no_progress(self, c: Ctx, action: Action) -> bool:
+        """The same action as last call from an unchanged state, after a zero-step reply."""
+        receipt = c.obs.get("last_receipt") or {}
+        return (self.last is not None and self.last.action == action and self.last.pos == c.pos
+                and self.last.tick == c.kv.tick and receipt.get("executed") == 0
+                and (receipt.get("interrupted") is not None or receipt.get("error") is not None))
+
+    def _entry_ticks(self, c: Ctx, cell, direction) -> int:
+        x, y = cell
+        t = int(c.kv.know.terrain_k[y, x])
+        lift = lift_ticks(c.mass) if direction == "U" else 0
+        if t in OPENISH or (t == UNKNOWN and y in (0, c.prof.depot_row)):
+            return 1 + lift
+        codes = (t,) if t != UNKNOWN else c.geo.band_terrains(y)
+        return max(dig_ticks(code, c.rig.bit_active) for code in codes) + lift
+
+    def _descent(self, c: Ctx) -> Action | None:
+        rig = c.rig
+        if rig.tiers[SHIELD] < c.geo.mandatory:
+            return None
+        route = self._descent_route(c)
+        if route is None:
+            return self._charge(c)
+        cells = route_cells(rig.x, rig.y, route["seq"])
+        if not cells:
+            return None
+        # Descent emergencies on the projected hull of the next primitive (B2-10): a kit
+        # before a hot primitive that would leave hull <= 35% of cap, or before a dig on
+        # which one estimated hazard hit would be fatal.
+        if self._descent_kit(c, c.pos, cells[0], route["seq"][0]):
+            return _use("repair_kit")
+        if self._descent_scan_point(c, c.pos, cells, route) or (
+                self._ring_stop(c, cells[:1]) == 0 and self._descent_scan_ok(c, route)):
+            return SCAN
+        a = self._detour(c, route)
+        if a:
+            return a
+        if self._breach_point(c, c.pos):
+            a = self._charge(c)
+            if a:
+                return a
+        stop = None
+        for i, cell in enumerate(cells):
+            if i >= MOVES_MAX:
+                stop = i
+                break
+            prev = c.pos if i == 0 else cells[i - 1]
+            if i > 0 and (self._descent_scan_point(c, prev, cells[i:], route) or self._detour_point(c, prev, cells)
+                          or self._breach_point(c, prev) or self._descent_kit(c, prev, cell, route["seq"][i])
+                          or (self._ring_stop(c, [cell]) == 0 and self._descent_scan_ok(c, route))):
+                stop = i
+                break
+            if c.heat_per_tick(cell[1]):
+                stop = i if i > 0 else 1
+                break
+        if stop is None and route["seq"][:MOVES_MAX] != route["seq"]:
+            stop = MOVES_MAX
+        action = {"type": "moves", "seq": route["seq"] if stop is None else route["seq"][:stop]}
+        if self._no_progress(c, action):
+            # Nothing moves the rig on (E-017 item 3, then item 4).
+            return self._charge(c) or {"type": "end_run"}
+        return action
+
+    def _descent_kit(self, c: Ctx, pos, cell, direction) -> bool:
+        rig = c.rig
+        if not rig.items[KIT] or rig.hull >= c.hull_cap or rig.hull <= USE_TICKS[KIT] * c.heat_per_tick(pos[1]):
+            return False
+        heat = self._entry_ticks(c, cell, direction) * c.heat_per_tick(cell[1])
+        if heat and pct_le(rig.hull - heat, KIT_HULL_PCT, c.hull_cap):
+            return True
+        x, y = cell
+        t = int(c.kv.know.terrain_k[y, x])
+        risky = (t == UNKNOWN and c.geo.band_terrains(y) and not c.geo.in_vent(y)) or c.pmap[y, x] > 0
+        return bool(risky) and rig.hull - heat <= c.bel.hit_hp
+
+    def _descent_scan_ok(self, c: Ctx, route) -> bool:
+        rig = c.rig
+        if not self._scan_enabled() or c.heat_per_tick(rig.y) or rig.fuel < SCAN_FUEL:
+            return False
+        if c.fuel_supply - SCAN_FUEL < route["est_fuel"]["hi"]:
+            return False
+        return c.kv.tick + SCAN_TICKS + route["est_ticks"]["hi"] <= c.kv.tick_budget
+
+    def _descent_scan_point(self, c: Ctx, pos, ahead, route) -> bool:
+        if not self._scan_enabled() or c.heat_per_tick(pos[1]):
+            return False
+        r = SCAN_R[c.rig.tiers[SCANNER]]
+        x, y = pos
+        if not any(y < cy <= y + r and c.kv.know.terrain_k[cy, cx] not in OPENISH for cx, cy in ahead):
+            return False
+        know = c.kv.know
+        for cy in range(y + 1, min(c.kv.height, y + r + 1)):
+            for cx in range(max(0, x - r), min(c.kv.width, x + r + 1)):
+                if (cx - x) * (cx - x) + (cy - y) * (cy - y) <= r * r and know.hz_tot[cy, cx] > 0:
+                    return False
+        if route is not None:
+            cells_fuel = c.fuel_supply - SCAN_FUEL
+            if cells_fuel < route["est_fuel"]["hi"]:
+                return False
+            if c.kv.tick + SCAN_TICKS + route["est_ticks"]["hi"] > c.kv.tick_budget:
+                return False
+            if c.rig.fuel < SCAN_FUEL:
+                return False
+        return True
+
+    def _detour_candidates(self, c: Ctx, pos):
+        know = c.kv.know
+        x, y = pos
+        out = []
+        for cy in range(max(0, y - DETOUR_RADIUS), min(c.kv.height, y + DETOUR_RADIUS + 1)):
+            for cx in range(max(0, x - DETOUR_RADIUS), min(c.kv.width, x + DETOUR_RADIUS + 1)):
+                o = int(know.ore_k[cy, cx])
+                if (o and know.terrain_k[cy, cx] != UNKNOWN and (cx, cy) not in self.declined
+                        and c.mass + ORE_MASS[o - 1] <= c.cap):
+                    out.append((cx, cy))
+        return out
+
+    def _detour_point(self, c: Ctx, pos, cells) -> bool:
+        on_route = set(cells)
+        return any(t not in on_route for t in self._detour_candidates(c, pos))
+
+    def _detour(self, c: Ctx, route) -> Action | None:
+        cells = set(route_cells(c.rig.x, c.rig.y, route["seq"]))
+        target = self._descent_target(c)
+        remaining = route["est_ticks"]["hi"]
+        best = None
+        for tile in self._detour_candidates(c, c.pos):
+            if tile in cells:
+                continue
+            to = c.plan(tile, "ticks")
+            if to is None:
+                self.declined.add(tile)
+                continue
+            path = route_cells(c.rig.x, c.rig.y, to["seq"])
+            cargo = list(c.rig.cargo)
+            o = int(c.kv.know.ore_k[tile[1], tile[0]])
+            for g, n in to["ore_on_path"].items():
+                cargo[ORE_GLYPHS.index(g)] += n
+            mods = Mods(tile[0], tile[1], tuple(cargo), c.rig.tiers, c.rig.bit_active,
+                        tuple(sorted(set(path), key=lambda p: (p[1], p[0]))))
+            after = c.plan(target, "ticks", mods)
+            if after is None:
+                self.declined.add(tile)
+                continue
+            detour = to["est_ticks"]["hi"] + after["est_ticks"]["hi"] - remaining
+            slack = c.kv.tick_budget - c.kv.tick - remaining - DETOUR_MARGIN_TICKS
+            fuel_ok_ = to["est_fuel"]["hi"] + after["est_fuel"]["hi"] <= c.fuel_supply
+            value = unit_price(c.bel.price[o - 1], c.rig.cargo[o - 1])
+            extra_fuel = to["est_fuel"]["mid"] + after["est_fuel"]["mid"] - route["est_fuel"]["mid"]
+            hz = sum(float(c.pmap[py, px]) for px, py in path
+                     if int(c.kv.know.terrain_k[py, px]) in NATURAL)
+            profit = value - extra_fuel / FUEL_VALUE_DIVISOR - HAZARD_WEIGHT * c.bel.hit_hp * hz
+            if detour > slack or not fuel_ok_ or profit <= 0:
+                self.declined.add(tile)
+                continue
+            key = (-profit, tile[1], tile[0])
+            if best is None or key < best[0]:
+                best = (key, tile)
+        if best is None:
+            return None
+        x, y = best[1]
+        return {"type": "move_to", "x": x, "y": y, "confirm": True, "objective": "ticks"}
+
+    def _breach_point(self, c: Ctx, pos) -> bool:
+        x, y = pos
+        if not c.rig.items[CHARGE] or y + 1 not in c.geo.keel_rows or y + 1 >= c.prof.depot_row:
+            return False
+        row = c.kv.know.terrain_k[y + 1]
+        return int(row[x]) == KEEL and not np.any((row != UNKNOWN) & (row != KEEL))
+
+    def _charge(self, c: Ctx) -> Action | None:
+        """Use a carried charge on the first legal adjacent centre (D, L, R, U) whose
+        footprint clears a known keel tile of the next keel band below (E-017 item 3)."""
+        rig = c.rig
+        if not rig.items[CHARGE]:
+            return None
+        below = sorted(r for r in c.geo.keel_rows if r > rig.y)
+        if not below:
+            return None
+        band = [below[0]]
+        while band[-1] + 1 in c.geo.keel_rows:
+            band.append(band[-1] + 1)
+        terrain = c.kv.know.terrain_k
+        for d in "DLRU":
+            dx, dy = DIRS[d]
+            cx, cy = rig.x + dx, rig.y + dy
+            if not (0 <= cx < c.kv.width and 0 < cy < c.prof.depot_row):
+                continue
+            if any(terrain[yy, xx] == KEEL for yy in range(cy - CHARGE_RADIUS, cy + CHARGE_RADIUS + 1)
+                   for xx in range(cx - CHARGE_RADIUS, cx + CHARGE_RADIUS + 1)
+                   if yy in band and 0 <= xx < c.kv.width):
+                return _use("charge", d)
+        return None
+
+    def _gap_move(self, c: Ctx):
+        """Step toward a known non-keel tile of the next keel band below (rule 9, E-017 item 2):
+        the smallest (route steps, y, x) among nonempty public paths that pass the reserve."""
+        below = sorted(r for r in c.geo.keel_rows if r > c.rig.y)
+        if not below:
+            return None
+        band = [below[0]]
+        while band[-1] + 1 in c.geo.keel_rows:
+            band.append(band[-1] + 1)
+        terrain = c.kv.know.terrain_k
+        best = None
+        for gy in band:
+            for gx in range(c.kv.width):
+                if terrain[gy, gx] in (UNKNOWN, KEEL):
+                    continue
+                est = c.plan((gx, gy), "fuel")
+                if est is None or not est["seq"]:
+                    continue
+                if not self._reserve_ok(c, est["seq"], est["est_fuel"]["hi"], est["mass_after"]):
+                    continue
+                key = (est["steps"], gy, gx)
+                if best is None or key < best[0]:
+                    best = (key, est)
+        if best is None:
+            return None
+        (_, gy, gx), est = best
+        return ({"type": "move_to", "x": gx, "y": gy, "confirm": True, "objective": "fuel"},
+                ("explore",), route_cells(c.rig.x, c.rig.y, est["seq"]))
+
+    # --- E-017 guard ---
+    def _guard(self, c: Ctx):
+        if c.at_base and any(c.rig.cargo):
+            return {"type": "sell"}, ("guard",)
+        r = self._field(c, guard=True)
+        if r is not None:
+            return r
+        if not c.fog:
+            move = self._gap_move(c)
+            if move is not None:
+                return move[0], move[1]
+        a = self._charge(c)
+        if a:
+            return a, ("guard",)
+        return {"type": "end_run"}, ("guard",)
+
+    # --- rule 6 reconnaissance ---
+    def _recon_rows(self, c: Ctx):
+        """(row_a, row_b, scan tier, shield tier) of the configured dip from the heat bands:
+        the last row safe at the dip tier, and the first row one level hotter."""
+        tier = RECON_S1_TIER if self.cfg.recon == "S1-dip" else RECON_S2_TIER
+        bands = {level: (lo, hi) for lo, hi, level in c.prof.heat_bands}
+        if tier not in bands or tier + 1 not in bands:
+            return None
+        scan = RECON_S1_SCANNER if tier == RECON_S1_TIER else RECON_S2_SCANNER
+        return bands[tier][1], bands[tier + 1][0], scan, tier
+
+    def _recon(self, c: Ctx) -> Action | None:
+        """Rule 6: buy the dip's shield tier(s) late, then dip on the next lode trip, once."""
+        if self.cfg.recon == "off" or self.recon == "done" or self.endgame is not None:
+            return None
+        rows = self._recon_rows(c)
+        if rows is None:
+            self.recon = "done"
+            return None
+        row_a, row_b, scan_tier, tier = rows
+        rig = c.rig
+        if self.recon == "idle":
+            if rig.tiers[SHIELD] < tier:
+                if not (c.at_base and c.late):
+                    return None
+                unpaid = sum(c.prof.tier_price[SHIELD][k] for k in range(rig.tiers[SHIELD] + 1, tier + 1))
+                if rig.credits - unpaid >= c.reserve:
+                    return _buy("shield")
+                return None
+            self.recon = "pending"
+        if self.recon == "pending" or (self.recon == "active" and c.at_base):
+            trip = c.best_trip
+            lode = c.geo.lode_first
+            if trip is None or lode is None or trip.cluster.key[0] < lode:
+                self.recon = "pending"
+                return None
+            self.recon, self.recon_step = "active", "descend"
+            self.recon_scanned = set()
+        return self._recon_step(c, row_a, row_b, scan_tier)
+
+    def _recon_step(self, c: Ctx, row_a: int, row_b: int, scan_tier: int) -> Action | None:
+        rig = c.rig
+        heat_hi = armour(c.bel.heat, rig.tiers[HULL])
+        while True:
+            step = self.recon_step
+            if step == "descend":
+                if rig.y == row_a:
+                    self.recon_step = "sample"
+                    continue
+                target = (c.shaft[0], row_a)
+                est = c.plan(target, "fuel")
+                if est is None or not self._reserve_ok(c, est["seq"], est["est_fuel"]["hi"], est["mass_after"]):
+                    break
+                return {"type": "move_to", "x": target[0], "y": row_a, "confirm": True, "objective": "fuel"}
+            if rig.y not in (row_a, row_b):
+                self.recon_step = "descend"
+                continue
+            if step == "sample":
+                want_b = c.kv.know.heat_rate_seen == -1 or (self.cfg.recon == "S1-dip"
+                                                             and rig.tiers[SCANNER] < scan_tier)
+                cell = (rig.x, row_b)
+                if want_b and 0 <= row_b < c.kv.height and c.kv.know.terrain_k[row_b, rig.x] != KEEL:
+                    # Recheck the safe upper heat of the hot primitive before sampling.
+                    if not pct_le(rig.hull - self._entry_ticks(c, cell, "D") * heat_hi, RECON_HULL_PCT, c.hull_cap):
+                        self.recon_step = "at_b"
+                        return {"type": "moves", "seq": "D"}
+                self.recon_step = "scan_a"
+                continue
+            if step == "at_b":
+                if rig.y != row_b:
+                    self.recon_step = "scan_a"
+                    continue
+                if (self.cfg.recon == "S1-dip" and rig.tiers[SCANNER] < scan_tier and "b" not in self.recon_scanned
+                        and self._scan_enabled() and rig.fuel >= SCAN_FUEL
+                        and PERCENT * (rig.hull - SCAN_TICKS * heat_hi) >= RECON_HULL_PCT * c.hull_cap):
+                    self.recon_scanned.add("b")
+                    return SCAN
+                self.recon_step = "scan_a"
+                return {"type": "moves", "seq": "U"}
+            if step == "scan_a":
+                if rig.y != row_a:
+                    self.recon_step = "descend"
+                    continue
+                if (rig.tiers[SCANNER] >= scan_tier and "a" not in self.recon_scanned and self._scan_enabled()
+                        and rig.fuel >= SCAN_FUEL):
+                    self.recon_scanned.add("a")
+                    return SCAN
+            break
+        self.recon, self.recon_step = "done", None
+        return None
+
+    # --- rule 7 ---
+    def _scan_enabled(self) -> bool:
+        return self.cfg.scan
+
+    def _scan_allowed(self, c: Ctx) -> bool:
+        if not self.cfg.scan or c.rig.fuel < SCAN_FUEL:
+            return False
+        ret = c.return_fuel
+        return ret is not None and fuel_ok(c.rig.fuel - SCAN_FUEL, self.cfg.k1, ret, self.cfg.k2)
+
+    def _unknown_disk(self, c: Ctx) -> bool:
+        r = SCAN_R[c.rig.tiers[SCANNER]]
+        x, y = c.pos
+        know = c.kv.know
+        total = unknown = 0
+        for cy in range(max(0, y - r), min(c.kv.height, y + r + 1)):
+            for cx in range(max(0, x - r), min(c.kv.width, x + r + 1)):
+                if (cx - x) * (cx - x) + (cy - y) * (cy - y) <= r * r:
+                    total += 1
+                    unknown += int(know.terrain_k[cy, cx] == UNKNOWN)
+        return PERCENT * unknown >= SCAN_UNKNOWN_PCT * total
+
+    def _ring_stop(self, c: Ctx, cells) -> int | None:
+        """Index of the first entered tile near a vein cluster whose solid neighbourhood
+        has no reading (rule 7, both variants)."""
+        if self.oracle and "hazards" in self.oracle:
+            return None
+        know = c.kv.know
+        vein_tiles = [t for cl in c.clusters if cl.vein for t in cl.tiles]
+        if not vein_tiles:
+            return None
+        near = np.zeros((c.kv.height, c.kv.width), dtype=bool)
+        d = RING_DIST[1]
+        for x, y in vein_tiles:
+            near[max(0, y - d):y + d + 1, max(0, x - d):x + d + 1] = True
+        readable = np.isin(know.terrain_k, NATURAL + (RUBBLE,))
+        for i, (x, y) in enumerate(cells):
+            if not near[y, x]:
+                continue
+            box = (slice(max(0, y - d), y + d + 1), slice(max(0, x - d), x + d + 1))
+            solid = readable[box]
+            if solid.any() and not (know.hz_tot[box][solid] > 0).any():
+                return i
+        return None
+
+    # --- rule 8 ---
+    def _target_move(self, c: Ctx):
+        trip = c.best_trip
+        if trip is None:
+            return None
+        x, y = trip.target
+        action = {"type": "move_to", "x": x, "y": y, "confirm": True, "objective": "fuel", "avoid_flagged": True}
+        return action, ("target", trip.cluster.key), route_cells(c.rig.x, c.rig.y, trip.out["seq"])
+
+    # --- rule 9 ---
+    def _fits(self, c: Ctx, x: int, y: int) -> bool:
+        """A known ore tile on an explore path must fit the hold (no hold_full refusal)."""
+        know = c.kv.know
+        o = int(know.ore_k[y, x]) if know.terrain_k[y, x] != UNKNOWN else 0
+        return not o or c.mass + ORE_MASS[o - 1] <= c.cap
+
+    def _move_cost(self, c: Ctx, seq: str) -> tuple[int, int]:
+        """(upper fuel, mass after) of a primitive sequence over public terrain."""
+        x, y = c.pos
+        mass, fuel = c.mass, 0
+        know = c.kv.know
+        for d in seq:
+            dx, dy = DIRS[d]
+            x, y = x + dx, y + dy
+            t = int(know.terrain_k[y, x])
+            lift = lift_fuel(mass) if d == "U" else 0
+            if t in OPENISH or (t == UNKNOWN and y in (0, c.prof.depot_row)):
+                fuel += OPEN_MOVE_FUEL + lift
+                continue
+            codes = (t,) if t != UNKNOWN else c.geo.band_terrains(y)
+            fuel += max(dig_fuel(know.burn_hi[burn_slot(k)], k, c.rig.bit_active) for k in codes) + lift
+            o = int(know.ore_k[y, x]) if t != UNKNOWN else 0
+            if o and mass + ORE_MASS[o - 1] <= c.cap:
+                mass += ORE_MASS[o - 1]
+        return fuel, mass
+
+    def _reserve_ok(self, c: Ctx, seq: str, fuel_hi: int | None = None, mass: int | None = None) -> bool:
+        """Rule 8's reserve applied to a field move (B2-11): after the move the rig keeps
+        fuel >= k1 * (upper return estimate) + k2, walking the move back through its tiles."""
+        if fuel_hi is None:
+            fuel_hi, mass = self._move_cost(c, seq)
+        ret = c.ret_route
+        if ret is None:
+            return False
+        ups = ret["seq"].count("U")
+        bound = (ret["est_fuel"]["hi"] + ups * (lift_fuel(mass) - lift_fuel(c.mass))
+                 + len(seq) * OPEN_MOVE_FUEL + seq.count("D") * lift_fuel(mass))
+        return fuel_ok(c.rig.fuel - fuel_hi, self.cfg.k1, bound, self.cfg.k2)
+
+    def _explore(self, c: Ctx):
+        receipt = c.obs.get("last_receipt") or {}
+        if (self.last is not None and self.last.purpose == ("explore",) and self.last.pos == c.pos
+                and receipt.get("executed") == 0 and receipt.get("interrupted")):
+            self.explore_blocked = (c.pos, c.kv.tick)
+        if getattr(self, "explore_blocked", None) == (c.pos, c.kv.tick):
+            return None
+        move = self._explore_move(c)
+        if move is not None:
+            action, _, cells = move
+            if action["type"] in ("moves", "move_to") and cells and not self._reserve_ok(c, _seq_of(c.pos, cells)):
+                return None
+        return move
+
+    def _explore_move(self, c: Ctx):
+        sx, depth = c.shaft
+        rig = c.rig
+        if self.explore == ("exhausted", (sx, depth)):
+            return None
+        if rig.y < depth:
+            est = c.plan((sx, depth), "fuel")
+            if est is None or not est["seq"]:
+                return None
+            return ({"type": "move_to", "x": sx, "y": depth, "confirm": True, "objective": "fuel"},
+                    ("explore",), route_cells(rig.x, rig.y, est["seq"]))
+        state = self.explore if isinstance(self.explore, dict) and self.explore.get("pos") == c.pos else None
+        phase = state["phase"] if state else "dig"
+        x, y = c.pos
+        terrain = c.kv.know.terrain_k
+        lode = c.geo.band(y) == "lode"
+        if phase in ("scan", "stub_scan", "keel_scan"):
+            nxt = {"scan": "stub" if lode else "dig", "stub_scan": "dig", "keel_scan": "keel_stub"}[phase]
+            self.explore = dict(pos=c.pos, phase=nxt)
+            if self._scan_allowed(c):
+                return SCAN, ("explore",), []
+            return self._explore_move(c)
+        if phase in ("stub", "sweep", "keel_stub"):
+            rows = (y + 1, y + 1) if phase == "keel_stub" else (y - EXPLORE_STUB_ROWS, y + EXPLORE_STUB_ROWS)
+            lo, hi = max(0, rows[0]), min(c.kv.height - 1, rows[1])
+            left = int(np.count_nonzero(terrain[lo:hi + 1, :x] == UNKNOWN))
+            right = int(np.count_nonzero(terrain[lo:hi + 1, x + 1:] == UNKNOWN))
+            if left or right:
+                for d in ("LR" if left >= right else "RL"):
+                    dx = DIRS[d][0]
+                    # A stub digs new tiles: cross this row's open run first (B2-08).
+                    run = 0
+                    while 0 <= x + dx * (run + 1) < c.kv.width and terrain[y, x + dx * (run + 1)] in OPENISH:
+                        run += 1
+                    n = 0
+                    while n < EXPLORE_STUB_TILES and run + n < MOVES_MAX:
+                        nx = x + dx * (run + n + 1)
+                        if not (0 <= nx < c.kv.width) or terrain[y, nx] in (KEEL,) + OPENISH or not self._fits(c, nx, y):
+                            break
+                        n += 1
+                    if n:
+                        end = x + dx * (run + n)
+                        self.explore = dict(pos=(end, y), phase="dig" if phase == "keel_stub" else "stub_scan")
+                        cells = [(x + dx * (i + 1), y) for i in range(run + n)]
+                        return {"type": "moves", "seq": d * (run + n)}, ("explore",), cells
+            if phase != "stub":
+                # No unknown tile is left within lateral reach of the shaft bottom (B2-08).
+                self.explore = ("exhausted", c.shaft)
+                return None
+            self.explore = dict(pos=c.pos, phase="dig")
+            return self._explore_move(c)
+        # phase "dig"
+        below = y + 1
+        if below >= c.prof.depot_row or c.geo.in_vent(below) or heat_level(below, c.prof):
+            if not lode:
+                self.explore = ("exhausted", c.shaft)
+                return None
+            # Shaft bottom above the vent band: sweep the lode zone laterally (B2-08).
+            self.explore = dict(pos=c.pos, phase="sweep")
+            return self._explore_move(c)
+        if below in c.geo.keel_rows and terrain[below, x] == KEEL:
+            move = self._gap_move(c)
+            if move is not None:
+                return move
+            self.explore = dict(pos=c.pos, phase="keel_scan")
+            return self._explore_move(c)
+        n = 0
+        while n < EXPLORE_DIG_ROWS:
+            yy = y + n + 1
+            if (yy >= c.prof.depot_row or c.geo.in_vent(yy) or heat_level(yy, c.prof)
+                    or terrain[yy, x] == KEEL or not self._fits(c, x, yy)):
+                break
+            n += 1
+        if n == 0:
+            self.explore = ("exhausted", c.shaft)
+            return None
+        self.explore = dict(pos=(x, y + n), phase="scan")
+        return {"type": "moves", "seq": "D" * n}, ("explore",), [(x, y + i + 1) for i in range(n)]
+
+    # --- primitive action-set ablation (B2-12) ---
+    def _primitive(self, c: Ctx, action: Action) -> Action:
+        kind = action["type"]
+        if kind == "moves":
+            return {"type": "moves", "seq": action["seq"][:1]}
+        if kind in ("move_to", "return_to_base"):
+            target = c.geo.spawn if kind == "return_to_base" else (action["x"], action["y"])
+            est = c.plan(target, action.get("objective", "fuel"))
+            if est is not None and est["seq"]:
+                return {"type": "moves", "seq": est["seq"][0]}
+        return action
+
+
+def _seq_of(start, cells) -> str:
+    out = []
+    x, y = start
+    for cx, cy in cells:
+        out.append(next(d for d, (dx, dy) in DIRS.items() if (x + dx, y + dy) == (cx, cy)))
+        x, y = cx, cy
+    return "".join(out)
+
+
+def make_policy() -> Policy:
+    return ExpertPolicy()
+
+
+def expert_forecast(obs: Obs, payload: dict, history: list | None = None) -> dict:
+    """The expert's §6.5 public probe forecast for a trusted parent (E-008).
+
+    ``history`` is the job's earlier public observations in order; the multiplier
+    estimate is rebuilt from their reading counts (B2-09).
+    """
+    policy = ExpertPolicy(ExpertConfig("forecast", (), 0, Fraction(1), 0, Fraction(1), "off", True))
+    policy.reset(dict(variant=obs["variant"], action_set="macro"))
+    for frame in history or ():
+        kv = decode_obs(frame)
+        geo = policy.geometry(kv.profile)
+        policy.mult.update(kv, geo, ring_class_map(kv, find_clusters(kv, geo)))
+    return policy.answer_probe(obs, payload)

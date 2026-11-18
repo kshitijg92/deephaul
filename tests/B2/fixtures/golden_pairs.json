@@ -1,0 +1,214 @@
+{
+ "e017-full-hold-gaps-blocked-sells": {
+  "type": "sell"
+ },
+ "e017-full-known-gap-move": {
+  "confirm": true,
+  "objective": "fuel",
+  "type": "move_to",
+  "x": 7,
+  "y": 98
+ },
+ "e017-scan-disabled-empty-end-run": {
+  "type": "end_run"
+ },
+ "rule1-terminal-noop": {
+  "confirm": false,
+  "type": "move_to",
+  "x": 16,
+  "y": 0
+ },
+ "rule2-cell-would-overflow-not-used": {
+  "confirm": true,
+  "type": "return_to_base"
+ },
+ "rule2-fuel-cell": {
+  "item": "fuel_cell",
+  "type": "use"
+ },
+ "rule2-recall-low-hull": {
+  "item": "recall",
+  "type": "use"
+ },
+ "rule2-repair-kit": {
+  "item": "repair_kit",
+  "type": "use"
+ },
+ "rule3-deadline-intent-latched-across-the-return": {
+  "item": "shield",
+  "type": "buy"
+ },
+ "rule3-elective-recall-used": {
+  "item": "recall",
+  "type": "use"
+ },
+ "rule3-return-full-hold-beside-ore": {
+  "confirm": true,
+  "type": "return_to_base"
+ },
+ "rule3-return-low-hull": {
+  "confirm": true,
+  "type": "return_to_base"
+ },
+ "rule3-return-low-reserve-profitable-target": {
+  "confirm": true,
+  "type": "return_to_base"
+ },
+ "rule4-buy-recall": {
+  "item": "recall",
+  "qty": 1,
+  "type": "buy"
+ },
+ "rule4-priority-buy": {
+  "item": "tank",
+  "type": "buy"
+ },
+ "rule4-priority-skips-satisfied-entries": {
+  "item": "tank",
+  "type": "buy"
+ },
+ "rule4-refuel": {
+  "item": "refuel",
+  "qty": 200,
+  "type": "buy"
+ },
+ "rule4-repair": {
+  "item": "repair",
+  "qty": 50,
+  "type": "buy"
+ },
+ "rule4-sell": {
+  "type": "sell"
+ },
+ "rule4-switch-bit": {
+  "bit": "comb",
+  "type": "switch_bit"
+ },
+ "rule5-descent-detour": {
+  "confirm": true,
+  "objective": "ticks",
+  "type": "move_to",
+  "x": 14,
+  "y": 91
+ },
+ "rule5-descent-first-move": {
+  "seq": "LLLLLLDDDDDDDDD",
+  "type": "moves"
+ },
+ "rule5-descent-heat-kit": {
+  "item": "repair_kit",
+  "type": "use"
+ },
+ "rule5-descent-keel-charge": {
+  "dir": "D",
+  "item": "charge",
+  "type": "use"
+ },
+ "rule5-descent-scan": {
+  "type": "scan"
+ },
+ "rule5-endgame-cells": {
+  "item": "fuel_cell",
+  "qty": 3,
+  "type": "buy"
+ },
+ "rule5-endgame-charge-fog": {
+  "item": "charge",
+  "qty": 1,
+  "type": "buy"
+ },
+ "rule5-endgame-kits": {
+  "item": "repair_kit",
+  "qty": 3,
+  "type": "buy"
+ },
+ "rule5-endgame-latch-sells-financing": {
+  "items": {
+   "c": 2,
+   "h": 3
+  },
+  "type": "sell"
+ },
+ "rule5-endgame-shield": {
+  "item": "shield",
+  "type": "buy"
+ },
+ "rule5-endgame-switch-bit": {
+  "bit": "punch",
+  "type": "switch_bit"
+ },
+ "rule5-finance-repairs-after-gate-shortfall": {
+  "item": "repair",
+  "qty": 40,
+  "type": "buy"
+ },
+ "rule6-recon-buys-shield": {
+  "item": "shield",
+  "type": "buy"
+ },
+ "rule6-recon-dip-move": {
+  "confirm": true,
+  "objective": "fuel",
+  "type": "move_to",
+  "x": 13,
+  "y": 73
+ },
+ "rule6-recon-sample-into-row-74": {
+  "seq": "D",
+  "type": "moves"
+ },
+ "rule6-recon-scan-in-row-74": {
+  "type": "scan"
+ },
+ "rule6-recon-step-back-from-row-74": {
+  "seq": "U",
+  "type": "moves"
+ },
+ "rule6-s2-dip-move": {
+  "confirm": true,
+  "objective": "fuel",
+  "type": "move_to",
+  "x": 13,
+  "y": 77
+ },
+ "rule7-ring-approach-scan": {
+  "type": "scan"
+ },
+ "rule7-ring-approach-truncates-move": {
+  "seq": "RRRRR",
+  "type": "moves"
+ },
+ "rule7-scan-fog-at-reset": {
+  "type": "scan"
+ },
+ "rule8-target-move": {
+  "seq": "RRRDDDDDDDDRRRDRRRR",
+  "type": "moves"
+ },
+ "rule9-explore-dig": {
+  "seq": "DDDDDD",
+  "type": "moves"
+ },
+ "rule9-keel-gap-move": {
+  "confirm": true,
+  "objective": "fuel",
+  "type": "move_to",
+  "x": 29,
+  "y": 30
+ },
+ "rule9-keel-scan": {
+  "type": "scan"
+ },
+ "rule9-lode-bottom-sweep": {
+  "seq": "RRRRRR",
+  "type": "moves"
+ },
+ "rule9-lode-stub": {
+  "seq": "RRRRRR",
+  "type": "moves"
+ },
+ "rule9-no-target-away-returns": {
+  "confirm": true,
+  "type": "return_to_base"
+ }
+}

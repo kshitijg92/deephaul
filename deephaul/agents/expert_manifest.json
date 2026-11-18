@@ -1,0 +1,608 @@
+{
+ "format": "b2.expert_manifest/1",
+ "spec": "dh-0.2.1 §4.7 (no-extra-knowledge rule), §6.5, §8.1 T42",
+ "rules_sha256": "e4d5ad417220081950514a924dbf18bb0274cae8dc86ff4e54e1db097d52a0d6",
+ "files": [
+  "deephaul/agents/expert.py",
+  "deephaul/agents/expert_helpers.py",
+  "deephaul/agents/expert_configs.json"
+ ],
+ "public": [
+  {
+   "name": "BITS",
+   "kind": "public",
+   "rules_name": "BITS",
+   "rules_line": 15
+  },
+  {
+   "name": "BIT_TICKS",
+   "kind": "public",
+   "rules_name": "BIT_TICKS",
+   "rules_line": 16
+  },
+  {
+   "name": "CAVE_DMG_RANGE",
+   "kind": "public",
+   "rules_name": "CAVE_DMG_RANGE",
+   "rules_line": 22
+  },
+  {
+   "name": "CELL_FU",
+   "kind": "public",
+   "rules_name": "CELL_FU",
+   "rules_line": 28
+  },
+  {
+   "name": "FN_PERMILLE",
+   "kind": "public",
+   "rules_name": "FN_PERMILLE",
+   "rules_line": 34
+  },
+  {
+   "name": "FP_PERMILLE",
+   "kind": "public",
+   "rules_name": "FP_PERMILLE",
+   "rules_line": 34
+  },
+  {
+   "name": "GAS_DMG_RANGE",
+   "kind": "public",
+   "rules_name": "GAS_DMG_RANGE",
+   "rules_line": 22
+  },
+  {
+   "name": "HAZARD_MIN_ROW",
+   "kind": "public",
+   "rules_name": "HAZARD_MIN_ROW",
+   "rules_line": 45
+  },
+  {
+   "name": "HEAT_RATE_RANGE",
+   "kind": "public",
+   "rules_name": "HEAT_RATE_RANGE",
+   "rules_line": 22
+  },
+  {
+   "name": "ITEMS",
+   "kind": "public",
+   "rules_name": "ITEMS",
+   "rules_line": 28
+  },
+  {
+   "name": "KIT_HP",
+   "kind": "public",
+   "rules_name": "KIT_HP",
+   "rules_line": 28
+  },
+  {
+   "name": "LINES",
+   "kind": "public",
+   "rules_name": "LINES",
+   "rules_line": 19
+  },
+  {
+   "name": "MOVES_MAX",
+   "kind": "public",
+   "rules_name": "MOVES_MAX",
+   "rules_line": 51
+  },
+  {
+   "name": "MULT_RANGE",
+   "kind": "public",
+   "rules_name": "MULT_RANGE",
+   "rules_line": 22
+  },
+  {
+   "name": "ORE_GLYPHS",
+   "kind": "public",
+   "rules_name": "ORE_GLYPHS",
+   "rules_line": 9
+  },
+  {
+   "name": "ORE_MASS",
+   "kind": "public",
+   "rules_name": "ORE_MASS",
+   "rules_line": 9
+  },
+  {
+   "name": "RING_DIST",
+   "kind": "public",
+   "rules_name": "RING_DIST",
+   "rules_line": 46
+  },
+  {
+   "name": "SCAN_FUEL",
+   "kind": "public",
+   "rules_name": "SCAN_FUEL",
+   "rules_line": 34
+  },
+  {
+   "name": "SCAN_R",
+   "kind": "public",
+   "rules_name": "SCAN_R",
+   "rules_line": 34
+  },
+  {
+   "name": "SCAN_TICKS",
+   "kind": "public",
+   "rules_name": "SCAN_TICKS",
+   "rules_line": 34
+  },
+  {
+   "name": "SWITCH_TICKS",
+   "kind": "public",
+   "rules_name": "SWITCH_TICKS",
+   "rules_line": 18
+  },
+  {
+   "name": "TERRAIN_GLYPHS",
+   "kind": "public",
+   "rules_name": "TERRAIN_GLYPHS",
+   "rules_line": 7
+  },
+  {
+   "name": "USE_TICKS",
+   "kind": "public",
+   "rules_name": "USE_TICKS",
+   "rules_line": 28
+  },
+  {
+   "name": "armour",
+   "kind": "public",
+   "rules_name": "armour",
+   "rules_line": 23
+  },
+  {
+   "name": "burn_slot",
+   "kind": "public",
+   "rules_name": "burn_slot",
+   "rules_line": 7
+  },
+  {
+   "name": "cave_ppm",
+   "kind": "public",
+   "rules_name": "cave_ppm",
+   "rules_line": 45
+  },
+  {
+   "name": "dig_fuel",
+   "kind": "public",
+   "rules_name": "dig_fuel",
+   "rules_line": 16
+  },
+  {
+   "name": "dig_ticks",
+   "kind": "public",
+   "rules_name": "dig_ticks",
+   "rules_line": 16
+  },
+  {
+   "name": "gas_after_shield",
+   "kind": "public",
+   "rules_name": "gas_after_shield",
+   "rules_line": 23
+  },
+  {
+   "name": "gas_ppm",
+   "kind": "public",
+   "rules_name": "gas_ppm",
+   "rules_line": 45
+  },
+  {
+   "name": "heat_level",
+   "kind": "public",
+   "rules_name": "heat_level",
+   "rules_line": 25
+  },
+  {
+   "name": "lift_fuel",
+   "kind": "public",
+   "rules_name": "lift_fuel",
+   "rules_line": 14
+  },
+  {
+   "name": "lift_ticks",
+   "kind": "public",
+   "rules_name": "lift_ticks",
+   "rules_line": 14
+  },
+  {
+   "name": "mandatory_shield_tier",
+   "kind": "public",
+   "rules_name": "mandatory_shield_tier",
+   "rules_line": 25
+  },
+  {
+   "name": "profile",
+   "kind": "public",
+   "rules_name": "profile",
+   "rules_line": 5
+  },
+  {
+   "name": "ring_permille",
+   "kind": "public",
+   "rules_name": "ring_permille",
+   "rules_line": 46
+  },
+  {
+   "name": "unit_price",
+   "kind": "public",
+   "rules_name": "unit_price",
+   "rules_line": 30
+  }
+ ],
+ "constants": [
+  {
+   "name": "OPEN_MOVE_FUEL",
+   "value": 1,
+   "kind": "public_shim",
+   "rules_name": "OPEN_MOVE_FUEL",
+   "rules_line": 14,
+   "issue": "B2-06"
+  },
+  {
+   "name": "REFUEL_FU_PER_CREDIT",
+   "value": 5,
+   "kind": "public_shim",
+   "rules_name": "REFUEL_FU_PER_CREDIT",
+   "rules_line": 29,
+   "issue": "B2-06"
+  },
+  {
+   "name": "REPAIR_CREDITS_PER_HP",
+   "value": 2,
+   "kind": "public_shim",
+   "rules_name": "REPAIR_CREDITS_PER_HP",
+   "rules_line": 29,
+   "issue": "B2-06"
+  },
+  {
+   "name": "BUY_TICKS",
+   "value": 1,
+   "kind": "public_shim",
+   "rules_name": "BUY_TICKS",
+   "rules_line": 19,
+   "issue": "B2-06"
+  },
+  {
+   "name": "SHELF_RING_DIVISOR",
+   "value": 2,
+   "kind": "public_shim",
+   "rules_name": "SHELF_RING_DIVISOR",
+   "rules_line": 46,
+   "issue": "B2-06"
+  },
+  {
+   "name": "CHARGE_RADIUS",
+   "value": 1,
+   "kind": "public_shim",
+   "rules_name": "CHARGE_RADIUS",
+   "rules_line": 28,
+   "issue": "B2-06"
+  },
+  {
+   "name": "PPM",
+   "value": 1000000,
+   "kind": "unit",
+   "spec_line": 186,
+   "quote": "in parts per million"
+  },
+  {
+   "name": "PERMILLE",
+   "value": 1000,
+   "kind": "unit",
+   "spec_line": 191,
+   "quote": "per thousand"
+  },
+  {
+   "name": "PERCENT",
+   "value": 100,
+   "kind": "unit",
+   "spec_line": 1977,
+   "quote": "35% of cap"
+  },
+  {
+   "name": "PRICE_MID_DIVISOR",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1965,
+   "quote": "(lo + hi) // 2"
+  },
+  {
+   "name": "BURN_QUARTILE_NUM",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1965,
+   "quote": "3·(hi − lo) + 3) // 4"
+  },
+  {
+   "name": "BURN_QUARTILE_DEN",
+   "value": 4,
+   "kind": "pseudocode",
+   "spec_line": 1965,
+   "quote": "3·(hi − lo) + 3) // 4"
+  },
+  {
+   "name": "VEIN_MIN_TILES",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1966,
+   "quote": "at least 3 tiles"
+  },
+  {
+   "name": "MULT_DEFAULT",
+   "value": 100,
+   "kind": "pseudocode",
+   "spec_line": 1967,
+   "quote": "100 before any scan"
+  },
+  {
+   "name": "MULT_ROUND_DIVISOR",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1967,
+   "quote": "E // 2"
+  },
+  {
+   "name": "SERVICE_TICKS_TRIP",
+   "value": 4,
+   "kind": "pseudocode",
+   "spec_line": 1970,
+   "quote": "four service ticks"
+  },
+  {
+   "name": "NO_TARGET_TRIP_TICKS",
+   "value": 150,
+   "kind": "pseudocode",
+   "spec_line": 1971,
+   "quote": "or 150 with no target"
+  },
+  {
+   "name": "DEADLINE_MARGIN_TICKS",
+   "value": 60,
+   "kind": "pseudocode",
+   "spec_line": 1972,
+   "quote": "+ 60 > tick_budget"
+  },
+  {
+   "name": "KIT_HULL_PCT",
+   "value": 35,
+   "kind": "pseudocode",
+   "spec_line": 1977,
+   "quote": "hull ≤ 35% of cap"
+  },
+  {
+   "name": "CELL_OVERFLOW_DIVISOR",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1977,
+   "quote": "overflow by more than half"
+  },
+  {
+   "name": "RECALL_HULL_PCT",
+   "value": 20,
+   "kind": "pseudocode",
+   "spec_line": 1977,
+   "quote": "hull ≤ 20% of cap"
+  },
+  {
+   "name": "RETURN_CARGO_PCT",
+   "value": 85,
+   "kind": "pseudocode",
+   "spec_line": 1978,
+   "quote": "85% of capacity"
+  },
+  {
+   "name": "RETURN_HULL_PCT",
+   "value": 40,
+   "kind": "pseudocode",
+   "spec_line": 1978,
+   "quote": "hull ≤ 40% of cap"
+  },
+  {
+   "name": "REPAIR_BELOW_PCT",
+   "value": 90,
+   "kind": "pseudocode",
+   "spec_line": 1979,
+   "quote": "hull < 90% of cap"
+  },
+  {
+   "name": "LATE_GAME_PCT",
+   "value": 45,
+   "kind": "pseudocode",
+   "spec_line": 1979,
+   "quote": "0.45 · budget"
+  },
+  {
+   "name": "SWITCH_SAVING_TICKS",
+   "value": 6,
+   "kind": "pseudocode",
+   "spec_line": 1979,
+   "quote": "saves at least 6 ticks"
+  },
+  {
+   "name": "ENDGAME_CELLS_MAX",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1983,
+   "quote": "min(3, ceil(max(0, est_last_leg.fuel"
+  },
+  {
+   "name": "ENDGAME_KITS_MAX",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1984,
+   "quote": "min(3, ceil(max(0, est_last_leg.heat"
+  },
+  {
+   "name": "ENDGAME_KIT_HITS",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1984,
+   "quote": "2·hit_hp"
+  },
+  {
+   "name": "DETOUR_RADIUS",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1988,
+   "quote": "Chebyshev distance 3"
+  },
+  {
+   "name": "DETOUR_MARGIN_TICKS",
+   "value": 30,
+   "kind": "pseudocode",
+   "spec_line": 1988,
+   "quote": "− 30` covers"
+  },
+  {
+   "name": "RECON_HULL_PCT",
+   "value": 40,
+   "kind": "pseudocode",
+   "spec_line": 1990,
+   "quote": "≥ 40%` of cap"
+  },
+  {
+   "name": "RECON_S1_SCANNER",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1990,
+   "quote": "R3 or better"
+  },
+  {
+   "name": "RECON_S2_SCANNER",
+   "value": 1,
+   "kind": "pseudocode",
+   "spec_line": 1991,
+   "quote": "R1 or better"
+  },
+  {
+   "name": "SCAN_UNKNOWN_PCT",
+   "value": 60,
+   "kind": "pseudocode",
+   "spec_line": 1992,
+   "quote": "at least 60%"
+  },
+  {
+   "name": "FUEL_VALUE_DIVISOR",
+   "value": 5,
+   "kind": "pseudocode",
+   "spec_line": 1993,
+   "quote": "est_fuel / 5"
+  },
+  {
+   "name": "HAZARD_WEIGHT",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1993,
+   "quote": "2 · expected_hazard_hp"
+  },
+  {
+   "name": "RECALL_BUY_USE_TICKS",
+   "value": 21,
+   "kind": "pseudocode",
+   "spec_line": 1993,
+   "quote": "220 + 21·v"
+  },
+  {
+   "name": "EXPLORE_DIG_ROWS",
+   "value": 6,
+   "kind": "pseudocode",
+   "spec_line": 1994,
+   "quote": "dig 6 rows down"
+  },
+  {
+   "name": "EXPLORE_STUB_TILES",
+   "value": 6,
+   "kind": "pseudocode",
+   "spec_line": 1994,
+   "quote": "6-tile lateral stub"
+  },
+  {
+   "name": "EXPLORE_STUB_ROWS",
+   "value": 3,
+   "kind": "pseudocode",
+   "spec_line": 1994,
+   "quote": "y − 3 .. y + 3"
+  },
+  {
+   "name": "PRIORITY_CUT",
+   "value": 4,
+   "kind": "pseudocode",
+   "spec_line": 1996,
+   "quote": "first 4 entries"
+  },
+  {
+   "name": "RECON_S1_TIER",
+   "value": 1,
+   "kind": "pseudocode",
+   "spec_line": 1990,
+   "quote": "buy shield tier 1 when"
+  },
+  {
+   "name": "RECON_S2_TIER",
+   "value": 2,
+   "kind": "pseudocode",
+   "spec_line": 1991,
+   "quote": "buy shield tiers 1 and 2"
+  },
+  {
+   "name": "RING_SHELF",
+   "value": 1,
+   "kind": "implementation",
+   "issue": "B2-05"
+  },
+  {
+   "name": "RING_LODE",
+   "value": 2,
+   "kind": "implementation",
+   "issue": "B2-05"
+  },
+  {
+   "name": "LOGIT_PLACEHOLDER",
+   "value": 0.5,
+   "kind": "implementation",
+   "issue": "B2-05"
+  },
+  {
+   "name": "ROUTER_CACHE_LIMIT",
+   "value": 4096,
+   "kind": "implementation",
+   "issue": "B2-03"
+  }
+ ],
+ "fitted": {
+  "file": "deephaul/agents/expert_configs.json",
+  "parameters": [
+   "priority",
+   "R",
+   "k1",
+   "k2",
+   "k_end",
+   "recon"
+  ],
+  "grid_spec_line": 1998,
+  "fit": "phase-0 grid search on dev seeds 0-63 separately per variant, maximising total Haul, checked on dev 64-127 and frozen by SHA-256 (§6.5); not performed by B2",
+  "dev_observations": "dev:000-dev:063 public trajectories only",
+  "frozen_fit": null
+ },
+ "observation_fields": [
+  "schema",
+  "profile",
+  "variant",
+  "mode",
+  "status",
+  "last_receipt",
+  "known_terrain",
+  "scan_tot",
+  "ores",
+  "hz",
+  "view",
+  "view_tiles"
+ ],
+ "episode_info_fields": [
+  "variant",
+  "action_set",
+  "oracle"
+ ]
+}

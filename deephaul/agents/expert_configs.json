@@ -1,0 +1,8395 @@
+{
+ "format": "b2.expert_configs/1",
+ "spec": "dh-0.2.1 §6.5 (grid, enumeration order) and §8.3 (fixed acceptance configuration)",
+ "priority_lists": {
+  "A": [
+   "tank",
+   "hold",
+   "hold",
+   "punch",
+   "tank",
+   "tank",
+   "scanner",
+   "hold",
+   "hull"
+  ],
+  "B": [
+   "tank",
+   "punch",
+   "hold",
+   "hold",
+   "tank",
+   "scanner",
+   "tank",
+   "hold",
+   "hull"
+  ],
+  "C": [
+   "hold",
+   "hold",
+   "tank",
+   "tank",
+   "comb",
+   "punch",
+   "scanner",
+   "tank",
+   "hull"
+  ],
+  "D": [
+   "comb",
+   "tank",
+   "hold",
+   "hold",
+   "tank",
+   "punch",
+   "scanner",
+   "auger",
+   "hull"
+  ]
+ },
+ "cut": 4,
+ "axes": {
+  "priority": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "A-cut",
+   "B-cut",
+   "C-cut",
+   "D-cut"
+  ],
+  "R": [
+   150,
+   300
+  ],
+  "k1": [
+   "1.2",
+   "1.4"
+  ],
+  "k2": [
+   15,
+   40
+  ],
+  "k_end": [
+   "1.1",
+   "1.25"
+  ],
+  "recon": [
+   "off",
+   "S1-dip",
+   "S2-dip"
+  ]
+ },
+ "grid": [
+  {
+   "index": 0,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c7693177a783c8778c7e80cd6ca67e29e98070f293b7805a16a4bf4e7cf79de8"
+  },
+  {
+   "index": 1,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ff0522e746f201be7c8202ad43c287ec700b0bb17db9784e3ef38e8d0f8e8484"
+  },
+  {
+   "index": 2,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "119e9fd85e4b31f6af91f3305c6046793245e1af083d428265e25aade92d8665"
+  },
+  {
+   "index": 3,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5aa56d38851a3978734f775af49692e2880f01cca349be35a70fe681941bf33d"
+  },
+  {
+   "index": 4,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b6eada79453759d76f9f50bc10a26463662d6cd6a75f5733f47a593eedaa0981"
+  },
+  {
+   "index": 5,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d7e078373ba6326bfda1c5fe5221cc1eb05c86443bbe594adfa76c5c009400c6"
+  },
+  {
+   "index": 6,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1394f84c11f7b6c1f81127c7d131c822b86163765da202cb869b879f020be8c9"
+  },
+  {
+   "index": 7,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "cf093a22315d4bb836980bfcbf6dc2d9039190c615bfd8a7d21500b1e6a38b43"
+  },
+  {
+   "index": 8,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "ea1d9aa9a32b19e9d670c1af923a6cc2887dc42d0afdbdc8e1b62b677d0d2e44"
+  },
+  {
+   "index": 9,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1dc7a3c1314d7cd61378020b5d3feb6dc54d612e233604788ad9ae1a39f68215"
+  },
+  {
+   "index": 10,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "82b7aac7b47588c4465f2a3220b7a6301bf49dbc4ae209a033f98931d4c4072f"
+  },
+  {
+   "index": 11,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "118c285c48cdb61691c5edf0db47eb3df1569938d49f5e575b26c3a4ab63f8b9"
+  },
+  {
+   "index": 12,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2ef0076dd1f87109864e368dcf5721c2d81e641020f1ab9fe11230c4a60ba1be"
+  },
+  {
+   "index": 13,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "140bbd56943da0649a903fd55e26561f67bea6315442dc6a56c492f764f14b93"
+  },
+  {
+   "index": 14,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "3aeacc535c7eb311f22473494d88ae1d27afa4a5ed9c0fc754818e699b5558e9"
+  },
+  {
+   "index": 15,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9aab67c6372686501ef5058cbfdea16635e988bb62b330debecdb18378cbfb25"
+  },
+  {
+   "index": 16,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "18f97f0a20f7ea31047a765f569462e776f307e2f841ba9d1fde1ff37a6b618d"
+  },
+  {
+   "index": 17,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "7aa7e1670ff58e06811b189fb9054ebbe9a9d742533eb8921fcaf43832514e5b"
+  },
+  {
+   "index": 18,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2c18be73badda2e5cdd39d09a5335a42549a3fc26035650716b76f0944866d87"
+  },
+  {
+   "index": 19,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "06102cdc11e23cad7c5180a3224b47bdd88d33743be56b37a8dc687f12b283e0"
+  },
+  {
+   "index": 20,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "bd6a6e450f6b5d2c5cfd5fd43e38b695da9089fd88e78482e7bf0a434fe3462a"
+  },
+  {
+   "index": 21,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "a4835b69b90dca2570e9bc0d2115143185125ddf42da743d48745e6f1e18d919"
+  },
+  {
+   "index": 22,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "c8789d7a61089cef081eafee2a07d9e837e8068e19a45f35370e6ad9ecc0625e"
+  },
+  {
+   "index": 23,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "70207a8bfd7bc0d7d4c690a6e1b2ca04f9f17c25d474107c992bb5b55e22afee"
+  },
+  {
+   "index": 24,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1ab37176351df428304558a60df12a7ab09bafd6d6aec97e176609388fdd02ef"
+  },
+  {
+   "index": 25,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "182d4716ecb9c66d7fb26eff7f9bd484bf5bd84f8a13157cfced51bfc7af9e91"
+  },
+  {
+   "index": 26,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d823f71368114298680b7c481de72c8246d98d4604b33d2eaa99579c990cb69f"
+  },
+  {
+   "index": 27,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f53e1dd7abf4455cab7473a5498ad0d1b4fd8155464ffbaf1fc56c45129a37e1"
+  },
+  {
+   "index": 28,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1eda8844dc76c50337fb82a558e2be2a766a489a627e86838c6234a9c832b00e"
+  },
+  {
+   "index": 29,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b69f1ef7d51c098f66afae7bc81f2a16f2e33e634a459a4292dcce3809b363ab"
+  },
+  {
+   "index": 30,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1255eefd572032b0675be6c85d7b6123788cde96cf06ec602686a437334be7e8"
+  },
+  {
+   "index": 31,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9518f322cbb6d0aee3e1a01a3d6679c95534fec8ea0e1ede85142fe5defb2f99"
+  },
+  {
+   "index": 32,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "44fb19cb7bca85bf429b29d5643fabaf88a98604a5602901d5a21b17b6d58f1f"
+  },
+  {
+   "index": 33,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b2b005b481102c972ace7c6fa57d333038b9f5c1d57ffe5ddd2ab4cf8a4703e4"
+  },
+  {
+   "index": 34,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "45f26109dd2b25b1a07a7a696f44ef2b5f4ac827fdb63d1967d8aa3e415495ca"
+  },
+  {
+   "index": 35,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "ffe4029461fec13f4b43c167f3b9ff3f089b59d6704133d190211b7dc7b09e40"
+  },
+  {
+   "index": 36,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "da8e315669dc0db56ea60e601246814896be165d6a81dcb2d3b0e14983a17321"
+  },
+  {
+   "index": 37,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "7a2461df7e68e075566330d64a38bb185bb2d3ddb794d48209414657a895ffb8"
+  },
+  {
+   "index": 38,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "1dee297f81536562ed0b849262cd8a89a5dab9c697b257b4ec1ee365ec51446a"
+  },
+  {
+   "index": 39,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "4352362de7fc395aa52f217f895bc4ff02d23c59b1131ba1dc04486e6ba8b594"
+  },
+  {
+   "index": 40,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "8f0ae39054f6ad3edb65bb0f25c3bd174594788ed9451072d28ed2beec5b2935"
+  },
+  {
+   "index": 41,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b813a8524d39a6a7cdb8e2d7aa4839798cdfacee05b421f544c33b0ea69969ec"
+  },
+  {
+   "index": 42,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "4fdc5d4f761c8e4be495451d36b5ef669814c24c3a87e4016faa00440d85d256"
+  },
+  {
+   "index": 43,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b3237f64a179e84f96f377d64ec3a585353b77cdd6cd04e25334bccb8086cbb8"
+  },
+  {
+   "index": 44,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "91b720588cba7c3515e6e23c3e0cb326ec7576562037900ac3f7c1c4f678d902"
+  },
+  {
+   "index": 45,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b78f8b733af972ef9316853b88e50bd3715b71943d93b36f9f5fb7974efd10c7"
+  },
+  {
+   "index": 46,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "afe4dbe53d4ed85a073d1063df5a0e49fc02bdc013b04cd78118f37fbf0790cd"
+  },
+  {
+   "index": 47,
+   "config": {
+    "name": "A",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch",
+     "tank",
+     "tank",
+     "scanner",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "81b29c47a639847547114140e3f5f1cfc904fe6373a3505f88e2bf2433d2c2c3"
+  },
+  {
+   "index": 48,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5224ac8672a42c8429a565b01294f8e003776dcc294f25f774ef0708143af7a1"
+  },
+  {
+   "index": 49,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "64ac5711983bf97289bba865cd9809b7d4edceb61887337a33a05da9be4ea572"
+  },
+  {
+   "index": 50,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "c78fb68de1d720b40f899bf53926cbab6e37d42eea00fe4bb41c3f090fc6d2a4"
+  },
+  {
+   "index": 51,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f951867b8f36a3e3b2e5318b0ea8521369176087275ca970f933fe9a284e55d9"
+  },
+  {
+   "index": 52,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "0f13d5b915e6b1f58103f4953e59c936590530e1de91043ccf3cb61247debbda"
+  },
+  {
+   "index": 53,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "84a6bd9dd6cb81fba09286f8c29e0e33e3ae9dc4ff585648e043b93a299760f6"
+  },
+  {
+   "index": 54,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2034769b8b53efc212dfe09b1c89a7e2f094befa8402f42b048bd430ed86984a"
+  },
+  {
+   "index": 55,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "bf06160864ecb3f51bd3a094785c0691d082e4ca7e490de4e7d279128311f296"
+  },
+  {
+   "index": 56,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "cdad745caa58246dcc0ef431a509521773878341e7aed7a8f4548f4098b3d7d5"
+  },
+  {
+   "index": 57,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "bb686aff887bd248ba7400e73714e28502b5a7284ad2d1ed7ec7dde45bfd2541"
+  },
+  {
+   "index": 58,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "d498791bad8dc414b79866dae7ddbc59d240c22f4ef68c69cd544107071d0342"
+  },
+  {
+   "index": 59,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "25b2e96306639f177d85acff85b63b725f74dce3d9f6bc54b2c18366805bb169"
+  },
+  {
+   "index": 60,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "be2e0c404de96c7df639d7759fea1cd770c4c5bf1756d30b56201e6ea960011e"
+  },
+  {
+   "index": 61,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "c3b2822a9b9297f37871c384da120e938164aacdf2e606285b98e28b2528e067"
+  },
+  {
+   "index": 62,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "0a816befb7dcae6700ac1189bec87a50da3c1dd2f34e753db7312ba6f57cf54e"
+  },
+  {
+   "index": 63,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c2500db3ed238d8b3f003431c6c550e554cfa27f7b0c235b4193480d0de0b26e"
+  },
+  {
+   "index": 64,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "184387321e3229bdc0dbc45019196d43d7db73398fba81a2037b3498140d0cea"
+  },
+  {
+   "index": 65,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "347e4fd1f6998d380a364cde8759527424ad88730d804d9327664deef7658135"
+  },
+  {
+   "index": 66,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "81f71c7bd6b7d184d1316aa27441014d8218c9110c44cd744b8b92b5050861fc"
+  },
+  {
+   "index": 67,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "5e3a7ed97843ae1999196ca795e28d675831f0e3a3404e416eec9124feb43cc8"
+  },
+  {
+   "index": 68,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "87ff0a2cc2cebbf4d040ade24b341568b27ab5c72b7e1dd5723df83277db30da"
+  },
+  {
+   "index": 69,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9b31443eda6994d60c024de4ec0efbc5b296e789dd6fa0c7df0b726bc3d283a4"
+  },
+  {
+   "index": 70,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "a58946351c30126a9e9792c600404c3cc88c94ebb1b6a8ab31e165f73351f7d6"
+  },
+  {
+   "index": 71,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b12a40126317ee8231c099dcffa62071e1ae4d3078099eece1389a2e0ee0cd8a"
+  },
+  {
+   "index": 72,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "0d36626d4e89865810c959bfb85119ffae99c192e2c823418c774161120305cb"
+  },
+  {
+   "index": 73,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "00c54cfcd74f83d0dec71528d8686c38001942de36e1aa518246dd3037d37679"
+  },
+  {
+   "index": 74,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "20afc9e316316d8de3b49949e186172c0cbb2a9e667e7dc4e8f40410c8c0eba7"
+  },
+  {
+   "index": 75,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f5587244a3740a52a3a6df83ef3f6697ef9240bfabe859f6fa283ae5dab45959"
+  },
+  {
+   "index": 76,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "df6c37eebd7786f9055fed728d26f0dbfc6939e00b6eedd96df326b5e353684d"
+  },
+  {
+   "index": 77,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "80959bd6472d240a92d290038c47e35ba5eacc8ed17c6d38bbc4d6a77da1141c"
+  },
+  {
+   "index": 78,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5885b3a9f6da5cdeeb43f383e84d26e65c9debde36d97693f23c60841bd16fc1"
+  },
+  {
+   "index": 79,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "11cf787e1c2eae78a1da6fdb0817a0247cc9947660912c865fa07bc214a9d7f3"
+  },
+  {
+   "index": 80,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "654a14c8439e2d910e8d9a26a4c6c60fab9a7832bcf4ddf8d1e809dd29a71080"
+  },
+  {
+   "index": 81,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1787dd2216756aafefa43d05953f9c9d8332cad5c12a68888607920f8fc23a0a"
+  },
+  {
+   "index": 82,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "e5a96afdd067ef77632b6a6fba70fe7debecf3e16bb505b1f225b5cbdf142f1f"
+  },
+  {
+   "index": 83,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "3d424201debde681280186f9bfb2cd8febef12825fe1564253510c1635c62caa"
+  },
+  {
+   "index": 84,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "ba18f008275e0ad4e22d9d0c7af47e14a4698fdf6f3a120297c563cdbcf4a118"
+  },
+  {
+   "index": 85,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1a8b83ed9b6de5d6f74eb2f66f846483246220ecfb0291e8fa2018359851f980"
+  },
+  {
+   "index": 86,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "0b7b32605c38c33100225274b5d2db879298b16d041d135c818a2cd289dee23f"
+  },
+  {
+   "index": 87,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "67f0153fa5279756dfe151f84948d838d3c43e4075e60f9f942b467082972ece"
+  },
+  {
+   "index": 88,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ccf3e6f124e42ce57842af2966639fefd46d6c22d0c6abcc8665932b777d5ac0"
+  },
+  {
+   "index": 89,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "4d5ee65b49cb9c112e9ae7ebe3c49ca244ee58d1e730693725ddf7e0c026e489"
+  },
+  {
+   "index": 90,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "874ff2e832d230b84ac8ba41fd38f7496080cd790e9294a866be1ab086897c86"
+  },
+  {
+   "index": 91,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "a6b88f84078e8a7457b149b7cc11d8dbd32a1cd0aecb9217704689651babaf59"
+  },
+  {
+   "index": 92,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "0aebff9be736546b830d66906468d6bcb096cc54ea4321f7b49b67bd7c7e969b"
+  },
+  {
+   "index": 93,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "12dda0b4e75523519016e2c5edfdafe86d512c7f07d8c74adbde717cb730c5d2"
+  },
+  {
+   "index": 94,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "35da97397fb40893a3e53b8b6bf493f90f8f2d266eccb5643abce5381776c748"
+  },
+  {
+   "index": 95,
+   "config": {
+    "name": "B",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold",
+     "tank",
+     "scanner",
+     "tank",
+     "hold",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d9697cef7d8effa995112133bd3c4d190f10da3d4b4f464d7ffa4e656088bacf"
+  },
+  {
+   "index": 96,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "290a8a35571d4719fc2d119f44b04c8681999a2b8312df8f37c4c2f9b77ab4ad"
+  },
+  {
+   "index": 97,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "e0fe9980ea1c7cc0a82a298fc40777a5d3891a180bba9668ad623994e3a6063e"
+  },
+  {
+   "index": 98,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "6ba1328442496667ae3b0c56e26aa8de8d0c286a3cacfd0e995dcb3bebc04a79"
+  },
+  {
+   "index": 99,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "180c569675b754759d56b5c1491f71d2895e22d315c17c998bac246d308bc571"
+  },
+  {
+   "index": 100,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ada34549f55753ca56af5246ec8245abf1f9acea27b951343985422ea886db5f"
+  },
+  {
+   "index": 101,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b94cc683f8f0812f781f893e259f58980c003c9fe8cdb869c913cd9c85a1c73a"
+  },
+  {
+   "index": 102,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "faeedab3e4370451a0e56474dcbd57b57ea11ea002ebafeeea710158a92fc71a"
+  },
+  {
+   "index": 103,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "07761ae432dce1542f3dc93f987ee3f47f8a685bfdc9a15690e2765570c91b7b"
+  },
+  {
+   "index": 104,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "a7f7fa67323db79d34a194e8fd945f4eafc4d37e30da8c01cfa78a103b514e39"
+  },
+  {
+   "index": 105,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "3c5da561192f286c0f7a37856aca035a373a6339f8a9c9c5f6ec2924a7642fb7"
+  },
+  {
+   "index": 106,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ff76379a937f0bac16fb61a86643e3138bff328131992f27737b33b76701a7db"
+  },
+  {
+   "index": 107,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d8c03e46ca73f72e28ed01937c33a16262dcaa3621da83207b60e80c23ac2b99"
+  },
+  {
+   "index": 108,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5f384ed4477971e682413800809844e6f665617c7cf0e7d7895bdbe29e18db0e"
+  },
+  {
+   "index": 109,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "d4ff94703e79bb4db21a7e715d72e052aa9e2a763cd2a269ce723b9b1ec3a5ab"
+  },
+  {
+   "index": 110,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "2a36b30320747697f3c4243cab6f3aad17e309618a233ddff94c002134cff80a"
+  },
+  {
+   "index": 111,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "a9604f9cbd2cb332677dee4ddd9674511cdd5c74e162046572925d32fe5372aa"
+  },
+  {
+   "index": 112,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "07209fd52d5b99f6f38a125a55a8e9ab842039635cd4b58cee15532e00b039c3"
+  },
+  {
+   "index": 113,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "024a62063bbe5cd464749e2dc0016175753398a8f3a409b0fa805725185e5128"
+  },
+  {
+   "index": 114,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "3dc12efd3d409ae0577d94dcea1246aa1a791aba0cb1955793eb939fba261de4"
+  },
+  {
+   "index": 115,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "025f43a1a63226cdaa272ae6c5b442f48912dadaae519dd368db4291554b9790"
+  },
+  {
+   "index": 116,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "1d8f41313c2113efdaf0685596aa9aa2a7ea2c5572324abda79a53644f6aa175"
+  },
+  {
+   "index": 117,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "15d5b608a14c3d199ab1a888eaa36db293a833ab4e1e6c221f4ac9d340539ec7"
+  },
+  {
+   "index": 118,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3839bb34faa5684ef6413d304e0e6269a6b962d5d2453681cf7c162701c543a6"
+  },
+  {
+   "index": 119,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "db8cbc0f568bba1b2eb377f592320a0aede8cff1c36f4f050b486df554898e3b"
+  },
+  {
+   "index": 120,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5e55b74566d5034ae03e4c33f79a06fad8c7e8582509eb4f42de47d2b8b44d92"
+  },
+  {
+   "index": 121,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "0573fac803360cb1a21c6bc12b16a54bc2d399b9c09e4ff3d2b19f8e690a90be"
+  },
+  {
+   "index": 122,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "bed30a24357d6269f70a62a02a9d47668e91814159127d25e7848d86c97b0cde"
+  },
+  {
+   "index": 123,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "dc93de53d34d336df7ac00a0b646b1e2b8f6483afc5f4f92f4e42c6cade3b24f"
+  },
+  {
+   "index": 124,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "18e97b02245b6f9c0ec3ccf1003dc588c148a3fd10f274591b83c93633833203"
+  },
+  {
+   "index": 125,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "72abc1278991310e06f8666ca6d8014ea1580024b38ba5ec0dbd3e8282cd25b8"
+  },
+  {
+   "index": 126,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "531d38ad940feb934e9b81dceae948fc4bce3a641bf95ee98360f2dfdb8378aa"
+  },
+  {
+   "index": 127,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "e19cec69f1536d13b8ede76701f1c9a5613b675515e056c2e2b3879eadc29f6c"
+  },
+  {
+   "index": 128,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e5de15e6798395e20a04e4b8b49a727e9f7f8ccaa6c5d0604cf6cb1b41b06df7"
+  },
+  {
+   "index": 129,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "11b61cc5dadcfc3d49151afe554e86c22dc51b50f6451b50386f31d1f2e0850f"
+  },
+  {
+   "index": 130,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "bc5aef49db92e1605e566a6effec7108a0633d2f023a03e9198251996648b2d9"
+  },
+  {
+   "index": 131,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "de08844a59de48b9c0716a4fb694a7c050dc9c219e07e6a8e286d5bf558e34dc"
+  },
+  {
+   "index": 132,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "4da9e31d89788514446eee38d761175e85e9b56efa05bb23f792cfb9f4b60fa9"
+  },
+  {
+   "index": 133,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "cea922b91fa9ef095c4a69121574d9716d1a9fb5705c1ff68c48d0f8c67f222e"
+  },
+  {
+   "index": 134,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "a2df374c149aa8211f24bfcd222cec8cc4f450d2fd60cdf23e9413d493f4fb95"
+  },
+  {
+   "index": 135,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "45c3a2b6082ac9b21f4625202430da864fb27a523012307e4a5c6521fbafdc25"
+  },
+  {
+   "index": 136,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "74becf1881ee5db29d22fc0813bfb8f82ee7aaf9bf0c7f8e1758877368f15f31"
+  },
+  {
+   "index": 137,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d4b4ca484387355a237dfb2627f1612798e204e49db80864c498037cf986b0f7"
+  },
+  {
+   "index": 138,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2838497a49365efd33034e7ee5737fc227d199b60a2be00ed2243d891759dcc6"
+  },
+  {
+   "index": 139,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "4ff9a6b1b9b159ec2b02df3319cfd257850ae7deb75aec6b4cbe0927a1f80978"
+  },
+  {
+   "index": 140,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "01b5974e3cbd638466a06b64a199dd1db71e2bb6b48501773ed599c6b279f98b"
+  },
+  {
+   "index": 141,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "3e897182ed1e5ec3db6fe51b3f426936089572ad5255b8e071a3a656cac00695"
+  },
+  {
+   "index": 142,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "7888a8b5923ee67f33a41b54b00141281ecafbe98c9876b6115918731362762e"
+  },
+  {
+   "index": 143,
+   "config": {
+    "name": "C",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank",
+     "comb",
+     "punch",
+     "scanner",
+     "tank",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "f1630de9ab7af103fea53d140fc54200c68603b2ae8e16f6d9cab2681fac16f3"
+  },
+  {
+   "index": 144,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "d9922526d2fd8a141c6b8ed6284bc2513d04d3119bf983ba37f7469cdc7f09b4"
+  },
+  {
+   "index": 145,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1508ef78d6239a83eee4ff8dd2cdab7088f61a3dbc096fc460180795c159a5f8"
+  },
+  {
+   "index": 146,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "da22f282cf63b9179903eb9302986fac2a58480a232d1e0a4ca42fe86d57d577"
+  },
+  {
+   "index": 147,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "bf694974305792ea19371ff78020d530d062b995164c18fbac60c38fb41173a9"
+  },
+  {
+   "index": 148,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "580072a13ce35572c4aa566b301eb7923b98778cd61461f290f73b02e637eebf"
+  },
+  {
+   "index": 149,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "9bda77a9507db6abea3235c949676e92986ee95e6e1d10015a5843b2198792b1"
+  },
+  {
+   "index": 150,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2a405173625bccd148122a5e91efc53f5bd687671c6172bb4431a7c6eedac6d9"
+  },
+  {
+   "index": 151,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "152fc6d5c2679abc92471209cca632ee1f7e0d890d90ff7bc66126158f696cd7"
+  },
+  {
+   "index": 152,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "838842f51eae483498050c5604b6da6feb618e2666a4e21338749bb186f715a7"
+  },
+  {
+   "index": 153,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "d65526105dd9833b7e719201bffc2d2ec86d568d6264fee286ec9a147a487882"
+  },
+  {
+   "index": 154,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "0573c3d9a116327e7e5e44eb2b448646ef3929f3e4213f8b6371027069a85680"
+  },
+  {
+   "index": 155,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "81e6ef1ad4e46f775cda1cdfc2e76abd2b171e82f72622fc81317a35d2a8d371"
+  },
+  {
+   "index": 156,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "41e3d2225b0c9575ce2953e2d733f74cb077ce8e56c06457660968376975ec26"
+  },
+  {
+   "index": 157,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b2d3889952dc8b9db82f61b215bf7be69025611748e30b27b857b512d63b14ed"
+  },
+  {
+   "index": 158,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "70c674eb870fa7ede07298d5f8720980661ba06215a403cf7595740b69fe0133"
+  },
+  {
+   "index": 159,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9ab802fac9e817a7b853c0dc1c01489a65e412b9941c404c7b66525966e1b503"
+  },
+  {
+   "index": 160,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "530412ca06d6945df640335801bed78966e4b949978bfb608867047a54d321a2"
+  },
+  {
+   "index": 161,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "681bcc6233dfded2fdffde982e93138b8f044d180550d18e6c762464e607b660"
+  },
+  {
+   "index": 162,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b3469566790e36495a869b762445c7daa90614f28ecef40f2d46b1071f651f0e"
+  },
+  {
+   "index": 163,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "87c2ea786f547e95d7152c1420f31067e55a389c97f40e6c4643c3af5b79a18f"
+  },
+  {
+   "index": 164,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "09ddbfa07cb2332dda9f7aaf2e67329c8c8ca9f656cbc8a28f78599206d70efc"
+  },
+  {
+   "index": 165,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "e0b20d546cb0107736f52e8285a50a81a8969a201c56036a9af5775786f7a08c"
+  },
+  {
+   "index": 166,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1e5f31165f993aaaf8047aeed60dc591e9c3a1495445c41cf4a8fb5a0799a3e3"
+  },
+  {
+   "index": 167,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "40cc12a364a32da640e7561e386617124d6ac7b62ba762635a954de24cd8fe5e"
+  },
+  {
+   "index": 168,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f0d00f9620c8adfa0ad146603e372a754bef1b691877f9d5de7c3ac7a5273a0b"
+  },
+  {
+   "index": 169,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "7340d320fb7bc0b7277d67f8fe044d523472fccf9af8cfb421480ae7e5cdbfb3"
+  },
+  {
+   "index": 170,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "1e9bb5a3dbc70870f2189a8372a7c0e0beb4435499b89d83071fcdca65c4e26c"
+  },
+  {
+   "index": 171,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "e01a08cbe87e3b56c7874a56a533a1880064c23cde7c1142414ce6a2d24a0883"
+  },
+  {
+   "index": 172,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "146410a1b7ff8de235e1e5c8233c6c7ad78682aae5e33736a9ff662b6091b35b"
+  },
+  {
+   "index": 173,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "08b60fc3bcc89a7a1479c0acad76e677d6391e9c17c6fddfc707622e045e4cc6"
+  },
+  {
+   "index": 174,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "490d7067b019ccde43ce8c051d86d3ff28fcc3aad2e862adae929b07c3e8f3cd"
+  },
+  {
+   "index": 175,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "55bd703fd61a79f9023243737699a0daa44bd981ceaefdc97149f17ccf785110"
+  },
+  {
+   "index": 176,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "28e8de113bfbf68f687a83cf7c9ce1730ea0b24f88684f7a320ac080fdbbc5c7"
+  },
+  {
+   "index": 177,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "32f5bda3a300d6b3e501a5ef5370aa9deb3911f7ef3fe7ffe17f0dfff6869c72"
+  },
+  {
+   "index": 178,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "f8a4727c176d3811fefc06b4c35dd9d087fb9163131a3b07ffd3b044d32c6819"
+  },
+  {
+   "index": 179,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "f03d2d4c03ea656b8de78e95abfc66e758fe16a8353bb2f2836c670cee53dbc0"
+  },
+  {
+   "index": 180,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f0f18a9637003bae750661eebc630172471f0a578fe5ecca17d87340add15a02"
+  },
+  {
+   "index": 181,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9f04402617620869ed7560d850a4056fa4a8711aea4eae6a79e678eeb6939837"
+  },
+  {
+   "index": 182,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "9bd5c9f071c5df2f561a4cd3612f7b42ac4da55d3846838a4fe918fdc3e11a47"
+  },
+  {
+   "index": 183,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "4dbc88cd4b842f109250b2ac69107999843bc104780bbe184faaafcfa7ffc53b"
+  },
+  {
+   "index": 184,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "a48e5eb3c2e82d3cc885babb6b47df00c8bf02b010d0c49f5c3af4604cb983b4"
+  },
+  {
+   "index": 185,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "44530b4a8126c19b975bc6f68f2dd0546ebf56d29dc1e3bd8ad35c868b1398f6"
+  },
+  {
+   "index": 186,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "760da0c3b597d40560f08656d82052a9fc204de62c9ca3406e260c724404b672"
+  },
+  {
+   "index": 187,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1b1408064c4726d0a8818fbeb93dc498d9484ed7d5b23d37f9437b270a3af435"
+  },
+  {
+   "index": 188,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b27f23f48cde3c2ab5eb4d0d1355e94d88c9ec4661ba01eb789886a0e1a7f295"
+  },
+  {
+   "index": 189,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c23043a21291a6d61bfb47a78187ed9c9e517bc2fd758c412fd8f01d463bae76"
+  },
+  {
+   "index": 190,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "98db569d9e7885d9a68030b5e18030eaaef7ded4a8f00c0c251bab3eda417c54"
+  },
+  {
+   "index": 191,
+   "config": {
+    "name": "D",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold",
+     "tank",
+     "punch",
+     "scanner",
+     "auger",
+     "hull"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d22c45eaca1038135e33fb0460b7184c7e5d6d73a93bfa24cae500f7728b2a5f"
+  },
+  {
+   "index": 192,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1ce76e45027303c6ac31a40c69af88a9f0cc7a8226785daadf1e8feaf95c1b3e"
+  },
+  {
+   "index": 193,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "2c63d24fe546d44e0ce50eb17cf6a5df885a55d71620de5e344e23adc0ea3d79"
+  },
+  {
+   "index": 194,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e831967f157f30cd92a1c2fa57e2df03112df2afb23ce58113ee178685a1b98d"
+  },
+  {
+   "index": 195,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "d62777708de1f78c1e20bbda25f7d417715c5ac1128bb7e9d12ef05961b69a9c"
+  },
+  {
+   "index": 196,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ff46540c7657c7f6b073a806d3215e49e4d609a39f58949283f4f79a812fccc1"
+  },
+  {
+   "index": 197,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "9cbb5111b3fce3b34bddde8f1c6ddd70471bb967f35df78e3203b123136515f0"
+  },
+  {
+   "index": 198,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f9b10f34723ba0dd8d78b344a79b555ffe72f4ae516016f1dfef48caf352c463"
+  },
+  {
+   "index": 199,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "45eaff742b4ac1ec35d17d822e9496dd7493557ee55fb763ada8af4f9d9d7162"
+  },
+  {
+   "index": 200,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "bb14531e24bce37bef4c7a73bf89da06697a2f1a53ae6c7c555997ee9bcb2226"
+  },
+  {
+   "index": 201,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9851dea77b74b94c64bd6d162a83688b36163b81b864afafb317699b6d5fa226"
+  },
+  {
+   "index": 202,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "83f127891dd2a7db6977bcbb381b268dab7a06f4077ed53c67891da21f78e02e"
+  },
+  {
+   "index": 203,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "95ab7477cbc117e519f813e3046e68856fef0fac14ffac9ae13d839898104e5f"
+  },
+  {
+   "index": 204,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "a287ec6531adc98de188790070d01da7963017a8a7c531fd82cf5cdf6304fab4"
+  },
+  {
+   "index": 205,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "42ee7ae6eda8d740a3e2f92b4b0e97f8771f5500205c751883ccb9c190182f6c"
+  },
+  {
+   "index": 206,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "4bdec4e63c2d1b00d65efcb7718b77f79acd5362d9edd8cf83dc5d3e85593b39"
+  },
+  {
+   "index": 207,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "7e8f9f6b8e91dbfb129f7d2f3779084aa2c31f714b8a12a776352ad255809e25"
+  },
+  {
+   "index": 208,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "7c805bd9f8e97589360fe777481390bf4295f0b2d1b91f431c4e0e197c78c61f"
+  },
+  {
+   "index": 209,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d936c12dee263f5896d03e0e93709c92efeb5cbeaa219e2d43818564aaa28f37"
+  },
+  {
+   "index": 210,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f007a6e15b0b6f10fc5b2a521727b8f4bd4cf9e9423314c3fc4b833efda09656"
+  },
+  {
+   "index": 211,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "27de64c46404c70b613692990755a85ee8e8144f866aa36e6927f7027c132c2b"
+  },
+  {
+   "index": 212,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e32e8bd44a63b94513a48a0b71de872eacebca64395a23451851aa4b1f4c8c1e"
+  },
+  {
+   "index": 213,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f0bd225bcc9c334280078a9f16778937cc9d7ef1dc52d497aa978c7b74b046c7"
+  },
+  {
+   "index": 214,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "6124b4e6cc6e2ac09a179b2ed95ed4bab45546a41f68011c9600c6c56dd0baf2"
+  },
+  {
+   "index": 215,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e2da5c7a4d955bb8ac86d14167379353ac5099b4f6314bcdd529d1760fc644fb"
+  },
+  {
+   "index": 216,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "38232060c4d1f1dc450da373b9fe7299c7253e373e245e4151dcfc7dacc0e81e"
+  },
+  {
+   "index": 217,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "a641bc3593326e66afbb3cca63d40b295a3143f1dcdee66d918516a4c4763137"
+  },
+  {
+   "index": 218,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "1e8e0f6c219c50ab16c7c1eda2494f3ed39382478b152f4275ba7fd004490919"
+  },
+  {
+   "index": 219,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b4985bdd76939e70ba1a4f9f9a528486ddf09902baeabeab3baf1e108fb0b268"
+  },
+  {
+   "index": 220,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "bcc68432d53b54f3624860a1063bbf82bbf27ed1ae2b4bec07ae8adea27b21f8"
+  },
+  {
+   "index": 221,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "3de1b6fb7916dc2de03ba20728b62596085e733386e7cf5ba41cc36a88345e64"
+  },
+  {
+   "index": 222,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c7037cb4760ef6ce9a830ec051b373c4f6756b1b2d06beb6207b7aa9ac55f156"
+  },
+  {
+   "index": 223,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "e66244b99bde929866260d75805c8ff32d833ececcc86f7b2bd214e6340d74fb"
+  },
+  {
+   "index": 224,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "06e891f52e7c4a8bf18dc99a2e7d363e8b7b35179ea3a8e7a44312530ba9182b"
+  },
+  {
+   "index": 225,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "a63b75d8b6d88b9bcd26c29971dd1614e81eb416cd09097bb49756980ce9f61b"
+  },
+  {
+   "index": 226,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "ee352e32dacd481ff243ebcede25640b527ace16ee3a0967544bec99f7add873"
+  },
+  {
+   "index": 227,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "dcd1c514d6af1e974c99c06315c7f5bb27c905a26c70ad06f7a4abc2bd8d03f8"
+  },
+  {
+   "index": 228,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "45799c8b242830535d2b14972d50b813734a8b8a83d700936a9390416d8e38b7"
+  },
+  {
+   "index": 229,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "cd19c68cd6d4f564ff4f7e06e2bc43b03d49c4956a4a7ff0d346c3a03cd77fc0"
+  },
+  {
+   "index": 230,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "000daa25ce5e904692d24f4266280d477292d4c3dd45a36dbdcaba844460d5b1"
+  },
+  {
+   "index": 231,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "25099514bcc2031eafdd760ee8f5efab7413d23af5fda4157c3978cd40acc8f2"
+  },
+  {
+   "index": 232,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "de498090952bbdf71c43ffca0754791c01cc880668492f57ec6ebc942d8c565f"
+  },
+  {
+   "index": 233,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "fbbafadefcf31ab7dac795ad2137f5d5ad793281abd19ce222b0195addbeb5ac"
+  },
+  {
+   "index": 234,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "ba618bff716b5681aa90dc339eb782cdd4707502bbdabf6394703b8a7f8c4143"
+  },
+  {
+   "index": 235,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "990fe52356134a8c01057d57f5096817900fad421b022344f35014d35de73c84"
+  },
+  {
+   "index": 236,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "6db015c4a55f24249c97478cbd17f388e9f2efe3a31b7268c59daaae05046858"
+  },
+  {
+   "index": 237,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9ba4b02cb1cf17257c0de59bbca787f0783c047219a0cce68812d9ef8f33ab3e"
+  },
+  {
+   "index": 238,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "4fa1d7976142510470ef1969b58c8b41f05ef1d73f6f984923d65be20e0b59cd"
+  },
+  {
+   "index": 239,
+   "config": {
+    "name": "A-cut",
+    "priority": [
+     "tank",
+     "hold",
+     "hold",
+     "punch"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "3a583e501c9e3044922efa400fe1e12ee51ed5e2b923299445dc85a2b065163e"
+  },
+  {
+   "index": 240,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "fdd27d350049913d372955255841631e1aa5e619b532c9adf28b1077297a1e57"
+  },
+  {
+   "index": 241,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3afd80362fe8ea713fe6b3d2952213ed58168fd34452f4119064420720274c4f"
+  },
+  {
+   "index": 242,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b6ee3f762163e9b95bfa3aac73604f70275564de572b6e93f68d1d31bf4bd020"
+  },
+  {
+   "index": 243,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "e377e695c8e9831a797ae3aa54ba49cfe2bb294d5d259a61aad06b0c1bdbe890"
+  },
+  {
+   "index": 244,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1d55f1854a10226c29034d9acf9bcb61e3efa3131cb3a0d2f791e557acc14e52"
+  },
+  {
+   "index": 245,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "6a8cb2f7fb43a4e97059bfd97041fb053ca3459b81cdb8fb12807563d0d7febd"
+  },
+  {
+   "index": 246,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "034ce98ae5ce2acd0764292048d5299a5473d85529ab687c3d48453e218694f7"
+  },
+  {
+   "index": 247,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "edb754fb305a5e56fc5e33a74f5c7f35397394a103811846b35a081b27deb3ec"
+  },
+  {
+   "index": 248,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "c6f472ba958c647504a68ed5f029ed1ca189df83fedd83b16270bb07daf7066c"
+  },
+  {
+   "index": 249,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "cfc90ceb2826a52da7e76c34e67da4ecaca8d88c22cb372ab865a82df6f5cde5"
+  },
+  {
+   "index": 250,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "4fc222570458efb17acbd51832596af4e7ea78eef855c57777bcd2f1d5892bae"
+  },
+  {
+   "index": 251,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "eea9ea0e2e30f639b756c58cd98c71b3b3c3f5858e1411d5577fa9854857099e"
+  },
+  {
+   "index": 252,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "42dc92281e83b07fe417fea46740aa295ca8e9a0c4fb94314d14d73a2674013a"
+  },
+  {
+   "index": 253,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9c4b6cfdbeabdb9f67e1f2df4f49c0aca73b7df6b03ce017ad9d9819e21e78ab"
+  },
+  {
+   "index": 254,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b950e908b5681aa4606ae7e60da4ab6585852f2323d8c0699031e40271af6e1c"
+  },
+  {
+   "index": 255,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "335ddacecdbd1992c601d034410dbd2c83d858e86ee8b9c41b658d79529061c9"
+  },
+  {
+   "index": 256,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "5ca4defd9e50ebe0f5bc0dc0d4da76fa1548b6f92376accfcba3ab4bb8c4dafa"
+  },
+  {
+   "index": 257,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "1ad6ac8fe121e9d0da1f14e2cea9fb95051d64dc9cdd04922d07187f985b3303"
+  },
+  {
+   "index": 258,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5a12a445a85a3262771a121eb7c7bb0bd428a83ca9a19819c1b6aee7048d44ea"
+  },
+  {
+   "index": 259,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b44c89908bb961d447f3d7a6ab90e98af210bbad50ced6459289f9f7a4502791"
+  },
+  {
+   "index": 260,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "c2805248c112536d149f85c20695e527bef2e97b360bb4b10dd40c40d0f6a766"
+  },
+  {
+   "index": 261,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "354b5c4e88a3833192235a11c947ed78aa9478311c36fd4d6c1f56893864b6ab"
+  },
+  {
+   "index": 262,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "543931507c1adba343455063c3935d40c744d246085afb1fa3d8c02f3b094a85"
+  },
+  {
+   "index": 263,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "05611f8effc1e9b612fbd00654d17f06a4a8fd49094b9d9cab95286047cfb459"
+  },
+  {
+   "index": 264,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "d953794ad88ce06a8c12cf4759b550479a68615534c0be69f8532295bbe919d8"
+  },
+  {
+   "index": 265,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "8ce577d5fda3b22c42fd8d6d4e61af13fa679dde2f1796a9e8139ad82e3df502"
+  },
+  {
+   "index": 266,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "720ed07974921d619d462e010b8df4c3f73be25857225221c363da9de1630e24"
+  },
+  {
+   "index": 267,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c197ce80458fd5e6009fc4d515c8411a67694afc5c0128176012daaaf2e3ab41"
+  },
+  {
+   "index": 268,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "91b57b5e116eae11c2807be017d074fd3869ed86476f244a1b6b1ed8fa12080b"
+  },
+  {
+   "index": 269,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "9bbc0d9354954b54e84083cd6237daafbaf012bb27c38f40964936d9f61697bb"
+  },
+  {
+   "index": 270,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "e3b85848ded2bd782ba55947e0d1da37935f81d1b1331d404fef03a973d26f04"
+  },
+  {
+   "index": 271,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "12820d3b21fec7526fe86c9353d57ada8efd412ae970db6ff450612610d2c9c1"
+  },
+  {
+   "index": 272,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "700529a510a887531744a8241b7267b6d3ae3f8dce1acb71db48231d8954b7aa"
+  },
+  {
+   "index": 273,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "ab8790178a1b66129b60f8d303865a8845f2160fbc8866eee157473c788edbf5"
+  },
+  {
+   "index": 274,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "8f70509edb15b78e3a241c9904fc88245b2cbbe1bfe8dad0126bdf92cdc9b282"
+  },
+  {
+   "index": 275,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "598597775f782484eb3f8786d9e6707572954260501039394d823cd1ae58ff75"
+  },
+  {
+   "index": 276,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "fc9bcfc70c07421cd11a27063a0ab7ed8d245c1147f93ea896b78c6f538a06ac"
+  },
+  {
+   "index": 277,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9ec40b20eead3b7beb3941821c49592589b891e0ebedb9e93acc63f7b769bbd7"
+  },
+  {
+   "index": 278,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "6f5d5529ab49b0309e3afe172b5057227ad8a4628dc5dbf62b7c05597231db8b"
+  },
+  {
+   "index": 279,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "fbda2603ad807a43d3b60e52bc28bdd374610e4a45fb0270c5e564d81f27add9"
+  },
+  {
+   "index": 280,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1f990e78d944706823ad3acc1c046970046f68f8e6aba8e4a182c10df61f68b1"
+  },
+  {
+   "index": 281,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "370146e1a7fde1a83806d8cb412b330f152d0a3fd175fb1678529617ab0d9280"
+  },
+  {
+   "index": 282,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "6bbae3ae985bab852b52ad4c5093be1afff60105f8534677bec8db8ea37dd7fc"
+  },
+  {
+   "index": 283,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "c16a4d5765be063901095cb2c43071c3b31d8abae2180965923a1eb3383154ae"
+  },
+  {
+   "index": 284,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "37b85e072519a38c78c13aaadcbca3b33d80f08f728a3c86b86c0175d8b03fa6"
+  },
+  {
+   "index": 285,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "870175a09a9500eb7a4c3114994ac0d788f77e36469573263656ff2b7265c712"
+  },
+  {
+   "index": 286,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3e42def9dbd134f225b967c15a48a497855de66e5a17482bfb56c119d5287fe8"
+  },
+  {
+   "index": 287,
+   "config": {
+    "name": "B-cut",
+    "priority": [
+     "tank",
+     "punch",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "675d69979ddbead9d8a13ff10a76772efe32e6743dae79ecca6769d17fb3069c"
+  },
+  {
+   "index": 288,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b35e46ed12201217aeec81de4010d66adbccda180398cbb64b25f55ea04fda93"
+  },
+  {
+   "index": 289,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "a1bb2e24067bbbfb13d8f0a0f8e2394b802a8d5fa6a60098a951b571a21d8b95"
+  },
+  {
+   "index": 290,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "8e9be13e12e8b8459120aa3351afdd5ccc8fafa6c601607d3a3e3bbf796964ba"
+  },
+  {
+   "index": 291,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "99ccff7e9dad9220e3da38c2f702425a4c83abb68e649f31a60ad7561b2e1adb"
+  },
+  {
+   "index": 292,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3737a3c64f80268962eee418fbf17af0a2f646adbd40853836f52c08ad08ec96"
+  },
+  {
+   "index": 293,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "8fddc548de92088347aa7d31a6f3a05287790f0fa61e64716c6f139662b1f678"
+  },
+  {
+   "index": 294,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "ea89bbb11fc64ad4fc2885fd9fd973aea9b04253bc8f02dac47134d400e22504"
+  },
+  {
+   "index": 295,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "055a4a65bafd9d61cf2f40284575c497a17d838b80c875c5c4fb4a8b8cabd357"
+  },
+  {
+   "index": 296,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e3dba71ad808e8755151979c5ea91a182e7a4e964d7f0fbe4348af6382054911"
+  },
+  {
+   "index": 297,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5131b721a277a2311603abc49bc7bd2ccc2dfe413f1ea96be4f905db764f120a"
+  },
+  {
+   "index": 298,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b57995720289f7a81c28345e8860947630401457fb644dad0614c9eb45d0411c"
+  },
+  {
+   "index": 299,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "42c486e6a9f4523dea587b5124e2fe66bba4e1ca29393b8530a7cd2334526589"
+  },
+  {
+   "index": 300,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "99d1015b876bd29d472717052296bf6befd8654b861fcec324327727217f5bb8"
+  },
+  {
+   "index": 301,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b3796814fef1082d8efb6eea9033fa320bbeae36d2d9316b93b0c6645e4e07dc"
+  },
+  {
+   "index": 302,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "30a27960ba678de30e6b0af92b17394fd5c573c8c9b9ead956e6066f40044a6b"
+  },
+  {
+   "index": 303,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "7a2b1ec13a1cff59ee26e5c14deaeee653d30f68255e00f75f63b206c50776e4"
+  },
+  {
+   "index": 304,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3c05ddff08fed10d5e6960ac689a9ed676b926da25c7a8200fcf88d6f7529332"
+  },
+  {
+   "index": 305,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "62185510ffe6a0a4f89bff250d6db713ba7bc8b2ecb95f704b6e224f937fbbc1"
+  },
+  {
+   "index": 306,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "538b4aef93fb35544d8afa3a215f3696693e61dc313d37926badd9563f65c057"
+  },
+  {
+   "index": 307,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9f973d91c01c4b298442f0d5ad980f6cef2c4fe21486428b94168afc05b6f7e7"
+  },
+  {
+   "index": 308,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b2078588c8d46bb667d90ebf8a85c12d28f18febfd3aa232d594a91b2cc3934c"
+  },
+  {
+   "index": 309,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "9104e27c49d3864c068560860534f2e4ee3e882bc10d1ea03dcf3f4d2a5112c7"
+  },
+  {
+   "index": 310,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b53f289a03fceb1aeb5a4b6f633ce2c51b1ffef292a07ed8220bc1e21f4c7f33"
+  },
+  {
+   "index": 311,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "f761307e3eb06f6e3a6caff7970cf8571b1a297edff5441fe059c23ec94cf6bb"
+  },
+  {
+   "index": 312,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2e08e595a24b3bce736b38f0c858d32a99ec5a651bd78e2704802ff7afb44b8c"
+  },
+  {
+   "index": 313,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "33726a471707825f647ba1cecea2efc47ce4e14500cec389d8e8a590d7415be9"
+  },
+  {
+   "index": 314,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "467a5b9239b0f7aef5f14db8ffbd47e31a95edea8f3cc6b0b19cd93bf7c2569e"
+  },
+  {
+   "index": 315,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "213a266b7aee7c10e1df42c0280cfec8d7fc78fa07b3c9e13e72a663b8970fbe"
+  },
+  {
+   "index": 316,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "09a10f1c0fa835e129ca53efe23b321cc412c72e13fa1c07f24348fbdb259212"
+  },
+  {
+   "index": 317,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d46d4c12691fc2afc8281b6621d0c3248042c17c4d8ce19ae46b5647ed72d4e9"
+  },
+  {
+   "index": 318,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b6c543269d065d88f96d3397ccb5dc16cbadaed065ad2c08b07a8a9295b33909"
+  },
+  {
+   "index": 319,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "e4c4b4bf6f9b8633ccdaf0d9591b86e5df1faa5bc0d94612a3c291a0202f4eaf"
+  },
+  {
+   "index": 320,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "9dd408514499c85e90254f9bb4698524b6e83c863bda615a62d34a8faa3234a7"
+  },
+  {
+   "index": 321,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "1aaa27f1decbcda93bd7c55fb3ef7646bdd937b7b7499861885ae86a6deb8af6"
+  },
+  {
+   "index": 322,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b0fb48d8cf574fb2db25e29d4f27ff9f71f1554477260eb215dd8cf668fb3ea6"
+  },
+  {
+   "index": 323,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "ca70bf0d5411676118d56c8cf75695ddc366aeb7ba3c1c80940d429d1b78f236"
+  },
+  {
+   "index": 324,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "64c176c0af3f3d8accbf9edda56baa17f6285e3e8c70fb03ad690ec21832197a"
+  },
+  {
+   "index": 325,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "fa16c289f358795fbe959db93fdaa8d1af9dd3574691d80b9dc8e99bc25a21df"
+  },
+  {
+   "index": 326,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "21315328a9e31fb67bcb4939025c840b2c488ec1e4df09414773343f7c6d1d99"
+  },
+  {
+   "index": 327,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "26f1ebe3e3417b0a97d17ecadf46e8b192b6d8efcaf93ecfcf4440ceb330e9f3"
+  },
+  {
+   "index": 328,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "282e91321a0034fea8ab92ba61b02ff338efa2ca7dc8d7b1519c91a5bf3cc024"
+  },
+  {
+   "index": 329,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "af86b2204c8ae4364a0740c389811e7edfaedec3ed07f382e7d9161276c87b01"
+  },
+  {
+   "index": 330,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "54106278c6a9a7d431854a5038cbfb2e07050353b67f8dcdec0a9584262bdfde"
+  },
+  {
+   "index": 331,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9dc13ec22680e00d4dee6f42b1fc998401c4c2ce1780c4d6f1b75c8210fcddcb"
+  },
+  {
+   "index": 332,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "cd4fa8b2e2fc25df236ce26d8e367f2b14648a45f024fe60ea19a620e451f806"
+  },
+  {
+   "index": 333,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "91d315bd42fd6e934f79b986cb196167484c2d7b9187f675c4b12baa49fceb5c"
+  },
+  {
+   "index": 334,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "759aae20820b8df27b9108e0467ba136a110cb3be774b7b38b7d0cee818a0f40"
+  },
+  {
+   "index": 335,
+   "config": {
+    "name": "C-cut",
+    "priority": [
+     "hold",
+     "hold",
+     "tank",
+     "tank"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "2ed6935081ce9a903fada1eddd1a653b48c18d680f490a752a2af19d81d3d110"
+  },
+  {
+   "index": 336,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "37495afd57cfc6830331865d6b72c5ee753e4115f45675ead53c7372ec0fcf05"
+  },
+  {
+   "index": 337,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "36de725c7291b638ab2a7f1e71652789e51e420ff3a12aeb7d57684e5390245d"
+  },
+  {
+   "index": 338,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "433b80c7da170ea49d0b6f0ca6cd00fcf92084a053a552aec84a2357ee675d36"
+  },
+  {
+   "index": 339,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "2a85cffe0ecdbe4c5500765fd0eb26cf1dfa0302dad5cf3a79682a612856580c"
+  },
+  {
+   "index": 340,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "7cbf2f0b150b4223de07812259fd41090c97f2f4f870fbaf963d4bdee72a08a0"
+  },
+  {
+   "index": 341,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "55e50f44b31f11efc6f4ec5437521d97de66855150d6b94a2ac1fc7dfac6cf88"
+  },
+  {
+   "index": 342,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "a1428e885335f6b54e08fb15016c794e4b7b3d5a840a36e257d86a2a57ee9a3e"
+  },
+  {
+   "index": 343,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "5db33b98cf92ebe187af6caa26e3b0130932432856e4a5f3eda40fc8bd026ce3"
+  },
+  {
+   "index": 344,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "a9dbb62a1ad4d8112cca18aadfa8384487ebaf68a0a0b0082ea1a1e9bb16dbfe"
+  },
+  {
+   "index": 345,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "f3a55f305eb8bae93ea0fa58a91f66748036228f507af5b76e2c18be9d69fbb2"
+  },
+  {
+   "index": 346,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "4b58677616250e13b571dfe9a9c3ca0fa13d7d2870d65d11d248dfce2f0c3e96"
+  },
+  {
+   "index": 347,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "33c466913140ba1ffd369eb687c36bef594f923d0eec091c67b2978a42c66059"
+  },
+  {
+   "index": 348,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "127203d8980a34ecebb1cdc62bd976609be5605b5e874b82f05ec4988466b65c"
+  },
+  {
+   "index": 349,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "8853dc16ffb83ac292c24e87c2c215eb0b0d474d293b0f271161bfebf2abacca"
+  },
+  {
+   "index": 350,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "b2af8313be0c9078b14d04ed2a6cb50ff25edcb921527073ce5da9613b34153a"
+  },
+  {
+   "index": 351,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "e191325b7c411fc0a79ab126e7a3b110808d97d9470faf99796725ccd97575ad"
+  },
+  {
+   "index": 352,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "35c009379d6243cc4f21b42dbdee0b25644008d37384194d100eb68fe0f56ab4"
+  },
+  {
+   "index": 353,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "138519265fd5b252630793a2303f7284aade06e47f5bbf9798fde02fcc942a65"
+  },
+  {
+   "index": 354,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "b98ae6e244eb8c374719ea3d2625094b312812e44a83555d13e595bef41cb6d5"
+  },
+  {
+   "index": 355,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "3dcc4823b5a1b2cb25e4589b2383ee567c7132fa6527c50c9f9542cc69794600"
+  },
+  {
+   "index": 356,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "7f42b34d904612bdd1208ff6ec87a9b387a7d6b94d300f997cdb9ba5fd4421fc"
+  },
+  {
+   "index": 357,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "c4c9b33033ed39e50231c15e4549a4bdbd5c4b4f6d78c2cd0b71ae115636a7ab"
+  },
+  {
+   "index": 358,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "9fe8c9bc69db66f1c0dec645b08eb7b4d6aa4760761362db4000f729b1c50f30"
+  },
+  {
+   "index": 359,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 150,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e085cc1cee7aff0441df4772dd1aac622c4a31fd4a01a4c52de393bd57cfe3af"
+  },
+  {
+   "index": 360,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "48c2fd15a6ad0a364cf591cfd9cdaf0908d51ca953d285241eac096a06dc2f09"
+  },
+  {
+   "index": 361,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "1b914b7234706524516e63953caedb8eb1574f9cba34b14b8527a66670f3ffb6"
+  },
+  {
+   "index": 362,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "c111b338506c342f24c6c907fcc5c68f8b7abf925aad9c0da3493f5207759015"
+  },
+  {
+   "index": 363,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "415a212366b4a1e079d1bfb5d1aa26f8ebfcbe52025027cd9ed60e682220eba1"
+  },
+  {
+   "index": 364,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "b48521b1cc09501baa666d32b8e944fdc9f07ea1ea40c2cc18cea61dc3f1c4b1"
+  },
+  {
+   "index": 365,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "d62e1c07dc803684f5cdf45e81cff221e741d35f6841291cf29a80e054fe5ad7"
+  },
+  {
+   "index": 366,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "5d56720d351471b2b25dfab3ce4e0cfe41b0146f27b01a0df57b5a9672fa26a3"
+  },
+  {
+   "index": 367,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "813025bd81375172c8ccdc60de43fa3282d8f4a6dc766eb687b31c01204a8f73"
+  },
+  {
+   "index": 368,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "03180dbdd3da3e3e7eaa4a5bd912a997797897b5e91a8fc8200cf70756efccb6"
+  },
+  {
+   "index": 369,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "4568efba1d298e96bed4b3db495a572152cf61fce1a37e011440c63231058983"
+  },
+  {
+   "index": 370,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "4e660be4819c1a8e1c2a661fa13d63ef53277771abc3be005768b22c59311848"
+  },
+  {
+   "index": 371,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.2",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "83d14e705d1bef90cff8922c68ddf788c3af82c0229ce8b501acd48e1af4fd04"
+  },
+  {
+   "index": 372,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "d09a5e15859aa9d4eee8df45baa1ede0defa7f26f4784e591683167bce10c3c5"
+  },
+  {
+   "index": 373,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "074a6e37637b0a1963dde86ec6d350d882d3656d1ba0f8cf538f1d146f65413b"
+  },
+  {
+   "index": 374,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "e8e28fb475a6719d0fb13b24017a3d70a1792be888755e6e6cee73ebd349984f"
+  },
+  {
+   "index": 375,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "fcd73d10b22438e10508579da88d407d5c17980c5af19f0b790dee8702c7d64a"
+  },
+  {
+   "index": 376,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "c154715422f9bf84a11c4fee6a34977008a6a974816f548e017473f56103d63b"
+  },
+  {
+   "index": 377,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 15,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "a9c560ad0de26dbbcc2a45f889361e22a9604d8921c896b007e1a7993cd212c4"
+  },
+  {
+   "index": 378,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "44adda03ff65bad1ef81474f50a439149d6ef7ea2c268ab45c8064b2be7983c9"
+  },
+  {
+   "index": 379,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "86eaad90bd00e874893fd20005659839262339d2854ab2b2a502ba8d8923a25b"
+  },
+  {
+   "index": 380,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.1",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "ed893d25c11f5f6155d6480ec50f260686c560baa382d0d57f9b9b2b03759bf4"
+  },
+  {
+   "index": 381,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "off",
+    "scan": true
+   },
+   "config_sha256": "78525007f85b3f55830f8e6b80eafd976c26c8f4eb64cd5e22949c8c522686ac"
+  },
+  {
+   "index": 382,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S1-dip",
+    "scan": true
+   },
+   "config_sha256": "6922138a811089b0b6df90729387f7932737a2cc32425e21f3119be608bc39db"
+  },
+  {
+   "index": 383,
+   "config": {
+    "name": "D-cut",
+    "priority": [
+     "comb",
+     "tank",
+     "hold",
+     "hold"
+    ],
+    "R": 300,
+    "k1": "1.4",
+    "k2": 40,
+    "k_end": "1.25",
+    "recon": "S2-dip",
+    "scan": true
+   },
+   "config_sha256": "5b62f6b660f58934bbd79b024f7b26f6c6d731f369d9ed08f055cd24d300b211"
+  }
+ ],
+ "acceptance": {
+  "index": null,
+  "config": {
+   "name": "A",
+   "priority": [
+    "tank",
+    "hold",
+    "hold",
+    "punch",
+    "tank",
+    "tank",
+    "scanner",
+    "hold",
+    "hull"
+   ],
+   "R": 300,
+   "k1": "1.4",
+   "k2": 40,
+   "k_end": "1.25",
+   "recon": "off",
+   "scan": true
+  },
+  "config_sha256": "b78f8b733af972ef9316853b88e50bd3715b71943d93b36f9f5fb7974efd10c7"
+ },
+ "acceptance_scan_disabled": {
+  "index": null,
+  "config": {
+   "name": "A",
+   "priority": [
+    "tank",
+    "hold",
+    "hold",
+    "punch",
+    "tank",
+    "tank",
+    "scanner",
+    "hold",
+    "hull"
+   ],
+   "R": 300,
+   "k1": "1.4",
+   "k2": 40,
+   "k_end": "1.25",
+   "recon": "off",
+   "scan": false
+  },
+  "config_sha256": "1c1107ef57ea203a2fda16fc05471a783416080e7cd8348d0d23b0e271692341"
+ },
+ "selected": {
+  "fog": "b78f8b733af972ef9316853b88e50bd3715b71943d93b36f9f5fb7974efd10c7",
+  "full": "b78f8b733af972ef9316853b88e50bd3715b71943d93b36f9f5fb7974efd10c7"
+ },
+ "selected_note": "pre-tuning default: the §8.3 acceptance configuration for both variants; phase-0 tuning replaces each entry with the frozen grid SHA-256 (B2-02)"
+}
