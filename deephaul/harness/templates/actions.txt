@@ -1,0 +1,8 @@
+Return {"action":{...},"notes":"..."} with optional replacement notes (at most 2000 Unicode code points). Use only these action fields. All quantities and coordinates are integers.
+{"type":"moves","seq":"DDLR"} takes 1–64 UDLR steps. In primitive mode only a single step is available and coordinate/return actions are refused.
+{"type":"move_to","x":3,"y":8} previews. {"type":"return_to_base"} previews a route to spawn. Optional confirm (default false), objective ("fuel" default or "ticks"), avoid_flagged (default true). Set confirm true to plan and execute immediately. To commit a preview use only type, its exact plan_id, and confirm true.
+{"type":"scan"} scans. {"type":"sell"} sells all. To sell part, add items, e.g. {"q":3}. {"type":"jettison","items":{"h":2}} destroys those chunks. Each items map has one or more ore keys h,c,t,a,q,n and positive counts.
+{"type":"buy","item":"hold"} buys the next tier of tank,hull,hold,shield,scanner or the named bit comb,punch,auger. For fuel_cell,repair_kit,charge,recall,refuel,repair, optional positive qty defaults to one consumable or the full service fill.
+{"type":"switch_bit","bit":"stock"} selects an owned stock,comb,punch,auger bit.
+{"type":"use","item":"charge","dir":"D"} needs a U,D,L,R direction. For fuel_cell,repair_kit,recall, omit dir.
+{"type":"end_run"} abandons the run.
