@@ -5,9 +5,9 @@ from pathlib import Path
 import re
 import sys
 
+from deephaul.core import engine as backend
 from deephaul.core.canon import request_canon, strict_loads
 from deephaul.schemas.validate import validate
-from deephaul.testing import stub_engine as backend  # Wave-2 engine adapter binding.
 from .http_shim import make_http_server
 from .rpc import Dispatch, dispatch_bytes
 from .seeds import SeedStore, read_registry

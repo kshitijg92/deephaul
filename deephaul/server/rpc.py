@@ -26,7 +26,7 @@ from deephaul.schemas.validate import validate
 from . import logwriter
 from .logwriter import CorruptLog
 from .resume import Episode, abort_fields, action_result, final_fields, restore, runner_matches, step_fields
-from .seeds import diagnostic_bundle_matches, opening, registered_jobs
+from .seeds import diagnostic_bundle_matches, opening, registered_jobs, validate_agent_record
 
 _ERRORS = {-32700: "parse error", -32600: "invalid request", -32601: "unknown method",
            -32602: "bad params", -32001: "forbidden method for this role",
@@ -139,7 +139,7 @@ class Dispatch:
                 raise RpcError(-32600)
             stem = "rpc_" + method.replace(".", "_")
             try:
-                validate(stem + "_request", request)
+                validate_agent_record(stem + "_request", request)
             except SchemaError:
                 raise RpcError(-32602) from None
             with self.lock:
@@ -167,6 +167,9 @@ class Dispatch:
                 or "baseline_rollout" in params or random_script):
             raise RpcError(-32602)
         config = self.backend.make_config(**params["config"])
+        fixture = self.seeds.fixture(params["seed_ref"])
+        if fixture is not None and fixture.config != config:
+            raise RpcError(-32602)  # A companion opening requires a registered job.
         return dict(params, seed_commitment=self.seeds.commitment(params["seed_ref"], config=config),
                     purpose="policy", phase=0, rollout=None, grant={"kind": "ordinary"})
 
@@ -322,10 +325,11 @@ class Dispatch:
         provenance = supplied or _synthetic(raw, parsed["valid"])
         if parsed["valid"] != provenance["valid"] or llm != (provenance["notes_sha"] is not None):
             raise RpcError(-32602)
+        if supplied and request_canon(parsed["action"]) != request_canon(action):
+            raise RpcError(-32602)
         notes = ep.notes if parsed["notes"] is None else parsed["notes"]
         if llm:
-            if (request_canon(parsed["action"]) != request_canon(action) or
-                    provenance["notes_sha"] != sha256(notes.encode()).hexdigest()):
+            if provenance["notes_sha"] != sha256(notes.encode()).hexdigest():
                 raise RpcError(-32602)
         elif raw != synthetic_raw or not runner_matches(provenance["runner"], action):
             raise RpcError(-32602)

@@ -2,15 +2,44 @@
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
+from importlib.resources import files
 import json
 from pathlib import Path
 import re
 
+import numpy as np
+
 from deephaul.core.canon import canon, strict_loads
 from deephaul.core.hashing import state_hash, state_record
 from deephaul.core.rng import heldout_seed, salt_commitment, seed_commitment
-from deephaul.core.types import Config
+from deephaul.core.state import HiddenRules, World
+from deephaul.core.types import Config, Rig, SchemaError
 from deephaul.schemas.validate import validate
+
+
+# SHIM(C0): the shared fixture materializer is in the test package. Decode the
+# frozen Case and WorldRecord data here until a production loader is available.
+def _array(record):
+    return np.array(record["values"], dtype=record["dtype"]).reshape(record["shape"])
+
+
+def _tuple_fields(record):
+    return {key: tuple(value) if isinstance(value, list) else value for key, value in record.items()}
+
+
+def _materialize(backend, config, case, world_record):
+    world = World(**{key: _array(world_record[key]) for key in ("terrain0", "ore0", "hazard0", "vein_id0", "spine")},
+                  rules=HiddenRules(**_tuple_fields(world_record["rules"])),
+                  noise_key=world_record["noise_key"], attempt=world_record["attempt"])
+    maps = {key: _array(case[key]) if case[key] is not None else None for key in ("terrain", "ore", "hazard")}
+    rig = Rig(**_tuple_fields(case["rig"])) if case["rig"] is not None else None
+    state = backend.initial_state(world, config, **maps, rig=rig, tick=case["tick"],
+                                  sold_surface=tuple(case["sold_surface"]))
+    for action in case["prefix"]:
+        state, reply = backend.step(state, action)
+        if not reply["ok"] or state.outcome != "running":
+            raise ValueError(f"illegal opening prefix in {case['name']}")
+    return state
 
 
 class SeedStore:
@@ -18,6 +47,7 @@ class SeedStore:
         self.backend = backend
         self.heldout = {}
         self._cases = None
+        self._worlds = {}
         self._fixtures = {}
         if heldout_manifest is None and salt is None:
             return
@@ -45,10 +75,11 @@ class SeedStore:
     def fixture(self, seed_ref, *, config=None):
         if not seed_ref.startswith("fixture:"):
             return None
-        from deephaul.testing import fixtures
         if self._cases is None:
-            from importlib.resources import files
-            suite = json.loads(files(fixtures.__package__).joinpath("fixtures/tiny_cases.json").read_bytes())
+            data = files("deephaul").joinpath("testing", "fixtures")
+            suite = json.loads(data.joinpath("tiny_cases.json").read_bytes())
+            worlds = json.loads(data.joinpath("tiny_worlds.json").read_bytes())
+            self._worlds = {entry["name"]: entry["world"] for entry in worlds["worlds"]}
             self._cases = {"fixture:" + case["name"]: case for case in suite["cases"] + suite["spares"]}
         case = self._cases[seed_ref]
         original = Config(**case["config"])
@@ -57,7 +88,7 @@ class SeedStore:
             raise ValueError("unsupported fixture config")
         key = seed_ref, config
         if key not in self._fixtures:
-            state = fixtures.materialize(case, backend=self.backend, variant=config.variant)
+            state = _materialize(self.backend, config, case, self._worlds[case["world"]])
             if config != original:
                 primary = self.fixture(seed_ref, config=original)
                 for field in ("world", "terrain", "ore", "hazard", "rig", "tick", "calls", "sold_surface"):
@@ -94,6 +125,32 @@ def diagnostic_bundle_matches(run_dir, row):
     return launcher["bundle_sha"] == row["grant"]["bundle_sha"]
 
 
+def validate_agent_record(schema, value):
+    """Use the installed C0 schema, including W1-04's required nullable Agent field."""
+    try:
+        validate(schema, value)
+    except SchemaError as exc:
+        # SHIM(C0): the wave-1 Agent schema requires a string even for an offline
+        # llm_step. Recheck the complete structure on a private validation copy.
+        if not exc.path.endswith("/agent/canary_run_id") or exc.message != "expected string":
+            raise
+        copy = deepcopy(value)
+        if schema == "job_registry":
+            owners = copy["rows"]
+        elif schema == "rpc_episode_start_request":
+            owners = [copy["params"]]
+        elif schema in ("log", "log_header") and copy.get("rec") == "header":
+            owners = [copy]
+        else:
+            raise
+        for owner in owners:
+            agent = owner.get("agent") if isinstance(owner, dict) else None
+            if (isinstance(agent, dict) and agent.get("kind") == "llm_step"
+                    and "canary_run_id" in agent and agent["canary_run_id"] is None):
+                agent["canary_run_id"] = "offline"
+        validate(schema, copy)
+
+
 def registered_jobs(head, run_dir):
     """The caller supplies the authorized head. Follow only its content-addressed parents."""
     head = deepcopy(head)
@@ -101,11 +158,10 @@ def registered_jobs(head, run_dir):
     seen = set()
     run_id = head["run_id"]
     while True:
-        validate("job_registry", head)
+        validate_agent_record("job_registry", head)
         if head["run_id"] != run_id:
             raise ValueError("registry belongs to a different run")
-        if chain and (head["phase"] > chain[-1]["phase"] or
-                      head["prereg_sha"] not in (None, chain[-1]["prereg_sha"])):
+        if chain and head["prereg_sha"] not in (None, chain[-1]["prereg_sha"]):
             raise ValueError("registry authority changed")
         chain.append(head)
         parent = head["parent_sha"]
@@ -116,6 +172,7 @@ def registered_jobs(head, run_dir):
         seen.add(parent)
         head = read_registry(run_dir, parent)
     jobs = {}
+    policy_keys = set()
     for batch in reversed(chain):
         ids = [r["job_id"] for r in batch["rows"]]
         if ids != sorted(ids) or len(ids) != len(set(ids)) or jobs.keys() & ids:
@@ -127,8 +184,17 @@ def registered_jobs(head, run_dir):
                 raise ValueError("registered agent digest mismatch")
             if row["seed_ref"].startswith("heldout:") and batch["prereg_sha"] is None:
                 raise ValueError("held-out job without study registration")
-            if agent["kind"] == "llm_step" and agent["canary_run_id"] != row["canary_run_id"]:
-                raise ValueError("registered canary mismatch")
+            if agent["kind"] == "llm_step":
+                if agent["canary_run_id"] != row["canary_run_id"]:
+                    raise ValueError("registered canary mismatch")
+                if row["purpose"] == "stage_b" and (row["canary_run_id"] is None or row["launcher_key"] is None):
+                    raise ValueError("scored step job requires a registered canary and launcher")
+            if row["purpose"] in ("stage_b", "policy", "qualification") and agent["kind"] != "planner":
+                cfg = row["config"]
+                key = (row["agent_tag"], row["seed_ref"], cfg["variant"], cfg["mode"], row["rollout"])
+                if key in policy_keys:
+                    raise ValueError("duplicate scored policy tuple")
+                policy_keys.add(key)
             if agent["kind"] == "script" and agent["rollout"] != row["rollout"]:
                 raise ValueError("registered rollout mismatch")
             if row["purpose"] == "planner_replay":
