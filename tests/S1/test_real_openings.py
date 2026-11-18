@@ -11,7 +11,8 @@ from deephaul.core.types import Config
 from deephaul.schemas.validate import validate
 from deephaul.server.rpc import Dispatch, make_dispatch
 from deephaul.server.seeds import SeedStore
-from deephaul.testing.fixtures import materialize
+from deephaul.testing.fixtures import materialize, tiny_world
+from deephaul.testing.stub_seeds import make_store
 from tests.S1.conftest import params, request, vector
 
 
@@ -98,25 +99,35 @@ def test_real_diagnostic_reads(tmp_path):
 
 @pytest.mark.parametrize("arrival", [True, False], ids=["depot-sale", "preview-forfeiture"])
 def test_last_call_with_cargo_in_recovered_log(tmp_path, arrival):
-    ref = "fixture:depot-cargo"
-    store = SeedStore(backend=engine)
-    state = store.fixture(ref)
-    cfg = state.config
+    cfg = engine.make_config(profile="tiny-stub", variant="full", tick_budget=48, call_cap=24)
+    world = tiny_world("stub")
+    terrain, ore = world.terrain0.copy(), world.ore0.copy()
+    terrain[1:4, 2] = 2
+    ore[1:3, 2] = [4, 5]
+    case = dict(name="last-call-cargo", world="stub", config=asdict(cfg),
+                rig=dict(x=2, y=0, fuel=30, hull=32, credits=24, cargo=[4, 1, 0, 0, 0, 0],
+                         tiers=[0, 0, 0, 0, 0], bits_owned=1, bit_active=0, items=[0, 0, 0, 0]),
+                terrain=state_record(terrain), ore=state_record(ore), hazard=None,
+                tick=0, sold_surface=[0] * 6, prefix=[])
+    opening = materialize(case, backend=engine)
+    ref = "fixture:" + case["name"]
     vectors = vector("reference_vectors")
     head = vectors["files"][vectors["prestudy"]["path"]]
     row = next(r for r in head["rows"] if r["job_id"] == "P_A-straight-fog")
-    row.update(seed_ref=ref, seed_commitment=state_hash(state), config=asdict(cfg))
+    row.update(seed_ref=ref, seed_commitment=state_hash(opening), config=asdict(cfg))
     head["rows"] = [row]
 
     def connect():
+        store = make_store(physical={}, fixtures={(ref, cfg): opening})
         return make_dispatch(backend=engine, seeds=store, run_dir=tmp_path, role="harness", registry=head)
 
     server = connect()
     start = server(request("episode.start", params(head, row)))["result"]
     episode = {"episode_id": start["episode_id"]}
-    # Mine two chunks and reach the tile two ticks above the depot.
+    # Leave two ticks for the final descent, then spend the spare calls on previews.
     prefix = [{"type": "sell"}, *[{"type": "scan"}] * 6,
               {"type": "buy", "item": "refuel"}, {"type": "moves", "seq": "DDD"}]
+    state = opening
     for i in range(1, cfg.call_cap):
         action = prefix[i-1] if i <= len(prefix) else dict(type="move_to", x=state.rig.x, y=state.rig.y)
         state, reply = engine.step(state, action)
