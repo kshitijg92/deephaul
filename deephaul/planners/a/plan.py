@@ -1,5 +1,5 @@
 """Planner A. Only the ordinary engine step can promote a candidate to an incumbent."""
-from collections import deque
+from collections import OrderedDict, deque
 from hashlib import sha256
 from itertools import islice
 import json
@@ -16,12 +16,14 @@ import numpy as np
 
 from deephaul.core import engine
 from deephaul.core.constants import ASSAY_BUCKETS, BURN_RANGE, SCAN_R, assay_interval, burn_slot, profile
-from deephaul.core.hashing import canon, state_hash, state_record
-from deephaul.core.state import GameState, Ledger, Plan
-from deephaul.core.types import Config, Incumbent, Knowledge, PlanResult, Rig
+from deephaul.core.hashing import canon, state_record
+from deephaul.core.state import GameState
+from deephaul.core.types import Config, Incumbent, PlanResult
 
 from . import trip_kernel as kernel
+from . import columns, construct
 from .bound import market_bound
+from .storage import StateStore
 from .evidence import rank
 from .sites import decompose
 
@@ -89,7 +91,7 @@ class _PlannerWork(kernel._Work):
 def _blocks(state, seed, schedule, deadline=None):
     scn, rs = _scenario(state)
     prof = profile(scn.profile)
-    sites = decompose(state.world, prof, terrain=state.terrain, ore=state.ore)
+    sites = decompose(state.world, prof, terrain=state.terrain, ore=state.ore, entries_only=True)
     entries = sites.entries(rs.rig.x, rs.rig.y, state.ore, scn.price, seed)
     w = kernel._Walk(scn, rs, _PlannerWork(16384 if schedule == "audit" else 8192, deadline))
     # Physical proposals and exact-step replays have separate work counters.
@@ -97,16 +99,39 @@ def _blocks(state, seed, schedule, deadline=None):
     seen = set()
     if _useful_assay(state):
         yield [{"type": "scan"}]
-    try:
-        for end in kernel._columns(w, alts, seed, entries):
-            trip = end.trip()
-            if trip:
-                key = canon(trip.actions)
-                if key not in seen:
-                    seen.add(key)
-                    yield list(trip.actions)
-    except kernel._Exhausted:
-        pass
+    # Shop enumeration has a separate iterator, so a depleted route allowance
+    # cannot suppress legal service quantities or partial sales.
+    def branch(units):
+        return kernel._Walk(scn, rs, _PlannerWork(units, deadline))
+
+    goals = ["depot"] + ([] if w.at_base() else ["base"]) + list(entries)
+    streams = deque([
+        iter(kernel._excursions(w, alts, seed, entries)),
+        iter(kernel._transactions(branch(2**31))),
+        iter(columns.scheduled(branch(alts*96), goals, seed % alts, alts)),
+        iter(columns.subsets(branch(alts*192), entries, seed % alts)),
+        iter(columns.infrastructure(branch(alts*(512 if schedule == "audit" else 128)), entries, seed % alts)),
+    ])
+    if w.at_base():
+        streams.append(iter(construct.departures(branch(4096), seed % alts)))
+    services = streams[1]
+    routes = 0
+    while streams:
+        stream = streams.popleft()
+        if stream is not services and routes >= 64:
+            continue
+        try:
+            end = next(stream)
+        except (kernel._Exhausted, StopIteration):
+            continue
+        streams.append(stream)
+        trip = end.trip()
+        if trip:
+            key = canon(trip.actions)
+            if key not in seen:
+                seen.add(key)
+                routes += stream is not services
+                yield list(trip.actions)
 
 
 def _witness(state, actions):
@@ -124,24 +149,6 @@ def _accept(action, reply):
     return True
 
 
-def _read_state(initial, data):
-    def fields(obj):
-        return {k: (tuple(v) if isinstance(v, list) else v) for k, v in obj.items()}
-
-    def array(a):
-        return np.array(a["values"], dtype=a["dtype"]).reshape(a["shape"])
-
-    d = fields(data)
-    for key in ("terrain", "ore", "hazard"):
-        d[key] = array(d[key])
-    know = fields(d["know"])
-    for key in ("terrain_k", "ore_k", "hz_pos", "hz_tot"):
-        know[key] = array(know[key])
-    d.update(know=Knowledge(**know), rig=Rig(**fields(d["rig"])), ledger=Ledger(**fields(d["ledger"])),
-             plan=Plan(**d["plan"]) if d["plan"] is not None else None)
-    return GameState(config=initial.config, world=initial.world, **d)
-
-
 def _label(node, prefix, depth):
     return dict(node=node, prefix=prefix, depth=depth, cursor=0)
 
@@ -149,13 +156,20 @@ def _label(node, prefix, depth):
 class _Search:
     def __init__(self, initial, identity, seed):
         root = identity["initial_state_hash"]
-        self.states = {root: initial}
+        self.states = StateStore(root, initial)
+        self.constructor_index = 0
+        self.constructor_cursor = 0
+        self.constructor_cpu = 0.
+        self.constructor_stream = None
+        self.constructor_active = initial.outcome == "running"
+        self.insertions = 0
+        self.pruned = dict(duplicate=0, bound=0, beam=0, restricted=0)
         self.queue = deque([_label(root, [], 0)] if initial.outcome == "running" else [])
         self.overflow = []
         self.standard_expanded = []
         self.fallback_checked = initial.outcome != "running"
         self.pending = None
-        self.streams = {}
+        self.streams = OrderedDict()
         self.cache = {}
         self.seen = {root: "[]"}
         self.work = 0
@@ -177,19 +191,73 @@ class _Search:
     def enqueue(self, state, node, actions, depth, schedule):
         key = canon(actions).decode()
         if node in self.seen and self.seen[node] <= key:
+            self.pruned["duplicate"] += 1
             return
-        if self.best["arrived"]:
-            if state.config.mode == "haul" and market_bound(state) < self.best["haul"]:
-                return
-            if state.config.mode == "sprint" and state.tick + profile(state.config.profile).depot_row - state.rig.y > self.best["arrival_tick"]:
-                return
+        if self.cutoff(state):
+            self.pruned["bound"] += 1
+            return
         self.seen[node] = key
         label = _label(node, actions, depth)
+        r = state.rig
+        value = r.credits + kernel._sale(state.world.rules.price, r.cargo, state.sold_surface)
+        prof = profile(state.config.profile)
+        installed = sum(sum(prices[1:t+1]) for prices, t in zip(prof.tier_price, r.tiers))
+        label["merit"] = value + installed + r.fuel//5 - state.tick//2
+        gate = sum(prof.tier_price[3][r.tiers[3]+1:1+min(2, len(prof.tier_price[3])-1)])
+        label["bucket"] = (depth, r.tiers, r.bits_owned, (state.config.tick_budget-state.tick)//100,
+                           r.credits >= gate)
+        self.queue.append(label)
+        self.insertions += 1
         width = 4096 if schedule == "audit" else 2048
-        if len(self.queue) >= width:
-            self.overflow.append(label)
-        else:
-            self.queue.append(label)
+        if len(self.queue) > width:
+            self.balance(width, schedule)
+
+    def cutoff(self, state):
+        if not self.best["arrived"]:
+            return False
+        if state.config.mode == "haul":
+            return market_bound(state) < self.best["haul"]
+        return state.tick + profile(state.config.profile).depot_row - state.rig.y > self.best["arrival_tick"]
+
+    def balance(self, width, schedule):
+        # Keep one quarter for representatives of distinct trip/equipment/time strata.
+        labels = sorted(self.queue, key=lambda q: (q["cursor"], -q.get("merit", 0)))
+        primary = labels[:3*width//4]
+        reserve, extra, buckets = [], [], set()
+        for label in labels[len(primary):]:
+            bucket = canon(label.get("bucket"))
+            if bucket not in buckets and len(reserve) < width-len(primary):
+                reserve.append(label)
+                buckets.add(bucket)
+            else:
+                extra.append(label)
+        keep = width - len(primary) - len(reserve)
+        self.queue = deque(primary + reserve + extra[:keep])
+        discarded = extra[keep:]
+        self.pruned["beam"] += len(discarded)
+        if schedule == "standard":
+            self.overflow.extend(discarded)
+
+    def next_constructor(self, initial, deadline):
+        while self.constructor_index < 16:
+            if self.constructor_stream is None:
+                policies = construct.constructor(*_scenario(initial), (self.seed+self.constructor_index) % 16,
+                                                 _PlannerWork(2**31, deadline))
+                self.constructor_stream = islice(policies, self.constructor_cursor, None)
+            end = next(self.constructor_stream, None)
+            if end is None:
+                self.constructor_stream = None
+                self.constructor_index += 1
+                self.constructor_cursor = 0
+                continue
+            self.constructor_cursor += 1
+            candidate = _witness(initial, list(end.actions))
+            candidate.update(arrived=True, haul=end.rig.credits, calls=end.calls, arrival_tick=end.tick)
+            if rank(candidate) < rank(self.best):
+                self.pending = dict(node=self.states.root, prefix=[], block=list(end.actions),
+                                    depth=0, index=0, constructor=True)
+                return
+        self.constructor_active = False
 
     def next_block(self, schedule, deadline):
         label = self.queue.popleft()
@@ -202,7 +270,11 @@ class _Search:
         stream_key = (node, self.seen[node], schedule)
         stream = self.streams.pop(stream_key, None)
         if stream is None:
-            stream = _blocks(self.states[node], self.seed + label["depth"], schedule, deadline)
+            state = self.states.get(node)
+            if self.cutoff(state):
+                self.pruned["bound"] += 1
+                return
+            stream = _blocks(state, self.seed + label["depth"], schedule, deadline)
             stream = islice(stream, label["cursor"], None)
         try:
             actions = next(stream, None)
@@ -210,10 +282,13 @@ class _Search:
             self.queue.appendleft(label)
             raise
         if actions is None:
+            self.pruned["restricted"] += 1
             if schedule == "standard":
                 self.standard_expanded.append(label)
             return
         self.streams[stream_key] = stream
+        if len(self.streams) > 128:
+            self.streams.popitem(last=False)
         label["cursor"] += 1
         self.queue.append(label)
         self.pending = dict(node=node, prefix=label["prefix"], depth=label["depth"],
@@ -221,7 +296,7 @@ class _Search:
 
     def advance(self, step, schedule, elapsed):
         p = self.pending
-        state = self.states[p["node"]]
+        state = self.states.get(p["node"])
         action = p["block"][p["index"]]
         key = p["node"], canon(action).decode()
         if key not in self.cache:
@@ -229,16 +304,21 @@ class _Search:
             self.work += 1
             digest = None
             if _accept(action, reply) and nxt.outcome in ("arrived", "running"):
-                digest = state_hash(nxt)
-                self.states[digest] = nxt
+                digest = self.states.insert(nxt)
             self.cache[key] = digest
         digest = self.cache[key]
         if digest is None:
             self.pending = None
             return
-        nxt = self.states[digest]
+        nxt = self.states.get(digest)
         p["index"] += 1
         p["node"] = digest
+        prof = profile(nxt.config.profile)
+        if (p.get("constructor") and nxt.outcome == "running" and nxt.rig.y == 0
+                and prof.base_x[0] <= nxt.rig.x <= prof.base_x[1]):
+            self.enqueue(nxt, digest, p["block"][:p["index"]], p["depth"]+1, schedule)
+            if action["type"] == "moves":
+                p["depth"] += 1
         if nxt.outcome == "arrived" or p["index"] == len(p["block"]):
             prefix = p["prefix"] + p["block"][:p["index"]]
             if nxt.outcome == "arrived":
@@ -247,11 +327,11 @@ class _Search:
                 self.enqueue(nxt, digest, prefix, p["depth"] + 1, schedule)
             self.pending = None
 
-    def incumbent(self, initial, inc, identity, step, elapsed):
+    def incumbent(self, initial, inc, identity, step, elapsed, schedule):
         if any(inc[k] != identity[k] for k in ("initial_state_hash", "world_hash", "config_hash")):
             raise ValueError("incumbent opening mismatch")
         state = initial
-        for action in inc["actions"]:
+        for i, action in enumerate(inc["actions"], 1):
             if state.outcome != "running" or action.get("type") not in {
                 "moves", "scan", "sell", "buy", "switch_bit", "use", "jettison",
             }:
@@ -260,16 +340,18 @@ class _Search:
             self.work += 1
             if not reply["ok"] or (action["type"] == "moves" and not reply["executed"]):
                 raise ValueError("infeasible incumbent action")
+            prof = profile(initial.config.profile)
+            if state.outcome == "running" and state.rig.y == 0 and prof.base_x[0] <= state.rig.x <= prof.base_x[1]:
+                self.enqueue(state, self.states.insert(state), inc["actions"][:i], i, schedule)
         if state.outcome != "arrived":
             raise ValueError("incumbent did not arrive")
         self.consider(state, inc["actions"], elapsed)
 
     def checkpoint(self, path, identity, elapsed, parent_sha, prior_work, schedule):
-        states = {}
-        for node, state in self.states.items():
-            if node != identity["initial_state_hash"]:
-                states[node] = {k: v for k, v in state_record(state).items() if k not in ("world", "config")}
-        data = dict(identity=identity, planner="P_A", seed=self.seed, cache_scope=self.cache_scope, states=states,
+        data = dict(identity=identity, planner="P_A", seed=self.seed, cache_scope=self.cache_scope,
+                    states=self.states.records, arrays=self.states.arrays, pruned=self.pruned,
+                    constructor_index=self.constructor_index, constructor_cursor=self.constructor_cursor,
+                    constructor_active=self.constructor_active, insertions=self.insertions,
                     queue=list(self.queue), overflow=self.overflow, pending=self.pending,
                     cache=[[k, a, v] for (k, a), v in self.cache.items()], seen=self.seen,
                     standard_expanded=self.standard_expanded, fallback_checked=self.fallback_checked,
@@ -286,7 +368,7 @@ class _Search:
                 f.flush()
                 os.fsync(f.fileno())
                 cpu_s = elapsed()
-                trailer = b"\n" + canon(dict(body_sha=body_sha, schedule=schedule,
+                trailer = b"\n" + canon(dict(body_sha=body_sha, schedule=schedule, constructor_cpu=self.constructor_cpu,
                                             checkpoint_parent_sha=parent_sha, cpu_s=cpu_s,
                                             cpu_s_total=self.previous_cpu + cpu_s,
                                             work_units_total=self.work, work_units_this_run=self.work-prior_work))
@@ -316,21 +398,26 @@ class _Search:
         if (d["planner"] != "P_A" or d["identity"] != identity or d["seed"] != self.seed
                 or d["cache_scope"] != self.cache_scope):
             raise ValueError("checkpoint opening, code or search seed mismatch")
-        self.states.update({h: _read_state(initial, s) for h, s in d["states"].items()})
+        self.states.records, self.states.arrays = d["states"], d["arrays"]
+        self.constructor_index, self.constructor_cursor = d["constructor_index"], d["constructor_cursor"]
+        self.constructor_active = d["constructor_active"]
+        self.constructor_cpu = header["constructor_cpu"]
+        self.insertions, self.pruned = d["insertions"], d["pruned"]
         self.queue, self.overflow = deque(d["queue"]), d["overflow"]
         self.standard_expanded = d["standard_expanded"]
         self.fallback_checked = d["fallback_checked"]
-        if schedule == "audit":
+        if schedule == "audit" and header["schedule"] == "standard":
             # Widen each standard iterator once. Exact steps already in cache
             # cost no additional work when the wider iterator rediscovers them.
             self.queue.extend(self.standard_expanded)
             self.standard_expanded = []
+            self.queue.extend(self.overflow)
+            self.overflow = []
             for label in self.queue:
                 if label.get("schedule") == "standard":
                     label.update(cursor=0, schedule="audit")
-            self.queue.extend(self.overflow)
-            self.overflow = list(self.queue)[4096:]
-            self.queue = deque(islice(self.queue, 4096))
+            if len(self.queue) > 4096:
+                self.balance(4096, schedule)
         self.cache = {(h, a): v for h, a, v in d["cache"]}
         self.seen, self.pending = d["seen"], d["pending"]
         self.best, self.curve, self.work = d["best"], d["curve"], d["work"]
@@ -368,9 +455,19 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
     if incumbent is not None:
         if stop_after_units is not None and search.work + len(incumbent["actions"]) > stop_after_units:
             raise ValueError("work target cannot validate incumbent")
-        search.incumbent(initial, incumbent, identity, step, elapsed)
+        search.incumbent(initial, incumbent, identity, step, elapsed, schedule)
+        search.constructor_active = False
     cpu_model = _cpu_model()
-    while ((search.queue or search.pending) and elapsed() < budget_s
+    construction_start = process_time()
+    constructor_deadline = construction_start + max(0., 30. - search.constructor_cpu)
+    deadline = start + budget_s
+    # Reserve the cost of encoding and hashing the checkpoint, including prefix
+    # and array tables. The recorded CPU still measures actual elapsed process CPU.
+    def closing_reserve():
+        return (0.003 + 0.00012 * len(search.states.records) + 0.000035 * len(search.queue)
+                + 0.00005 * len(search.overflow)) if checkpoint_out is not None else 0.
+
+    while ((search.queue or search.pending or search.constructor_active) and process_time() < deadline-closing_reserve()
            and (stop_after_units is None or search.work < stop_after_units)):
         if not search.fallback_checked and not search.best["arrived"]:
             terminal, _ = step(initial, {"type": "end_run"})
@@ -379,11 +476,22 @@ def plan_state(initial: GameState, budget_s: float, *, incumbent: Incumbent | No
             search.fallback_checked = True
         elif search.pending is None:
             try:
-                search.next_block(schedule, start + budget_s)
+                if search.constructor_active and process_time() < constructor_deadline:
+                    search.next_constructor(initial, min(deadline-closing_reserve(), constructor_deadline))
+                else:
+                    search.constructor_active = False
+                    if not search.queue:
+                        break
+                    search.next_block(schedule, deadline-closing_reserve())
             except _Pause:
+                if search.constructor_active and process_time() >= constructor_deadline:
+                    search.constructor_active = False
+                    continue
                 break
         else:
             search.advance(step, schedule, elapsed)
+    if search.constructor_active:
+        search.constructor_cpu += process_time() - construction_start
     checkpoint_id, cpu_s = (search.checkpoint(checkpoint_out, identity, elapsed, parent_sha, prior_work, schedule)
                             if checkpoint_out is not None else (None, elapsed()))
     result = dict(**search.best, **identity, cpu_model=cpu_model, schedule=schedule, checkpoint_parent_sha=parent_sha,
