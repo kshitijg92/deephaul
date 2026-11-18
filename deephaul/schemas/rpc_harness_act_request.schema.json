@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_harness_act_request/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "method": {
+      "const": "harness.act"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "pattern": "^e-[0-9a-f]{8}$(?![\\s\\S])"
+        },
+        "i": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": true,
+        "provenance": {
+          "$ref": "call_provenance.schema.json"
+        }
+      },
+      "required": [
+        "episode_id",
+        "i",
+        "action",
+        "provenance"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params"
+  ],
+  "additionalProperties": false
+}

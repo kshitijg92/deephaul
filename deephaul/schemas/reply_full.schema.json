@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.reply_full/0.2",
+  "oneOf": [
+    {
+      "$ref": "preview.schema.json"
+    },
+    {
+      "$ref": "receipt_full.schema.json"
+    }
+  ]
+}

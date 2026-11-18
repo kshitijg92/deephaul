@@ -1,0 +1,22 @@
+{
+  "payload": {
+    "schema": "deephaul.probe/0.2",
+    "seq": "DD",
+    "questions": [
+      "fuel_to_surface",
+      "p_hazard",
+      "hold_value"
+    ]
+  },
+  "answer": {
+    "fuel_to_surface": 10,
+    "p_hazard": 0.5,
+    "hold_value": 0
+  },
+  "truth": {
+    "fuel_to_surface": null,
+    "fuel_reason": "no_route",
+    "hazard_on_path": 0,
+    "hold_value": 0
+  }
+}

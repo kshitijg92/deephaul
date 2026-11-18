@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.log_attempt_final/0.2",
+  "type": "object",
+  "properties": {
+    "rec": {
+      "const": "attempt_final"
+    },
+    "reason": {
+      "enum": [
+        "harness_error",
+        "aborted"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "cli_attempt.schema.json"
+      }
+    },
+    "prev": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "rec",
+    "reason",
+    "detail",
+    "calls",
+    "tick",
+    "state_hash",
+    "attempts",
+    "prev",
+    "hash"
+  ],
+  "additionalProperties": false
+}

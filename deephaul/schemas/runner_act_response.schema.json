@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.runner_act_response/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "result": {
+          "oneOf": [
+            {
+              "$ref": "action.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "const": null
+        }
+      },
+      "required": [
+        "id",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "result": {
+          "const": null
+        },
+        "error": {
+          "enum": [
+            "timeout",
+            "crash",
+            "exception",
+            "bad_json"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "result",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

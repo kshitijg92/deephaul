@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_result/0.2",
+  "anyOf": [
+    {
+      "$ref": "rpc_session_hello_result.schema.json"
+    },
+    {
+      "$ref": "rpc_episode_start_result.schema.json"
+    },
+    {
+      "$ref": "rpc_episode_resume_result.schema.json"
+    },
+    {
+      "$ref": "rpc_play_act_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_act_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_probe_truth_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_log_probe_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_state_hash_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_reveal_truth_result.schema.json"
+    },
+    {
+      "$ref": "rpc_harness_abort_result.schema.json"
+    },
+    {
+      "$ref": "rpc_episode_finalize_result.schema.json"
+    }
+  ]
+}

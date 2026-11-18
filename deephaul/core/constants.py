@@ -1,0 +1,250 @@
+from dataclasses import replace
+
+from .types import BITS, ITEMS, LINES, ORE_GLYPHS, TERRAIN_GLYPHS, RulesProfile
+
+RULES_VERSION = "dh-0.2.1"
+BIT_TICKS = ((2, 3, 4, 6, 5, 5), (1, 1, 5, 7, 6, 6),
+             (3, 4, 2, 3, 2, 2), (3, 4, 5, 6, 6, 6))
+BIT_FUEL_PCT = ((100, 100, 100, 100, 100, 100), (100, 75, 125, 150, 150, 150),
+                (125, 125, 135, 135, 140, 140), (50, 50, 50, 50, 50, 50))
+ARMOUR_PCT = (100, 90, 80, 70, 60)
+FALL_DMG = 8
+FALL_MAX = 3
+RUBBLE_MAX = 2
+ORE_MASS = (15, 20, 12, 25, 18, 40)
+PRICE_RANGE = ((5, 20), (10, 40), (12, 72), (30, 180), (20, 140), (80, 480))
+BURN_RANGE = ((1, 3), (2, 4), (3, 6), (5, 9), (4, 14), (4, 14))
+GAS_DMG_RANGE = (15, 45)
+CAVE_DMG_RANGE = (10, 30)
+MULT_RANGE = (40, 200)
+HEAT_RATE_RANGE = (4, 9)
+SCAN_TICKS = 6
+SCAN_FUEL = 4
+PASSIVE_R = (2, 3, 3, 4, 5)
+SCAN_R = (5, 7, 9, 11, 13)
+FN_PERMILLE = (450, 300, 180, 80, 30)
+FP_PERMILLE = (20, 12, 6, 3, 1)
+ASSAY_BUCKETS = (1, 2, 4, 8, 10**6)
+CELL_FU = 150
+KIT_HP = 70
+USE_TICKS = (1, 3, 4, 20)
+SELL_TICKS = 2
+SERVICE_TICKS = 2
+SWITCH_TICKS = 3
+BUY_TICKS = 1
+JETTISON_TICKS = 1
+OPEN_MOVE_TICKS = 1
+OPEN_MOVE_FUEL = 1
+REFUEL_FU_PER_CREDIT = 5
+REPAIR_CREDITS_PER_HP = 2
+UP_FUEL_KG = 80
+UP_TICKS_KG = 400
+MARKET_FLOOR = 40
+MARKET_STEP = 2
+INVALID_STREAK_MAX = 10
+MOVES_MAX = 64
+EVENTS_PUBLIC_MAX = 40
+CALL_CAP_MAX = 65535
+NOTES_MAX = 2000
+DEFAULT_VIEW_RADIUS = 5
+CHARGE_RADIUS = 1
+DIRECTION_OFFSETS = {"U": (0, -1), "D": (0, 1), "L": (-1, 0), "R": (1, 0)}
+ACTION_OPCODES = {name: index for index, name in enumerate((
+    "move_to", "return_to_base", "moves", "scan", "sell", "buy", "use", "jettison",
+    "end_run", "switch_bit"))}
+TERRAIN_NAMES = ("unknown", "open", "snowpack", "blue ice", "silicate rock", "slab",
+                 "vent glass", "core rock", "rubble", "keel rock", "base zone", "depot")
+ORE_NAMES = ("Halvine", "Corrite", "Tessaline", "Aurelith", "Quorzel", "Nyxshard")
+BIT_NAMES = ("Stock cutter", "Frazil comb", "Seam punch", "Metered auger")
+BAND_MIX = {"crust": ((2, 700), (3, 300)), "shelf": ((2, 150), (3, 550), (4, 300)),
+            "lode": ((3, 200), (4, 550), (5, 250)), "vent": ((6, 1000),),
+            "core": ((7, 600), (5, 400))}
+KEEL_GAP_LEFT = (*range(1, 10), *range(22, 30))
+KEEL_GAP_COUNT = 2
+KEEL_GAP_WIDTH = 2
+KEEL_GAP_MIN_SEP = 8
+# Per-band tuples use crust, shelf, lode, core order (vent omitted).
+POCKET_COUNT = (3, 5, 4, 6)
+POCKET_CENTER_X = (1, 30)
+POCKET_HALF_W = (1, 4)
+POCKET_HALF_H = (1, 3)
+POCKET_TRIES = 20
+POCKET_FIRST_ROW = 3
+POCKET_LAST_ROW = 115
+POCKET_SPAWN_COLS = (15, 17)
+POCKET_SPAWN_LAST_ROW = 6
+# The full ellipse must also be inside its band and map bounds.
+POCKET_EXCLUSIONS = {
+    "allowed_rows": (POCKET_FIRST_ROW, POCKET_LAST_ROW),
+    "keel_row_margin": 1,
+    "gap_band_margin": 1,
+    "spawn_columns": POCKET_SPAWN_COLS,
+    "spawn_last_row": POCKET_SPAWN_LAST_ROW,
+}
+SPINE_DIRECTIONS = ("D", "L", "R")
+VEIN_SPEC = {"crust": ((3, 16), 3, (5, 8), ((1, 500), (2, 500)), 3, 3),
+              "shelf": ((18, 45), 3, (10, 16), ((2, 500), (3, 500)), 4, 5),
+              "lode": ((46, 69), 6, (14, 28), ((4, 350), (5, 300), (3, 250), (6, 100)), 6, 3)}
+VEIN_FILL_PERMILLE = 800
+VEIN_CENTRE_TRIES = 50
+LODE_CENTRE_SEP = 6
+LODE_MIN_TYPES = 3
+LODE_TYPE_TRIES = 20
+SCATTER_PERMILLE = (30, 30, 20, 25)
+SCATTER_MIX = {"crust": ((1, 700), (2, 300)),
+               "shelf": ((1, 300), (2, 450), (3, 250)),
+               "lode": ((2, 300), (3, 400), (4, 200), (5, 100)),
+               "core": ((3, 400), (4, 300), (5, 200), (6, 100))}
+SCATTER_FIRST_ROW = 3
+HAZARD_MIN_ROW = 4
+GAS_PPM_BASE, GAS_PPM_DEPTH = 1800, 10200
+CAVE_PPM_BASE, CAVE_PPM_DEPTH = 1500, 8500
+RING_BASE, RING_MAX, RING_GAS_PERMILLE, RING_DIST, SHELF_RING_DIVISOR = 400, 600, 600, (1, 2), 2
+
+DEFAULT = RulesProfile(
+    "default", 32, 120, (16, 0), (12, 19), 119,
+    (("crust", 1, 17), ("shelf", 18, 45), ("lode", 46, 69), ("vent", 70, 81), ("core", 82, 118)),
+    ((30, 31), (57,), (98, 99)), ((70, 73, 1), (74, 77, 2), (78, 81, 3)),
+    ((300, 390, 540, 780, 1100), (100, 130, 170, 225, 300), (100, 140, 230, 360, 560),
+     (0, 1, 2, 3, 4), (0, 1, 2, 3, 4)),
+    ((0, 160, 200, 280, 580), (0, 120, 160, 220, 340), (0, 600, 240, 330, 650),
+     (0, 350, 800, 180, 220), (0, 260, 160, 180, 280)),
+    (0, 165, 390, 210), (110, 160, 200, 220), (3, 3, 3, 1), 300, 100, 400,
+    ((3000, 400), (2400, 150)),
+)
+
+MICRO_NAMES = (
+    "straight", "surface", "two-columns", "dig-one", "single-pickup", "two-pickups",
+    "sell-rounding", "lift-80", "partial-sale", "depot-cargo", "base-switch", "upgrade",
+    "shield-two", "gas-odd", "cave-stop", "fuel-upper",
+)
+FEATURE_NAMES = (
+    "late-upgrades", "lift-400", "saturation", "retained-cargo", "charge-gap", "elective-recall",
+    "owned-bits", "armour", "hot-kit", "hot-recall", "tight-fuel", "gas-interrupt",
+    "cave-fall", "ore-subsets", "scanner-assay", "return-from-core",
+)
+CHECKPOINT_NAMES = (
+    "spent-fuel", "damaged-hull", "excavated", "cargo-aboard",
+    "consumed-gas", "mid-episode-cash", "switched-bit", "hot-checkpoint",
+)
+SPARE_NAMES = tuple(f"spare-{i}" for i in range(1, 9))
+TINY_NAMES = MICRO_NAMES + FEATURE_NAMES + CHECKPOINT_NAMES
+
+
+def _tiny_profile(name: str, index: int) -> RulesProfile:
+    micro = index < len(MICRO_NAMES)
+    height = 5 if name == "charge-gap" else 6 if micro else 10
+    width = 3 if micro or name == "charge-gap" else 4
+    heat = name in {"shield-two", "hot-kit", "hot-recall", "hot-checkpoint", "return-from-core"}
+    ticks = 48 if micro else 96
+    return RulesProfile(
+        f"tiny-{name}", width, height, (1, 0), (1, 1), height - 1,
+        (("shelf", 1, height - 2),) if not heat else
+        (("shelf", 1, 1), ("vent", 2, 4), *([("core", 5, height - 2)] if height > 6 else [])),
+        (), ((2, 2, 1), (3, 3, 2), (4, 4, 3)) if heat else (),
+        ((30, 45), (32, 48, 65, 80, 100), (100, 140, 230, 360, 560), (0, 1, 2), (0, 1)),
+        ((0, 9), (0, 8, 9, 10, 11), (0, 10, 12, 14, 16), (0, 8, 10), (0, 8)),
+        (0, 7, 11, 6), (5, 6, 8, 8), (1, 1, int(name == "charge-gap"), 1),
+        30, 32, 24, ((ticks, 24), (ticks, 24)),
+    )
+
+
+_A4_LIMITS = (2, 1, 1, 3, 1)
+DEFAULT_A4 = replace(
+    DEFAULT, name="default-a4",
+    tier_price=tuple(row[:n] for row, n in zip(DEFAULT.tier_price, _A4_LIMITS)),
+    tier_value=tuple(row[:n] for row, n in zip(DEFAULT.tier_value, _A4_LIMITS)),
+    bit_price=(0, -1, -1, -1),
+)
+PROFILES: dict[str, RulesProfile] = {"default": DEFAULT, "default-a4": DEFAULT_A4, **{
+    f"tiny-{name}": _tiny_profile(name, index)
+    for index, name in enumerate(TINY_NAMES + SPARE_NAMES)
+}}
+for _name, _width, _height, _spawn in (
+    ("stub", 5, 6, (2, 0)), ("route-merge", 5, 6, (1, 0)), ("long-macro", 3, 67, (1, 0)),
+    ("receipt-example", 10, 45, (7, 0)),
+):
+    PROFILES[f"tiny-{_name}"] = RulesProfile(
+        f"tiny-{_name}", _width, _height, _spawn, (_spawn[0], _spawn[0]), _height - 1,
+        (("shelf", 1, _height - 2),), (), (),
+        DEFAULT.tier_value, DEFAULT.tier_price, DEFAULT.bit_price, DEFAULT.item_price, DEFAULT.item_max,
+        DEFAULT.start_fuel, DEFAULT.start_hull, DEFAULT.start_credits, DEFAULT.budgets,
+    )
+
+
+def profile(name: str) -> RulesProfile:
+    if not isinstance(name, str):
+        raise ValueError("profile name must be a string")
+    try:
+        return PROFILES[name]
+    except KeyError:
+        raise ValueError(f"unknown rules profile {name!r}") from None
+
+
+def burn_slot(terrain_code: int) -> int:
+    if terrain_code == 8:
+        return 0
+    if not 2 <= terrain_code <= 7:
+        raise ValueError(f"not diggable: terrain {terrain_code}")
+    return terrain_code - 2
+
+
+def dig_ticks(terrain_code: int, bit: int) -> int:
+    return BIT_TICKS[bit][burn_slot(terrain_code)]
+
+
+def dig_fuel(burn: int, terrain_code: int, bit: int) -> int:
+    return (burn * BIT_FUEL_PCT[bit][burn_slot(terrain_code)] + 99) // 100
+
+
+def lift_fuel(mass: int) -> int:
+    return mass // UP_FUEL_KG
+
+
+def lift_ticks(mass: int) -> int:
+    return mass // UP_TICKS_KG
+
+
+def heat_level(y: int, prof: RulesProfile) -> int:
+    return next((level for lo, hi, level in prof.heat_bands if lo <= y <= hi), 0)
+
+
+def armour(raw: int, hull_tier: int) -> int:
+    return (raw * ARMOUR_PCT[hull_tier] + 99) // 100
+
+
+def gas_after_shield(raw: int, shield_tier: int) -> int:
+    return (raw + 1) // 2 if shield_tier == 4 else raw
+
+
+def gas_ppm(y: int, gas_mult_pct: int, height: int) -> int:
+    return (GAS_PPM_BASE + GAS_PPM_DEPTH * y // (height - 1)) * gas_mult_pct // 100
+
+
+def cave_ppm(y: int, cave_mult_pct: int, height: int) -> int:
+    return (CAVE_PPM_BASE + CAVE_PPM_DEPTH * y // (height - 1)) * cave_mult_pct // 100
+
+
+def ring_permille(gas_mult_pct: int, cave_mult_pct: int) -> int:
+    return min(RING_MAX, RING_BASE * (gas_mult_pct + cave_mult_pct) // 200)
+
+
+def assay_interval(value: int, lo: int, hi: int, buckets: int) -> tuple[int, int]:
+    if buckets == ASSAY_BUCKETS[-1]:
+        return value, value
+    span = hi - lo + 1
+    n = min(buckets, span)
+    idx = (value - lo) * n // span
+    return (lo + (idx * span + n - 1) // n, lo + ((idx + 1) * span + n - 1) // n - 1)
+
+
+def cargo_mass(cargo: tuple[int, ...]) -> int:
+    return sum(count * mass for count, mass in zip(cargo, ORE_MASS))
+
+
+def unit_price(price: int, sold: int) -> int:
+    return price * max(MARKET_FLOOR, 100 - MARKET_STEP * sold) // 100
+
+
+def mandatory_shield_tier(prof: RulesProfile) -> int:
+    return max(0, max((level for _, _, level in prof.heat_bands), default=0) - 1)

@@ -1,0 +1,34 @@
+{
+  "schema": "deephaul.run/0.2",
+  "run_id": "kt1",
+  "rules_version": "dh-0.2.1",
+  "engine_git": "abc123",
+  "prereg_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "started_utc": "2026-11-20T10:00:00Z",
+  "ended_utc": "2026-11-20T10:01:00Z",
+  "ledger_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "episodes": [
+    {
+      "job_id": "expert-fixture-stub",
+      "metrics_sha": null,
+      "episode_id": "e-9c1d02ab",
+      "agent_tag": "sha256:5ef926f190322399fdd2fe85e08f26616c927e2cab831ff0ae8c25d42d100c06",
+      "seed_ref": "fixture:stub",
+      "variant": "fog",
+      "mode": "haul",
+      "rollout": null,
+      "log": "log_example.jsonl",
+      "status": "final",
+      "final_hash": "06b5758cf793ac68920839b99e0f75860324223d52a9fe9ce723a1bded3378ed"
+    }
+  ],
+  "invocations": {
+    "stage_b_reserved": 0,
+    "shared_reserved": 0,
+    "preflight_reserved": 0
+  },
+  "reference_set_hash": null,
+  "seed_set_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

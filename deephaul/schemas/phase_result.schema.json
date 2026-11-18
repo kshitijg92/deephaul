@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.phase_result/0.2",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "blocked",
+        "error"
+      ]
+    },
+    "reason": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[\\s\\S]*$": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "next": {
+      "enum": [
+        "none",
+        "extend_k1",
+        "run_stage_b",
+        "finish"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "reason",
+    "outputs",
+    "next"
+  ],
+  "additionalProperties": false
+}

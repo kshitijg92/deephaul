@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.delta/0.2",
+  "type": "object",
+  "properties": {
+    "ticks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fuel": {
+      "type": "integer"
+    },
+    "hull": {
+      "type": "integer"
+    },
+    "credits": {
+      "type": "integer"
+    },
+    "cargo": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "c": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "t": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "a": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "q": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "n": {
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "pos": {
+      "type": "array",
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "ticks",
+    "fuel",
+    "hull",
+    "credits",
+    "cargo",
+    "pos"
+  ],
+  "additionalProperties": false
+}

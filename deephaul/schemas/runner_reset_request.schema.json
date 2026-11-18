@@ -1,0 +1,598 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.runner_reset_request/0.2",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "method": {
+      "const": "reset"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "haul",
+                "sprint"
+              ]
+            },
+            "variant": {
+              "enum": [
+                "fog",
+                "full"
+              ]
+            },
+            "profile": {
+              "enum": [
+                "default",
+                "default-a4",
+                "tiny-straight",
+                "tiny-surface",
+                "tiny-two-columns",
+                "tiny-dig-one",
+                "tiny-single-pickup",
+                "tiny-two-pickups",
+                "tiny-sell-rounding",
+                "tiny-lift-80",
+                "tiny-partial-sale",
+                "tiny-depot-cargo",
+                "tiny-base-switch",
+                "tiny-upgrade",
+                "tiny-shield-two",
+                "tiny-gas-odd",
+                "tiny-cave-stop",
+                "tiny-fuel-upper",
+                "tiny-late-upgrades",
+                "tiny-lift-400",
+                "tiny-saturation",
+                "tiny-retained-cargo",
+                "tiny-charge-gap",
+                "tiny-elective-recall",
+                "tiny-owned-bits",
+                "tiny-armour",
+                "tiny-hot-kit",
+                "tiny-hot-recall",
+                "tiny-tight-fuel",
+                "tiny-gas-interrupt",
+                "tiny-cave-fall",
+                "tiny-ore-subsets",
+                "tiny-scanner-assay",
+                "tiny-return-from-core",
+                "tiny-spent-fuel",
+                "tiny-damaged-hull",
+                "tiny-excavated",
+                "tiny-cargo-aboard",
+                "tiny-consumed-gas",
+                "tiny-mid-episode-cash",
+                "tiny-switched-bit",
+                "tiny-hot-checkpoint",
+                "tiny-spare-1",
+                "tiny-spare-2",
+                "tiny-spare-3",
+                "tiny-spare-4",
+                "tiny-spare-5",
+                "tiny-spare-6",
+                "tiny-spare-7",
+                "tiny-spare-8",
+                "tiny-stub",
+                "tiny-route-merge",
+                "tiny-long-macro",
+                "tiny-receipt-example"
+              ]
+            },
+            "action_set": {
+              "enum": [
+                "macro",
+                "primitive"
+              ]
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tick_budget": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "call_cap": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "rules_version": {
+              "const": "dh-0.2.1"
+            },
+            "oracle": {
+              "type": "object",
+              "properties": {
+                "rules": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "object",
+                      "properties": {
+                        "h": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "c": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "t": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "a": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "q": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "burn": {
+                      "type": "object",
+                      "properties": {
+                        ":": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "=": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "#": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "%": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "^": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "&": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        ":",
+                        "=",
+                        "#",
+                        "%",
+                        "^",
+                        "&"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gas_dmg": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cave_dmg": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "gas_mult_pct": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cave_mult_pct": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "heat_rate": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "price",
+                    "burn",
+                    "gas_dmg",
+                    "cave_dmg",
+                    "gas_mult_pct",
+                    "cave_mult_pct",
+                    "heat_rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "hazards": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "enum": [
+                          "gas",
+                          "unstable"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "map": {
+                  "type": "object",
+                  "properties": {
+                    "terrain": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])"
+                      }
+                    },
+                    "ores": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "prefixItems": [
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "enum": [
+                              "h",
+                              "c",
+                              "t",
+                              "a",
+                              "q",
+                              "n"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "veins": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "prefixItems": [
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "terrain",
+                    "ores",
+                    "veins"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "baseline_rng_state": {
+              "type": "object",
+              "properties": {
+                "bit_generator": {
+                  "const": "PCG64"
+                },
+                "state": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 340282366920938463463374607431768211455
+                    },
+                    "inc": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 340282366920938463463374607431768211455
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "inc"
+                  ],
+                  "additionalProperties": false
+                },
+                "has_uint32": {
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "uinteger": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "required": [
+                "bit_generator",
+                "state",
+                "has_uint32",
+                "uinteger"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "mode",
+            "variant",
+            "profile",
+            "action_set",
+            "width",
+            "height",
+            "tick_budget",
+            "call_cap",
+            "rules_version"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "default",
+                      "default-a4"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 32
+                  },
+                  "height": {
+                    "const": 120
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-straight",
+                      "tiny-surface",
+                      "tiny-two-columns",
+                      "tiny-dig-one",
+                      "tiny-single-pickup",
+                      "tiny-two-pickups",
+                      "tiny-sell-rounding",
+                      "tiny-lift-80",
+                      "tiny-partial-sale",
+                      "tiny-depot-cargo",
+                      "tiny-base-switch",
+                      "tiny-upgrade",
+                      "tiny-shield-two",
+                      "tiny-gas-odd",
+                      "tiny-cave-stop",
+                      "tiny-fuel-upper"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 3
+                  },
+                  "height": {
+                    "const": 6
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-late-upgrades",
+                      "tiny-lift-400",
+                      "tiny-saturation",
+                      "tiny-retained-cargo",
+                      "tiny-elective-recall",
+                      "tiny-owned-bits",
+                      "tiny-armour",
+                      "tiny-hot-kit",
+                      "tiny-hot-recall",
+                      "tiny-tight-fuel",
+                      "tiny-gas-interrupt",
+                      "tiny-cave-fall",
+                      "tiny-ore-subsets",
+                      "tiny-scanner-assay",
+                      "tiny-return-from-core",
+                      "tiny-spent-fuel",
+                      "tiny-damaged-hull",
+                      "tiny-excavated",
+                      "tiny-cargo-aboard",
+                      "tiny-consumed-gas",
+                      "tiny-mid-episode-cash",
+                      "tiny-switched-bit",
+                      "tiny-hot-checkpoint",
+                      "tiny-spare-1",
+                      "tiny-spare-2",
+                      "tiny-spare-3",
+                      "tiny-spare-4",
+                      "tiny-spare-5",
+                      "tiny-spare-6",
+                      "tiny-spare-7",
+                      "tiny-spare-8"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 4
+                  },
+                  "height": {
+                    "const": 10
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-charge-gap"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 3
+                  },
+                  "height": {
+                    "const": 5
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-stub",
+                      "tiny-route-merge"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 5
+                  },
+                  "height": {
+                    "const": 6
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-long-macro"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 3
+                  },
+                  "height": {
+                    "const": 67
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "profile": {
+                    "enum": [
+                      "tiny-receipt-example"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "width": {
+                    "const": 10
+                  },
+                  "height": {
+                    "const": 45
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "info"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "method",
+    "params"
+  ],
+  "additionalProperties": false
+}

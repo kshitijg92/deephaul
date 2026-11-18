@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_episode_resume_request/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "method": {
+      "const": "episode.resume"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+        },
+        "episode_id": {
+          "type": "string",
+          "pattern": "^e-[0-9a-f]{8}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "run_id",
+        "episode_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "method",
+    "params"
+  ],
+  "additionalProperties": false
+}

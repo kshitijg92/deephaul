@@ -1,0 +1,7 @@
+{
+  "action": {
+    "type": "moves",
+    "seq": "DDDLLR"
+  },
+  "notes": "Return before fuel runs low."
+}

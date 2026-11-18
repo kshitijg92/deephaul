@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.probe_record/0.2",
+  "type": "object",
+  "properties": {
+    "i": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "string",
+      "pattern": "^[UDLR]{0,12}$(?![\\s\\S])"
+    },
+    "payload": {
+      "$ref": "probe_payload.schema.json"
+    },
+    "user_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "raw": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "answers": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "fuel_to_surface": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "p_hazard": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hold_value": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "fuel_to_surface",
+            "p_hazard",
+            "hold_value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "truth": {
+      "$ref": "probe_truth.schema.json"
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "fuel_rel_err": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "brier": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "log_loss": {
+          "type": "number",
+          "minimum": 0
+        },
+        "value_rel_err": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "malformed": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fuel_to_surface",
+              "p_hazard",
+              "hold_value"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "fuel_rel_err",
+        "brier",
+        "log_loss",
+        "value_rel_err",
+        "malformed"
+      ],
+      "additionalProperties": false
+    },
+    "tokens": {
+      "oneOf": [
+        {
+          "$ref": "tokens.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "cli_attempt.schema.json"
+      }
+    }
+  },
+  "required": [
+    "i",
+    "tick",
+    "seq",
+    "payload",
+    "user_sha",
+    "raw",
+    "answers",
+    "truth",
+    "scores",
+    "tokens",
+    "attempts"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deephaul"
+version = "0.2.1"
+requires-python = ">=3.12"
+dependencies = ["numpy"]
+
+[project.scripts]
+deephaul = "deephaul.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["deephaul*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+deephaul = ["schemas/*.schema.json", "testing/fixtures/*.json", "testing/fixtures/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+norecursedirs = ["docs", "runs", "runs_build"]

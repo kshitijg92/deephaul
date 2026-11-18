@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.event/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "move"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fuel": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "ticks",
+        "fuel"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "dig"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "terrain": {
+          "enum": [
+            ":",
+            "=",
+            "#",
+            "%",
+            "^",
+            "&",
+            ";"
+          ]
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fuel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "burn": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "terrain",
+        "ticks",
+        "fuel",
+        "burn"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "pickup"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "ore": {
+          "enum": [
+            "h",
+            "c",
+            "t",
+            "a",
+            "q",
+            "n"
+          ]
+        },
+        "mass": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "ore",
+        "mass"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "gas"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "raw_dmg": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dmg": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "raw_dmg",
+        "dmg"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "cave"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "raw_dmg": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dmg": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rubble": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "raw_dmg",
+        "dmg",
+        "rubble"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "fall"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "dmg": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "pos",
+        "dmg"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "heat"
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_rate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dmg": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "y",
+        "ticks",
+        "raw_rate",
+        "dmg"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "scan"
+        },
+        "tiles_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "positive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revealed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "tiles_read",
+        "positive",
+        "revealed"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "sell"
+        },
+        "market": {
+          "enum": [
+            "surface",
+            "depot"
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "sale_line.schema.json"
+          }
+        },
+        "credits": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "e",
+        "market",
+        "lines",
+        "credits"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "buy"
+        },
+        "item": {
+          "enum": [
+            "tank",
+            "hull",
+            "hold",
+            "shield",
+            "scanner",
+            "comb",
+            "punch",
+            "auger",
+            "fuel_cell",
+            "repair_kit",
+            "charge",
+            "recall",
+            "refuel",
+            "repair"
+          ]
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tier": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "e",
+        "item",
+        "qty",
+        "cost",
+        "tier"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "switch_bit"
+        },
+        "bit": {
+          "enum": [
+            "stock",
+            "comb",
+            "punch",
+            "auger"
+          ]
+        }
+      },
+      "required": [
+        "e",
+        "bit"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "use"
+        },
+        "item": {
+          "enum": [
+            "fuel_cell",
+            "repair_kit",
+            "charge",
+            "recall"
+          ]
+        },
+        "dir": {
+          "oneOf": [
+            {
+              "enum": [
+                "U",
+                "D",
+                "L",
+                "R"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wasted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cleared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ore_destroyed": {
+          "type": "object",
+          "properties": {
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "c": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "t": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "a": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "q": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "e",
+        "item",
+        "dir",
+        "gained",
+        "wasted",
+        "cleared",
+        "ore_destroyed"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "jettison"
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "c": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "t": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "a": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "q": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 6
+        }
+      },
+      "required": [
+        "e",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "arrive"
+        },
+        "pos": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      },
+      "required": [
+        "e",
+        "pos"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "e": {
+          "const": "end"
+        },
+        "outcome": {
+          "enum": [
+            "arrived",
+            "destroyed",
+            "stranded",
+            "timeout",
+            "call_cap",
+            "abandoned",
+            "invalid_streak"
+          ]
+        }
+      },
+      "required": [
+        "e",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

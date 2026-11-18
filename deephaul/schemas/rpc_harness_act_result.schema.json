@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_harness_act_result/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "$ref": "reply_public.schema.json"
+        },
+        "observation": {
+          "$ref": "observation.schema.json"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "enum": [
+            "running",
+            "arrived",
+            "destroyed",
+            "stranded",
+            "timeout",
+            "call_cap",
+            "abandoned",
+            "invalid_streak"
+          ]
+        }
+      },
+      "required": [
+        "reply",
+        "observation",
+        "done",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "additionalProperties": false
+}

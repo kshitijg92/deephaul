@@ -1,0 +1,1139 @@
+{
+  "straight": {
+    "profile": "tiny-straight",
+    "world": "straight",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "surface": {
+    "profile": "tiny-surface",
+    "world": "surface",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "two-columns": {
+    "profile": "tiny-two-columns",
+    "world": "two-columns",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "dig-one": {
+    "profile": "tiny-dig-one",
+    "world": "dig-one",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "single-pickup": {
+    "profile": "tiny-single-pickup",
+    "world": "single-pickup",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "two-pickups": {
+    "profile": "tiny-two-pickups",
+    "world": "two-pickups",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "sell-rounding": {
+    "profile": "tiny-sell-rounding",
+    "world": "sell-rounding",
+    "config": {
+      "variant": "fog"
+    },
+    "sold_surface": [
+      29,
+      30,
+      31,
+      0,
+      0,
+      0
+    ]
+  },
+  "lift-80": {
+    "profile": "tiny-lift-80",
+    "world": "lift-80",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "partial-sale": {
+    "profile": "tiny-partial-sale",
+    "world": "partial-sale",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "depot-cargo": {
+    "profile": "tiny-depot-cargo",
+    "world": "depot-cargo",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "base-switch": {
+    "profile": "tiny-base-switch",
+    "world": "base-switch",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 7,
+      "bit_active": 2,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "upgrade": {
+    "profile": "tiny-upgrade",
+    "world": "upgrade",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "shield-two": {
+    "profile": "tiny-shield-two",
+    "world": "shield-two",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "gas-odd": {
+    "profile": "tiny-gas-odd",
+    "world": "gas-odd",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 3,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "cave-stop": {
+    "profile": "tiny-cave-stop",
+    "world": "cave-stop",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "fuel-upper": {
+    "profile": "tiny-fuel-upper",
+    "world": "fuel-upper",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 1,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "late-upgrades": {
+    "profile": "tiny-late-upgrades",
+    "world": "late-upgrades",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "lift-400": {
+    "profile": "tiny-lift-400",
+    "world": "lift-400",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10
+      ],
+      "tiers": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "saturation": {
+    "profile": "tiny-saturation",
+    "world": "saturation",
+    "config": {
+      "variant": "fog"
+    },
+    "sold_surface": [
+      29,
+      30,
+      31,
+      0,
+      0,
+      0
+    ]
+  },
+  "retained-cargo": {
+    "profile": "tiny-retained-cargo",
+    "world": "retained-cargo",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "charge-gap": {
+    "profile": "tiny-charge-gap",
+    "world": "charge-gap",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "elective-recall": {
+    "profile": "tiny-elective-recall",
+    "world": "elective-recall",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 4,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "owned-bits": {
+    "profile": "tiny-owned-bits",
+    "world": "owned-bits",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 7,
+      "bit_active": 2,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "armour": {
+    "profile": "tiny-armour",
+    "world": "armour",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "hot-kit": {
+    "profile": "tiny-hot-kit",
+    "world": "hot-kit",
+    "config": {
+      "variant": "fog"
+    },
+    "tiles": [
+      [
+        1,
+        4,
+        "."
+      ]
+    ],
+    "rig": {
+      "x": 1,
+      "y": 4,
+      "fuel": 30,
+      "hull": 20,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  "hot-recall": {
+    "profile": "tiny-hot-recall",
+    "world": "hot-recall",
+    "config": {
+      "variant": "full"
+    },
+    "tiles": [
+      [
+        1,
+        4,
+        "."
+      ]
+    ],
+    "rig": {
+      "x": 1,
+      "y": 4,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  "tight-fuel": {
+    "profile": "tiny-tight-fuel",
+    "world": "tight-fuel",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 0,
+      "fuel": 1,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "gas-interrupt": {
+    "profile": "tiny-gas-interrupt",
+    "world": "gas-interrupt",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "cave-fall": {
+    "profile": "tiny-cave-fall",
+    "world": "cave-fall",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "ore-subsets": {
+    "profile": "tiny-ore-subsets",
+    "world": "ore-subsets",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "scanner-assay": {
+    "profile": "tiny-scanner-assay",
+    "world": "scanner-assay",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "return-from-core": {
+    "profile": "tiny-return-from-core",
+    "world": "return-from-core",
+    "config": {
+      "variant": "full"
+    },
+    "tiles": [
+      [
+        1,
+        5,
+        "."
+      ]
+    ],
+    "rig": {
+      "x": 1,
+      "y": 5,
+      "fuel": 30,
+      "hull": 32,
+      "credits": 24,
+      "cargo": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  "spent-fuel": {
+    "profile": "tiny-spent-fuel",
+    "world": "late-upgrades",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 23,
+      "hull": 18,
+      "credits": 30,
+      "cargo": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 8,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "damaged-hull": {
+    "profile": "tiny-damaged-hull",
+    "world": "armour",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 22,
+      "hull": 19,
+      "credits": 31,
+      "cargo": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 9,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "excavated": {
+    "profile": "tiny-excavated",
+    "world": "cave-fall",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 21,
+      "hull": 20,
+      "credits": 32,
+      "cargo": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 10,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "cargo-aboard": {
+    "profile": "tiny-cargo-aboard",
+    "world": "retained-cargo",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 20,
+      "hull": 21,
+      "credits": 33,
+      "cargo": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 11,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "consumed-gas": {
+    "profile": "tiny-consumed-gas",
+    "world": "gas-interrupt",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 4,
+      "fuel": 19,
+      "hull": 22,
+      "credits": 34,
+      "cargo": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 12,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        4,
+        "."
+      ]
+    ]
+  },
+  "mid-episode-cash": {
+    "profile": "tiny-mid-episode-cash",
+    "world": "saturation",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 18,
+      "hull": 23,
+      "credits": 35,
+      "cargo": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 13,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "switched-bit": {
+    "profile": "tiny-switched-bit",
+    "world": "owned-bits",
+    "config": {
+      "variant": "fog"
+    },
+    "rig": {
+      "x": 1,
+      "y": 2,
+      "fuel": 17,
+      "hull": 24,
+      "credits": 36,
+      "cargo": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bits_owned": 11,
+      "bit_active": 3,
+      "items": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tick": 14,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        2,
+        "."
+      ]
+    ]
+  },
+  "hot-checkpoint": {
+    "profile": "tiny-hot-checkpoint",
+    "world": "hot-kit",
+    "config": {
+      "variant": "full"
+    },
+    "rig": {
+      "x": 1,
+      "y": 4,
+      "fuel": 16,
+      "hull": 25,
+      "credits": 37,
+      "cargo": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tiers": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "bits_owned": 1,
+      "bit_active": 0,
+      "items": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    "tick": 15,
+    "tiles": [
+      [
+        1,
+        1,
+        "."
+      ],
+      [
+        1,
+        4,
+        "."
+      ]
+    ]
+  },
+  "spare-1": {
+    "profile": "tiny-spare-1",
+    "world": "spare-1",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "spare-2": {
+    "profile": "tiny-spare-2",
+    "world": "spare-2",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "spare-3": {
+    "profile": "tiny-spare-3",
+    "world": "spare-3",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "spare-4": {
+    "profile": "tiny-spare-4",
+    "world": "spare-4",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "spare-5": {
+    "profile": "tiny-spare-5",
+    "world": "spare-5",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "spare-6": {
+    "profile": "tiny-spare-6",
+    "world": "spare-6",
+    "config": {
+      "variant": "full"
+    }
+  },
+  "spare-7": {
+    "profile": "tiny-spare-7",
+    "world": "spare-7",
+    "config": {
+      "variant": "fog"
+    }
+  },
+  "spare-8": {
+    "profile": "tiny-spare-8",
+    "world": "spare-8",
+    "config": {
+      "variant": "full"
+    }
+  }
+}

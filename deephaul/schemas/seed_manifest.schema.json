@@ -1,0 +1,895 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.seed_manifest/0.2",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "deephaul.manifest/0.2"
+    },
+    "salt_commitment": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "logical_ref": {
+            "type": "string",
+            "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seed_commitment": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "world_attempt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "config_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "planner_runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "planner": {
+                  "enum": [
+                    "P_A",
+                    "P_B"
+                  ]
+                },
+                "phase": {
+                  "enum": [
+                    "cold",
+                    "polish",
+                    "audit",
+                    "rescue"
+                  ]
+                },
+                "objective": {
+                  "enum": [
+                    "haul",
+                    "sprint"
+                  ]
+                },
+                "budget_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "search_seed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18446744073709551615
+                },
+                "result": {
+                  "type": "object",
+                  "properties": {
+                    "objective": {
+                      "enum": [
+                        "haul",
+                        "sprint"
+                      ]
+                    },
+                    "arrived": {
+                      "type": "boolean"
+                    },
+                    "outcome": {
+                      "enum": [
+                        "running",
+                        "arrived",
+                        "destroyed",
+                        "stranded",
+                        "timeout",
+                        "call_cap",
+                        "abandoned",
+                        "invalid_streak"
+                      ]
+                    },
+                    "haul": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "arrival_tick": {
+                      "oneOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "calls": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "initial_state_hash": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    "config_hash": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    "cpu_s": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "work_units": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "code_hash": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    "world_hash": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    "cpu_model": {
+                      "type": "string"
+                    },
+                    "schedule": {
+                      "enum": [
+                        "standard",
+                        "audit"
+                      ]
+                    },
+                    "checkpoint_parent_sha": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "search_seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 18446744073709551615
+                    },
+                    "checkpoint_id": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "cpu_s": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "work_units": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "haul": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "arrival_tick": {
+                            "oneOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "cpu_s",
+                          "work_units",
+                          "haul",
+                          "arrival_tick"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "objective",
+                    "arrived",
+                    "outcome",
+                    "haul",
+                    "arrival_tick",
+                    "calls",
+                    "initial_state_hash",
+                    "config_hash",
+                    "cpu_s",
+                    "work_units",
+                    "code_hash",
+                    "world_hash",
+                    "cpu_model",
+                    "schedule",
+                    "checkpoint_parent_sha",
+                    "search_seed",
+                    "checkpoint_id",
+                    "curve"
+                  ],
+                  "additionalProperties": false
+                },
+                "log": {
+                  "type": "string"
+                },
+                "log_final_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                },
+                "job_id": {
+                  "type": "string"
+                },
+                "schedule": {
+                  "enum": [
+                    "standard",
+                    "audit"
+                  ]
+                },
+                "replay_hashes": {
+                  "type": "object",
+                  "properties": {
+                    "fog": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    "full": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    }
+                  },
+                  "required": [
+                    "fog",
+                    "full"
+                  ],
+                  "additionalProperties": false
+                },
+                "checkpoint_parent_sha": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "planner",
+                "phase",
+                "objective",
+                "budget_s",
+                "search_seed",
+                "result",
+                "log",
+                "log_final_hash",
+                "job_id",
+                "schedule",
+                "replay_hashes",
+                "checkpoint_parent_sha"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "h_cold": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "h_rand": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fog": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "full": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "fog",
+                  "full"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ub_market": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ub_list": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ub_transport": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ub_inputs": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ore_counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "prices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "reset_hash": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+                  },
+                  "constants_hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                  },
+                  "inputs_sha": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                  },
+                  "certificate_sha": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lp": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "width": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "depot_row": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "tick_budget": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "call_cap": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "ore_cells": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": false,
+                              "minItems": 4,
+                              "maxItems": 4,
+                              "prefixItems": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 2,
+                                  "maximum": 7
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 6
+                                }
+                              ]
+                            }
+                          },
+                          "burn": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "minItems": 6,
+                            "maxItems": 6
+                          },
+                          "hold_caps": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "minItems": 5,
+                            "maxItems": 5
+                          },
+                          "hold_costs": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "minItems": 5,
+                            "maxItems": 5
+                          },
+                          "gate_cost": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "cell_price": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "cell_fuel": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "initial_fuel": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "initial_credits": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "width",
+                          "height",
+                          "depot_row",
+                          "tick_budget",
+                          "call_cap",
+                          "ore_cells",
+                          "burn",
+                          "hold_caps",
+                          "hold_costs",
+                          "gate_cost",
+                          "cell_price",
+                          "cell_fuel",
+                          "initial_fuel",
+                          "initial_credits"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "ore_counts",
+                  "prices",
+                  "reset_hash",
+                  "constants_hash",
+                  "inputs_sha",
+                  "certificate_sha",
+                  "lp"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "a_ref": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "a_ref_reason": {
+            "oneOf": [
+              {
+                "enum": [
+                  "not_scheduled",
+                  "no_sprint_reference"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qualification": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "pending",
+                      "ok"
+                    ]
+                  },
+                  "reason": {
+                    "const": null
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "const": "reference_failed"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "h_ref": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ref_source": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "planner"
+                      },
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "index"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "nonportable"
+                      },
+                      "job_id": {
+                        "type": "string"
+                      },
+                      "variant": {
+                        "enum": [
+                          "fog",
+                          "full"
+                        ]
+                      },
+                      "final_hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "job_id",
+                      "variant",
+                      "final_hash"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ref_frozen_hash": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exposed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "logical_ref",
+          "source_index",
+          "seed_commitment",
+          "world_attempt",
+          "config_hash",
+          "planner_runs",
+          "h_cold",
+          "h_rand",
+          "ub_market",
+          "ub_list",
+          "ub_transport",
+          "ub_inputs",
+          "a_ref",
+          "a_ref_reason",
+          "qualification",
+          "h_ref",
+          "ref_source",
+          "ref_frozen_hash",
+          "exposed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "candidates_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "membership_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "parent_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference_evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "membership_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "tiny_report_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "independence_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "certification_sha": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reached_slots": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+              }
+            },
+            "cold_violations_A": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+              }
+            },
+            "cold_violations_B": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+              }
+            },
+            "uncovered": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "logical_ref": {
+                    "type": "string",
+                    "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+                  },
+                  "job_id": {
+                    "type": "string"
+                  },
+                  "variant": {
+                    "enum": [
+                      "fog",
+                      "full"
+                    ]
+                  },
+                  "final_hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                  },
+                  "haul": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "logical_ref",
+                  "job_id",
+                  "variant",
+                  "final_hash",
+                  "haul"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "trajectories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "membership_sha",
+            "tiny_report_sha",
+            "independence_sha",
+            "certification_sha",
+            "reached_slots",
+            "cold_violations_A",
+            "cold_violations_B",
+            "uncovered",
+            "trajectories"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rejections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "const": "UnsolvableSeed"
+          }
+        },
+        "required": [
+          "source_index",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "salt_commitment",
+    "rows",
+    "candidates_used",
+    "membership_sha",
+    "parent_sha",
+    "reference_evidence",
+    "rejections"
+  ],
+  "additionalProperties": false
+}

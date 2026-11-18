@@ -1,0 +1,163 @@
+{
+  "world": "route-merge",
+  "observation": {
+    "schema": "deephaul.obs/0.2",
+    "profile": "tiny-route-merge",
+    "mode": "haul",
+    "variant": "full",
+    "status": {
+      "tick": 0,
+      "tick_budget": 3000,
+      "calls_used": 0,
+      "call_cap": 400,
+      "pos": [
+        1,
+        2
+      ],
+      "depth": 2,
+      "at_base": false,
+      "outcome": "running",
+      "fuel": 300,
+      "fuel_cap": 300,
+      "hull": 100,
+      "hull_cap": 100,
+      "armour_pct": 100,
+      "cargo": {
+        "h": 0,
+        "c": 0,
+        "t": 0,
+        "a": 3,
+        "q": 0,
+        "n": 0
+      },
+      "cargo_mass": 75,
+      "cargo_cap": 100,
+      "credits": 400,
+      "tiers": {
+        "tank": 0,
+        "hull": 0,
+        "hold": 0,
+        "shield": 0,
+        "scanner": 0
+      },
+      "bits": {
+        "owned": [
+          "stock",
+          "comb"
+        ],
+        "active": "comb"
+      },
+      "items": {
+        "fuel_cell": 0,
+        "repair_kit": 0,
+        "charge": 0,
+        "recall": 0
+      },
+      "prices": {
+        "h": [
+          5,
+          20
+        ],
+        "c": [
+          10,
+          40
+        ],
+        "t": [
+          12,
+          72
+        ],
+        "a": [
+          30,
+          180
+        ],
+        "q": [
+          20,
+          140
+        ],
+        "n": [
+          80,
+          480
+        ]
+      },
+      "sold_surface": {
+        "h": 0,
+        "c": 0,
+        "t": 0,
+        "a": 0,
+        "q": 0,
+        "n": 0
+      },
+      "surface_market_pct": {
+        "h": 100,
+        "c": 100,
+        "t": 100,
+        "a": 100,
+        "q": 100,
+        "n": 100
+      },
+      "burn": {
+        ":": [
+          1,
+          1
+        ],
+        "=": [
+          2,
+          2
+        ],
+        "#": [
+          5,
+          5
+        ],
+        "%": [
+          7,
+          7
+        ],
+        "^": [
+          11,
+          11
+        ],
+        "&": [
+          11,
+          11
+        ]
+      },
+      "damage_seen": {
+        "gas": null,
+        "cave": null
+      },
+      "heat_rate_seen": null
+    },
+    "last_receipt": null,
+    "known_terrain": [
+      ".$...",
+      "XXXX.",
+      "X.:X.",
+      "X=...",
+      "XXXXX",
+      "_____"
+    ],
+    "scan_tot": {},
+    "ores": [
+      [
+        2,
+        2,
+        "h"
+      ]
+    ],
+    "hz": [],
+    "view": "VIEW center=(1,2) r=5 tick=0/3000 calls=0/400\n      00  01  02  03  04\n000  .-- $-- .-- .-- .--\n001  X-- X-- X-- X-- .--\n002  X-- @-- :h- X-- .--\n003  X-- =-- .-- .-- .--\n004  X-- X-- X-- X-- X--\n005  _-- _-- _-- _-- _--\nLEGEND terrain ~unknown .open :snowpack =ice #rock %slab ^vent &core ;rubble Xkeel $base _depot @rig\n       ore h c t a q n | hazard reading - none, 0 clean so far, ? minority positive, ! majority positive"
+  },
+  "target": [
+    4,
+    1
+  ],
+  "objective": "fuel",
+  "expected": {
+    "seq": "DRRRUU",
+    "fuel": 7
+  },
+  "dominated_if_one_label": {
+    "seq": "RDRRUU",
+    "fuel": 8
+  }
+}

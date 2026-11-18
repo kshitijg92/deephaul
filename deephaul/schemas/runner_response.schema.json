@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.runner_response/0.2",
+  "anyOf": [
+    {
+      "$ref": "runner_reset_response.schema.json"
+    },
+    {
+      "$ref": "runner_act_response.schema.json"
+    },
+    {
+      "$ref": "runner_probe_response.schema.json"
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.status/0.2",
+  "type": "object",
+  "properties": {
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tick_budget": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "calls_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "call_cap": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fuel": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fuel_cap": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hull": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hull_cap": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cargo_mass": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cargo_cap": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "credits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "armour_pct": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 100
+    },
+    "pos": {
+      "type": "array",
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "at_base": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "running",
+        "arrived",
+        "destroyed",
+        "stranded",
+        "timeout",
+        "call_cap",
+        "abandoned",
+        "invalid_streak"
+      ]
+    },
+    "cargo": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "h",
+        "c",
+        "t",
+        "a",
+        "q",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "sold_surface": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "h",
+        "c",
+        "t",
+        "a",
+        "q",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "tiers": {
+      "type": "object",
+      "properties": {
+        "tank": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "hull": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "hold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "shield": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "scanner": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "tank",
+        "hull",
+        "hold",
+        "shield",
+        "scanner"
+      ],
+      "additionalProperties": false
+    },
+    "bits": {
+      "type": "object",
+      "properties": {
+        "owned": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stock",
+              "comb",
+              "punch",
+              "auger"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "active": {
+          "enum": [
+            "stock",
+            "comb",
+            "punch",
+            "auger"
+          ]
+        }
+      },
+      "required": [
+        "owned",
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "object",
+      "properties": {
+        "fuel_cell": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repair_kit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "charge": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recall": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "fuel_cell",
+        "repair_kit",
+        "charge",
+        "recall"
+      ],
+      "additionalProperties": false
+    },
+    "prices": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "c": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "t": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "a": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "q": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "n": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      },
+      "required": [
+        "h",
+        "c",
+        "t",
+        "a",
+        "q",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "burn": {
+      "type": "object",
+      "properties": {
+        ":": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "=": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "#": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "%": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "^": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "&": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      },
+      "required": [
+        ":",
+        "=",
+        "#",
+        "%",
+        "^",
+        "&"
+      ],
+      "additionalProperties": false
+    },
+    "surface_market_pct": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "h",
+        "c",
+        "t",
+        "a",
+        "q",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "damage_seen": {
+      "type": "object",
+      "properties": {
+        "gas": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cave": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "gas",
+        "cave"
+      ],
+      "additionalProperties": false
+    },
+    "heat_rate_seen": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "tick",
+    "tick_budget",
+    "calls_used",
+    "call_cap",
+    "depth",
+    "fuel",
+    "fuel_cap",
+    "hull",
+    "hull_cap",
+    "cargo_mass",
+    "cargo_cap",
+    "credits",
+    "armour_pct",
+    "pos",
+    "at_base",
+    "outcome",
+    "cargo",
+    "sold_surface",
+    "tiers",
+    "bits",
+    "items",
+    "prices",
+    "burn",
+    "surface_market_pct",
+    "damage_seen",
+    "heat_rate_seen"
+  ],
+  "additionalProperties": false
+}

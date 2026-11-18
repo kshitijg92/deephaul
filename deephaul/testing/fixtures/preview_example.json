@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "kind": "preview",
+  "plan_id": "p-0119",
+  "target": [
+    26,
+    53
+  ],
+  "steps": 4,
+  "seq": "UURR",
+  "est_ticks": {
+    "lo": 18,
+    "hi": 18
+  },
+  "est_fuel": {
+    "lo": 24,
+    "mid": 24,
+    "hi": 24
+  },
+  "est_heat_dmg": {
+    "lo": 0,
+    "hi": 0
+  },
+  "unknown_tiles": 0,
+  "flagged_tiles": 0,
+  "ore_on_path": {
+    "a": 1
+  },
+  "mass_after": 147,
+  "warnings": []
+}

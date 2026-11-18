@@ -1,0 +1,4203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.observation/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "deephaul.obs/0.2"
+        },
+        "profile": {
+          "enum": [
+            "default",
+            "default-a4",
+            "tiny-straight",
+            "tiny-surface",
+            "tiny-two-columns",
+            "tiny-dig-one",
+            "tiny-single-pickup",
+            "tiny-two-pickups",
+            "tiny-sell-rounding",
+            "tiny-lift-80",
+            "tiny-partial-sale",
+            "tiny-depot-cargo",
+            "tiny-base-switch",
+            "tiny-upgrade",
+            "tiny-shield-two",
+            "tiny-gas-odd",
+            "tiny-cave-stop",
+            "tiny-fuel-upper",
+            "tiny-late-upgrades",
+            "tiny-lift-400",
+            "tiny-saturation",
+            "tiny-retained-cargo",
+            "tiny-charge-gap",
+            "tiny-elective-recall",
+            "tiny-owned-bits",
+            "tiny-armour",
+            "tiny-hot-kit",
+            "tiny-hot-recall",
+            "tiny-tight-fuel",
+            "tiny-gas-interrupt",
+            "tiny-cave-fall",
+            "tiny-ore-subsets",
+            "tiny-scanner-assay",
+            "tiny-return-from-core",
+            "tiny-spent-fuel",
+            "tiny-damaged-hull",
+            "tiny-excavated",
+            "tiny-cargo-aboard",
+            "tiny-consumed-gas",
+            "tiny-mid-episode-cash",
+            "tiny-switched-bit",
+            "tiny-hot-checkpoint",
+            "tiny-spare-1",
+            "tiny-spare-2",
+            "tiny-spare-3",
+            "tiny-spare-4",
+            "tiny-spare-5",
+            "tiny-spare-6",
+            "tiny-spare-7",
+            "tiny-spare-8",
+            "tiny-stub",
+            "tiny-route-merge",
+            "tiny-long-macro",
+            "tiny-receipt-example"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "haul",
+            "sprint"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "fog",
+            "full"
+          ]
+        },
+        "status": {
+          "$ref": "status.schema.json"
+        },
+        "last_receipt": {
+          "oneOf": [
+            {
+              "$ref": "reply_public.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "known_terrain": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])"
+          }
+        },
+        "scan_tot": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(?:0|[1-9][0-9]*)$(?![\\s\\S])": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          }
+        },
+        "ores": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "enum": [
+                  "h",
+                  "c",
+                  "t",
+                  "a",
+                  "q",
+                  "n"
+                ]
+              }
+            ]
+          }
+        },
+        "hz": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            ]
+          }
+        },
+        "view": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "profile",
+        "mode",
+        "variant",
+        "status",
+        "last_receipt",
+        "known_terrain",
+        "scan_tot",
+        "ores",
+        "hz",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "deephaul.obs/0.2"
+        },
+        "profile": {
+          "enum": [
+            "default",
+            "default-a4",
+            "tiny-straight",
+            "tiny-surface",
+            "tiny-two-columns",
+            "tiny-dig-one",
+            "tiny-single-pickup",
+            "tiny-two-pickups",
+            "tiny-sell-rounding",
+            "tiny-lift-80",
+            "tiny-partial-sale",
+            "tiny-depot-cargo",
+            "tiny-base-switch",
+            "tiny-upgrade",
+            "tiny-shield-two",
+            "tiny-gas-odd",
+            "tiny-cave-stop",
+            "tiny-fuel-upper",
+            "tiny-late-upgrades",
+            "tiny-lift-400",
+            "tiny-saturation",
+            "tiny-retained-cargo",
+            "tiny-charge-gap",
+            "tiny-elective-recall",
+            "tiny-owned-bits",
+            "tiny-armour",
+            "tiny-hot-kit",
+            "tiny-hot-recall",
+            "tiny-tight-fuel",
+            "tiny-gas-interrupt",
+            "tiny-cave-fall",
+            "tiny-ore-subsets",
+            "tiny-scanner-assay",
+            "tiny-return-from-core",
+            "tiny-spent-fuel",
+            "tiny-damaged-hull",
+            "tiny-excavated",
+            "tiny-cargo-aboard",
+            "tiny-consumed-gas",
+            "tiny-mid-episode-cash",
+            "tiny-switched-bit",
+            "tiny-hot-checkpoint",
+            "tiny-spare-1",
+            "tiny-spare-2",
+            "tiny-spare-3",
+            "tiny-spare-4",
+            "tiny-spare-5",
+            "tiny-spare-6",
+            "tiny-spare-7",
+            "tiny-spare-8",
+            "tiny-stub",
+            "tiny-route-merge",
+            "tiny-long-macro",
+            "tiny-receipt-example"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "haul",
+            "sprint"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "fog",
+            "full"
+          ]
+        },
+        "status": {
+          "$ref": "status.schema.json"
+        },
+        "last_receipt": {
+          "oneOf": [
+            {
+              "$ref": "reply_public.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "known_terrain": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])"
+          }
+        },
+        "scan_tot": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(?:0|[1-9][0-9]*)$(?![\\s\\S])": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          }
+        },
+        "ores": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "enum": [
+                  "h",
+                  "c",
+                  "t",
+                  "a",
+                  "q",
+                  "n"
+                ]
+              }
+            ]
+          }
+        },
+        "hz": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            ]
+          }
+        },
+        "view_tiles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 6,
+            "maxItems": 6,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "enum": [
+                  "~",
+                  ".",
+                  ":",
+                  "=",
+                  "#",
+                  "%",
+                  "^",
+                  "&",
+                  ";",
+                  "X",
+                  "$",
+                  "_"
+                ]
+              },
+              {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "h",
+                      "c",
+                      "t",
+                      "a",
+                      "q",
+                      "n"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "profile",
+        "mode",
+        "variant",
+        "status",
+        "last_receipt",
+        "known_terrain",
+        "scan_tot",
+        "ores",
+        "hz",
+        "view_tiles"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "default",
+              "default-a4"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 32,
+              "maxLength": 32
+            },
+            "minItems": 120,
+            "maxItems": 120
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "6": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "7": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "8": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "9": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "10": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "11": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "12": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "13": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "14": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "15": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "16": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "17": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "18": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "19": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "20": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "21": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "22": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "23": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "24": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "25": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "26": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "27": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "28": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "29": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "30": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "31": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "32": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "33": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "34": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "35": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "36": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "37": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "38": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "39": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "40": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "41": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "42": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "43": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "44": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "45": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "46": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "47": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "48": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "49": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "50": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "51": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "52": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "53": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "54": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "55": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "56": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "57": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "58": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "59": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "60": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "61": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "62": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "63": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "64": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "65": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "66": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "67": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "68": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "69": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "70": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "71": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "72": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "73": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "74": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "75": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "76": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "77": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "78": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "79": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "80": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "81": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "82": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "83": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "84": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "85": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "86": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "87": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "88": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "89": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "90": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "91": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "92": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "93": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "94": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "95": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "96": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "97": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "98": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "99": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "100": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "101": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "102": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "103": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "104": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "105": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "106": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "107": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "108": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "109": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "110": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "111": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "112": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "113": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "114": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "115": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "116": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "117": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "118": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              },
+              "119": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 32,
+                "maxItems": 32
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 119
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 119
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 119
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-straight",
+              "tiny-surface",
+              "tiny-two-columns",
+              "tiny-dig-one",
+              "tiny-single-pickup",
+              "tiny-two-pickups",
+              "tiny-sell-rounding",
+              "tiny-lift-80",
+              "tiny-partial-sale",
+              "tiny-depot-cargo",
+              "tiny-base-switch",
+              "tiny-upgrade",
+              "tiny-shield-two",
+              "tiny-gas-odd",
+              "tiny-cave-stop",
+              "tiny-fuel-upper"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-late-upgrades",
+              "tiny-lift-400",
+              "tiny-saturation",
+              "tiny-retained-cargo",
+              "tiny-elective-recall",
+              "tiny-owned-bits",
+              "tiny-armour",
+              "tiny-hot-kit",
+              "tiny-hot-recall",
+              "tiny-tight-fuel",
+              "tiny-gas-interrupt",
+              "tiny-cave-fall",
+              "tiny-ore-subsets",
+              "tiny-scanner-assay",
+              "tiny-return-from-core",
+              "tiny-spent-fuel",
+              "tiny-damaged-hull",
+              "tiny-excavated",
+              "tiny-cargo-aboard",
+              "tiny-consumed-gas",
+              "tiny-mid-episode-cash",
+              "tiny-switched-bit",
+              "tiny-hot-checkpoint",
+              "tiny-spare-1",
+              "tiny-spare-2",
+              "tiny-spare-3",
+              "tiny-spare-4",
+              "tiny-spare-5",
+              "tiny-spare-6",
+              "tiny-spare-7",
+              "tiny-spare-8"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 4,
+              "maxLength": 4
+            },
+            "minItems": 10,
+            "maxItems": 10
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "6": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "7": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "8": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "9": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-charge-gap"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-stub",
+              "tiny-route-merge"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 5,
+              "maxLength": 5
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 5,
+                "maxItems": 5
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-long-macro"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 3,
+              "maxLength": 3
+            },
+            "minItems": 67,
+            "maxItems": 67
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "6": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "7": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "8": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "9": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "10": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "11": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "12": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "13": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "14": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "15": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "16": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "17": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "18": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "19": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "20": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "21": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "22": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "23": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "24": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "25": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "26": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "27": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "28": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "29": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "30": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "31": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "32": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "33": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "34": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "35": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "36": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "37": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "38": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "39": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "40": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "41": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "42": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "43": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "44": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "45": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "46": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "47": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "48": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "49": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "50": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "51": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "52": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "53": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "54": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "55": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "56": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "57": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "58": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "59": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "60": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "61": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "62": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "63": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "64": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "65": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "66": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 66
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 66
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 66
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "enum": [
+              "tiny-receipt-example"
+            ]
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "then": {
+        "properties": {
+          "known_terrain": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])",
+              "minLength": 10,
+              "maxLength": 10
+            },
+            "minItems": 45,
+            "maxItems": 45
+          },
+          "scan_tot": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "1": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "2": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "3": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "4": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "5": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "6": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "7": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "8": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "9": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "10": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "11": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "12": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "13": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "14": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "15": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "16": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "17": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "18": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "19": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "20": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "21": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "22": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "23": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "24": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "25": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "26": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "27": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "28": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "29": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "30": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "31": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "32": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "33": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "34": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "35": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "36": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "37": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "38": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "39": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "40": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "41": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "42": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "43": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "44": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 10,
+                "maxItems": 10
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "ores": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 44
+                },
+                {
+                  "enum": [
+                    "h",
+                    "c",
+                    "t",
+                    "a",
+                    "q",
+                    "n"
+                  ]
+                }
+              ]
+            }
+          },
+          "hz": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 44
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          },
+          "view_tiles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 44
+                },
+                {
+                  "enum": [
+                    "~",
+                    ".",
+                    ":",
+                    "=",
+                    "#",
+                    "%",
+                    "^",
+                    "&",
+                    ";",
+                    "X",
+                    "$",
+                    "_"
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "h",
+                        "c",
+                        "t",
+                        "a",
+                        "q",
+                        "n"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

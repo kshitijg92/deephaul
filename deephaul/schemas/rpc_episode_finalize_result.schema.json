@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_episode_finalize_result/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "arrived",
+            "destroyed",
+            "stranded",
+            "timeout",
+            "call_cap",
+            "abandoned",
+            "invalid_streak"
+          ]
+        },
+        "haul": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "log": {
+          "type": "string"
+        },
+        "final_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "outcome",
+        "haul",
+        "ticks",
+        "calls",
+        "max_depth",
+        "log",
+        "final_hash"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "additionalProperties": false
+}

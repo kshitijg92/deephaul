@@ -1,0 +1,80 @@
+[
+  {
+    "type": "move_to",
+    "x": 26,
+    "y": 53,
+    "confirm": false,
+    "objective": "fuel",
+    "avoid_flagged": true
+  },
+  {
+    "type": "move_to",
+    "plan_id": "p-0119",
+    "confirm": true
+  },
+  {
+    "type": "return_to_base",
+    "confirm": true
+  },
+  {
+    "type": "return_to_base",
+    "plan_id": "p-0119",
+    "confirm": true
+  },
+  {
+    "type": "moves",
+    "seq": "DDDLLR"
+  },
+  {
+    "type": "scan"
+  },
+  {
+    "type": "sell"
+  },
+  {
+    "type": "sell",
+    "items": {
+      "q": 3
+    }
+  },
+  {
+    "type": "buy",
+    "item": "hold"
+  },
+  {
+    "type": "buy",
+    "item": "punch"
+  },
+  {
+    "type": "buy",
+    "item": "fuel_cell",
+    "qty": 2
+  },
+  {
+    "type": "buy",
+    "item": "refuel",
+    "qty": 200
+  },
+  {
+    "type": "switch_bit",
+    "bit": "stock"
+  },
+  {
+    "type": "use",
+    "item": "charge",
+    "dir": "D"
+  },
+  {
+    "type": "use",
+    "item": "repair_kit"
+  },
+  {
+    "type": "jettison",
+    "items": {
+      "h": 2
+    }
+  },
+  {
+    "type": "end_run"
+  }
+]

@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.agent/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "llm_step"
+        },
+        "cli": {
+          "type": "string"
+        },
+        "cli_version": {
+          "type": "string"
+        },
+        "cli_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "environment_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "config_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "tools_disabled_evidence_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "prompt_template_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "rules_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "actions_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "system_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "canary_run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "kind",
+        "cli",
+        "cli_version",
+        "cli_sha256",
+        "model",
+        "effort",
+        "argv",
+        "environment_keys",
+        "config_sha",
+        "tools_disabled_evidence_sha",
+        "prompt_template_sha",
+        "rules_sha",
+        "actions_sha",
+        "system_sha",
+        "canary_run_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "controller"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "vendor": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "vendor",
+            "model"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "policy_sha256",
+        "author"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "script"
+        },
+        "name": {
+          "enum": [
+            "random",
+            "dive",
+            "greedy",
+            "expert"
+          ]
+        },
+        "config_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rollout": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "config_sha256",
+        "rollout"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "frp"
+        },
+        "bundle_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "kind",
+        "bundle_sha256",
+        "config_sha256"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "planner"
+        },
+        "name": {
+          "enum": [
+            "P_A",
+            "P_B"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "cold",
+            "polish",
+            "audit",
+            "rescue"
+          ]
+        },
+        "objective": {
+          "enum": [
+            "haul",
+            "sprint"
+          ]
+        },
+        "budget_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "search_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "code_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "phase",
+        "objective",
+        "budget_s",
+        "search_seed",
+        "code_sha256"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "diagnostic"
+        },
+        "base": {
+          "enum": [
+            "expert",
+            "frp"
+          ]
+        },
+        "oracle": {
+          "enum": [
+            "rules",
+            "rules+hazards",
+            "map",
+            "singleton"
+          ]
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "kind",
+        "base",
+        "oracle",
+        "config_sha256"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "native"
+        },
+        "cli": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "cli",
+        "model"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

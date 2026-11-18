@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_session_hello_result/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "dh-rpc/0.2"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "rules": {
+          "const": "dh-0.2.1"
+        }
+      },
+      "required": [
+        "protocol",
+        "engine",
+        "rules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "additionalProperties": false
+}

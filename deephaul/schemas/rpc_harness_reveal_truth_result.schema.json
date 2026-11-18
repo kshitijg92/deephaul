@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_harness_reveal_truth_result/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "object",
+              "properties": {
+                "h": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "c": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "t": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "q": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "n": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "h",
+                "c",
+                "t",
+                "a",
+                "q",
+                "n"
+              ],
+              "additionalProperties": false
+            },
+            "burn": {
+              "type": "object",
+              "properties": {
+                ":": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "=": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "#": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "%": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "^": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "&": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                ":",
+                "=",
+                "#",
+                "%",
+                "^",
+                "&"
+              ],
+              "additionalProperties": false
+            },
+            "gas_dmg": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cave_dmg": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gas_mult_pct": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cave_mult_pct": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "heat_rate": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "price",
+            "burn",
+            "gas_dmg",
+            "cave_dmg",
+            "gas_mult_pct",
+            "cave_mult_pct",
+            "heat_rate"
+          ],
+          "additionalProperties": false
+        },
+        "hazards": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "enum": [
+                  "gas",
+                  "unstable"
+                ]
+              }
+            ]
+          }
+        },
+        "map": {
+          "type": "object",
+          "properties": {
+            "terrain": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[\\~\\.:=\\#%\\^\\&;X\\$_]+$(?![\\s\\S])"
+              }
+            },
+            "ores": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "enum": [
+                      "h",
+                      "c",
+                      "t",
+                      "a",
+                      "q",
+                      "n"
+                    ]
+                  }
+                ]
+              }
+            },
+            "veins": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "terrain",
+            "ores",
+            "veins"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "additionalProperties": false
+}

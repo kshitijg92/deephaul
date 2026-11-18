@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.log/0.2",
+  "oneOf": [
+    {
+      "$ref": "log_header.schema.json"
+    },
+    {
+      "$ref": "log_step.schema.json"
+    },
+    {
+      "$ref": "log_probe.schema.json"
+    },
+    {
+      "$ref": "log_final.schema.json"
+    },
+    {
+      "$ref": "log_attempt_final.schema.json"
+    }
+  ]
+}

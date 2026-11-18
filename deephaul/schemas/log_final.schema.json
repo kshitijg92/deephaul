@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.log_final/0.2",
+  "type": "object",
+  "properties": {
+    "rec": {
+      "const": "final"
+    },
+    "outcome": {
+      "enum": [
+        "arrived",
+        "destroyed",
+        "stranded",
+        "timeout",
+        "call_cap",
+        "abandoned",
+        "invalid_streak"
+      ]
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "haul": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ledger": {
+      "$ref": "ledger.schema.json"
+    },
+    "final_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "prev": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "rec",
+    "outcome",
+    "tick",
+    "calls",
+    "haul",
+    "max_depth",
+    "ledger",
+    "final_state_hash",
+    "prev",
+    "hash"
+  ],
+  "additionalProperties": false
+}

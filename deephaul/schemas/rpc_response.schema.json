@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_response/0.2",
+  "oneOf": [
+    {
+      "$ref": "rpc_result.schema.json"
+    },
+    {
+      "$ref": "rpc_error.schema.json"
+    }
+  ]
+}

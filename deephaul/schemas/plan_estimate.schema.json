@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.plan_estimate/0.2",
+  "type": "object",
+  "properties": {
+    "target": {
+      "type": "array",
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "string",
+      "pattern": "^[UDLR]*$(?![\\s\\S])"
+    },
+    "est_ticks": {
+      "type": "object",
+      "properties": {
+        "lo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hi": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false
+    },
+    "est_fuel": {
+      "type": "object",
+      "properties": {
+        "lo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hi": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lo",
+        "mid",
+        "hi"
+      ],
+      "additionalProperties": false
+    },
+    "est_heat_dmg": {
+      "type": "object",
+      "properties": {
+        "lo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hi": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false
+    },
+    "unknown_tiles": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "flagged_tiles": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ore_on_path": {
+      "type": "object",
+      "properties": {
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "mass_after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "unknown_ore",
+          "flagged",
+          "heat",
+          "fuel_upper_exceeds_current",
+          "budget"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "target",
+    "steps",
+    "seq",
+    "est_ticks",
+    "est_fuel",
+    "est_heat_dmg",
+    "unknown_tiles",
+    "flagged_tiles",
+    "ore_on_path",
+    "mass_after",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

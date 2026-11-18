@@ -1,0 +1,82 @@
+[
+  {
+    "id": "after-unmatched",
+    "input": "prose { {\"action\":{\"type\":\"scan\"}}",
+    "expected": {
+      "action": {
+        "type": "scan"
+      },
+      "notes": null,
+      "valid": true,
+      "error": null
+    }
+  },
+  {
+    "id": "quoted",
+    "input": "prose \"{\"action\":{\"type\":\"sell\"}}\".",
+    "expected": {
+      "action": {
+        "type": "sell"
+      },
+      "notes": null,
+      "valid": true,
+      "error": null
+    }
+  },
+  {
+    "id": "last-valid",
+    "input": "{\"action\":{\"type\":\"scan\"}} {\"action\":{\"type\":\"sell\"},\"notes\":\"\"} {\"action\":0}",
+    "expected": {
+      "action": {
+        "type": "sell"
+      },
+      "notes": "",
+      "valid": true,
+      "error": null
+    }
+  },
+  {
+    "id": "skip-array",
+    "input": "[{\"action\":{\"type\":\"scan\"}}]",
+    "expected": {
+      "action": null,
+      "notes": null,
+      "valid": false,
+      "error": "invalid_envelope"
+    }
+  },
+  {
+    "id": "fraction",
+    "input": "{\"action\":{\"type\":\"buy\",\"item\":\"refuel\",\"qty\":1.0000000000000000001}}",
+    "expected": {
+      "action": null,
+      "notes": null,
+      "valid": false,
+      "error": "invalid_envelope"
+    }
+  },
+  {
+    "id": "int-exponent",
+    "input": "{\"action\":{\"type\":\"buy\",\"item\":\"refuel\",\"qty\":2e0}}",
+    "expected": {
+      "action": {
+        "type": "buy",
+        "item": "refuel",
+        "qty": 2
+      },
+      "notes": null,
+      "valid": true,
+      "error": null
+    }
+  },
+  {
+    "id": "duplicate",
+    "input": "{\"action\":{\"type\":\"moves\",\"type\":\"scan\"}}",
+    "expected": {
+      "action": null,
+      "notes": null,
+      "valid": false,
+      "error": "invalid_envelope"
+    }
+  }
+]

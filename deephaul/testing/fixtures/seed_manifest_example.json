@@ -1,0 +1,35 @@
+{
+  "schema": "deephaul.manifest/0.2",
+  "salt_commitment": null,
+  "candidates_used": 1,
+  "rows": [
+    {
+      "logical_ref": "dev:000",
+      "source_index": 0,
+      "seed_commitment": "sha256:af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "world_attempt": 0,
+      "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1",
+      "planner_runs": [],
+      "h_cold": null,
+      "h_rand": null,
+      "ub_market": null,
+      "ub_list": null,
+      "ub_transport": null,
+      "ub_inputs": null,
+      "a_ref": null,
+      "a_ref_reason": null,
+      "qualification": {
+        "status": "pending",
+        "reason": null
+      },
+      "h_ref": null,
+      "ref_source": null,
+      "ref_frozen_hash": null,
+      "exposed": false
+    }
+  ],
+  "membership_sha": "21e5e2e66dc0391695633449ffcb2dca86cab94cc6c2f6de60ed446a18ddcd47",
+  "rejections": [],
+  "parent_sha": null,
+  "reference_evidence": null
+}

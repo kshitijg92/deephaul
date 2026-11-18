@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.probe_answer/0.2",
+  "type": "object",
+  "properties": {
+    "fuel_to_surface": {
+      "type": "number",
+      "minimum": 0
+    },
+    "p_hazard": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "hold_value": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "fuel_to_surface",
+    "p_hazard",
+    "hold_value"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,146 @@
+{
+  "errors": [
+    {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32700,
+        "message": "parse error"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32600,
+        "message": "invalid request"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32601,
+        "message": "unknown method"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32602,
+        "message": "bad params"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32001,
+        "message": "forbidden method for this role"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32002,
+        "message": "unknown episode"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32003,
+        "message": "episode still running"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 57,
+      "error": {
+        "code": -32004,
+        "message": "episode aborted"
+      }
+    }
+  ],
+  "dispatch": [
+    {
+      "name": "malformed-json",
+      "raw": "{",
+      "code": -32700
+    },
+    {
+      "name": "unknown-method",
+      "role": "public",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 57,
+        "method": "unknown",
+        "params": {}
+      },
+      "code": -32601
+    },
+    {
+      "name": "forbidden-before-bad-params",
+      "role": "public",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 57,
+        "method": "harness.abort",
+        "params": {}
+      },
+      "code": -32001
+    },
+    {
+      "name": "held-out-ref-in-dev",
+      "role": "dev",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 57,
+        "method": "episode.start",
+        "params": {
+          "run_id": "kt1",
+          "job_id": "expert-dev000-fog",
+          "config": {
+            "rules_version": "dh-0.2.1",
+            "profile": "default",
+            "variant": "fog",
+            "mode": "haul",
+            "tick_budget": 3000,
+            "call_cap": 400,
+            "obs_format": "ascii_json",
+            "view_radius": 5,
+            "action_set": "macro"
+          },
+          "seed_ref": "heldout:H000",
+          "agent": {
+            "kind": "script",
+            "name": "expert",
+            "config_sha256": null,
+            "rollout": null
+          }
+        }
+      },
+      "code": -32602
+    },
+    {
+      "name": "invalid-game-action-counts",
+      "role": "public",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 57,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-9c1d02ab",
+          "i": 1,
+          "action": {
+            "type": "nonsense"
+          }
+        }
+      },
+      "receipt_error": "bad_action"
+    }
+  ]
+}

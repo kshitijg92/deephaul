@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.runner_probe_request/0.2",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "method": {
+      "const": "probe"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "obs": {
+          "$ref": "observation.schema.json"
+        },
+        "probe": {
+          "$ref": "probe_payload.schema.json"
+        }
+      },
+      "required": [
+        "obs",
+        "probe"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "method",
+    "params"
+  ],
+  "additionalProperties": false
+}

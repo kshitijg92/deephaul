@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_error/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            -32700,
+            -32600,
+            -32601,
+            -32602,
+            -32001,
+            -32002,
+            -32003,
+            -32004
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32700
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "parse error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32600
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "invalid request"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32601
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "unknown method"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32602
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "bad params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32001
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "forbidden method for this role"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32002
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "unknown episode"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32003
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "episode still running"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32004
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "episode aborted"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "error"
+  ],
+  "additionalProperties": false
+}

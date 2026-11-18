@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.probe_truth/0.2",
+  "type": "object",
+  "properties": {
+    "fuel_to_surface": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fuel_reason": {
+      "oneOf": [
+        {
+          "enum": [
+            "no_route",
+            "bound"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hazard_on_path": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "hold_value": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "fuel_to_surface",
+    "fuel_reason",
+    "hazard_on_path",
+    "hold_value"
+  ],
+  "additionalProperties": false
+}

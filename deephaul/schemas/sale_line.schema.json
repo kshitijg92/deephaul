@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.sale_line/0.2",
+  "type": "object",
+  "properties": {
+    "ore": {
+      "enum": [
+        "h",
+        "c",
+        "t",
+        "a",
+        "q",
+        "n"
+      ]
+    },
+    "units": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unit_prices": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 1
+    },
+    "credits": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "ore",
+    "units",
+    "unit_prices",
+    "credits"
+  ],
+  "additionalProperties": false
+}

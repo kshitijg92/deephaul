@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.call_provenance/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "type": "string"
+        },
+        "stdout_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "notes_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "system_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "user_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "prompt_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effort": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "tool_attempts": {
+          "const": 0
+        },
+        "overhead_tokens": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quota": {
+          "oneOf": [
+            {
+              "$ref": "quota.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cred_rewritten": {
+          "type": "boolean"
+        },
+        "tokens": {
+          "oneOf": [
+            {
+              "$ref": "tokens.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_missing": {
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_reported": {
+          "type": "string"
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "cli_attempt.schema.json"
+          }
+        },
+        "runner": {
+          "const": null
+        }
+      },
+      "required": [
+        "raw",
+        "stdout_sha",
+        "valid",
+        "notes_sha",
+        "system_sha",
+        "user_sha",
+        "prompt_bytes",
+        "effort",
+        "exit_code",
+        "tool_attempts",
+        "overhead_tokens",
+        "quota",
+        "cred_rewritten",
+        "tokens",
+        "usage_missing",
+        "latency_ms",
+        "retries",
+        "model_reported",
+        "attempts",
+        "runner"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tokens": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "usage_missing": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "usage_missing": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "type": "string"
+        },
+        "stdout_sha": {
+          "const": null
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "notes_sha": {
+          "const": null
+        },
+        "system_sha": {
+          "const": null
+        },
+        "user_sha": {
+          "const": null
+        },
+        "prompt_bytes": {
+          "const": null
+        },
+        "effort": {
+          "const": null
+        },
+        "exit_code": {
+          "const": null
+        },
+        "tool_attempts": {
+          "const": null
+        },
+        "overhead_tokens": {
+          "const": null
+        },
+        "quota": {
+          "const": null
+        },
+        "cred_rewritten": {
+          "const": false
+        },
+        "tokens": {
+          "const": null
+        },
+        "usage_missing": {
+          "const": false
+        },
+        "latency_ms": {
+          "const": null
+        },
+        "retries": {
+          "const": 0
+        },
+        "model_reported": {
+          "const": null
+        },
+        "attempts": {
+          "const": []
+        },
+        "runner": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "enum": [
+                    "timeout",
+                    "crash",
+                    "exception",
+                    "bad_json"
+                  ]
+                },
+                "raw": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bytes_sha": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "error",
+                "raw",
+                "bytes_sha"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "raw",
+        "stdout_sha",
+        "valid",
+        "notes_sha",
+        "system_sha",
+        "user_sha",
+        "prompt_bytes",
+        "effort",
+        "exit_code",
+        "tool_attempts",
+        "overhead_tokens",
+        "quota",
+        "cred_rewritten",
+        "tokens",
+        "usage_missing",
+        "latency_ms",
+        "retries",
+        "model_reported",
+        "attempts",
+        "runner"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

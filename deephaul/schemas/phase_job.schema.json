@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.phase_job/0.2",
+  "type": "object",
+  "properties": {
+    "phase": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "operation": {
+      "enum": [
+        "dev",
+        "qualify",
+        "preflight",
+        "author",
+        "acceptance",
+        "a7",
+        "polish",
+        "clause1",
+        "stage_b",
+        "report"
+      ]
+    },
+    "run_dir": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[\\s\\S]*$": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "output_path": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "phase",
+    "operation",
+    "run_dir",
+    "inputs",
+    "output_path"
+  ],
+  "additionalProperties": false
+}

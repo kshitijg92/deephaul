@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "kind": "result",
+  "action": "moves",
+  "executed": 2,
+  "interrupted": "hazard_damage",
+  "d": {
+    "ticks": 7,
+    "fuel": -8,
+    "hull": -27,
+    "credits": 0,
+    "cargo": {},
+    "pos": [
+      [
+        7,
+        40
+      ],
+      [
+        7,
+        42
+      ]
+    ]
+  },
+  "events": [
+    {
+      "e": "dig",
+      "pos": [
+        7,
+        41
+      ],
+      "terrain": "=",
+      "ticks": 3,
+      "fuel": 3,
+      "burn": 3
+    },
+    {
+      "e": "dig",
+      "pos": [
+        7,
+        42
+      ],
+      "terrain": "#",
+      "ticks": 4,
+      "fuel": 5,
+      "burn": 5
+    },
+    {
+      "e": "gas",
+      "pos": [
+        7,
+        42
+      ],
+      "raw_dmg": 27,
+      "dmg": 27
+    }
+  ],
+  "learned": {
+    "dmg": {
+      "gas": 27
+    }
+  },
+  "revealed_tiles": 9,
+  "error": null
+}

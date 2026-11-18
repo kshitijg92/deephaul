@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.receipt_public/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "action": {
+          "oneOf": [
+            {
+              "enum": [
+                "move_to",
+                "return_to_base",
+                "moves",
+                "scan",
+                "sell",
+                "buy",
+                "use",
+                "jettison",
+                "end_run",
+                "switch_bit"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interrupted": {
+          "oneOf": [
+            {
+              "enum": [
+                "hazard_damage",
+                "unexpected_terrain",
+                "blocked",
+                "hold_full",
+                "fuel_low",
+                "heat_lock",
+                "budget"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "d": {
+          "$ref": "delta.schema.json"
+        },
+        "learned": {
+          "$ref": "learned.schema.json"
+        },
+        "revealed_tiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "const": true
+        },
+        "error": {
+          "const": null
+        },
+        "events": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "event.schema.json"
+              },
+              "minItems": 0,
+              "maxItems": 40
+            },
+            {
+              "type": "array",
+              "items": false,
+              "minItems": 40,
+              "maxItems": 40,
+              "prefixItems": [
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "e": {
+                      "const": "more"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  },
+                  "required": [
+                    "e",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "action",
+        "executed",
+        "interrupted",
+        "d",
+        "learned",
+        "revealed_tiles",
+        "ok",
+        "error",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "action": {
+          "oneOf": [
+            {
+              "enum": [
+                "move_to",
+                "return_to_base",
+                "moves",
+                "scan",
+                "sell",
+                "buy",
+                "use",
+                "jettison",
+                "end_run",
+                "switch_bit"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interrupted": {
+          "oneOf": [
+            {
+              "enum": [
+                "hazard_damage",
+                "unexpected_terrain",
+                "blocked",
+                "hold_full",
+                "fuel_low",
+                "heat_lock",
+                "budget"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "d": {
+          "$ref": "delta.schema.json"
+        },
+        "learned": {
+          "$ref": "learned.schema.json"
+        },
+        "revealed_tiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "enum": [
+            "episode_over",
+            "bad_action",
+            "not_available",
+            "not_at_base",
+            "tier_max",
+            "item_max",
+            "already_owned",
+            "no_item",
+            "not_owned",
+            "already_active",
+            "insufficient_cargo",
+            "nothing_to_sell",
+            "already_full",
+            "insufficient_credits",
+            "insufficient_fuel",
+            "blocked",
+            "stale_plan",
+            "unreachable",
+            "budget"
+          ]
+        },
+        "events": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "event.schema.json"
+              },
+              "minItems": 0,
+              "maxItems": 40
+            },
+            {
+              "type": "array",
+              "items": false,
+              "minItems": 40,
+              "maxItems": 40,
+              "prefixItems": [
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "$ref": "event.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "e": {
+                      "const": "more"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  },
+                  "required": [
+                    "e",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "action",
+        "executed",
+        "interrupted",
+        "d",
+        "learned",
+        "revealed_tiles",
+        "ok",
+        "error",
+        "events"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

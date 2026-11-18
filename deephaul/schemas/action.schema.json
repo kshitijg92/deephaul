@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.action/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "move_to"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "confirm": {
+          "type": "boolean"
+        },
+        "objective": {
+          "enum": [
+            "fuel",
+            "ticks"
+          ]
+        },
+        "avoid_flagged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "move_to"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^p-(?:(?!0000)[0-9]{4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$(?![\\s\\S])"
+        },
+        "confirm": {
+          "const": true
+        }
+      },
+      "required": [
+        "type",
+        "plan_id",
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "return_to_base"
+        },
+        "confirm": {
+          "type": "boolean"
+        },
+        "objective": {
+          "enum": [
+            "fuel",
+            "ticks"
+          ]
+        },
+        "avoid_flagged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "return_to_base"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^p-(?:(?!0000)[0-9]{4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$(?![\\s\\S])"
+        },
+        "confirm": {
+          "const": true
+        }
+      },
+      "required": [
+        "type",
+        "plan_id",
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "moves"
+        },
+        "seq": {
+          "type": "string",
+          "pattern": "^[UDLR]{1,64}$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "type",
+        "seq"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "scan"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "sell"
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "c": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "t": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "a": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "q": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 6
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "buy"
+        },
+        "item": {
+          "enum": [
+            "tank",
+            "hull",
+            "hold",
+            "shield",
+            "scanner",
+            "comb",
+            "punch",
+            "auger"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "buy"
+        },
+        "item": {
+          "enum": [
+            "fuel_cell",
+            "repair_kit",
+            "charge",
+            "recall",
+            "refuel",
+            "repair"
+          ]
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "use"
+        },
+        "item": {
+          "const": "charge"
+        },
+        "dir": {
+          "enum": [
+            "U",
+            "D",
+            "L",
+            "R"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "item",
+        "dir"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "use"
+        },
+        "item": {
+          "enum": [
+            "fuel_cell",
+            "repair_kit",
+            "recall"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "jettison"
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "c": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "t": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "a": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "q": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 6
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "end_run"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "switch_bit"
+        },
+        "bit": {
+          "enum": [
+            "stock",
+            "comb",
+            "punch",
+            "auger"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "bit"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

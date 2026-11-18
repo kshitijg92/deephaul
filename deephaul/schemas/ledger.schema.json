@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.ledger/0.2",
+  "type": "object",
+  "properties": {
+    "fuel_burned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fuel_added": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fuel_wasted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hull_lost": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hull_restored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "credits_earned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "credits_spent": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ore_mined": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "ore_sold": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "ore_jettisoned": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "ore_blasted": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "ore_lost": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "fuel_burned",
+    "fuel_added",
+    "fuel_wasted",
+    "hull_lost",
+    "hull_restored",
+    "credits_earned",
+    "credits_spent",
+    "ore_mined",
+    "ore_sold",
+    "ore_jettisoned",
+    "ore_blasted",
+    "ore_lost"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.rpc_episode_start_result/0.2",
+  "type": "object",
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "episode_id": {
+          "type": "string",
+          "pattern": "^e-[0-9a-f]{8}$(?![\\s\\S])"
+        },
+        "observation": {
+          "$ref": "observation.schema.json"
+        },
+        "baseline_rng_state": {
+          "type": "object",
+          "properties": {
+            "bit_generator": {
+              "const": "PCG64"
+            },
+            "state": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 340282366920938463463374607431768211455
+                },
+                "inc": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 340282366920938463463374607431768211455
+                }
+              },
+              "required": [
+                "state",
+                "inc"
+              ],
+              "additionalProperties": false
+            },
+            "has_uint32": {
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "uinteger": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "bit_generator",
+            "state",
+            "has_uint32",
+            "uinteger"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "episode_id",
+        "observation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jsonrpc",
+    "id",
+    "result"
+  ],
+  "additionalProperties": false
+}
