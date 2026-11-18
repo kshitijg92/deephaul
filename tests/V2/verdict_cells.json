@@ -1,0 +1,22 @@
+[
+  ["TRUE", "TRUE", "KILL", "clause 1 and clause 2"],
+  ["TRUE", "FALSE", "KILL", "clause 1"],
+  ["TRUE", "power-limited", "KILL", "clause 1"],
+  ["TRUE", "harness-limited", "KILL", "clause 1"],
+  ["TRUE", "untested", "KILL", "clause 1; stage B skipped"],
+  ["FALSE", "TRUE", "KILL", "clause 2"],
+  ["FALSE", "FALSE", "SURVIVE", "both clauses FALSE"],
+  ["FALSE", "power-limited", "NO-VERDICT", "power"],
+  ["FALSE", "harness-limited", "NO-VERDICT", "harness"],
+  ["FALSE", "untested", "NO-VERDICT", "protocol: stage B required"],
+  ["INFORMATION-LIMITED", "TRUE", "KILL", "clause 2"],
+  ["INFORMATION-LIMITED", "FALSE", "NO-VERDICT", "information"],
+  ["INFORMATION-LIMITED", "power-limited", "NO-VERDICT", "information; power"],
+  ["INFORMATION-LIMITED", "harness-limited", "NO-VERDICT", "harness"],
+  ["INFORMATION-LIMITED", "untested", "NO-VERDICT", "protocol: stage B required"],
+  ["REFERENCE-LIMITED", "TRUE", "KILL", "clause 2"],
+  ["REFERENCE-LIMITED", "FALSE", "NO-VERDICT", "reference"],
+  ["REFERENCE-LIMITED", "power-limited", "NO-VERDICT", "reference; power"],
+  ["REFERENCE-LIMITED", "harness-limited", "NO-VERDICT", "harness; reference also limited"],
+  ["REFERENCE-LIMITED", "untested", "NO-VERDICT", "protocol: stage B required"]
+]
