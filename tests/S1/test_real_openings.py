@@ -12,7 +12,7 @@ from deephaul.schemas.validate import validate
 from deephaul.server.rpc import Dispatch, make_dispatch
 from deephaul.server.seeds import SeedStore
 from deephaul.testing.fixtures import materialize
-from conftest import params, request, vector
+from tests.S1.conftest import params, request, vector
 
 
 def test_fixture_store_matches_c0_in_both_variants():

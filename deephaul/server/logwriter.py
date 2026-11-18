@@ -1,14 +1,10 @@
 """The sole writer of episode JSONL. Locks are on the published log inode."""
 from contextlib import contextmanager
-from decimal import Decimal
 import fcntl
-from hashlib import sha256
-import json
 import os
 from pathlib import Path
 
-from deephaul.core.canon import canon as _ordinary_encoder
-from deephaul.core.canon import request_canon, strict_loads
+from deephaul.core.canon import log_record_canon, log_record_hash, ordinary_loads, strict_loads
 from deephaul.core.types import SchemaError
 from deephaul.schemas.validate import validate
 
@@ -19,36 +15,9 @@ class CorruptLog(RuntimeError):
     """A complete record or replayed transition disagrees with its contract."""
 
 
-def _ordinary_canon(value):
-    # SHIM(C0): switch the _ordinary_encoder import to C0's unbounded log codec when it lands.
-    try:
-        return _ordinary_encoder(value)
-    except (TypeError, ValueError):
-        if type(value) in (int, Decimal):
-            # Persist fractional ingress exactly so recovery can verify the request SHA.
-            return request_canon(value)
-        if isinstance(value, dict):
-            pairs = (_ordinary_encoder(k) + b":" + _ordinary_canon(value[k]) for k in sorted(value))
-            return b"{" + b",".join(pairs) + b"}"
-        if isinstance(value, list):
-            return b"[" + b",".join(map(_ordinary_canon, value)) + b"]"
-        raise
-
-
-def _ordinary_loads(data):
-    return json.loads(data, parse_int=lambda token: int(Decimal(token)))
-
-
-def _encode(record):
-    return request_canon(record) if record["rec"] == "probe" else _ordinary_canon(record)
-
-
 def seal(fields, previous):
     record = dict(fields, prev=previous)
-    data = _encode(record)
-    if record["rec"] != "probe":
-        data = _ordinary_canon(_ordinary_loads(data))
-    record["hash"] = sha256(data).hexdigest()
+    record["hash"] = log_record_hash(record)
     validate("log_" + fields["rec"], record)
     return record
 
@@ -59,12 +28,9 @@ def decode(line, previous):
             raise ValueError("unterminated record")
         exact = strict_loads(line)
         validate("log", exact)
-        record = exact.copy()
-        if exact["rec"] != "probe":
-            # Preserve e.g. 1.0 vs 1 for the ordinary Python canon hash.
-            record = _ordinary_loads(line)
-        digest = record.pop("hash")
-        if record["prev"] != previous or sha256(_encode(record)).hexdigest() != digest:
+        # Hash ordinary rows with their stored float spellings, then replay the exact values.
+        chain_record = exact if exact["rec"] == "probe" else ordinary_loads(line)
+        if exact["prev"] != previous or log_record_hash(chain_record) != exact["hash"]:
             raise ValueError("chain mismatch")
         return exact
     except (ValueError, KeyError, TypeError, SchemaError, RecursionError) as exc:
@@ -105,7 +71,7 @@ def publish(path, directory_fd, header):
     fd = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(fd, "wb") as out:
-            out.write(_encode(record) + b"\n")
+            out.write(log_record_canon(record) + b"\n")
             size = out.tell()
             out.flush()
             os.fsync(out.fileno())
@@ -126,7 +92,7 @@ def writer(path):
 def append(file, fields, previous):
     record = seal(fields, previous)
     file.seek(0, os.SEEK_END)
-    file.write(_encode(record) + b"\n")
+    file.write(log_record_canon(record) + b"\n")
     file.flush()
     os.fsync(file.fileno())
     return record

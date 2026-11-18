@@ -16,7 +16,7 @@ from deephaul.core.wire import enrich_observation, public_reply, state_delta
 from deephaul.harness import run as orchestrator
 from deephaul.harness.budget import InvocationJournal
 from deephaul.schemas.validate import validate
-from conftest import params, request, sha
+from tests.S1.conftest import params, request, sha
 
 
 @contextmanager

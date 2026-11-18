@@ -14,7 +14,7 @@ from deephaul.harness.run import register
 from deephaul.server import logwriter
 from deephaul.server.seeds import read_registry, registered_jobs
 from deephaul.testing.fixtures import corpus
-from conftest import Run, params, sha, vector
+from tests.S1.conftest import Run, params, sha, vector
 from test_transport import invoke
 
 

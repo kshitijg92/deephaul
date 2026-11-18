@@ -8,7 +8,7 @@ from deephaul.core.canon import canon
 from deephaul.core.rng import seed_commitment
 from deephaul.testing import stub_engine as engine
 from deephaul.server import http_shim, rpc
-from conftest import params, request, sha
+from tests.S1.conftest import params, request, sha
 
 
 def invoke(args, frames):
