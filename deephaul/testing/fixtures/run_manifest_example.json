@@ -1,28 +1,41 @@
 {
   "schema": "deephaul.run/0.2",
-  "run_id": "kt1",
+  "run_id": "examples",
   "rules_version": "dh-0.2.1",
-  "engine_git": "abc123",
-  "registry_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "prereg_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "engine_git": "44f9b33550213f1eb9a972a72d1c2bb51802265a",
+  "registry_sha": "eb47aaec7a26babbca0fe9ad643768ff0aec42fcbb3ec3e5cf7254830cd24d63",
+  "prereg_sha": "eb47aaec7a26babbca0fe9ad643768ff0aec42fcbb3ec3e5cf7254830cd24d63",
   "numpy": "2.5.5",
   "python": "3.12.3",
-  "started_utc": "2026-11-20T10:00:00Z",
-  "ended_utc": "2026-11-20T10:01:00Z",
+  "started_utc": "2026-11-18T09:19:06Z",
+  "ended_utc": "2026-11-18T09:19:06Z",
   "ledger_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "episodes": [
     {
-      "job_id": "expert-fixture-stub",
+      "job_id": "controller",
       "metrics_sha": null,
-      "episode_id": "e-9c1d02ab",
-      "agent_tag": "sha256:5ef926f190322399fdd2fe85e08f26616c927e2cab831ff0ae8c25d42d100c06",
-      "seed_ref": "fixture:stub",
+      "episode_id": "e-b7b1d843",
+      "agent_tag": "sha256:37f2617764637b8419e6968da972f002629ebce10013c32a2b6b27a455252064",
+      "seed_ref": "dev:000",
       "variant": "fog",
       "mode": "haul",
       "rollout": null,
       "log": "log_example.jsonl",
       "status": "final",
-      "final_hash": "06b5758cf793ac68920839b99e0f75860324223d52a9fe9ce723a1bded3378ed"
+      "final_hash": "a2f2d23a4e5f339233fcce9356af989d10e831993197abf5ae1a6a840ab8fddd"
+    },
+    {
+      "job_id": "diagnostic",
+      "metrics_sha": null,
+      "episode_id": "e-6a94e398",
+      "agent_tag": "sha256:ce61ad4bcebbe304ed0d6767ef8b3f8d4edbd03f633059edbc36b963a7c8af85",
+      "seed_ref": "dev:000",
+      "variant": "fog",
+      "mode": "haul",
+      "rollout": null,
+      "log": "log_abort_example.jsonl",
+      "status": "harness_error",
+      "final_hash": "e0d9b2d6c30d4685eccb0d49bd4704f98130757736cfad951e93bfd70ffec0cb"
     }
   ],
   "invocations": {
@@ -31,5 +44,5 @@
     "preflight_reserved": 0
   },
   "reference_set_hash": null,
-  "seed_set_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  "seed_set_hash": "21e5e2e66dc0391695633449ffcb2dca86cab94cc6c2f6de60ed446a18ddcd47"
 }

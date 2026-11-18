@@ -195,10 +195,11 @@ def test_phase_job_and_result():
         validate("phase_result", dict(result,next="extend"))
 
 
-def test_complete_hand_assembled_examples_and_render_hashes():
+def test_complete_recorded_examples_and_render_hashes():
+    from deephaul.core import engine as E
     example = json.loads((DATA/"obs_example.json").read_bytes())
     validate("observation",example)
-    assert example["status"]["pos"] == [24,55] and example["status"]["tick"] == 1432
+    assert example["last_receipt"]["action"] == "scan"
     rpc = json.loads((DATA/"rpc_act_example.json").read_bytes())
     assert rpc["request"]["params"]["i"] == example["status"]["calls_used"]
     assert rpc["response"]["result"]["observation"] == example
@@ -225,7 +226,7 @@ def test_strict_provenance_and_probe_shapes():
     validate("call_provenance", synthetic)
     validate("call_provenance", dict(synthetic,raw='{"action":null}',valid=False,
                                     runner=dict(error="crash", raw=None, bytes_sha=None)))
-    for invalid in (dict(synthetic, retries=1), dict(cli,usage_missing=False),
+    for invalid in (dict(synthetic, retries=1), dict(cli,usage_missing=True),
                     dict(cli,runner={"error":"timeout"}),dict(cli,quota={"five_hour":{}, "seven_day":None})):
         with pytest.raises(SchemaError):
             validate("call_provenance",invalid)

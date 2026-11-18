@@ -27,9 +27,12 @@ def initial(name):
     rig=replace(state.rig,y=y,cargo=(count,0,0,0,0,0),credits=money,fuel=1)
     return E.initial_state(state.world,config,rig=rig)
 
-def verify(table,report,backend):
+def verify(table,report,backend,*,opened=None,purchases=()):
     validate("exact_labels",table)
-    opened=initial(report["fixture"]);idle=dict(mode="idle",start=None,prefix="",remaining=0)
+    if opened is None:
+        opened=initial(report["fixture"])
+    assert opened.calls+1 == opened.config.call_cap
+    idle=dict(mode="idle",start=None,prefix="",remaining=0)
     root=state_record(opened)
     assert table["initial_state_hash"]==state_hash(opened)==report["initial_state_hash"]
     assert table["root"]==sha(dict(state=root,batch=idle))
@@ -51,6 +54,7 @@ def verify(table,report,backend):
                 choices.append(dict(kind="close"))
             else:
                 choices.append(dict(kind="act",action={"type":"end_run"}))
+                choices.extend(dict(kind="act",action=dict(type="buy",item=item)) for item in purchases)
                 for n in range(1,state.rig.cargo[0]+1):
                     choices.append(dict(kind="act",action=dict(type="jettison",items={"h":n})))
         assert [e["choice"] for e in row["edges"]]==sorted(choices,key=canon)
@@ -64,19 +68,17 @@ def verify(table,report,backend):
             else:
                 d=choice["dir"];seq=batch["prefix"]+d
                 before=replace(state,calls=state.calls+1,invalid_streak=0) if batch["mode"]=="idle" else state
-                after,_,refusal=backend.primitive_step(before,d)
-                if refusal or after.outcome!="running":
+                after,events,refusal=backend.primitive_step(before,d)
+                if (refusal or after.outcome!="running" or after.tick>=after.config.tick_budget
+                        or any(e["e"] in ("gas","cave") for e in events)):
                     after,_=backend.step(opened,dict(type="moves",seq=seq))
                 else:
                     next_batch=dict(mode="open",start=root,prefix=seq,remaining=64-len(seq))
             actual=sha(dict(state=state_record(after),batch=next_batch))
             assert actual==edge["successor"]
-            if edge["dominated_by"] is not None:
-                kept=by_id[edge["dominated_by"]]["key"]
-                assert kept["batch"]==next_batch and kept["state"]["outcome"]==after.outcome
-                assert kept["state"]["rig"]["cargo"]==list(after.rig.cargo)
-            else:
-                paths.append((actual,after))
+            # These one-call controls have no running idle successors to dominate.
+            assert edge["dominated_by"] is None
+            paths.append((actual,after))
     assert visited==set(by_id)
     assert report["unique_labels"]==len(by_id)
     assert report["expanded_labels"]==sum(bool(r["edges"]) for r in by_id.values())

@@ -1,15 +1,14 @@
 """T55: verify the installed policy package against its trusted sources."""
-from importlib.util import find_spec
 from pathlib import Path
 import subprocess
 import sys
 
-import pytest
 
 from deephaul.core.hashing import canon, state_record
 from deephaul.testing import stub_engine
-from deephaul.testing.fixtures import recorded_observations
-from deephaul.tools.build_dh_api import build
+from deephaul.core.wire import knowledge_view_equal
+from deephaul.testing.fixtures import recorded_observations, recorded_views
+from deephaul.tools.build_dh_api import _definitions, build
 
 
 def compare_package(package, observations, decode, render, plan, tmp_path):
@@ -62,10 +61,19 @@ assert not any(n == "deephaul" or n.startswith("deephaul.") for n in sys.modules
 """, str(package.parent), str(frames)], check=True)
 
 
+def _fixture_source(root, module):
+    path = root / "deephaul/testing/stub_engine.py"
+    header = ("from collections import deque\nfrom typing import Literal\nimport numpy as np\n"
+              "from . import constants as C\n"
+              "from .types import Knowledge, KnowledgeView, Rig, Obs, ObsFormat, PlanEstimate\n")
+    names = ("render", "_base", "decode_obs") if module == "observe" else ("plan_path",)
+    return "\n\n".join([header, *_definitions(path.read_text(encoding="utf-8"), names)]) + "\n"
+
+
 def test_t55_stub_parity(tmp_path):
     observations = recorded_observations()
     assert len(observations) == len({canon(obs) for obs in observations}) == 1000
-    # Explicitly select fixture sources, even if future waves add the engine.
+    # Exercise the wave-0 double in isolation. The ordinary builder requires both producers.
     root = tmp_path / "fixture-source"
     project = Path(__file__).resolve().parents[2]
     for filename in ("deephaul/core/types.py", "deephaul/core/constants.py",
@@ -73,19 +81,22 @@ def test_t55_stub_parity(tmp_path):
         path = root / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((project / filename).read_bytes())
+    for module in ("observe", "pathing"):
+        (root / f"deephaul/core/{module}.py").write_text(_fixture_source(root, module))
     for profile in sorted({obs["profile"] for obs in observations}):
         package = build(tmp_path / profile, root=root, active_profile=profile)
         compare_package(package, [o for o in observations if o["profile"] == profile],
                         stub_engine.decode_obs, stub_engine.render, stub_engine.plan_path, tmp_path)
 
 
-@pytest.mark.skipif(any(find_spec("deephaul.core."+m) is None for m in ("engine","observe","pathing")),
-                    reason="wave 2: needs real engine")
 def test_t55_real_engine_parity(tmp_path):
     from deephaul.core.observe import decode_obs, render
     from deephaul.core.pathing import plan_path
 
     observations = recorded_observations()
+    assert len(observations) == len({canon(obs) for obs in observations}) == 1000
+    for obs, view in zip(observations, recorded_views(), strict=True):
+        assert knowledge_view_equal(decode_obs(obs), view)
     for profile in sorted({obs["profile"] for obs in observations}):
         package = build(tmp_path / profile, active_profile=profile)
         compare_package(package, [obs for obs in observations if obs["profile"] == profile],

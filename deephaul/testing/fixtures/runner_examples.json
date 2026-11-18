@@ -68,17 +68,17 @@
               "shield": 0,
               "scanner": 0
             },
-            "bits": {
-              "owned": [
-                "stock"
-              ],
-              "active": "stock"
-            },
             "items": {
               "fuel_cell": 0,
               "repair_kit": 0,
               "charge": 0,
               "recall": 0
+            },
+            "bits": {
+              "owned": [
+                "stock"
+              ],
+              "active": "stock"
             },
             "prices": {
               "h": [
@@ -106,22 +106,6 @@
                 480
               ]
             },
-            "sold_surface": {
-              "h": 0,
-              "c": 0,
-              "t": 0,
-              "a": 0,
-              "q": 0,
-              "n": 0
-            },
-            "surface_market_pct": {
-              "h": 100,
-              "c": 100,
-              "t": 100,
-              "a": 100,
-              "q": 100,
-              "n": 100
-            },
             "burn": {
               ":": [
                 1,
@@ -147,6 +131,22 @@
                 4,
                 14
               ]
+            },
+            "sold_surface": {
+              "h": 0,
+              "c": 0,
+              "t": 0,
+              "a": 0,
+              "q": 0,
+              "n": 0
+            },
+            "surface_market_pct": {
+              "h": 100,
+              "c": 100,
+              "t": 100,
+              "a": 100,
+              "q": 100,
+              "n": 100
             },
             "damage_seen": {
               "gas": null,
@@ -224,17 +224,17 @@
               "shield": 0,
               "scanner": 0
             },
-            "bits": {
-              "owned": [
-                "stock"
-              ],
-              "active": "stock"
-            },
             "items": {
               "fuel_cell": 0,
               "repair_kit": 0,
               "charge": 0,
               "recall": 0
+            },
+            "bits": {
+              "owned": [
+                "stock"
+              ],
+              "active": "stock"
             },
             "prices": {
               "h": [
@@ -262,22 +262,6 @@
                 480
               ]
             },
-            "sold_surface": {
-              "h": 0,
-              "c": 0,
-              "t": 0,
-              "a": 0,
-              "q": 0,
-              "n": 0
-            },
-            "surface_market_pct": {
-              "h": 100,
-              "c": 100,
-              "t": 100,
-              "a": 100,
-              "q": 100,
-              "n": 100
-            },
             "burn": {
               ":": [
                 1,
@@ -304,6 +288,22 @@
                 14
               ]
             },
+            "sold_surface": {
+              "h": 0,
+              "c": 0,
+              "t": 0,
+              "a": 0,
+              "q": 0,
+              "n": 0
+            },
+            "surface_market_pct": {
+              "h": 100,
+              "c": 100,
+              "t": 100,
+              "a": 100,
+              "q": 100,
+              "n": 100
+            },
             "damage_seen": {
               "gas": null,
               "cave": null
@@ -326,7 +326,7 @@
         },
         "probe": {
           "schema": "deephaul.probe/0.2",
-          "seq": "DD",
+          "seq": "DDDDDDDD",
           "questions": [
             "fuel_to_surface",
             "p_hazard",

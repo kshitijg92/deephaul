@@ -1,21 +1,21 @@
 {
   "ok": true,
   "kind": "preview",
-  "plan_id": "p-0119",
+  "plan_id": "p-0006",
   "target": [
-    26,
-    53
+    18,
+    7
   ],
   "steps": 4,
-  "seq": "UURR",
+  "seq": "DDRR",
   "est_ticks": {
-    "lo": 18,
-    "hi": 18
+    "lo": 8,
+    "hi": 8
   },
   "est_fuel": {
-    "lo": 24,
-    "mid": 24,
-    "hi": 24
+    "lo": 4,
+    "mid": 4,
+    "hi": 4
   },
   "est_heat_dmg": {
     "lo": 0,
@@ -23,9 +23,7 @@
   },
   "unknown_tiles": 0,
   "flagged_tiles": 0,
-  "ore_on_path": {
-    "a": 1
-  },
-  "mass_after": 147,
+  "ore_on_path": {},
+  "mass_after": 0,
   "warnings": []
 }

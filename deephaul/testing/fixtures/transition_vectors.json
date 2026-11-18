@@ -71,16 +71,16 @@
       ],
       "expected": [
         {
-          "kind": "result",
           "ok": true,
-          "error": null,
+          "kind": "result",
           "action": "moves",
-          "events": [],
-          "executed": 0,
-          "interrupted": "blocked",
-          "learned": {},
-          "revealed_tiles": 0,
+          "error": null,
           "d": {
+            "ticks": 0,
+            "fuel": 0,
+            "hull": 0,
+            "credits": 0,
+            "cargo": {},
             "pos": [
               [
                 2,
@@ -90,19 +90,38 @@
                 2,
                 0
               ]
-            ],
-            "ticks": 0,
-            "fuel": 0,
-            "credits": 0,
-            "cargo": {},
-            "hull": 0
-          }
+            ]
+          },
+          "executed": 0,
+          "interrupted": "blocked",
+          "events": [],
+          "learned": {},
+          "revealed_tiles": 0
         },
         {
-          "kind": "result",
           "ok": true,
-          "error": null,
+          "kind": "result",
           "action": "moves",
+          "error": null,
+          "d": {
+            "ticks": 1,
+            "fuel": -1,
+            "hull": 0,
+            "credits": 0,
+            "cargo": {},
+            "pos": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          "executed": 1,
+          "interrupted": null,
           "events": [
             {
               "e": "move",
@@ -110,31 +129,12 @@
                 2,
                 1
               ],
-              "fuel": 1,
-              "ticks": 1
+              "ticks": 1,
+              "fuel": 1
             }
           ],
-          "executed": 1,
-          "interrupted": null,
           "learned": {},
-          "revealed_tiles": 0,
-          "d": {
-            "pos": [
-              [
-                2,
-                0
-              ],
-              [
-                2,
-                1
-              ]
-            ],
-            "ticks": 1,
-            "fuel": -1,
-            "credits": 0,
-            "cargo": {},
-            "hull": 0
-          }
+          "revealed_tiles": 0
         }
       ],
       "state_hashes": [
@@ -213,10 +213,31 @@
       ],
       "expected": [
         {
-          "kind": "result",
           "ok": true,
-          "error": null,
+          "kind": "result",
           "action": "moves",
+          "error": null,
+          "d": {
+            "ticks": 1,
+            "fuel": -1,
+            "hull": 0,
+            "credits": 25,
+            "cargo": {
+              "h": -2
+            },
+            "pos": [
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ]
+            ]
+          },
+          "executed": 1,
+          "interrupted": null,
           "events": [
             {
               "e": "move",
@@ -224,8 +245,8 @@
                 2,
                 5
               ],
-              "fuel": 1,
-              "ticks": 1
+              "ticks": 1,
+              "fuel": 1
             },
             {
               "e": "arrive",
@@ -237,63 +258,42 @@
             {
               "e": "sell",
               "market": "depot",
-              "credits": 25,
               "lines": [
                 {
                   "ore": "h",
                   "units": 2,
-                  "credits": 25,
                   "unit_prices": [
                     13,
                     12
-                  ]
+                  ],
+                  "credits": 25
                 }
-              ]
+              ],
+              "credits": 25
             },
             {
               "e": "end",
               "outcome": "arrived"
             }
           ],
-          "executed": 1,
-          "interrupted": null,
           "learned": {
             "price": {
               "h": 13
             }
           },
-          "revealed_tiles": 0,
-          "d": {
-            "pos": [
-              [
-                2,
-                4
-              ],
-              [
-                2,
-                5
-              ]
-            ],
-            "ticks": 1,
-            "fuel": -1,
-            "credits": 25,
-            "cargo": {
-              "h": -2
-            },
-            "hull": 0
-          }
+          "revealed_tiles": 0
         },
         {
-          "kind": "result",
           "ok": false,
-          "error": "episode_over",
+          "kind": "result",
           "action": null,
-          "events": [],
-          "executed": 0,
-          "interrupted": null,
-          "learned": {},
-          "revealed_tiles": 0,
+          "error": "episode_over",
           "d": {
+            "ticks": 0,
+            "fuel": 0,
+            "hull": 0,
+            "credits": 0,
+            "cargo": {},
             "pos": [
               [
                 2,
@@ -303,13 +303,13 @@
                 2,
                 5
               ]
-            ],
-            "ticks": 0,
-            "fuel": 0,
-            "credits": 0,
-            "cargo": {},
-            "hull": 0
-          }
+            ]
+          },
+          "executed": 0,
+          "interrupted": null,
+          "events": [],
+          "learned": {},
+          "revealed_tiles": 0
         }
       ],
       "state_hashes": [

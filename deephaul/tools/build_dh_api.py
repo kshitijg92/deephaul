@@ -90,19 +90,6 @@ def _definitions(source, names):
             if isinstance(node, ast.FunctionDef) and node.name in names]
 
 
-def _fixture_source(root, module):
-    # SHIM(E3): copy only public observation functions into the fixture build.
-    # SHIM(E4): the routing stand-in consumes the same KnowledgeView.
-    path = root / "deephaul/testing/stub_engine.py"
-    if not path.is_file():
-        raise FileNotFoundError(f"{module} not yet available and fixture source is missing")
-    header = ("from collections import deque\nfrom typing import Literal\nimport numpy as np\n"
-              "from . import constants as C\n"
-              "from .types import Knowledge, KnowledgeView, Rig, Obs, ObsFormat, PlanEstimate\n")
-    names = ("render", "_base", "decode_obs") if module == "observe" else ("plan_path",)
-    return "\n\n".join([header, *_definitions(path.read_text(encoding="utf-8"), names)]) + "\n"
-
-
 def _public_constants(source, manifest, profiles):
     # Serialize only the selected public geometries. No registry of audit cases
     # or fixture construction routines is installed in the policy environment.
@@ -123,15 +110,8 @@ def build(output: Path, root: Path = ROOT, *, active_profile: str | None = None)
     core = root / "deephaul/core"
     manifest = json.loads((root / "docs/rules_manifest.json").read_bytes())
     rules = (root / "docs/RULES.md").read_bytes()
-    modules = {}
-    stubbed = []
-    for name in ("observe", "pathing"):
-        path = core / f"{name}.py"
-        if path.is_file():
-            modules[name] = _vendor(path.read_text(encoding="utf-8"))
-        else:
-            modules[name] = _fixture_source(root, name)
-            stubbed.append(name)
+    modules = {name: _vendor((core / f"{name}.py").read_text(encoding="utf-8"))
+               for name in ("observe", "pathing")}
     profiles = [C.DEFAULT]
     if active_profile and active_profile != "default":
         profiles.append(C.profile(active_profile))
@@ -168,9 +148,6 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         build(args.output, active_profile=args.profile)
-        missing = [name for name in ("observe", "pathing") if not (ROOT / "deephaul/core" / f"{name}.py").is_file()]
-        if missing:
-            print("Wave-0 fixture implementations: " + ", ".join(missing), file=sys.stderr)
     except (FileNotFoundError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
     return 0

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.audit_evidence/0.2",
+  "allOf": [
+    {
+      "$ref": "phase_evidence.schema.json"
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "evidence"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^(?![.]{1,2}(?:/|$))[^/\\\\\\x00]+(?:/(?![.]{1,2}(?:/|$))[^/\\\\\\x00]+)*$(?![\\s\\S])"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "name",
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "contains": {
+            "properties": {
+              "name": {
+                "const": "manifest"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

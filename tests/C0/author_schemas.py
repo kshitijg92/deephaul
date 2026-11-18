@@ -211,7 +211,7 @@ write("call_provenance", one(cli_provenance, obj(synthetic)))
 agents = {
     "llm_step": dict(cli=S, cli_version=S, cli_sha256=SHA, model=S, effort=S, argv=array(S),
                      environment_keys=array(S), config_sha=SHA, tools_disabled_evidence_sha=SHA,
-                     prompt_template_sha=SHA, rules_sha=SHA, actions_sha=SHA, system_sha=SHA, canary_run_id=RUN_ID),
+                     prompt_template_sha=SHA, rules_sha=SHA, actions_sha=SHA, system_sha=SHA, canary_run_id=nullable(RUN_ID)),
     "controller": dict(name=S, policy_sha256=SHA, author=obj(dict(vendor=S, model=S))),
     "script": dict(name=enum(("random", "dive", "greedy", "expert")), config_sha256=nullable(SHA), rollout=nullable(N)),
     "frp": dict(bundle_sha256=SHA, config_sha256=SHA),
@@ -532,6 +532,33 @@ def when(condition, yes, no=None):
 def nested(**properties):
     return {"properties":properties}
 
+study = obj(dict(
+    controller_track=enum(("enabled", "omitted_controller_outage")), controller_reason=nullable(nonempty),
+    controllers=array(nonempty, uniqueItems=True), selected_scripts=pair(nonempty, nonempty),
+    model_ids=array(nonempty, 2, 2, uniqueItems=True), planner_codes=array(SHA, 2, 2),
+    suite_sha=SHA, constants_hash=SHA, budget_s=enum((600, 1200, 2400)),
+    a7_flagged=enum(([], ["full"], ["fog"], ["full", "fog"])),
+    q10=ref("q10_decision"), dev_authority=ref("audit_source"), canary=nullable(ref("canary_binding"))),
+    optional=("canary",))
+study["allOf"] = [when(dict(controller_track=lit("enabled")),
+    dict(controllers=array(nonempty, 4, 4, uniqueItems=True), controller_reason=lit(None)),
+    dict(controllers=lit([]), selected_scripts=lit(["expert", "expert"]), controller_reason=nonempty))]
+write("study_projection", study)
+write("validity", obj(dict.fromkeys(
+    "integrity_tests a1_a6 a7_released a8_reviewed canary leak_tests frp_isolated freeze".split(), B)))
+write("operations", obj(dict(ready=B, closed=B)))
+write("bound_controls", obj(dict(toy_equal=integer(0, 64), tiny_at_least_optimum=integer(0, 40))))
+write("frp_offline_controls", B)
+# V1 owns the measured §6.6 columns. Only this decision field is projected by V2.
+write("strength", {**obj(dict(measurable=B)), "additionalProperties": True})
+
+# Entries in the nested index are relative to the audit run, including its sealed manifest.
+segment = r"(?![.]{1,2}(?:/|$))[^/\\\x00]+"
+audit_path = anchored(segment + "(?:/" + segment + ")*")
+audit_file = obj(dict(name=nonempty, path=audit_path, sha256=SHA))
+write("audit_evidence", {"allOf": [ref("phase_evidence"), nested(kind=lit("evidence"),
+    files={**array(audit_file), "contains":nested(name=lit("manifest"))})]})
+
 job_rules = [
     when(dict(purpose=lit("planner_replay")),dict(replay_of=nonempty,agent=nested(kind=lit("planner"))),dict(replay_of=lit(None))),
     when(dict(agent=nested(kind=lit("diagnostic"))),dict(grant=nested(kind=lit("diagnostic")))),
@@ -540,6 +567,12 @@ job_rules = [
     when(dict(grant=nested(kind=lit("random"))),dict(agent=nested(kind=lit("script"),name=lit("random")),
          rollout=integer(0,7),seed_ref={"not":pattern("^fixture:")}),dict(rollout=lit(None))),
     when(dict(launcher_key=lit(None)),dict(canary_run_id=lit(None))),
+    when(dict(agent=nested(kind=lit("llm_step")), canary_run_id=lit(None)),
+         dict(agent=nested(canary_run_id=lit(None)))),
+    when(dict(agent=nested(kind=lit("llm_step")), canary_run_id=RUN_ID),
+         dict(agent=nested(canary_run_id=RUN_ID))),
+    when(dict(purpose=lit("stage_b"), agent=nested(kind=lit("llm_step"))),
+         dict(launcher_key=SHA, canary_run_id=RUN_ID)),
     when(dict(seed_ref=pattern("^heldout:"),agent=nested(kind=enum(("frp","controller","llm_step")))),
          dict(launcher_key=SHA,canary_run_id=RUN_ID)),
     when(dict(config=nested(profile=lit("default-a4")),seed_ref={"not":pattern("^fixture:")}),

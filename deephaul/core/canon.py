@@ -1,6 +1,8 @@
 """Canonical UTF-8 JSON shared with standalone statistics consumers."""
 from decimal import Decimal
+from hashlib import sha256
 import json
+import math
 
 
 def canon(x) -> bytes:
@@ -53,7 +55,7 @@ def strict_loads(data: bytes | str):
     return value
 
 
-def request_canon(value) -> bytes:
+def _encode_json(value, number) -> bytes:
     def encode(item):
         if isinstance(item, dict):
             if not all(isinstance(key, str) for key in item):
@@ -62,12 +64,84 @@ def request_canon(value) -> bytes:
         if isinstance(item, (list, tuple)):
             return "[" + ",".join(map(encode, item)) + "]"
         if type(item) in (int, float, Decimal):
-            numeric = Decimal(str(item)) if isinstance(item, float) else Decimal(item)
-            if not numeric.is_finite():
-                raise ValueError("nonfinite number")
-            if numeric.is_zero():
-                return "0"
-            digits = format(numeric, "f")
-            return digits.rstrip("0").rstrip(".") if "." in digits else digits
+            return number(item)
         return json.dumps(item, ensure_ascii=False, allow_nan=False)
     return encode(value).encode("utf-8")
+
+
+def _exact_number(item):
+    numeric = Decimal(str(item)) if isinstance(item, float) else Decimal(item)
+    if not numeric.is_finite():
+        raise ValueError("nonfinite number")
+    if numeric.is_zero():
+        return "0"
+    digits = format(numeric, "f")
+    return digits.rstrip("0").rstrip(".") if "." in digits else digits
+
+
+def request_canon(value) -> bytes:
+    return _encode_json(value, _exact_number)
+
+
+def _ordinary_number(item):
+    if type(item) is int:
+        try:
+            return str(item)
+        except ValueError:
+            return str(Decimal(item))
+    if isinstance(item, float):
+        return json.dumps(item, allow_nan=False)
+    return _exact_number(item)
+
+
+def ordinary_canon(value) -> bytes:
+    """Ordinary JSONL bytes, with §4.9 float spellings and unbounded integers.
+
+    Exact ingress Decimals retain their positional text on disk for request replay.
+    Use ordinary_loads on those bytes for the ordinary chain's binary64 view.
+    """
+    return _encode_json(value, _ordinary_number)
+
+
+def _ordinary_float(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite ordinary log number")
+    return value
+
+
+def ordinary_loads(data: bytes | str):
+    """Strict UTF-8 JSON for an ordinary chain. Integral tokens retain every digit."""
+    if isinstance(data, bytes):
+        data = data.decode("utf-8")
+    value = json.loads(data, object_pairs_hook=_pairs, parse_int=lambda s: int(Decimal(s)),
+                       parse_float=_ordinary_float, parse_constant=_constant)
+    _check_strings(value)
+    return value
+
+
+def log_record_canon(record: dict) -> bytes:
+    """JSONL payload without its LF, retaining original exact ingress numbers for replay."""
+    return request_canon(record) if record["rec"] == "probe" else ordinary_canon(record)
+
+
+def log_record_loads(data: bytes | str) -> dict:
+    """Read a record for chain verification. strict_loads gives the exact replay view."""
+    exact = strict_loads(data)
+    if not isinstance(exact, dict) or "rec" not in exact:
+        raise ValueError("missing log record discriminator")
+    return exact if exact["rec"] == "probe" else ordinary_loads(data)
+
+
+def _chain_number(item):
+    token = _ordinary_number(item)
+    if isinstance(item, Decimal) and "." in token:
+        return _ordinary_number(_ordinary_float(token))
+    return token
+
+
+def log_record_hash(record: dict) -> str:
+    """Hash a writer's record or one returned by log_record_loads, excluding hash itself."""
+    fields = {k: v for k, v in record.items() if k != "hash"}
+    data = request_canon(fields) if fields["rec"] == "probe" else _encode_json(fields, _chain_number)
+    return sha256(data).hexdigest()

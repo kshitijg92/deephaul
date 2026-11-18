@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.study_projection/0.2",
+  "type": "object",
+  "properties": {
+    "controller_track": {
+      "enum": [
+        "enabled",
+        "omitted_controller_outage"
+      ]
+    },
+    "controller_reason": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "controllers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "selected_scripts": {
+      "type": "array",
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "model_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "planner_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "suite_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "constants_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "budget_s": {
+      "enum": [
+        600,
+        1200,
+        2400
+      ]
+    },
+    "a7_flagged": {
+      "enum": [
+        [],
+        [
+          "full"
+        ],
+        [
+          "fog"
+        ],
+        [
+          "full",
+          "fog"
+        ]
+      ]
+    },
+    "q10": {
+      "$ref": "q10_decision.schema.json"
+    },
+    "dev_authority": {
+      "$ref": "audit_source.schema.json"
+    },
+    "canary": {
+      "oneOf": [
+        {
+          "$ref": "canary_binding.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "controller_track",
+    "controller_reason",
+    "controllers",
+    "selected_scripts",
+    "model_ids",
+    "planner_codes",
+    "suite_sha",
+    "constants_hash",
+    "budget_s",
+    "a7_flagged",
+    "q10",
+    "dev_authority"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "controller_track": {
+            "const": "enabled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "controllers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "controller_reason": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "controllers": {
+            "const": []
+          },
+          "selected_scripts": {
+            "const": [
+              "expert",
+              "expert"
+            ]
+          },
+          "controller_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

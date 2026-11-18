@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.bound_controls/0.2",
+  "type": "object",
+  "properties": {
+    "toy_equal": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "tiny_at_least_optimum": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 40
+    }
+  },
+  "required": [
+    "toy_equal",
+    "tiny_at_least_optimum"
+  ],
+  "additionalProperties": false
+}

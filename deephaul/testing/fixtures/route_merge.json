@@ -40,18 +40,18 @@
         "shield": 0,
         "scanner": 0
       },
+      "items": {
+        "fuel_cell": 0,
+        "repair_kit": 0,
+        "charge": 0,
+        "recall": 0
+      },
       "bits": {
         "owned": [
           "stock",
           "comb"
         ],
         "active": "comb"
-      },
-      "items": {
-        "fuel_cell": 0,
-        "repair_kit": 0,
-        "charge": 0,
-        "recall": 0
       },
       "prices": {
         "h": [
@@ -79,22 +79,6 @@
           480
         ]
       },
-      "sold_surface": {
-        "h": 0,
-        "c": 0,
-        "t": 0,
-        "a": 0,
-        "q": 0,
-        "n": 0
-      },
-      "surface_market_pct": {
-        "h": 100,
-        "c": 100,
-        "t": 100,
-        "a": 100,
-        "q": 100,
-        "n": 100
-      },
       "burn": {
         ":": [
           1,
@@ -120,6 +104,22 @@
           11,
           11
         ]
+      },
+      "sold_surface": {
+        "h": 0,
+        "c": 0,
+        "t": 0,
+        "a": 0,
+        "q": 0,
+        "n": 0
+      },
+      "surface_market_pct": {
+        "h": 100,
+        "c": 100,
+        "t": 100,
+        "a": 100,
+        "q": 100,
+        "n": 100
       },
       "damage_seen": {
         "gas": null,

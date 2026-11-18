@@ -2,6 +2,30 @@
   "errors": [
     {
       "jsonrpc": "2.0",
+      "id": 18,
+      "error": {
+        "code": -32602,
+        "message": "bad params"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 0,
+      "error": {
+        "code": -32004,
+        "message": "episode aborted"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 0,
+      "error": {
+        "code": -32003,
+        "message": "episode still running"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
       "id": null,
       "error": {
         "code": -32700,
@@ -18,7 +42,7 @@
     },
     {
       "jsonrpc": "2.0",
-      "id": 57,
+      "id": 0,
       "error": {
         "code": -32601,
         "message": "unknown method"
@@ -26,15 +50,7 @@
     },
     {
       "jsonrpc": "2.0",
-      "id": 57,
-      "error": {
-        "code": -32602,
-        "message": "bad params"
-      }
-    },
-    {
-      "jsonrpc": "2.0",
-      "id": 57,
+      "id": 0,
       "error": {
         "code": -32001,
         "message": "forbidden method for this role"
@@ -42,26 +58,10 @@
     },
     {
       "jsonrpc": "2.0",
-      "id": 57,
+      "id": 0,
       "error": {
         "code": -32002,
         "message": "unknown episode"
-      }
-    },
-    {
-      "jsonrpc": "2.0",
-      "id": 57,
-      "error": {
-        "code": -32003,
-        "message": "episode still running"
-      }
-    },
-    {
-      "jsonrpc": "2.0",
-      "id": 57,
-      "error": {
-        "code": -32004,
-        "message": "episode aborted"
       }
     }
   ],
@@ -101,8 +101,8 @@
         "id": 57,
         "method": "episode.start",
         "params": {
-          "run_id": "kt1",
-          "job_id": "expert-dev000-fog",
+          "run_id": "examples",
+          "job_id": "controller",
           "config": {
             "rules_version": "dh-0.2.1",
             "profile": "default",
@@ -116,10 +116,13 @@
           },
           "seed_ref": "heldout:H000",
           "agent": {
-            "kind": "script",
-            "name": "expert",
-            "config_sha256": null,
-            "rollout": null
+            "kind": "controller",
+            "name": "fixture",
+            "author": {
+              "vendor": "offline",
+              "model": "fixture"
+            },
+            "policy_sha256": "032c0587ac53b64259a786dbe3e9fa35e6553fba017db60803cccb2b39140f59"
           }
         }
       },
@@ -133,7 +136,7 @@
         "id": 57,
         "method": "play.act",
         "params": {
-          "episode_id": "e-9c1d02ab",
+          "episode_id": "e-b7b1d843",
           "i": 1,
           "action": {
             "type": "nonsense"
@@ -141,6 +144,441 @@
         }
       },
       "receipt_error": "bad_action"
+    }
+  ],
+  "registry": {
+    "schema": "deephaul.job_registry/0.2",
+    "run_id": "examples",
+    "phase": 0,
+    "parent_sha": null,
+    "prereg_sha": null,
+    "rows": [
+      {
+        "job_id": "controller",
+        "phase": 0,
+        "agent": {
+          "kind": "controller",
+          "name": "fixture",
+          "author": {
+            "vendor": "offline",
+            "model": "fixture"
+          },
+          "policy_sha256": "032c0587ac53b64259a786dbe3e9fa35e6553fba017db60803cccb2b39140f59"
+        },
+        "agent_tag": "sha256:37f2617764637b8419e6968da972f002629ebce10013c32a2b6b27a455252064",
+        "seed_ref": "dev:000",
+        "seed_commitment": "sha256:af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "default",
+          "variant": "fog",
+          "mode": "haul",
+          "tick_budget": 3000,
+          "call_cap": 400,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "purpose": "policy",
+        "rollout": null,
+        "grant": {
+          "kind": "ordinary"
+        },
+        "launcher_key": null,
+        "canary_run_id": null,
+        "replay_of": null
+      },
+      {
+        "job_id": "diagnostic",
+        "phase": 0,
+        "agent": {
+          "kind": "diagnostic",
+          "base": "frp",
+          "oracle": "singleton",
+          "config_sha256": "11820f96e271b1b7c0493e063ad50a52e97f7c732378a6272a4f83627512edda"
+        },
+        "agent_tag": "sha256:ce61ad4bcebbe304ed0d6767ef8b3f8d4edbd03f633059edbc36b963a7c8af85",
+        "seed_ref": "dev:000",
+        "seed_commitment": "sha256:af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "default",
+          "variant": "fog",
+          "mode": "haul",
+          "tick_budget": 3000,
+          "call_cap": 400,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "purpose": "diagnostic",
+        "rollout": null,
+        "grant": {
+          "kind": "diagnostic",
+          "projection": "singleton",
+          "bundle_sha": "11820f96e271b1b7c0493e063ad50a52e97f7c732378a6272a4f83627512edda"
+        },
+        "launcher_key": null,
+        "canary_run_id": null,
+        "replay_of": null
+      }
+    ]
+  },
+  "transcript": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "session.hello",
+        "params": {}
+      },
+      "response_sha": "4b16f2cb35fa4d0eeb152633946d7c6f7c611d03b9c24b3c53762b51fbe5c421"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "episode.start",
+        "params": {
+          "run_id": "examples",
+          "job_id": "diagnostic",
+          "config": {
+            "rules_version": "dh-0.2.1",
+            "profile": "default",
+            "variant": "fog",
+            "mode": "haul",
+            "tick_budget": 3000,
+            "call_cap": 400,
+            "obs_format": "ascii_json",
+            "view_radius": 5,
+            "action_set": "macro"
+          },
+          "seed_ref": "dev:000",
+          "agent": {
+            "kind": "diagnostic",
+            "base": "frp",
+            "oracle": "singleton",
+            "config_sha256": "11820f96e271b1b7c0493e063ad50a52e97f7c732378a6272a4f83627512edda"
+          }
+        }
+      },
+      "response_sha": "7e7828d66da3dd506cb7210d344bac4e7ab5068b69334a5475ddfa2c9312a044"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "harness.reveal_truth",
+        "params": {
+          "episode_id": "e-6a94e398",
+          "what": [
+            "rules",
+            "hazards",
+            "map"
+          ]
+        }
+      },
+      "response_sha": "a496b0840354a709349bf6b8df0d216b279c52c61f99e0d223ded28e83755d83"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "harness.abort",
+        "params": {
+          "episode_id": "e-6a94e398",
+          "reason": "harness_error",
+          "detail": "offline control",
+          "attempts": []
+        }
+      },
+      "response_sha": "d609fd7ebe563a15635d535f7a2c12ff73038ee6c767f5f9f7b28dffafc3b6b1"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "episode.start",
+        "params": {
+          "run_id": "examples",
+          "job_id": "controller",
+          "config": {
+            "rules_version": "dh-0.2.1",
+            "profile": "default",
+            "variant": "fog",
+            "mode": "haul",
+            "tick_budget": 3000,
+            "call_cap": 400,
+            "obs_format": "ascii_json",
+            "view_radius": 5,
+            "action_set": "macro"
+          },
+          "seed_ref": "dev:000",
+          "agent": {
+            "kind": "controller",
+            "name": "fixture",
+            "author": {
+              "vendor": "offline",
+              "model": "fixture"
+            },
+            "policy_sha256": "032c0587ac53b64259a786dbe3e9fa35e6553fba017db60803cccb2b39140f59"
+          }
+        }
+      },
+      "response_sha": "cdef53618d6cc27db7695b0a973c92e11b210df29cd05031a42d675cc5a40b0e"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 1,
+          "action": {
+            "type": "moves",
+            "seq": "LRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLR"
+          }
+        }
+      },
+      "response_sha": "5b443001538f4cf209543544bab8c21482c7b9578fe8decf4e31f97939fc5262"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 2,
+          "action": {
+            "type": "moves",
+            "seq": "RLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRLRL"
+          }
+        }
+      },
+      "response_sha": "52d89c9a654900d7c42d716208a653ab535cad61d70e6abe05be0f5690e35ddc"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 3,
+          "action": {
+            "type": "moves",
+            "seq": "LRLRLRLR"
+          }
+        }
+      },
+      "response_sha": "57df313f34914bbe8796b931e742e0bb5538f2b0dfb270f767e223619de3e33a"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 4,
+          "action": {
+            "type": "moves",
+            "seq": "DDDDD"
+          }
+        }
+      },
+      "response_sha": "12ab99142ea4d6918c255551dd98f3f00036eafe4b8aee9c50d8c3ff4a912808"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 5,
+          "action": {
+            "type": "scan"
+          }
+        }
+      },
+      "response_sha": "0c1d6dc163512b5ce5986d1ba4800bdfd4bce9332e96bef02b1a838fa4dabc51"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "harness.probe_truth",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "seq": "DDDDDDDD"
+        }
+      },
+      "response_sha": "944f9e62a5dcd0f4fbf9da8c619bd6873b8eaaa11fd692b8c13115f12cb881d3"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "harness.log_probe",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "record": {
+            "i": 5,
+            "tick": 152,
+            "seq": "DDDDDDDD",
+            "payload": {
+              "schema": "deephaul.probe/0.2",
+              "seq": "DDDDDDDD",
+              "questions": [
+                "fuel_to_surface",
+                "p_hazard",
+                "hold_value"
+              ]
+            },
+            "user_sha": null,
+            "raw": "{\"fuel_to_surface\":10,\"hold_value\":0,\"p_hazard\":0.5}",
+            "answers": {
+              "fuel_to_surface": 10,
+              "p_hazard": 0.5,
+              "hold_value": 0
+            },
+            "prior_forecast": {
+              "fuel_to_surface": 5,
+              "p_hazard": 0.2,
+              "hold_value": 0.0
+            },
+            "expert_forecast": {
+              "fuel_to_surface": 5,
+              "p_hazard": 0.125,
+              "hold_value": 0.0
+            },
+            "truth": {
+              "fuel_to_surface": 5,
+              "fuel_reason": null,
+              "hazard_on_path": 0,
+              "hold_value": 0
+            },
+            "scores": {
+              "fuel_rel_err": 0.5,
+              "brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "value_rel_err": 0.0,
+              "malformed": []
+            },
+            "tokens": null,
+            "attempts": []
+          }
+        }
+      },
+      "response_sha": "67e056494b0630426d2708d86ab2810be1997d96a1fefaa5ac07325631596497"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "harness.state_hash",
+        "params": {
+          "episode_id": "e-b7b1d843"
+        }
+      },
+      "response_sha": "2dd3786dfd2043b70a48254c20edeb06d3f93a56fe332a7aae71c23db5f57994"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "episode.resume",
+        "params": {
+          "run_id": "examples",
+          "episode_id": "e-b7b1d843"
+        }
+      },
+      "response_sha": "e73dd8c2b76e1e3a1b1aacbaba56d1b30d089d7740550c40326b8490f09c9412"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "harness.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 6,
+          "action": {
+            "type": "move_to",
+            "x": 18,
+            "y": 7
+          },
+          "provenance": {
+            "raw": "{\"action\":{\"type\":\"move_to\",\"x\":18,\"y\":7}}",
+            "valid": true,
+            "runner": null,
+            "stdout_sha": null,
+            "notes_sha": null,
+            "system_sha": null,
+            "user_sha": null,
+            "prompt_bytes": null,
+            "effort": null,
+            "exit_code": null,
+            "tool_attempts": null,
+            "overhead_tokens": null,
+            "quota": null,
+            "cred_rewritten": false,
+            "tokens": null,
+            "usage_missing": false,
+            "latency_ms": null,
+            "retries": 0,
+            "model_reported": null,
+            "attempts": []
+          }
+        }
+      },
+      "response_sha": "adf326f348a6a660a747e7f53b96f893ec05878e917e4d59caaa4493cc5c5f3f"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 7,
+          "action": {
+            "type": "move_to",
+            "confirm": true,
+            "plan_id": "p-0006"
+          }
+        }
+      },
+      "response_sha": "445c09e90155329054456123faa6b58fc7146b2286c7bf56710b83c09d606fa2"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "play.act",
+        "params": {
+          "episode_id": "e-b7b1d843",
+          "i": 8,
+          "action": {
+            "type": "end_run"
+          }
+        }
+      },
+      "response_sha": "0959dd011ad1fbb7433917564b95d7052651e76300f25a252695f2e83bb92c39"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "episode.finalize",
+        "params": {
+          "episode_id": "e-b7b1d843"
+        }
+      },
+      "response_sha": "10c959ccf6579301951e93ac3ee44a3e4f6f878b5d4ae4df47d2df47a8d33e82"
     }
   ]
 }
