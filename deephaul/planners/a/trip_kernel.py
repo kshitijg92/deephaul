@@ -403,7 +403,9 @@ def _path(w, goal, preference):
     time_w, fuel_w, risk_w, rock_w = (
         (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 4, 0), (1, 1, 1, 4),
         (1, 0, 0, 0), (0, 1, 0, 0), (2, 1, 0, 1), (1, 2, 0, 1),
-    )[preference % 8]
+        (2, 0, 4, 1), (0, 2, 4, 1), (1, 1, 8, 0), (2, 1, 2, 6),
+        (1, 2, 1, 3), (2, 1, 5, 1), (2, 2, 1, 5), (1, 3, 5, 3),
+    )[preference % 16]
     costs = [1] * 12
     for t in range(2, 9):
         costs[t] = (time_w * dig_ticks(t, r.bit_active)
@@ -469,10 +471,10 @@ def _drop_for(w, ore):
     return False
 
 
-def _navigate(w, goal, preference):
+def _navigate(w, goal, preference, *, route=_path):
     left_base = not w.at_base()
     while w.outcome == "running":
-        seq = _path(w, goal, preference)
+        seq = route(w, goal, preference)
         if seq is None:
             return False
         if not seq:
