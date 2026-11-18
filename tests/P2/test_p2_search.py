@@ -151,7 +151,7 @@ def test_sprint_objective_arrives_and_ranks_by_time(name):
     assert ticks == sorted(ticks, reverse=True) and ticks[-1] == r["arrival_tick"]   # anytime curve improves time
 
 
-@pytest.mark.parametrize("name,backend", [("straight", E), ("two-pickups", MB)])
+@pytest.mark.parametrize("name,backend", [("two-columns", E), ("two-pickups", MB)])   # straight: one call (C0-13)
 def test_primitive_action_set_packs_one_direction_per_call(name, backend):
     from test_p2_contract import DESCRIPTORS
     from deephaul.testing.fixtures import materialize
