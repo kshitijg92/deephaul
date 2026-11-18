@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import file_digest, sha256
-import json
 from math import inf
 import os
 from pathlib import Path
@@ -14,8 +13,8 @@ from statistics import median
 import sys
 from tempfile import NamedTemporaryFile
 
-from deephaul.core.canon import canon, request_canon, strict_loads
-from deephaul.schemas.validate import SchemaError, validate, validate_phase_result
+from deephaul.core.canon import canon, log_record_hash, log_record_loads, ordinary_canon, ordinary_loads, strict_loads
+from deephaul.schemas.validate import SchemaError, validate, validate_audit_link, validate_phase_result
 
 
 class IntegrityError(ValueError):
@@ -43,10 +42,7 @@ def read_bytes(path, expected):
 
 
 def decoded(raw):
-    # Check strict JSON first. canon preserves ordinary binary64 spellings;
-    # only probe records use exact-decimal request_canon.
-    strict_loads(raw)
-    return json.loads(raw)
+    return ordinary_loads(raw)
 
 
 def addressed(root, producer, sha, schema=None):
@@ -78,12 +74,33 @@ def publish(root, value):
     return {"path": str(path), "sha256": sha}
 
 
+class EvidenceFiles(dict):
+    """Decoded documents together with their authenticated index and exact file identities."""
+
+    def __init__(self, root, index, kind):
+        super().__init__()
+        validate("phase_evidence", index)
+        require(index["kind"] == kind, "wrong evidence index kind")
+        names = [f["name"] for f in index["files"]]
+        require(names == sorted(set(names)), "duplicate or unordered evidence names")
+        self.index = index
+        self.digests = {}
+        self.audit_index_path = None
+        for ref in index["files"]:
+            name = ref["name"]
+            if kind == "evidence" and name == "audit_evidence":
+                # E-011 evaluates unavailable external proofs at the certification barrier.
+                self.audit_index_path = root / ref["path"]
+                continue
+            raw = read_bytes(root / ref["path"], ref["sha256"])
+            if kind == "evidence" and name in ("validity", "operations", "bound_controls", "frp_offline_controls", "strength"):
+                validate(name, strict_loads(raw))
+            self.digests[name] = ref["sha256"]
+            self[name] = decoded(raw)
+
+
 def index_files(root, index, kind):
-    validate("phase_evidence", index)
-    require(index["kind"] == kind, "wrong evidence index kind")
-    names = [f["name"] for f in index["files"]]
-    require(names == sorted(set(names)), "duplicate or unordered evidence names")
-    return {f["name"]: decoded(read_bytes(root / f["path"], f["sha256"])) for f in index["files"]}
+    return EvidenceFiles(root, index, kind)
 
 
 def phase_main(operation, handler):
@@ -96,8 +113,10 @@ def phase_main(operation, handler):
         validate("phase_job", job)
         require(job["operation"] == operation, "wrong operation")
         root = Path(job["run_dir"])
-        inputs = {key: decoded(read_bytes(root / ref["path"], ref["sha256"]))
-                  for key, ref in job["inputs"].items()}
+        inputs = {}
+        for key, ref in job["inputs"].items():
+            raw = read_bytes(root / ref["path"], ref["sha256"])
+            inputs[key] = strict_loads(raw) if key == "study" else decoded(raw)
         files, next_step, hold = handler(root, job, inputs)
         outputs = {}
         if files:
@@ -131,7 +150,10 @@ def registry_rows(root, head, registry_sha, authority_sha):
             if head["phase"] == 0:
                 require(sha == authority_sha, "uncommitted dev registry")
             break
+        child = batch
         batch = decoded(read_bytes(root / "registries" / f"{parent}.json", parent))
+        # A post-B extension has phase 4 again. Only study authority is monotonic.
+        require(child["prereg_sha"] is not None or batch["prereg_sha"] is None, "registry authority changed")
         sha = parent
     for batch in reversed(batches):
         for r in batch["rows"]:
@@ -190,14 +212,11 @@ def validated_episode(root, job, entry, files, run_id):
     prev = "0"*64
     with (root / entry["log"]).open("rb") as stream:
         for raw in stream:
-            rec = strict_loads(raw)
-            if rec["rec"] != "probe":
-                rec = json.loads(raw)
+            require(raw.endswith(b"\n"), f"unterminated log record: {key}")
+            rec = log_record_loads(raw)
             # V1 replay validation covers schemas, transitions and reported scores.
             # Re-authenticate the bytes we consume, including each pre-truth forecast.
-            body = {k: v for k,v in rec.items() if k != "hash"}
-            encoder = request_canon if rec["rec"] == "probe" else canon
-            require(rec["prev"] == prev and sha256(encoder(body)).hexdigest() == rec["hash"],
+            require(rec["prev"] == prev and log_record_hash(rec) == rec["hash"],
                     f"broken log chain: {key}")
             prev = rec["hash"]
             if hdr is None:
@@ -206,7 +225,7 @@ def validated_episode(root, job, entry, files, run_id):
             elif tail is not None:
                 raise IntegrityError("record after episode tail")
             elif rec["rec"] == "step":
-                steps.append({k:rec[k] for k in ("i","parsed","valid","attempts")})
+                steps.append({k:rec[k] for k in ("rec","i","parsed","valid","attempts")})
             elif rec["rec"] == "probe":
                 require(steps and steps[-1]["i"] == rec["i"] and
                         (not probes or probes[-1]["i"] < rec["i"]), "stale or duplicate forecast")
@@ -230,6 +249,10 @@ def validated_episode(root, job, entry, files, run_id):
         require(metrics is not None
                 and metrics["episode_id"] == entry["episode_id"]
                 and metrics["final_hash"] == prev, "metrics not bound to episode")
+        agent = job["agent"]
+        if agent["kind"] in ("controller", "frp"):
+            field = "policy_sha256" if agent["kind"] == "controller" else "bundle_sha256"
+            require(metrics.get("bundle_sha") == agent[field], "metrics deployed bundle mismatch")
     else:
         require(metrics is None, "unanchored metrics")
     return Episode(job, entry, hdr, steps, probes, tail, metrics)
@@ -304,6 +327,7 @@ def load_batch(root, registry, jobs, files, *, registry_sha, authority_sha, mani
     require(sha256(raw).hexdigest() == manifest_sha and (manifest_bytes is None or decoded(raw) == jobs),
             "independent run manifest digest")
     validate("run_manifest", jobs)
+    require(files.digests.get("manifest") == manifest_sha, "independent manifest digest")
     require(digest(files["manifest"]) == digest(jobs) and jobs["registry_sha"] == registry_sha
             and jobs["prereg_sha"] == authority_sha and jobs["run_id"] == registry["run_id"],
             "independent manifest/registry mismatch")
@@ -317,6 +341,7 @@ def load_batch(root, registry, jobs, files, *, registry_sha, authority_sha, mani
             policy_keys.add(key)
     for e in jobs["episodes"]:
         key = e["job_id"]
+        require(files.digests.get("metrics/"+key) == e["metrics_sha"], "metrics digest mismatch")
         require(key in rows and key not in seen_jobs and e["episode_id"] not in seen_ids
                 and e["log"] not in seen_paths, "duplicate or unregistered episode")
         seen_jobs.add(key)
@@ -356,10 +381,6 @@ def run_directory(root, job):
 def phase_batch(root, job, inputs, files, *, reached_slots=None):
     refs = job["inputs"]
     manifest_ref = next(f for f in inputs["evidence"]["files"] if f["name"] == "manifest")
-    require(manifest_ref["sha256"] == refs["jobs"]["sha256"], "independent manifest digest")
-    metrics_refs = {r["name"]:r["sha256"] for r in inputs["evidence"]["files"] if r["name"].startswith("metrics/")}
-    for e in inputs["jobs"]["episodes"]:
-        require(metrics_refs.get("metrics/"+e["job_id"]) == e["metrics_sha"], "metrics digest mismatch")
     return load_batch(run_directory(root,job), inputs["registry"], inputs["jobs"], files,
                       registry_sha=refs["registry"]["sha256"],
                       authority_sha=refs.get("study", refs.get("authority"))["sha256"],
@@ -590,7 +611,7 @@ def checked_seeds(seeds):
 
 
 def rank(ep):
-    return (not ep.arrived, -ep.haul, ep.tail["tick"], ep.tail["calls"], canon(ep.actions))
+    return (not ep.arrived, -ep.haul, ep.tail["tick"], ep.tail["calls"], ordinary_canon(ep.actions))
 
 
 def check_anchors(row, eps):
@@ -784,7 +805,21 @@ def snapshot_checks(rows, episodes, evidence, budget):
     return combine(all_ok), c2, violations_pass, coverage
 
 
-def certify_reference(root, seeds, rows, episodes, study, files, *, at_barrier=True):
+def audit_episodes(audit_root, phase_run_id, source, files):
+    raw_index = files.audit_index_path.read_bytes() if files.audit_index_path is not None else None
+    index = validate_audit_link(files.index, phase_run_id, source, raw_index)
+    if raw_index is not None:
+        files = index_files(audit_root, index, "evidence")
+    reg_sha, manifest_sha = source["registry_sha"], source["manifest_sha"]
+    registry = decoded(read_bytes(audit_root / "registries" / f"{reg_sha}.json", reg_sha))
+    require(registry["run_id"] == source["run_id"], "audit registry belongs to another run")
+    raw = read_bytes(audit_root / "manifests" / f"{manifest_sha}.json", manifest_sha)
+    _, episodes = load_batch(audit_root, registry, decoded(raw), files, registry_sha=reg_sha,
+                             authority_sha=source["authority_sha"], manifest_sha=manifest_sha, manifest_bytes=raw)
+    return episodes
+
+
+def certify_reference(root, seeds, rows, episodes, study, files, *, at_barrier=True, phase_run_id=None):
     """Publish a cycle-free E-011 certificate. External proofs use their own sealed run."""
     ev = seeds["reference_evidence"]
     slots = [r["logical_ref"] for r in rows]
@@ -804,31 +839,19 @@ def certify_reference(root, seeds, rows, episodes, study, files, *, at_barrier=T
                 coverage = None
         src = ev["audit_source"]
         if src == study.get("dev_authority"):
-            audit_root = root if root.name==src["run_id"] else root.parent / src["run_id"]
-            def external():
-                reg = decoded(read_bytes(audit_root/"registries"/(src["registry_sha"]+".json"),src["registry_sha"]))
-                raw = read_bytes(audit_root/"manifests"/(src["manifest_sha"]+".json"),src["manifest_sha"])
-                manifest = decoded(raw)
-                if "audit_evidence" in files:
-                    index = files["audit_evidence"]
-                    manifest_link = next(r for r in index["files"] if r["name"]=="manifest")
-                    require(manifest_link["sha256"]==src["manifest_sha"],"unanchored external audit index")
-                    audit_files = index_files(audit_root,index,"evidence")
-                else:
-                    audit_files = dict(files,manifest=manifest)
-                return load_batch(audit_root,reg,manifest,audit_files,registry_sha=src["registry_sha"],
-                                  authority_sha=src["authority_sha"],manifest_sha=src["manifest_sha"],manifest_bytes=raw)[1]
-            audit_eps = _available(external)
+            if phase_run_id is None:
+                phase_run_id = root.name
+            audit_root = root if phase_run_id == src["run_id"] else root.parent / src["run_id"]
+            audit_eps = _available(audit_episodes, audit_root, phase_run_id, src, files)
             if audit_eps is not None:
                 checks["c1"] = _available(tiny_check,audit_root,ev,audit_eps,study.get("suite_sha"))
-            codes = study.get("planner_codes",[])
-            checks["c5"] = _available(independence_check,audit_root,ev,codes)
-            if checks["c5"]:
-                expected = dict(zip(PLANNERS,codes,strict=True))
-                checks["c5"] = all(run["result"]["code_hash"] == expected[run["planner"]]
-                                   for row in rows for run in row["planner_runs"])
-                if audit_eps and any(ep.job["agent"]["code_sha256"] != expected.get(ep.job["agent"]["name"])
-                                     for ep in audit_eps.values() if ep.job["purpose"]=="tiny"):
-                    checks["c5"] = False
+                codes = study["planner_codes"]
+                checks["c5"] = _available(independence_check,audit_root,ev,codes)
+                if checks["c5"]:
+                    expected = dict(zip(PLANNERS,codes,strict=True))
+                    checks["c5"] = (all(run["result"]["code_hash"] == expected[run["planner"]]
+                                        for row in rows for run in row["planner_runs"])
+                                    and all(ep.job["agent"]["code_sha256"] == expected.get(ep.job["agent"]["name"])
+                                            for ep in audit_eps.values() if ep.job["purpose"]=="tiny"))
     record = certificate(seeds["membership_sha"],freeze,slots,checks,coverage,at_barrier=at_barrier)
     return record,publish(root,record)["sha256"]

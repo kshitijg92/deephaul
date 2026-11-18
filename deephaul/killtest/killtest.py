@@ -6,6 +6,7 @@ from itertools import product
 from math import inf, lcm
 
 import numpy as np
+from deephaul.schemas.validate import validate_study_projection
 
 from . import bound_audit
 from . import certify as audit
@@ -391,20 +392,10 @@ def global_stop(reason):
                 detail=reason,clause1=None,clause2=None,marginal_reasons=[])
 
 
-def _gate_evidence(study, files):
-    controls = files.get("validity",{})
-    required = ("integrity_tests","a1_a6","a7_released","a8_reviewed","canary","leak_tests","frp_isolated","freeze")
-    audit.require(all(controls.get(k) is True for k in required), "unreleased validity gates")
-    audit.validate("q10_decision",study["q10"])
-    audit.validate("controller_registration",{k:study[k] for k in ("controller_track","controller_reason")})
-    scripts = study["selected_scripts"]
-    controllers = study.get("controllers",[])
-    if study["controller_track"]=="enabled":
-        audit.require(len(set(controllers))==len(controllers)==4, "missing frozen controllers")
-    else:
-        audit.require(not controllers,"controller outage includes enabled candidates")
-    audit.require(len(scripts)==2 and all(name in ("expert",*controllers) for name in scripts),
-                  "controller outage registration")
+def check_study(study_root, study):
+    ref = study.get("design", {}).get("controllers")
+    index = audit.decoded(audit.read_bytes(study_root / ref["path"], ref["sha256"])) if ref is not None else None
+    validate_study_projection(study, controller_index=index)
 
 
 def _check_canaries(root, study, files, episodes, jobs):
@@ -452,6 +443,7 @@ def _check_canaries(root, study, files, episodes, jobs):
 
 def _reached_decision(root, job, inputs, files):
     study, seeds, jobs = (inputs[k] for k in ("study","seeds","jobs"))
+    check_study((root / job["inputs"]["study"]["path"]).parent, study)
     rows = audit.checked_seeds(seeds)
     audit.require([r["logical_ref"] for r in rows]==slot_ids(192), "held-out membership")
     ev = seeds["reference_evidence"]
@@ -462,7 +454,7 @@ def _reached_decision(root, job, inputs, files):
         if j["seed_ref"] in reached and j["purpose"] not in ("stage_b","preflight"):
             ep = episodes.get(key)
             audit.require(ep is not None and ep.haul is not None, "closed invalid or missing stage-A job")
-    _gate_evidence(study,files)
+    audit.require("validity" in files and all(files["validity"].values()), "unreleased validity gates")
     n = len(ev["reached_slots"]) if ev else sum(r["ref_frozen_hash"] is not None for r in rows)
     if not ev or n not in (96,192) or any(r["h_ref"] is None for r in rows[:n]):
         return {},"none","operational_hold"
@@ -496,7 +488,7 @@ def _reached_decision(root, job, inputs, files):
     audit.require(jobs["seed_set_hash"]==seeds["membership_sha"] and
                   jobs["reference_set_hash"]==rows[0]["ref_frozen_hash"], "manifest freeze mismatch")
     bounds, valid = bound_panel(root,rows,seeds,episodes,study,files)
-    cert, sha = audit.certify_reference(root,seeds,rows,episodes,study,files)
+    cert, sha = audit.certify_reference(root,seeds,rows,episodes,study,files,phase_run_id=jobs["run_id"])
     if ev and ev["certification_sha"]:
         audit.require(sha==ev["certification_sha"],"certificate mismatch")
     refs = dict(seed_set_hash=seeds["membership_sha"],ref_frozen_hash=cert["ref_frozen_hash"],
@@ -509,8 +501,8 @@ def _reached_decision(root, job, inputs, files):
         qualified=[r["qualification"]["status"]=="ok" for r in rows]),cert["status"]=="passed")
     if c1.state=="INCONCLUSIVE":
         return dict(**refs,clause1=asdict(c1),reason_codes=["k1x"]), "extend_k1",None
-    closed = job["phase"]==5 or files.get("operations",{}).get("closed") is True
-    ready = files.get("operations",{}).get("ready") is True
+    closed = files.get("operations",{}).get("closed") is True
+    ready = job["phase"] == 4 and files.get("operations",{}).get("ready") is True
     if any(r["qualification"]["status"]=="pending" for r in rows[:26]):
         return {},"none","operational_hold"
     if ev["membership_sha"]!=seeds["membership_sha"]:

@@ -75,28 +75,30 @@ def evaluate(panels, reference, controller_names, *, strength, cold_check):
 
 def a7_phase(root, job, inputs):
     files = audit.index_files(root,inputs["evidence"],"evidence")
-    _,episodes = audit.phase_batch(root,job,inputs,files)
+    if files.get("frp_offline_controls") is not True:
+        return None,"none","operational_hold"
+    strength = files["strength"]
+    registry,episodes = audit.phase_batch(root,job,inputs,files)
     rows = audit.checked_seeds(inputs["seeds"])
     slots = slot_ids(64,dev=True)
     by_slot = {r["logical_ref"]:r for r in rows}
     rows = [by_slot[s] for s in slots]
-    if files.get("frp_offline_controls") is not True:
-        return None,"none","operational_hold"
     evidence = inputs["seeds"]["reference_evidence"] or {}
     reached = evidence.get("reached_slots",slots)
     freeze = audit.digest([[slot,by_slot[slot]["h_ref"]] for slot in reached])
     audit.require(set(slots)<=set(reached),"A7 uses all dev checking slots")
     audit.require(all(r["qualification"]["status"]=="ok" and r["ref_frozen_hash"]==freeze for r in rows),
                   "incomplete dev reference")
-    controllers = sorted({policy_name(ep.job["agent"]) for ep in episodes.values()
-                          if ep.job["agent"]["kind"]=="controller" and ep.job["seed_ref"] in slots})
+    controllers = sorted({policy_name(row["agent"]) for row in registry.values()
+                          if row["purpose"] == "policy" and row["agent"]["kind"] == "controller"
+                          and row["seed_ref"] in slots})
     panels = {name:policy_panel(episodes,slots,(name,name)) for name in
               ("expert","frp","expert/rules+hazards",*controllers)}
     audit.require(all(ep.metrics for p in panels.values() for pair in p for ep in pair), "missing CPU metrics")
     violations = {ep.job["seed_ref"] for ep in episodes.values() if ep.job["seed_ref"] in slots
                   and ep.entry["mode"]=="haul" and ep.job["agent"]["kind"]!="planner" and ep.haul is not None
                   and ep.haul>by_slot[ep.job["seed_ref"]]["h_cold"]}
-    report = evaluate(panels,[r["h_ref"] for r in rows],controllers,strength=files["strength"],
+    report = evaluate(panels,[r["h_ref"] for r in rows],controllers,strength=strength,
                       cold_check=audit.check3(rows,violations,[]))
     report.update(seed_set_hash=inputs["seeds"]["membership_sha"],ref_frozen_hash=freeze,
                   reached_slots=slots,certification_sha=(inputs["seeds"]["reference_evidence"] or {}).get("certification_sha"))
