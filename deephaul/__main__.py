@@ -1,5 +1,7 @@
 """DeepHaul command-line entry point."""
 import argparse
+import subprocess
+import sys
 from importlib import import_module
 
 COMMANDS = {
@@ -16,6 +18,8 @@ def main(argv=None) -> int:
     parser.add_argument("args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     module = COMMANDS[args.command]
+    if args.command == "server":
+        return subprocess.run([sys.executable, "-m", module, *args.args]).returncode
     try:
         target = import_module(module)
     except ModuleNotFoundError as exc:

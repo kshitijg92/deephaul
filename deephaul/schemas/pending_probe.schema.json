@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.pending_probe/0.2",
+  "type": "object",
+  "properties": {
+    "i": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "string",
+      "pattern": "^[UDLR]{0,12}$(?![\\s\\S])"
+    },
+    "prior_forecast": {
+      "$ref": "recorded_probe_answer.schema.json"
+    },
+    "expert_forecast": {
+      "$ref": "recorded_probe_answer.schema.json"
+    },
+    "answer_raw": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "answer_ready": {
+      "type": "boolean"
+    },
+    "record": {
+      "oneOf": [
+        {
+          "$ref": "probe_record.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "i",
+    "seq",
+    "prior_forecast",
+    "expert_forecast",
+    "answer_raw",
+    "answer_ready",
+    "record"
+  ],
+  "additionalProperties": false
+}

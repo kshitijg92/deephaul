@@ -1,4 +1,5 @@
 """T55: verify the installed policy package against its trusted sources."""
+from importlib.util import find_spec
 from pathlib import Path
 import subprocess
 import sys
@@ -72,11 +73,14 @@ def test_t55_stub_parity(tmp_path):
         path = root / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((project / filename).read_bytes())
-    package = build(tmp_path, root=root)
-    compare_package(package, observations, stub_engine.decode_obs, stub_engine.render, stub_engine.plan_path, tmp_path)
+    for profile in sorted({obs["profile"] for obs in observations}):
+        package = build(tmp_path / profile, root=root, active_profile=profile)
+        compare_package(package, [o for o in observations if o["profile"] == profile],
+                        stub_engine.decode_obs, stub_engine.render, stub_engine.plan_path, tmp_path)
 
 
-@pytest.mark.skip(reason="wave 2: needs real engine")
+@pytest.mark.skipif(any(find_spec("deephaul.core."+m) is None for m in ("engine","observe","pathing")),
+                    reason="wave 2: needs real engine")
 def test_t55_real_engine_parity(tmp_path):
     from deephaul.core.observe import decode_obs, render
     from deephaul.core.pathing import plan_path

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from deephaul.core.canon import request_canon
 from deephaul.core import constants as C
 from deephaul.core.hashing import canon, obs_hash, state_hash, state_record
 from deephaul.core.rng import seed_commitment
@@ -143,8 +144,35 @@ prof = C.profile("tiny-stub")
 stub = E._open_world(0, prof)
 worlds["stub"] = dict(terrain=["".join(C.TERRAIN_GLYPHS[t] for t in row) for row in stub.terrain0],
                       ores=[], hazards=[], spine=stub.spine.tolist(), rules=asdict(stub.rules), noise_key=stub.noise_key)
-dump("tiny_worlds",worlds)
-dump("tiny_cases",cases)
+world_records = {}
+for name, raw in worlds.items():
+    terrain = np.array([[C.TERRAIN_GLYPHS.index(g) for g in row] for row in raw["terrain"]], dtype="u1")
+    ore, hazard, veins = (np.zeros_like(terrain) for _ in range(3))
+    for x,y,g in raw["ores"]:
+        ore[y,x] = C.ORE_GLYPHS.index(g)+1
+    for x,y,code in raw["hazards"]:
+        hazard[y,x] = code
+    world_records[name] = dict(terrain0=state_record(terrain), ore0=state_record(ore), hazard0=state_record(hazard),
+                               vein_id0=state_record(veins), rules=raw["rules"], noise_key=raw["noise_key"],
+                               spine=state_record(np.array(raw["spine"],dtype="i2").reshape((-1,2))), attempt=0)
+dump("tiny_worlds", {"worlds": [dict(name=n, world=w) for n,w in world_records.items()]})
+cases["excavated"]["prefix"] = [dict(type="moves", seq="U")]
+cases["lift-400"]["sold_surface"] = [0,0,0,0,0,30]
+for name, desc in cases.items():
+    world = world_records[desc["world"]]
+    tiles = desc.pop("tiles", [])
+    desc.update(name=name, config=asdict(E.make_config(profile=desc.pop("profile"), **desc["config"])))
+    for key in ("terrain","ore","hazard"):
+        desc[key] = None
+        if tiles:
+            raw = world[key+"0"]
+            a = np.array(raw["values"], dtype="u1").reshape(raw["shape"])
+            for x,y,g in tiles:
+                a[y,x] = C.TERRAIN_GLYPHS.index(g) if key == "terrain" else 0
+            desc[key] = state_record(a)
+    for key, default in (("rig",None),("tick",0),("sold_surface",Z),("prefix",[])):
+        desc.setdefault(key,default)
+dump("tiny_cases", dict(cases=[cases[n] for n in C.TINY_NAMES], spares=[cases[n] for n in C.SPARE_NAMES]))
 
 action_examples = [
     dict(type="move_to", x=26,y=53,confirm=False,objective="fuel",avoid_flagged=True),
@@ -244,7 +272,7 @@ example_obs=enrich_observation(E.observe(obs_state),public_reply(scan))
 
 
 hashes_cases = {"stub-reset":initial,"route-merge":merge_state,
-                "heated-checkpoint":dict(tiny_world_cases())["hot-checkpoint"]}
+                "heated-checkpoint":dict(tiny_world_cases(backend=E))["hot-checkpoint"]}
 dump("golden_hashes",dict(states=[dict(name=name,state_record=state_record(st),digest=state_hash(st))
                                for name,st in hashes_cases.items()],
                          observation=dict(value=example_obs,digest=obs_hash(example_obs))))
@@ -317,6 +345,8 @@ dump("golden_hashes", golden)
 recorded[6:8] = [printed_obs, mid_json]
 (DIR / "recorded_observations.json").write_bytes(canon(recorded[:1000]) + b"\n")
 
+(DIR / "recorded_views.json").write_bytes(canon([state_record(E.decode_obs(o)) for o in recorded[:1000]]) + b"\n")
+
 H="a"*64
 PH="sha256:"+H
 episode="e-9c1d02ab"
@@ -325,6 +355,7 @@ agent=dict(kind="script",name="expert",config_sha256=None,rollout=None)
 probe_payload=dict(schema="deephaul.probe/0.2",seq="DD",questions=["fuel_to_surface","p_hazard","hold_value"])
 probe_truth=dict(fuel_to_surface=None,fuel_reason="no_route",hazard_on_path=0,hold_value=0)
 probe=dict(i=1,tick=obs_state.tick,seq="DD",payload=probe_payload,user_sha=None,raw=None,
+           prior_forecast=dict.fromkeys(probe_payload["questions"]),expert_forecast=dict.fromkeys(probe_payload["questions"]),
            answers=None,truth=probe_truth,scores=dict(fuel_rel_err=None,brier=1,log_loss=-math.log(0.01),value_rel_err=1,
                                                      malformed=probe_payload["questions"]),tokens=None,attempts=[])
 dump("probe_example",dict(payload=probe_payload,answer=dict(fuel_to_surface=10,p_hazard=0.5,hold_value=0),truth=probe_truth))
@@ -351,7 +382,7 @@ truth_rules.update(price=dict(zip(C.ORE_GLYPHS,DEFAULT_RULES.price)),burn=dict(z
 rpc_results={
     "session.hello":dict(protocol="dh-rpc/0.2",engine="abc123",rules=C.RULES_VERSION),
     "episode.start":dict(episode_id=episode,observation=initial_obs),
-    "episode.resume":dict(episode_id=episode,observation=example_obs,calls=3,done=False,notes="",history=[scan]),
+    "episode.resume":dict(episode_id=episode,observation=example_obs,calls=3,done=False,notes="",last_probe_i=None,history=[scan]),
     "play.act":dict(reply=mid_receipt,observation=printed_obs,done=False,outcome="running"),
     "harness.act":dict(reply=scan,observation=example_obs,done=False,outcome="running"),
     "harness.probe_truth":probe_truth,"harness.log_probe":{"ok":True},"harness.state_hash":{"hash":state_hash(obs_state)},
@@ -389,7 +420,7 @@ dump("rpc_protocol_examples", {"errors": rpc_error_cases, "dispatch": rpc_dispat
 
 def chain(rec, prev):
     rec=dict(rec,prev=prev)
-    return dict(rec,hash=sha256(canon(rec)).hexdigest())
+    return dict(rec,hash=sha256((request_canon if rec["rec"] == "probe" else canon)(rec)).hexdigest())
 header=chain(dict(rec="header",schema="deephaul.log/0.2",episode_id=episode,run_id="kt1",seed_ref="fixture:stub",job_id="expert-fixture-stub",
     seed_commitment=state_hash(initial),world_attempt=0,config=asdict(initial.config),engine_git="abc123",numpy=np.__version__,
     python="3.12.3",agent=agent,initial_state_hash=state_hash(initial),initial_observation=E.observe(initial),
@@ -402,8 +433,8 @@ for action in ({"type":"scan"},{"type":"moves","seq":"DDDDD"}):
     pub=public_reply(full)
     observation=enrich_observation(E.observe(next_),pub)
     log_step=chain(dict(rec="step",i=next_.calls,runner=None,
-        request_sha=sha256(canon(["play.act",dict(episode_id=episode,i=next_.calls,action=action)])).hexdigest(),tick_before=follow.tick,
-        raw=canon({"action":action}).decode(),parsed=action,valid=True,reply_full=full,
+        request_sha=sha256(request_canon(["play.act",dict(episode_id=episode,i=next_.calls,action=action)])).hexdigest(),tick_before=follow.tick,
+        raw=request_canon({"action":action}).decode(),parsed=action,valid=True,reply_full=full,
         reply_public=pub,delta=full["d"],observation=observation,state_hash=state_hash(next_),
         obs_hash=obs_hash(observation),notes_sha=None,system_sha=None,user_sha=None,prompt_bytes=None,
         tokens=None,usage_missing=False,latency_ms=None,retries=0,model_reported=None,effort=None,exit_code=None,
@@ -496,7 +527,7 @@ vectors["observation"] = [case(name, item["value"], item["digest"]) for name,ite
 dump("corpus", vectors)
 
 run_manifest = dict(schema="deephaul.run/0.2", run_id="kt1", rules_version=C.RULES_VERSION,
-    engine_git="abc123", prereg_sha=H, numpy=np.__version__, python="3.12.3",
+    engine_git="abc123", registry_sha=H, prereg_sha=H, numpy=np.__version__, python="3.12.3",
     started_utc=header["started_utc"], ended_utc="2026-11-20T10:01:00Z", ledger_sha=sha256(b"").hexdigest(), episodes=[
         dict(job_id=header["job_id"],metrics_sha=None,episode_id=episode,agent_tag="sha256:" + sha256(canon(agent)).hexdigest(),seed_ref=header["seed_ref"],variant="fog",mode="haul",
              rollout=None,log="log_example.jsonl",status="final",final_hash=log_final["hash"])],
@@ -506,7 +537,7 @@ dump("run_manifest_example",run_manifest)
 member = ["dev:000", 0, seed_commitment(0), 0]
 dump("seed_manifest_example", dict(schema="deephaul.manifest/0.2", salt_commitment=None,
     candidates_used=1, rows=[dict(logical_ref=member[0], source_index=0, seed_commitment=member[2],
-        world_attempt=0, config_hash=sha256(canon(config)).hexdigest(), planner_runs=[], h_cold=None,
+        world_attempt=0, config_hash=sha256(canon(config)).hexdigest(), planner_runs=[], cold_jobs=None, h_cold=None,
         h_rand=None, ub_market=None, ub_list=None, ub_transport=None, ub_inputs=None, a_ref=None,
         a_ref_reason=None, qualification=dict(status="pending", reason=None), h_ref=None, ref_source=None,
         ref_frozen_hash=None, exposed=False)], membership_sha=sha256(canon([member])).hexdigest(),

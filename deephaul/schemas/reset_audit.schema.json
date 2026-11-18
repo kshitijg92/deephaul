@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.reset_audit/0.2",
+  "type": "object",
+  "properties": {
+    "membership_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "logical_ref": {
+            "type": "string",
+            "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+          },
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "config_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "initial_state_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "reset_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "inputs_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "constants_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "ore_counts": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "start": {
+            "oneOf": [
+              {
+                "$ref": "bound_start.schema.json"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkpoint_parent_sha": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reset_ok": {
+            "type": "boolean"
+          },
+          "bound_inputs_ok": {
+            "type": "boolean"
+          },
+          "lineage_ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "logical_ref",
+          "job_id",
+          "config_hash",
+          "initial_state_hash",
+          "reset_hash",
+          "inputs_sha",
+          "constants_hash",
+          "ore_counts",
+          "prices",
+          "start",
+          "checkpoint_parent_sha",
+          "reset_ok",
+          "bound_inputs_ok",
+          "lineage_ok"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "membership_sha",
+    "rows"
+  ],
+  "additionalProperties": false
+}

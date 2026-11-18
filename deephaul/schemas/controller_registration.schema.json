@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.controller_registration/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "controller_track": {
+          "const": "enabled"
+        },
+        "controller_reason": {
+          "const": null
+        }
+      },
+      "required": [
+        "controller_track",
+        "controller_reason"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "controller_track": {
+          "const": "omitted_controller_outage"
+        },
+        "controller_reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "controller_track",
+        "controller_reason"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

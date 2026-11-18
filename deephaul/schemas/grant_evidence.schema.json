@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.grant_evidence/0.2",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundle_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "projection": {
+      "enum": [
+        "rules",
+        "rules+hazards",
+        "map",
+        "singleton"
+      ]
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "what": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "rules",
+                "hazards",
+                "map"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "result_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          }
+        },
+        "required": [
+          "state_hash",
+          "what",
+          "result_sha"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "init_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "job_id",
+    "bundle_sha",
+    "projection",
+    "reads",
+    "init_sha"
+  ],
+  "additionalProperties": false
+}

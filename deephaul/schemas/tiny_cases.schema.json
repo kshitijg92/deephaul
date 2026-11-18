@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.tiny_cases/0.2",
+  "type": "object",
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "case.schema.json"
+      },
+      "minItems": 40,
+      "maxItems": 40
+    },
+    "spares": {
+      "type": "array",
+      "items": {
+        "$ref": "case.schema.json"
+      },
+      "minItems": 8,
+      "maxItems": 8
+    }
+  },
+  "required": [
+    "cases",
+    "spares"
+  ],
+  "additionalProperties": false
+}

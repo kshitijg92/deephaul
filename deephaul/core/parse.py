@@ -1,45 +1,10 @@
-import json
-import math
 import re
-from decimal import Decimal, DecimalException
+from decimal import DecimalException
 
 from deephaul.schemas.validate import validate, validate_action
 
+from .canon import DECODER, strict_loads
 from .types import Config, ParsedOutput, SchemaError
-
-
-def _object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate key: {key}")
-        result[key] = value
-    return result
-
-
-def _unicode_tree(value):
-    if isinstance(value, str):
-        value.encode("utf-8")
-    elif isinstance(value, list):
-        for child in value:
-            _unicode_tree(child)
-    elif isinstance(value, dict):
-        for key, child in value.items():
-            key.encode("utf-8")
-            _unicode_tree(child)
-
-
-def _bad_constant(value):
-    raise ValueError(f"invalid JSON number: {value}")
-
-
-def _float(raw):
-    exact = Decimal(raw)
-    if not math.isfinite(float(exact)):
-        raise ValueError("JSON number overflow")
-    if exact == exact.to_integral_value():
-        return int(exact)
-    return exact
 
 
 def _end(raw, start):
@@ -66,7 +31,6 @@ def _end(raw, start):
 
 
 _OPEN = re.compile(r"[\[{]")
-_DECODER = json.JSONDecoder(object_pairs_hook=_object, parse_constant=_bad_constant, parse_float=_float)
 
 
 def parse_envelope(raw: str, config: Config) -> ParsedOutput:
@@ -76,8 +40,7 @@ def parse_envelope(raw: str, config: Config) -> ParsedOutput:
         start = match.start()
         if raw[start] == "[":
             try:
-                value, cursor = _DECODER.raw_decode(raw, start)
-                _unicode_tree(value)
+                _, cursor = DECODER.raw_decode(raw, start)
             except (ValueError, RecursionError, DecimalException):
                 cursor = start + 1
             continue
@@ -86,7 +49,7 @@ def parse_envelope(raw: str, config: Config) -> ParsedOutput:
         if stop is None:
             continue
         try:
-            value = _DECODER.decode(raw[start:stop])
+            value = strict_loads(raw[start:stop])
             validate("envelope", value)
             if validate_action(value["action"], config) is None:
                 last = value

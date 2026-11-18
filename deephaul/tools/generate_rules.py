@@ -24,8 +24,8 @@ def render_rules() -> tuple[str, dict]:
         f"The rig starts at {d.spawn}. Base services occupy columns {d.base_x[0]}–{d.base_x[1]} of row 0. "
         f"Entering any tile in row {d.depot_row} triggers arrival.", "DEFAULT", "profile", "DEFAULT.name", "DEFAULT.width", "DEFAULT.height", "DEFAULT.spawn",
         "DEFAULT.base_x", "DEFAULT.depot_row")
-    add(f"Bands (name, first row, last row) are {d.bands}. Keel bands are {d.keel_rows}.",
-        "DEFAULT.bands", "DEFAULT.keel_rows")
+    add(f"Bands (name, first row, last row) are {d.bands}. Natural terrain codes by band are {d.band_terrains}. Keel bands are {d.keel_rows}.",
+        "RulesProfile", "DEFAULT.band_terrains", "DEFAULT.bands", "DEFAULT.keel_rows")
     add(f"Terrain glyphs in code order are {', '.join(C.TERRAIN_GLYPHS)}. Their names are "
         f"{', '.join(C.TERRAIN_NAMES)}. Open, base and depot are traversable. Keel requires a charge. "
         "Rubble uses the snowpack burn and bit column.", "TERRAIN_GLYPHS", "TERRAIN_NAMES", "burn_slot")
@@ -115,19 +115,19 @@ def render_rules() -> tuple[str, dict]:
         f"{C.KEEL_GAP_LEFT}. Choose the first uniformly and the second uniformly from columns at least "
         f"{C.KEEL_GAP_MIN_SEP} away. Each gap occupies g and g+1. Gap tiles are silicate rock.",
         "KEEL_GAP_COUNT", "KEEL_GAP_WIDTH", "KEEL_GAP_LEFT", "KEEL_GAP_MIN_SEP")
-    add(f"Open pocket counts in crust, shelf, lode and core order are {C.POCKET_COUNT}, with centre columns {C.POCKET_CENTER_X}, centre rows "
+    add(f"Open pocket counts in crust, shelf, lode, vent and core order are {C.POCKET_COUNT}, with centre columns {C.POCKET_CENTRE_X}, centre rows "
         f"uniform in the band, half-width {C.POCKET_HALF_W} and half-height {C.POCKET_HALF_H}. "
         f"Reject the complete ellipse if outside its band or map, outside rows {C.POCKET_FIRST_ROW}–{C.POCKET_LAST_ROW}, "
         f"in or next to keel rows, in a gap column within one row of its band, or in columns "
         f"{C.POCKET_SPAWN_COLS} at rows up to {C.POCKET_SPAWN_LAST_ROW}. "
         f"Draw centre and axes uniformly. The full footprint satisfies (dx b)² + (dy a)² ≤ (ab)². "
-        f"Pockets may overlap. Accept the first valid candidate or skip after {C.POCKET_TRIES} failures.",
+        f"Pockets may overlap. Accept the first valid candidate or skip after {C.POCKET_ATTEMPTS} failures.",
         "POCKET_EXCLUSIONS",
-        "POCKET_COUNT", "POCKET_CENTER_X", "POCKET_HALF_W", "POCKET_HALF_H", "POCKET_FIRST_ROW",
-        "POCKET_LAST_ROW", "POCKET_SPAWN_COLS", "POCKET_SPAWN_LAST_ROW", "POCKET_TRIES")
+        "POCKET_COUNT", "POCKET_CENTRE_X", "POCKET_HALF_W", "POCKET_HALF_H", "POCKET_FIRST_ROW",
+        "POCKET_LAST_ROW", "POCKET_SPAWN_COLS", "POCKET_SPAWN_LAST_ROW", "POCKET_ATTEMPTS")
     add(f"The spine is the minimum Stock-cutter tick path from spawn to any depot tile, with directions "
         f"{C.SPINE_DIRECTIONS}. Keel is impassable. Pop by (cost, steps, y, x), retain first predecessor on a tie "
-        "and stop at the first depot pop.", "SPINE_DIRECTIONS")
+        "and stop at the first nonstale depot pop. Relax only on improvement of (cost, steps).", "SPINE_DIRECTIONS", "SPINE_POP_KEY", "SPINE_RELAX_KEY")
     add(f"Vein bands (rows, count, size, ore-id weights per thousand, minimum Chebyshev spine distance, "
         f"minimum centre column offset) are {C.VEIN_SPEC}. Draw size uniformly once. Start at a uniformly "
         "chosen eligible centre satisfying the column offset from spawn and lode separation. Each tile is solid (codes 2–7), inside the band's rows, at least the listed distance from every spine tile, "
@@ -138,10 +138,10 @@ def render_rules() -> tuple[str, dict]:
         f"by Chebyshev distance ≥ {C.LODE_CENTRE_SEP}. Draw one type per accepted blob. For lode, "
         f"draw a complete six-type tuple and require ≥ {C.LODE_MIN_TYPES} types among occupied blobs. "
         "Retry types without changing occupancy. Exhausting either cap rejects this map. "
-        f"Centre and lode-type draw caps are {C.VEIN_CENTRE_TRIES} and {C.LODE_TYPE_TRIES}.",
-        "VEIN_SPEC", "VEIN_FILL_PERMILLE", "LODE_CENTRE_SEP", "LODE_MIN_TYPES", "VEIN_CENTRE_TRIES", "LODE_TYPE_TRIES")
+        f"Centre and lode-type draw caps are {C.VEIN_CENTRE_ATTEMPTS} and {C.LODE_TYPE_ATTEMPTS}.",
+        "VEIN_SPEC", "VEIN_FILL_PERMILLE", "LODE_CENTRE_SEP", "LODE_MIN_TYPES", "VEIN_CENTRE_ATTEMPTS", "LODE_TYPE_ATTEMPTS")
     add(f"Scatter starts at row {C.SCATTER_FIRST_ROW} on solid non-keel tiles outside blobs and vent, with "
-        f"crust, shelf, lode and core presence weights per thousand {C.SCATTER_PERMILLE}. On presence draw from ore-id weights {C.SCATTER_MIX}.",
+        f"crust, shelf, lode, vent and core presence weights per thousand {C.SCATTER_PERMILLE}. On presence draw from ore-id weights {C.SCATTER_MIX}.",
         "SCATTER_PERMILLE", "SCATTER_MIX", "SCATTER_FIRST_ROW")
     add(f"Hazards can occur starting at row {C.HAZARD_MIN_ROW} on solid non-ore, non-keel tiles outside vent and depot. "
         f"Gas rate per million is ({C.GAS_PPM_BASE} + {C.GAS_PPM_DEPTH} × y // (H−1)) × multiplier // 100. "
@@ -151,7 +151,7 @@ def render_rules() -> tuple[str, dict]:
     add(f"Eligible tiles outside all blobs at Chebyshev distances {C.RING_DIST} of a lode blob use "
         f"min({C.RING_MAX}, {C.RING_BASE} × (gas multiplier + cave multiplier) // 200) per thousand instead. "
         f"Shelf rings use that rate divided by {C.SHELF_RING_DIVISOR} rounded down. Use the larger if both apply. "
-        f"Ring hazards are {C.RING_GAS_PERMILLE} per thousand gas and otherwise cave-in. Crust blobs have no rings.",
+        f"Ring hazards are {C.RING_GAS_PERMILLE} per thousand gas and otherwise cave-in. Consume the replacement and hazard-kind draws for each eligible ring tile. Crust blobs have no rings.",
         "RING_DIST", "RING_MAX", "RING_BASE", "SHELF_RING_DIVISOR", "RING_GAS_PERMILLE", "ring_permille")
     add("")
     add("## Budgets and scoring")

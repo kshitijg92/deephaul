@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.certification/0.2",
+  "type": "object",
+  "properties": {
+    "membership_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "ref_frozen_hash": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reached_slots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01]))$(?![\\s\\S])"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "c0": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "c1": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "c2": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "c3": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "c5": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c5"
+      ],
+      "additionalProperties": false
+    },
+    "portable_coverage": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "passed",
+        "failed"
+      ]
+    }
+  },
+  "required": [
+    "membership_sha",
+    "ref_frozen_hash",
+    "reached_slots",
+    "checks",
+    "portable_coverage",
+    "status"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ref_frozen_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "c0": {
+                "const": true
+              },
+              "c1": {
+                "const": true
+              },
+              "c2": {
+                "const": true
+              },
+              "c3": {
+                "const": true
+              },
+              "c5": {
+                "const": true
+              }
+            },
+            "required": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c5"
+            ],
+            "additionalProperties": false
+          },
+          "portable_coverage": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}

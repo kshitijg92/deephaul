@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.probe_scores/0.2",
+  "type": "object",
+  "properties": {
+    "fuel_rel_err": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "brier": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "log_loss": {
+      "type": "number",
+      "minimum": 0
+    },
+    "value_rel_err": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "malformed": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "fuel_to_surface",
+          "p_hazard",
+          "hold_value"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 3,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "fuel_rel_err",
+    "brier",
+    "log_loss",
+    "value_rel_err",
+    "malformed"
+  ],
+  "additionalProperties": false
+}

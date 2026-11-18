@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.world_record/0.2",
+  "type": "object",
+  "properties": {
+    "terrain0": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "ore0": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "hazard0": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "vein_id0": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "burn": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "gas_dmg": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cave_dmg": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gas_mult_pct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cave_mult_pct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heat_rate": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "price",
+        "burn",
+        "gas_dmg",
+        "cave_dmg",
+        "gas_mult_pct",
+        "cave_mult_pct",
+        "heat_rate"
+      ],
+      "additionalProperties": false
+    },
+    "spine": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "i2"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "noise_key": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "terrain0",
+    "ore0",
+    "hazard0",
+    "vein_id0",
+    "rules",
+    "spine",
+    "noise_key",
+    "attempt"
+  ],
+  "additionalProperties": false
+}

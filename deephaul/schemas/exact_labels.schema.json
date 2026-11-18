@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.exact_labels/0.2",
+  "type": "object",
+  "properties": {
+    "fixture": {
+      "type": "string",
+      "minLength": 1
+    },
+    "initial_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "root": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "key": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "$ref": "state_record.schema.json"
+              },
+              "batch": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "const": "idle"
+                      },
+                      "start": {
+                        "const": null
+                      },
+                      "prefix": {
+                        "const": ""
+                      },
+                      "remaining": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "start",
+                      "prefix",
+                      "remaining"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "const": "open"
+                      },
+                      "start": {
+                        "$ref": "state_record.schema.json"
+                      },
+                      "prefix": {
+                        "type": "string",
+                        "pattern": "^[UDLR]{1,63}$(?![\\s\\S])"
+                      },
+                      "remaining": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 63
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "start",
+                      "prefix",
+                      "remaining"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "batch"
+            ],
+            "additionalProperties": false
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "act"
+                        },
+                        "action": {
+                          "$ref": "action.schema.json"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "action"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "extend"
+                        },
+                        "dir": {
+                          "enum": [
+                            "U",
+                            "D",
+                            "L",
+                            "R"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "dir"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "close"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "successor": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                },
+                "dominated_by": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "choice",
+                "successor",
+                "dominated_by"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "edges"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "fixture",
+    "initial_state_hash",
+    "root",
+    "rows"
+  ],
+  "additionalProperties": false
+}

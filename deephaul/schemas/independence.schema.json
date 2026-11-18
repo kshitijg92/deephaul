@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.independence/0.2",
+  "type": "object",
+  "properties": {
+    "pa_author": {
+      "type": "string"
+    },
+    "pb_author": {
+      "type": "string"
+    },
+    "pa_code_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "pb_code_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "pa_cache_root": {
+      "type": "string"
+    },
+    "pb_cache_root": {
+      "type": "string"
+    },
+    "distinct_authors": {
+      "type": "boolean"
+    },
+    "disjoint_caches": {
+      "type": "boolean"
+    },
+    "import_graph_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "t20_ok": {
+      "type": "boolean"
+    },
+    "pb_isolated_ok": {
+      "type": "boolean"
+    },
+    "cache_audit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "pa_author",
+    "pb_author",
+    "pa_code_sha",
+    "pb_code_sha",
+    "pa_cache_root",
+    "pb_cache_root",
+    "distinct_authors",
+    "disjoint_caches",
+    "import_graph_sha",
+    "t20_ok",
+    "pb_isolated_ok",
+    "cache_audit_sha"
+  ],
+  "additionalProperties": false
+}

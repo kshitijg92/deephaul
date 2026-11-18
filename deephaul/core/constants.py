@@ -56,54 +56,54 @@ TERRAIN_NAMES = ("unknown", "open", "snowpack", "blue ice", "silicate rock", "sl
                  "vent glass", "core rock", "rubble", "keel rock", "base zone", "depot")
 ORE_NAMES = ("Halvine", "Corrite", "Tessaline", "Aurelith", "Quorzel", "Nyxshard")
 BIT_NAMES = ("Stock cutter", "Frazil comb", "Seam punch", "Metered auger")
-BAND_MIX = {"crust": ((2, 700), (3, 300)), "shelf": ((2, 150), (3, 550), (4, 300)),
-            "lode": ((3, 200), (4, 550), (5, 250)), "vent": ((6, 1000),),
-            "core": ((7, 600), (5, 400))}
-KEEL_GAP_LEFT = (*range(1, 10), *range(22, 30))
-KEEL_GAP_COUNT = 2
-KEEL_GAP_WIDTH = 2
+# Rows of (terrain code, weight).
+BAND_MIX = (((2,700),(3,300)), ((2,150),(3,550),(4,300)),
+            ((3,200),(4,550),(5,250)), ((6,1000),), ((7,600),(5,400)))
+KEEL_GAP_LEFT = (1,2,3,4,5,6,7,8,9,22,23,24,25,26,27,28,29)
 KEEL_GAP_MIN_SEP = 8
-# Per-band tuples use crust, shelf, lode, core order (vent omitted).
-POCKET_COUNT = (3, 5, 4, 6)
-POCKET_CENTER_X = (1, 30)
-POCKET_HALF_W = (1, 4)
-POCKET_HALF_H = (1, 3)
-POCKET_TRIES = 20
-POCKET_FIRST_ROW = 3
-POCKET_LAST_ROW = 115
-POCKET_SPAWN_COLS = (15, 17)
-POCKET_SPAWN_LAST_ROW = 6
-# The full ellipse must also be inside its band and map bounds.
-POCKET_EXCLUSIONS = {
-    "allowed_rows": (POCKET_FIRST_ROW, POCKET_LAST_ROW),
-    "keel_row_margin": 1,
-    "gap_band_margin": 1,
-    "spawn_columns": POCKET_SPAWN_COLS,
-    "spawn_last_row": POCKET_SPAWN_LAST_ROW,
-}
-SPINE_DIRECTIONS = ("D", "L", "R")
-VEIN_SPEC = {"crust": ((3, 16), 3, (5, 8), ((1, 500), (2, 500)), 3, 3),
-              "shelf": ((18, 45), 3, (10, 16), ((2, 500), (3, 500)), 4, 5),
-              "lode": ((46, 69), 6, (14, 28), ((4, 350), (5, 300), (3, 250), (6, 100)), 6, 3)}
+KEEL_GAP_WIDTH = 2
+POCKET_COUNT = (3,5,4,0,6)
+POCKET_CENTRE_X = (1,30)
+POCKET_HALF_W = (1,4)
+POCKET_HALF_H = (1,3)
+# (last excluded top row, keel-row margin, gap-row margin,
+#  first excluded bottom row, (protected x lo, hi), last protected spawn row)
+POCKET_EXCLUSIONS = (2,1,1,116,(15,17),6)
+POCKET_ATTEMPTS = 20
+# (band name, inclusive rows, count, inclusive size, ordered (ore id,weight),
+#  minimum tile-to-spine distance, minimum centre-to-spawn-column offset)
+VEIN_SPEC = (
+    ("crust",(3,16),3,(5,8),((1,500),(2,500)),3,3),
+    ("shelf",(18,45),3,(10,16),((2,500),(3,500)),4,5),
+    ("lode",(46,69),6,(14,28),((4,350),(5,300),(3,250),(6,100)),6,3))
 VEIN_FILL_PERMILLE = 800
-VEIN_CENTRE_TRIES = 50
+VEIN_CENTRE_ATTEMPTS = 50
 LODE_CENTRE_SEP = 6
 LODE_MIN_TYPES = 3
-LODE_TYPE_TRIES = 20
-SCATTER_PERMILLE = (30, 30, 20, 25)
-SCATTER_MIX = {"crust": ((1, 700), (2, 300)),
-               "shelf": ((1, 300), (2, 450), (3, 250)),
-               "lode": ((2, 300), (3, 400), (4, 200), (5, 100)),
-               "core": ((3, 400), (4, 300), (5, 200), (6, 100))}
-SCATTER_FIRST_ROW = 3
+LODE_TYPE_ATTEMPTS = 20
+SCATTER_PERMILLE = (30,30,20,0,25)
+SCATTER_MIX = (((1,700),(2,300)), ((1,300),(2,450),(3,250)),
+               ((2,300),(3,400),(4,200),(5,100)), (),
+               ((3,400),(4,300),(5,200),(6,100)))
 HAZARD_MIN_ROW = 4
+RING_DIST = (1,2)
+RING_GAS_PERMILLE = 600
+SPINE_DIRECTIONS = ("D","L","R")
+SPINE_POP_KEY = ("cost","steps","y","x")
+SPINE_RELAX_KEY = ("cost","steps")
+
+KEEL_GAP_COUNT = 2
+POCKET_FIRST_ROW, POCKET_LAST_ROW = 3, 115
+POCKET_SPAWN_COLS, POCKET_SPAWN_LAST_ROW = (15, 17), 6
+SCATTER_FIRST_ROW = 3
 GAS_PPM_BASE, GAS_PPM_DEPTH = 1800, 10200
 CAVE_PPM_BASE, CAVE_PPM_DEPTH = 1500, 8500
-RING_BASE, RING_MAX, RING_GAS_PERMILLE, RING_DIST, SHELF_RING_DIVISOR = 400, 600, 600, (1, 2), 2
+RING_BASE, RING_MAX, SHELF_RING_DIVISOR = 400, 600, 2
 
 DEFAULT = RulesProfile(
     "default", 32, 120, (16, 0), (12, 19), 119,
     (("crust", 1, 17), ("shelf", 18, 45), ("lode", 46, 69), ("vent", 70, 81), ("core", 82, 118)),
+    ((2, 3), (2, 3, 4), (3, 4, 5), (6,), (5, 7)),
     ((30, 31), (57,), (98, 99)), ((70, 73, 1), (74, 77, 2), (78, 81, 3)),
     ((300, 390, 540, 780, 1100), (100, 130, 170, 225, 300), (100, 140, 230, 360, 560),
      (0, 1, 2, 3, 4), (0, 1, 2, 3, 4)),
@@ -141,6 +141,7 @@ def _tiny_profile(name: str, index: int) -> RulesProfile:
         f"tiny-{name}", width, height, (1, 0), (1, 1), height - 1,
         (("shelf", 1, height - 2),) if not heat else
         (("shelf", 1, 1), ("vent", 2, 4), *([("core", 5, height - 2)] if height > 6 else [])),
+        ((2, 3, 4),) if not heat else (((2, 3, 4), (6,), (5, 7)) if height > 6 else ((2, 3, 4), (6,))),
         (), ((2, 2, 1), (3, 3, 2), (4, 4, 3)) if heat else (),
         ((30, 45), (32, 48, 65, 80, 100), (100, 140, 230, 360, 560), (0, 1, 2), (0, 1)),
         ((0, 9), (0, 8, 9, 10, 11), (0, 10, 12, 14, 16), (0, 8, 10), (0, 8)),
@@ -166,7 +167,7 @@ for _name, _width, _height, _spawn in (
 ):
     PROFILES[f"tiny-{_name}"] = RulesProfile(
         f"tiny-{_name}", _width, _height, _spawn, (_spawn[0], _spawn[0]), _height - 1,
-        (("shelf", 1, _height - 2),), (), (),
+        (("shelf", 1, _height - 2),), ((2, 3, 4),), (), (),
         DEFAULT.tier_value, DEFAULT.tier_price, DEFAULT.bit_price, DEFAULT.item_price, DEFAULT.item_max,
         DEFAULT.start_fuel, DEFAULT.start_hull, DEFAULT.start_credits, DEFAULT.budgets,
     )

@@ -46,262 +46,7 @@
           "planner_runs": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "planner": {
-                  "enum": [
-                    "P_A",
-                    "P_B"
-                  ]
-                },
-                "phase": {
-                  "enum": [
-                    "cold",
-                    "polish",
-                    "audit",
-                    "rescue"
-                  ]
-                },
-                "objective": {
-                  "enum": [
-                    "haul",
-                    "sprint"
-                  ]
-                },
-                "budget_s": {
-                  "type": "number",
-                  "minimum": 0
-                },
-                "search_seed": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 18446744073709551615
-                },
-                "result": {
-                  "type": "object",
-                  "properties": {
-                    "objective": {
-                      "enum": [
-                        "haul",
-                        "sprint"
-                      ]
-                    },
-                    "arrived": {
-                      "type": "boolean"
-                    },
-                    "outcome": {
-                      "enum": [
-                        "running",
-                        "arrived",
-                        "destroyed",
-                        "stranded",
-                        "timeout",
-                        "call_cap",
-                        "abandoned",
-                        "invalid_streak"
-                      ]
-                    },
-                    "haul": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "arrival_tick": {
-                      "oneOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "calls": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "initial_state_hash": {
-                      "type": "string",
-                      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    "config_hash": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    "cpu_s": {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    "work_units": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "code_hash": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    "world_hash": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    "cpu_model": {
-                      "type": "string"
-                    },
-                    "schedule": {
-                      "enum": [
-                        "standard",
-                        "audit"
-                      ]
-                    },
-                    "checkpoint_parent_sha": {
-                      "oneOf": [
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "search_seed": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 18446744073709551615
-                    },
-                    "checkpoint_id": {
-                      "oneOf": [
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "curve": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "cpu_s": {
-                            "type": "number",
-                            "minimum": 0
-                          },
-                          "work_units": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "haul": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "arrival_tick": {
-                            "oneOf": [
-                              {
-                                "type": "integer",
-                                "minimum": 1
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          }
-                        },
-                        "required": [
-                          "cpu_s",
-                          "work_units",
-                          "haul",
-                          "arrival_tick"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "objective",
-                    "arrived",
-                    "outcome",
-                    "haul",
-                    "arrival_tick",
-                    "calls",
-                    "initial_state_hash",
-                    "config_hash",
-                    "cpu_s",
-                    "work_units",
-                    "code_hash",
-                    "world_hash",
-                    "cpu_model",
-                    "schedule",
-                    "checkpoint_parent_sha",
-                    "search_seed",
-                    "checkpoint_id",
-                    "curve"
-                  ],
-                  "additionalProperties": false
-                },
-                "log": {
-                  "type": "string"
-                },
-                "log_final_hash": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                },
-                "job_id": {
-                  "type": "string"
-                },
-                "schedule": {
-                  "enum": [
-                    "standard",
-                    "audit"
-                  ]
-                },
-                "replay_hashes": {
-                  "type": "object",
-                  "properties": {
-                    "fog": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    "full": {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    }
-                  },
-                  "required": [
-                    "fog",
-                    "full"
-                  ],
-                  "additionalProperties": false
-                },
-                "checkpoint_parent_sha": {
-                  "oneOf": [
-                    {
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "planner",
-                "phase",
-                "objective",
-                "budget_s",
-                "search_seed",
-                "result",
-                "log",
-                "log_final_hash",
-                "job_id",
-                "schedule",
-                "replay_hashes",
-                "checkpoint_parent_sha"
-              ],
-              "additionalProperties": false
+              "$ref": "planner_run.schema.json"
             }
           },
           "h_cold": {
@@ -376,185 +121,7 @@
           "ub_inputs": {
             "oneOf": [
               {
-                "type": "object",
-                "properties": {
-                  "ore_counts": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "minItems": 6,
-                    "maxItems": 6
-                  },
-                  "prices": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "minItems": 6,
-                    "maxItems": 6
-                  },
-                  "reset_hash": {
-                    "type": "string",
-                    "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
-                  },
-                  "constants_hash": {
-                    "type": "string",
-                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                  },
-                  "inputs_sha": {
-                    "type": "string",
-                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                  },
-                  "certificate_sha": {
-                    "oneOf": [
-                      {
-                        "type": "string",
-                        "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "lp": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "width": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "height": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "depot_row": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "tick_budget": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "call_cap": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "ore_cells": {
-                            "type": "array",
-                            "items": {
-                              "type": "array",
-                              "items": false,
-                              "minItems": 4,
-                              "maxItems": 4,
-                              "prefixItems": [
-                                {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                {
-                                  "type": "integer",
-                                  "minimum": 2,
-                                  "maximum": 7
-                                },
-                                {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 6
-                                }
-                              ]
-                            }
-                          },
-                          "burn": {
-                            "type": "array",
-                            "items": {
-                              "type": "integer",
-                              "minimum": 1
-                            },
-                            "minItems": 6,
-                            "maxItems": 6
-                          },
-                          "hold_caps": {
-                            "type": "array",
-                            "items": {
-                              "type": "integer",
-                              "minimum": 1
-                            },
-                            "minItems": 5,
-                            "maxItems": 5
-                          },
-                          "hold_costs": {
-                            "type": "array",
-                            "items": {
-                              "type": "integer",
-                              "minimum": 0
-                            },
-                            "minItems": 5,
-                            "maxItems": 5
-                          },
-                          "gate_cost": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "cell_price": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "cell_fuel": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "initial_fuel": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "initial_credits": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "width",
-                          "height",
-                          "depot_row",
-                          "tick_budget",
-                          "call_cap",
-                          "ore_cells",
-                          "burn",
-                          "hold_caps",
-                          "hold_costs",
-                          "gate_cost",
-                          "cell_price",
-                          "cell_fuel",
-                          "initial_fuel",
-                          "initial_credits"
-                        ],
-                        "additionalProperties": false
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "ore_counts",
-                  "prices",
-                  "reset_hash",
-                  "constants_hash",
-                  "inputs_sha",
-                  "certificate_sha",
-                  "lp"
-                ],
-                "additionalProperties": false
+                "$ref": "ub_inputs.schema.json"
               },
               {
                 "type": "null"
@@ -704,6 +271,41 @@
           },
           "exposed": {
             "type": "boolean"
+          },
+          "cold_jobs": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "pa_standard": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pb_standard": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pa_retained": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pb_retained": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "pa_standard",
+                  "pb_standard",
+                  "pa_retained",
+                  "pb_retained"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -725,7 +327,8 @@
           "h_ref",
           "ref_source",
           "ref_frozen_hash",
-          "exposed"
+          "exposed",
+          "cold_jobs"
         ],
         "additionalProperties": false
       }
@@ -840,6 +443,20 @@
               "items": {
                 "type": "string"
               }
+            },
+            "audit_source": {
+              "$ref": "audit_source.schema.json"
+            },
+            "reset_audit_sha": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -851,7 +468,9 @@
             "cold_violations_A",
             "cold_violations_B",
             "uncovered",
-            "trajectories"
+            "trajectories",
+            "audit_source",
+            "reset_audit_sha"
           ],
           "additionalProperties": false
         },

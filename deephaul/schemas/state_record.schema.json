@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.state_record/0.2",
+  "type": "object",
+  "properties": {
+    "config": {
+      "$ref": "config.schema.json"
+    },
+    "world": {
+      "$ref": "world_record.schema.json"
+    },
+    "rig": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fuel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hull": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "credits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cargo": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "bits_owned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bit_active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "fuel",
+        "hull",
+        "credits",
+        "cargo",
+        "tiers",
+        "bits_owned",
+        "bit_active",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "know": {
+      "type": "object",
+      "properties": {
+        "terrain_k": {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u1"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "ore_k": {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u1"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "hz_pos": {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u2"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "hz_tot": {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u2"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "price_lo": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "price_hi": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "burn_lo": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "burn_hi": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "dmg_seen": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "heat_rate_seen": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "terrain_k",
+        "ore_k",
+        "hz_pos",
+        "hz_tot",
+        "price_lo",
+        "price_hi",
+        "burn_lo",
+        "burn_hi",
+        "dmg_seen",
+        "heat_rate_seen"
+      ],
+      "additionalProperties": false
+    },
+    "terrain": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "ore": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "hazard": {
+      "type": "object",
+      "properties": {
+        "dtype": {
+          "const": "u1"
+        },
+        "shape": {
+          "type": "array",
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "dtype",
+        "shape",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "sold_surface": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "know_rev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scan_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_streak": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "enum": [
+        "running",
+        "arrived",
+        "destroyed",
+        "stranded",
+        "timeout",
+        "call_cap",
+        "abandoned",
+        "invalid_streak"
+      ]
+    },
+    "plan": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "plan_id": {
+              "$ref": "plan_id.schema.json"
+            },
+            "seq": {
+              "type": "string",
+              "pattern": "^[UDLR]*$(?![\\s\\S])"
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "know_rev": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "plan_id",
+            "seq",
+            "tick",
+            "know_rev"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ledger": {
+      "$ref": "ledger.schema.json"
+    }
+  },
+  "required": [
+    "config",
+    "world",
+    "rig",
+    "know",
+    "terrain",
+    "ore",
+    "hazard",
+    "sold_surface",
+    "know_rev",
+    "tick",
+    "calls",
+    "scan_index",
+    "invalid_streak",
+    "max_depth",
+    "outcome",
+    "plan",
+    "ledger"
+  ],
+  "additionalProperties": false
+}

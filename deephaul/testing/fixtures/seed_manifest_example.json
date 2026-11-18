@@ -10,6 +10,7 @@
       "world_attempt": 0,
       "config_hash": "7f1a5b546b58df21f9b9854942a2b3ec37ca4d56d22bd0acbf218a83e36238d1",
       "planner_runs": [],
+      "cold_jobs": null,
       "h_cold": null,
       "h_rand": null,
       "ub_market": null,

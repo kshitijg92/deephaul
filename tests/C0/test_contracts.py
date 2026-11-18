@@ -234,7 +234,7 @@ def test_canon_and_state_hashes():
         assert len(item["state_record"]["ledger"]) == 12
         assert item["state_record"]["world"]["spine"]["dtype"] == "i2"
     cases = {"stub-reset": E.initial_state(tiny_world("stub"), E.make_config(profile="tiny-stub")),
-             "heated-checkpoint": dict(tiny_world_cases())["hot-checkpoint"]}
+             "heated-checkpoint": dict(tiny_world_cases(backend=E))["hot-checkpoint"]}
     for item in known["states"]:
         if item["name"] in cases:
             assert state_record(cases[item["name"]]) == item["state_record"]
@@ -260,7 +260,7 @@ s = E.initial_state(world,E.make_config(profile="tiny-route-merge", variant="ful
     rig=Rig(1,2,300,100,400,(0,0,0,3,0,0),(0,0,0,0,0),3,1,(0,0,0,0)))
 s = replace(s, know=replace(s.know,burn_lo=world.rules.burn,burn_hi=world.rules.burn))
 print(state_hash(s))
-print(state_hash(dict(tiny_world_cases())["hot-checkpoint"]))
+print(state_hash(dict(tiny_world_cases(backend=E))["hot-checkpoint"]))
 s = E.reset(0,E.make_config())
 for action in ({"type":"moves","seq":"R"*8+"D"*55},{"type":"scan"},{"type":"scan"}):
     s, r = E.step(s,action)
@@ -363,10 +363,10 @@ def test_stub_trip_calls_match_the_stub_engine_on_open_space():
 
 
 def test_tiny_suite_count_geometry_and_shapes():
-    suite = dict(tiny_world_cases())
+    suite = dict(tiny_world_cases(backend=E))
     assert tuple(suite) == C.TINY_NAMES
     desc = fixture("tiny_cases")
-    assert set(desc) == set(C.TINY_NAMES + C.SPARE_NAMES)
+    assert [c["name"] for c in desc["cases"] + desc["spares"]] == list(C.TINY_NAMES + C.SPARE_NAMES)
     for name, state in suite.items():
         prof = C.profile(state.config.profile)
         shape = (prof.height, prof.width)
@@ -427,7 +427,7 @@ from dh_api import constants, public_rules, types
 from hashlib import sha256
 from pathlib import Path
 assert RULES_SHA256 == sha256(Path("docs/RULES.md").read_bytes()).hexdigest()
-assert set(constants.PROFILES) == {"default"} and "PROFILES" not in vars(public_rules)
+assert "PROFILES" not in vars(constants) and "PROFILES" not in vars(public_rules)
 assert not {"SeedStore", "HiddenRules", "GameState", "Incumbent"} & vars(types).keys()
 assert decode_obs({}) == {} and plan_path() is None and len(RULES_SHA256) == 64 and RULES_MANIFEST
 assert not any(name == "deephaul" or name.startswith("deephaul.") for name in sys.modules)

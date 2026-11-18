@@ -3,6 +3,7 @@
   "run_id": "kt1",
   "rules_version": "dh-0.2.1",
   "engine_git": "abc123",
+  "registry_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "prereg_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "numpy": "2.5.5",
   "python": "3.12.3",

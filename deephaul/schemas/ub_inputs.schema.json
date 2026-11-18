@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.ub_inputs/0.2",
+  "type": "object",
+  "properties": {
+    "ore_counts": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "reset_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "constants_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "inputs_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "certificate_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lp": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "depot_row": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tick_budget": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "call_cap": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ore_cells": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": false,
+                "minItems": 4,
+                "maxItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 7
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  }
+                ]
+              }
+            },
+            "burn": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "hold_caps": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "hold_costs": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "gate_cost": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cell_price": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cell_fuel": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "initial_fuel": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "initial_credits": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "depot_row",
+            "tick_budget",
+            "call_cap",
+            "ore_cells",
+            "burn",
+            "hold_caps",
+            "hold_costs",
+            "gate_cost",
+            "cell_price",
+            "cell_fuel",
+            "initial_fuel",
+            "initial_credits"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start": {
+      "oneOf": [
+        {
+          "$ref": "bound_start.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "ore_counts",
+    "prices",
+    "reset_hash",
+    "constants_hash",
+    "inputs_sha",
+    "certificate_sha",
+    "lp",
+    "start"
+  ],
+  "additionalProperties": false
+}

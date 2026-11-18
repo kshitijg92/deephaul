@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.brute_force/0.2",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "fixture": {
+        "type": "string",
+        "minLength": 1
+      },
+      "exact_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+      },
+      "arrived": {
+        "type": "boolean"
+      },
+      "optimum": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "agrees": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "fixture",
+      "exact_digest",
+      "arrived",
+      "optimum",
+      "agrees"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 5,
+  "maxItems": 5
+}

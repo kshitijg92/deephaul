@@ -1,5 +1,6 @@
+from decimal import Decimal
 from dataclasses import dataclass
-from typing import Literal, NotRequired, TYPE_CHECKING, TypedDict
+from typing import Literal, NotRequired, Protocol, TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
     import numpy as np
@@ -56,6 +57,7 @@ class RulesProfile:
     base_x: tuple[int, int]
     depot_row: int
     bands: tuple[tuple[str, int, int], ...]
+    band_terrains: tuple[tuple[int, ...], ...]
     keel_rows: tuple[tuple[int, ...], ...]
     heat_bands: tuple[tuple[int, int, int], ...]
     tier_value: tuple[tuple[int, ...], ...]
@@ -67,6 +69,14 @@ class RulesProfile:
     start_hull: int
     start_credits: int
     budgets: tuple[tuple[int, int], tuple[int, int]]
+
+    def __post_init__(self) -> None:
+        if len(self.bands) != len(self.band_terrains) or not isinstance(self.band_terrains, tuple):
+            raise ValueError("band_terrains must align with bands")
+        for codes in self.band_terrains:
+            if (not codes or any(type(code) is not int or not 2 <= code <= 7 for code in codes)
+                    or codes != tuple(sorted(set(codes)))):
+                raise ValueError("expected increasing natural terrain codes")
 
 
 @dataclass(frozen=True, slots=True)
@@ -513,16 +523,16 @@ Tokens = TypedDict("Tokens", {"in": int | None, "out": int | None,
 class CliAttempt(TypedDict):
     invocation_id: int
     attempt: int
-    started_utc: str
+    started_utc: str | None
     model_reported: str | None
-    user_sha: str
+    user_sha: str | None
     outcome: Literal["ok", "crash", "timeout", "transport", "acceptance", "refusal",
-                     "tool_attempt", "model_changed", "quota"]
+                     "tool_attempt", "model_changed", "quota", "interrupted"]
     error: str | None
     exit_code: int | None
     stdout_sha: str | None
     tokens: Tokens | None
-    latency_ms: int
+    latency_ms: int | None
     reservation: Literal["action", "probe", "shared", "preflight"]
 
 
@@ -603,6 +613,23 @@ class ProbeAnswer(TypedDict):
     hold_value: float
 
 
+class RecordedProbeAnswer(TypedDict):
+    fuel_to_surface: int | float | Decimal | None
+    p_hazard: int | float | Decimal | None
+    hold_value: int | float | Decimal | None
+
+
+class ProbeScores(TypedDict):
+    fuel_rel_err: float | None
+    brier: float
+    log_loss: float
+    value_rel_err: float
+    malformed: list[Question]
+
+
+Track = Literal["step", "controller"]
+
+
 class ProbeTruth(TypedDict):
     fuel_to_surface: int | None
     fuel_reason: Literal["no_route", "bound"] | None
@@ -625,14 +652,13 @@ class Incumbent(TypedDict):
     source_log_hash: str
 
 
-class PlanResult(TypedDict):
+class PlanSummary(TypedDict):
     objective: Mode
     arrived: bool
     outcome: Outcome
     haul: int
     arrival_tick: int | None
     calls: int
-    actions: list[Action]
     initial_state_hash: str
     config_hash: str
     code_hash: str
@@ -647,6 +673,10 @@ class PlanResult(TypedDict):
     curve: list[CurvePoint]
 
 
+class PlanResult(PlanSummary):
+    actions: list[Action]
+
+
 class Divergence(TypedDict):
     i: int
     field: str
@@ -658,3 +688,89 @@ class Report(TypedDict):
     log: str
     first_divergence: Divergence | None
     checks: int
+
+
+class BoundStart(TypedDict):
+    y: int
+    credits: int
+    cargo: list[int]
+    sold_surface: list[int]
+    hold_tier: int
+    shield_tier: int
+
+
+class Replay(TypedDict):
+    job_id: str
+    log: str
+    final_hash: str
+    initial_state_hash: str
+    config_hash: str
+
+
+class ProbeRecord(TypedDict):
+    i: int
+    tick: int
+    seq: str
+    payload: ProbePayload
+    user_sha: str | None
+    raw: str | None
+    answers: RecordedProbeAnswer | None
+    prior_forecast: RecordedProbeAnswer
+    expert_forecast: RecordedProbeAnswer
+    scores: ProbeScores
+    truth: ProbeTruth
+    tokens: Tokens | None
+    attempts: list[CliAttempt]
+
+
+class ProbeOps(Protocol):
+    def due(self, previous_tick: int, new_tick: int, calls: int, running: bool, track: Track) -> bool: ...
+    def choose_seq(self, obs: Obs) -> str: ...
+    def build_payload(self, seq: str) -> ProbePayload: ...
+    def parse_answer(self, raw: str | None) -> RecordedProbeAnswer | None: ...
+    def score(self, answers: RecordedProbeAnswer | None, truth: ProbeTruth) -> ProbeScores: ...
+
+
+class OrdinaryGrant(TypedDict):
+    kind: Literal["ordinary"]
+
+
+class RandomGrant(TypedDict):
+    kind: Literal["random"]
+    rollout: int
+
+
+class DiagnosticGrant(TypedDict):
+    kind: Literal["diagnostic"]
+    bundle_sha: str
+    projection: Literal["rules", "rules+hazards", "map", "singleton"]
+
+
+GrantSpec = OrdinaryGrant | RandomGrant | DiagnosticGrant
+JobPurpose = Literal["policy", "qualification", "planner", "planner_replay", "tiny", "a1",
+                     "a4", "acceptance", "tuning", "diagnostic", "preflight", "stage_b"]
+
+
+class JobRow(TypedDict):
+    job_id: str
+    phase: int
+    agent: dict
+    agent_tag: str
+    seed_ref: str
+    seed_commitment: str
+    config: dict
+    rollout: int | None
+    grant: GrantSpec
+    launcher_key: str | None
+    canary_run_id: str | None
+    purpose: JobPurpose
+    replay_of: str | None
+
+
+class JobRegistry(TypedDict):
+    schema: Literal["deephaul.job_registry/0.2"]
+    run_id: str
+    phase: int
+    parent_sha: str | None
+    prereg_sha: str | None
+    rows: list[JobRow]

@@ -66,7 +66,7 @@ SEQ = anchored("[UDLR]*")
 PROFILE = enum(C.PROFILES)
 items = {**glyphmap(G, P), "minProperties": 1, "maxProperties": 6}
 options = {"confirm": B, "objective": enum(("fuel", "ticks")), "avoid_flagged": B}
-commit = {"plan_id": PLAN_ID, "confirm": lit(True)}
+commit = {"plan_id": ref("plan_id"), "confirm": lit(True)}
 action = [
     tagged("type", "move_to", {"x": N, "y": N, **options}, options),
     tagged("type", "move_to", commit),
@@ -134,7 +134,7 @@ estimate = dict(target=Pos, steps=N, seq=SEQ, est_ticks=obj(dict(lo=N, hi=N)),
                 unknown_tiles=N, flagged_tiles=N, ore_on_path=glyphmap(G, P), mass_after=N,
                 warnings=array(enum(get_args(T.Warning)), 0, 5, uniqueItems=True))
 write("plan_estimate", obj(estimate))
-preview = dict(ok=lit(True), kind=lit("preview"), plan_id=PLAN_ID, **estimate)
+preview = dict(ok=lit(True), kind=lit("preview"), plan_id=ref("plan_id"), **estimate)
 write("preview", one(obj(preview), obj(dict(preview, end=tagged("e", "end", {"outcome": TERMINAL}),
                                             cargo_lost=glyphmap(G, P)))))
 write("status", obj({
@@ -193,7 +193,7 @@ attempts_fields = dict(invocation_id=N, attempt=N, started_utc=UTC, model_report
                        tokens=nullable(ref("tokens")), latency_ms=N,
                        reservation=enum(("action", "probe", "shared", "preflight")))
 write("cli_attempt", obj(attempts_fields))
-attempts = array(ref("cli_attempt"))
+attempts = array({"allOf": [ref("cli_attempt"), {"properties": {"user_sha": SHA}}]})
 provenance_fields = dict(raw=S, stdout_sha=SHA, valid=B, notes_sha=SHA, system_sha=SHA, user_sha=SHA, prompt_bytes=N,
                          effort=S, exit_code=I, tool_attempts=lit(0), overhead_tokens=nullable(I),
                          quota=nullable(ref("quota")), cred_rewritten=B, tokens=nullable(ref("tokens")),
@@ -354,14 +354,219 @@ for method,(params,result) in runner.items():
 write("runner_request", one(*(ref(f"runner_{m}_request") for m in runner)))
 write("runner_response", {"anyOf": [ref(f"runner_{m}_response") for m in runner]})
 
-artifacts = {"type": "object", "additionalProperties": False,
-             "patternProperties": {"^[\\s\\S]*$": obj(dict(path=S, sha256=SHA))}}
-write("phase_job", obj(dict(phase=integer(0, 5),
-        operation=enum(("dev", "qualify", "preflight", "author", "acceptance", "a7", "polish", "clause1", "stage_b", "report")),
-        run_dir=S, inputs=artifacts, output_path=S)))
-write("phase_result", obj(dict(status=enum(("ok", "blocked", "error")), reason=nullable(S),
-        outputs=artifacts, next=enum(("none", "extend_k1", "run_stage_b", "finish")))))
+# Wave-0 evidence contracts. Reuse the very same roots in manifests, spools and RPC.
+def require(fields, **extra):
+    fields["properties"].update(extra)
+    fields["required"].extend(extra)
 
+
+nonempty = {**S, "minLength": 1}
+six = array(N, 6, 6)
+status = enum(("OPTIMAL", "NO_ARRIVAL", "UNKNOWN"))
+grant = enum(("action", "probe", "shared", "preflight"))
+purpose = enum(("step", "probe", "setup", "smoke", "canary", "positive_control", "quota_calibration"))
+projection = enum(("rules", "rules+hazards", "map", "singleton"))
+write("plan_id", PLAN_ID)
+write("recorded_probe_answer", obj({k: nullable(v) for k,v in probe_answer.items()}))
+write("probe_scores", obj(dict(fuel_rel_err=nullable(number(0,1)), brier=number(0,1),
+      log_loss=number(0), value_rel_err=number(0,1), malformed=array(enum(question_names),0,3,uniqueItems=True))))
+forecasts = dict(prior_forecast=ref("recorded_probe_answer"), expert_forecast=ref("recorded_probe_answer"))
+record = schemas["probe_record"]
+record["properties"].update(answers=nullable(ref("recorded_probe_answer")), scores=ref("probe_scores"))
+require(record, **forecasts)
+write("log_probe", log_record("probe", record["properties"]))
+schemas["runner_probe_response"]["oneOf"][0]["properties"]["result"] = nullable({"type":"object"})
+require(rpc["episode.resume"][1], last_probe_i=nullable(N))
+require(schemas["run_manifest"], registry_sha=SHA)
+
+attempts_fields.update(invocation_id=P, attempt=P, user_sha=nullable(SHA))
+interrupted = dict(attempts_fields, outcome=lit("interrupted"), error=lit("interrupted"))
+interrupted.update(dict.fromkeys(("started_utc","model_reported","exit_code","stdout_sha","tokens","latency_ms"),lit(None)))
+write("cli_attempt", one(obj(attempts_fields), obj(interrupted)))
+reserve = tagged("rec","reserve",dict(invocation_id=P,reserved_utc=UTC,reservation=grant,purpose=purpose,
+    vendor=S,account=S,job_id=nullable(nonempty),seed_ref=nullable(SEED),i=nullable(P),attempt=P,
+    system_sha=nullable(SHA),user_sha=nullable(SHA)))
+reserve["allOf"] = [{"if":{"properties":{"purpose":enum(("step","probe"))}},
+                     "then":{"properties":dict(job_id=nonempty,seed_ref=SEED,i=P,system_sha=SHA,user_sha=SHA)}}]
+finish = tagged("rec","finish",dict(invocation_id=P,attempt=ref("cli_attempt"),
+    system_bytes=nullable(N),user_bytes=nullable(N),delivered_system_sha=nullable(SHA),
+    delivered_user_sha=nullable(SHA),evidence_sha=nullable(SHA)))
+finish["allOf"] = [{"if":{"properties":{part+"_bytes":lit(None)}},
+                    "then":{"properties":{"delivered_"+part+"_sha":lit(None)}},
+                    "else":{"properties":{"delivered_"+part+"_sha":SHA}}} for part in ("system","user")]
+write("invocation_record",one(reserve,finish))
+accepted = one(tagged("method","harness.act",dict(params=rpc["harness.act"][0])),
+               tagged("method","probe.answer",dict(params=obj(dict(raw=nullable(S),tokens=nullable(ref("tokens")))))))
+write("completion_spool",obj(dict(finish=finish,accepted=nullable(accepted))))
+write("pending_call",obj(dict(job_id=nonempty,episode_id=EPISODE,kind=enum(("step","probe")),i=P,
+    system_sha=SHA,user_sha=SHA,notes=S,invocation_ids=array(P,uniqueItems=True),active_ms=N,active_since=nullable(UTC),
+    paused_until=nullable(UTC),accepted=nullable(accepted),forecasts=nullable(obj(forecasts)),pending_probe=nullable(ref("probe_record")))))
+write("pending_probe",obj(dict(i=N,seq=PROBE_SEQ,**forecasts,answer_raw=nullable(S),answer_ready=B,
+                               record=nullable(ref("probe_record")))))
+
+write("job_row",obj(dict(job_id=nonempty,phase=integer(0,5),agent=ref("agent"),agent_tag=PREFIX_SHA,
+    seed_ref=SEED,seed_commitment=PREFIX_SHA,config=ref("config"),rollout=nullable(integer(0,7)),
+    grant=one(tagged("kind","ordinary"),tagged("kind","random",dict(rollout=integer(0,7))),
+              tagged("kind","diagnostic",dict(bundle_sha=SHA,projection=projection))),
+    launcher_key=nullable(SHA),canary_run_id=nullable(RUN_ID),
+    purpose=enum("policy qualification planner planner_replay tiny a1 a4 acceptance tuning diagnostic preflight stage_b".split()),
+    replay_of=nullable(nonempty))))
+write("job_registry",obj(dict(schema=lit("deephaul.job_registry/0.2"),run_id=RUN_ID,phase=integer(0,5),
+                                parent_sha=nullable(SHA),prereg_sha=nullable(SHA),rows=array(ref("job_row")))))
+write("grant_evidence",obj(dict(job_id=nonempty,bundle_sha=SHA,projection=projection,
+    reads=array(obj(dict(state_hash=PREFIX_SHA,what=array(enum(truth_fields),1,3,uniqueItems=True),result_sha=SHA))),init_sha=SHA)))
+write("launcher_key",obj(dict(account=nullable(S),os_user=nonempty,harness_git=nonempty,argv=array(S),
+    model=nullable(S),effort=nullable(S),**dict.fromkeys(
+    "os_image_sha environment_sha prompt_delivery_sha harness_sha server_sha sandbox_sha adapter_sha cli_sha bundle_sha".split(),nullable(SHA)))))
+write("canary_binding",obj(dict(canary_run_id=RUN_ID,launcher_key=SHA,passed=B,completed_utc=UTC)))
+write("canary_renewal",obj(dict(job_id=nonempty,first_invocation_id=P,launcher_key=SHA,canary_run_id=RUN_ID)))
+write("controller_registration",one(obj(dict(controller_track=lit("enabled"),controller_reason=lit(None))),
+    obj(dict(controller_track=lit("omitted_controller_outage"),controller_reason=nonempty))))
+write("q10_decision",obj(dict(question=lit("Q-10"),gating_scope=enum(("durable","all paid")))))
+
+# The result envelope has no operation field. Validate it jointly with its job at dispatch.
+operations = (
+    ((0,), "dev", "authority registry", "seeds evidence", "none"),
+    ((0,), "acceptance", "authority registry seeds evidence", "acceptance", "none"),
+    ((0,4,5), "polish", "authority registry seeds jobs evidence", "seeds evidence", "none"),
+    ((0,), "a7", "authority registry seeds jobs evidence", "a7", "none"),
+    ((0,), "preflight", "authority registry a7 release", "preflight", "none"),
+    ((0,), "author", "authority registry preflight", "controllers", "none"),
+    ((2,4), "qualify", "study registry seeds", "seeds evidence", "none"),
+    ((4,5), "clause1", "study registry seeds jobs evidence", "decision", "extend_k1 run_stage_b finish"),
+    ((5,), "stage_b", "study registry seeds authorization preflight", "jobs evidence", "none"),
+    ((5,), "report", "study registry seeds jobs evidence decision", "report", "finish"),
+)
+artifact = obj(dict(path=S,sha256=SHA))
+def named(keys):
+    return obj(dict.fromkeys(keys.split(),artifact))
+def phase_result(status, reason, outputs, next_values):
+    return obj(dict(status=lit(status),reason=reason,outputs=named(outputs),next=enum(next_values.split())))
+jobs, results = [], []
+for phases, op, inputs, outputs, nexts in operations:
+    job = obj(dict(phase=enum(phases),operation=lit(op),run_dir=S,inputs=named(inputs),output_path=S))
+    jobs.append(job)
+    outcomes = [phase_result("ok",lit(None),outputs,nexts),phase_result("error",nonempty,"","none"),
+                phase_result("blocked",nonempty,"","none")]
+    if op == "a7":
+        outcomes.append(phase_result("blocked",lit("a7_hold"),"a7","none"))
+        outcomes[2]["properties"]["reason"] = {**nonempty, "not":lit("a7_hold")}
+    write("phase_result_"+op,one(*outcomes))
+    results.append(ref("phase_result_"+op))
+write("phase_job",one(*jobs))
+write("phase_result",{"anyOf":results})
+write("phase_evidence",obj(dict(schema=lit("deephaul.phase_evidence/0.2"),
+    kind=enum("evidence acceptance a7 release preflight controllers decision report".split()),
+    files=array(obj(dict(name=nonempty,path=S,sha256=SHA))))))
+nexts = enum(("extend_k1","run_stage_b","finish"))
+basis = obj(dict(run_id=RUN_ID,phase=enum((4,5)),study_sha=SHA,registry_sha=SHA,seeds_sha=SHA,jobs_sha=SHA,
+                 evidence_sha=SHA,ref_frozen_hash=nullable(SHA),next=nexts))
+basis["allOf"] = [{"if":{"properties":{"next":lit("run_stage_b")}},"then":{"properties":{"ref_frozen_hash":SHA}}}]
+write("decision_basis",basis)
+
+write("plan_summary",obj(plan))
+write("replay",obj(dict(job_id=nonempty,log=S,final_hash=SHA,initial_state_hash=PREFIX_SHA,config_hash=SHA)))
+planner = dict(planner_run["properties"])
+del planner["replay_hashes"]
+planner.update(result=ref("plan_summary"),cpu_s_total=number(0),work_units_total=N,work_units_this_run=N,
+               replays=obj(dict(fog=ref("replay"),full=ref("replay"))))
+write("planner_run",obj(planner))
+slot["properties"]["planner_runs"] = array(ref("planner_run"))
+require(slot,cold_jobs=nullable(obj(dict.fromkeys(("pa_standard","pb_standard","pa_retained","pb_retained"),nonempty))))
+write("bound_start",obj(dict(y=N,credits=N,cargo=six,sold_surface=six,hold_tier=N,shield_tier=N)))
+require(ub_inputs,start=nullable(ref("bound_start")))
+write("ub_inputs",ub_inputs)
+slot["properties"]["ub_inputs"] = nullable(ref("ub_inputs"))
+write("audit_source",obj(dict(run_id=RUN_ID,manifest_sha=SHA,registry_sha=SHA,authority_sha=SHA)))
+require(evidence,audit_source=ref("audit_source"),reset_audit_sha=nullable(SHA))
+
+def state_array(dtype):
+    return obj(dict(dtype=lit(dtype),shape=pair(N,N),values=array(
+        {"u1":integer(0,255),"u2":U16,"i2":integer(-32768,32767)}[dtype])))
+rig = obj(dict(x=N,y=N,fuel=N,hull=N,credits=N,cargo=six,tiers=array(N,5,5),bits_owned=N,bit_active=N,items=array(N,4,4)))
+rules = obj(dict(price=six,burn=six,**dict.fromkeys(("gas_dmg","cave_dmg","gas_mult_pct","cave_mult_pct","heat_rate"),N)))
+world = obj(dict(**dict.fromkeys(("terrain0","ore0","hazard0","vein_id0"),state_array("u1")),
+                 rules=rules,spine=state_array("i2"),noise_key=U64,attempt=N))
+know = obj(dict(terrain_k=state_array("u1"),ore_k=state_array("u1"),hz_pos=state_array("u2"),hz_tot=state_array("u2"),
+     price_lo=six,price_hi=six,burn_lo=six,burn_hi=six,dmg_seen=pair(I,I),heat_rate_seen=I))
+write("world_record",world)
+write("tiny_worlds",obj(dict(worlds=array(obj(dict(name=nonempty,world=ref("world_record")))))))
+write("case",obj(dict(name=nonempty,config=ref("config"),world=nonempty,rig=nullable(rig),
+     **dict.fromkeys(("terrain","ore","hazard"),nullable(state_array("u1"))),tick=N,sold_surface=six,prefix=array(ref("action")))))
+write("tiny_cases",obj(dict(cases=array(ref("case"),40,40),spares=array(ref("case"),8,8))))
+write("state_record",obj(dict(config=ref("config"),world=ref("world_record"),rig=rig,know=know,
+    **dict.fromkeys(("terrain","ore","hazard"),state_array("u1")),sold_surface=six,
+    **dict.fromkeys(("know_rev","tick","calls","scan_index","invalid_streak","max_depth"),N),
+    outcome=OUTCOME,plan=nullable(obj(dict(plan_id=ref("plan_id"),seq=SEQ,tick=N,know_rev=N))),ledger=ref("ledger"))))
+report = dict(fixture=nonempty,initial_state_hash=PREFIX_SHA,config_hash=SHA,code_hash=SHA,
+    unique_labels=N,expanded_labels=N,successor_count=N,cpu_s=number(0))
+write("exact_report",one(*(obj(dict(report,status=lit(s),optimum=o,witness_actions=w,labels_sha=h,cap_reason=c))
+    for s,o,w,h,c in (("OPTIMAL",N,array(ref("action")),SHA,lit(None)),("NO_ARRIVAL",lit(None),lit(None),SHA,lit(None)),
+                      ("UNKNOWN",lit(None),lit(None),lit(None),enum(("label_cap","cpu_cap")))))))
+batch = one(tagged("mode","idle",dict(start=lit(None),prefix=lit(""),remaining=lit(0))),
+            tagged("mode","open",dict(start=ref("state_record"),prefix=anchored("[UDLR]{1,63}"),remaining=integer(1,63))))
+choice = one(tagged("kind","act",dict(action=ref("action"))),tagged("kind","extend",dict(dir=DIR)),tagged("kind","close"))
+edge = obj(dict(choice=choice,successor=SHA,dominated_by=nullable(SHA)))
+label = obj(dict(id=SHA,key=obj(dict(state=ref("state_record"),batch=batch)),edges=array(edge)))
+write("exact_labels",obj(dict(fixture=nonempty,initial_state_hash=PREFIX_SHA,root=SHA,rows=array(label,1))))
+write("brute_force",array(obj(dict(fixture=nonempty,exact_digest=SHA,arrived=B,optimum=nullable(N),agrees=B)),5,5))
+write("tiny_report",obj(dict(suite_sha=SHA,brute_force_sha=SHA,rows=array(obj(dict(fixture=nonempty,
+    initial_state_hash=PREFIX_SHA,exact_status=status,optimum=nullable(N),exact_digest=SHA,closure_ok=B,
+    pa_job_id=nullable(nonempty),pb_job_id=nullable(nonempty))),40,40))))
+write("independence",obj(dict(pa_author=S,pb_author=S,pa_code_sha=SHA,pb_code_sha=SHA,pa_cache_root=S,pb_cache_root=S,
+    distinct_authors=B,disjoint_caches=B,import_graph_sha=SHA,t20_ok=B,pb_isolated_ok=B,cache_audit_sha=SHA)))
+write("reset_audit",obj(dict(membership_sha=SHA,rows=array(obj(dict(logical_ref=logical_ref,job_id=nonempty,
+    config_hash=SHA,initial_state_hash=PREFIX_SHA,reset_hash=PREFIX_SHA,inputs_sha=SHA,constants_hash=SHA,ore_counts=six,
+    prices=six,start=nullable(ref("bound_start")),checkpoint_parent_sha=nullable(SHA),reset_ok=B,bound_inputs_ok=B,lineage_ok=B))))))
+checks = ("c0","c1","c2","c3","c5")
+cert = obj(dict(membership_sha=SHA,ref_frozen_hash=nullable(SHA),reached_slots=array(logical_ref),
+                checks=obj(dict.fromkeys(checks,nullable(B))),portable_coverage=nullable(B),
+                status=enum(("pending","passed","failed"))))
+cert["allOf"] = [{"if":{"properties":{"status":lit("passed")}},"then":{"properties":dict(
+    ref_frozen_hash=SHA,checks=obj(dict.fromkeys(checks,lit(True))),portable_coverage=lit(True))}}]
+write("certification",cert)
+def when(condition, yes, no=None):
+    return {"if":{"properties":condition}, "then":{"properties":yes},
+            **({"else":{"properties":no}} if no is not None else {})}
+
+def nested(**properties):
+    return {"properties":properties}
+
+job_rules = [
+    when(dict(purpose=lit("planner_replay")),dict(replay_of=nonempty,agent=nested(kind=lit("planner"))),dict(replay_of=lit(None))),
+    when(dict(agent=nested(kind=lit("diagnostic"))),dict(grant=nested(kind=lit("diagnostic")))),
+    when(dict(agent={"properties":dict(kind=lit("script"),name=lit("random")),"required":["name"]}),
+         dict(grant=nested(kind=lit("random")))),
+    when(dict(grant=nested(kind=lit("random"))),dict(agent=nested(kind=lit("script"),name=lit("random")),
+         rollout=integer(0,7),seed_ref={"not":pattern("^fixture:")}),dict(rollout=lit(None))),
+    when(dict(launcher_key=lit(None)),dict(canary_run_id=lit(None))),
+    when(dict(seed_ref=pattern("^heldout:"),agent=nested(kind=enum(("frp","controller","llm_step")))),
+         dict(launcher_key=SHA,canary_run_id=RUN_ID)),
+    when(dict(config=nested(profile=lit("default-a4")),seed_ref={"not":pattern("^fixture:")}),
+         dict(phase=lit(0),purpose=enum(("a4","planner_replay")),agent=nested(kind=lit("planner")),
+              seed_ref=anchored("dev:0(?:[0-2][0-9]|3[01])")))]
+for i in range(8):
+    job_rules.append(when(dict(grant=nested(kind=lit("random"),rollout=lit(i))),dict(rollout=lit(i),agent=nested(rollout=lit(i)))))
+for pr in projection["enum"]:
+    job_rules.append(when(dict(grant=nested(kind=lit("diagnostic"),projection=lit(pr))),
+                     dict(agent=nested(kind=lit("diagnostic"),oracle=lit(pr),base=lit("frp" if pr in ("map","singleton") else "expert")))))
+schemas["job_row"]["allOf"] = job_rules
+schemas["job_registry"]["allOf"] = [when(dict(phase=lit(i)),dict(rows=array(nested(phase=lit(i))))) for i in range(6)]
+schemas["job_registry"]["allOf"].append(when(dict(phase=lit(0)),dict(prereg_sha=lit(None))))
+schemas["pending_call"]["allOf"] = [
+    when(dict(kind=lit("step")),dict(forecasts=lit(None),pending_probe=lit(None),accepted=nullable(accepted["oneOf"][0])),
+         dict(accepted=nullable(accepted["oneOf"][1])))]
+
+schemas["completion_spool"]["allOf"] = [when(dict(finish=nested(attempt=nested(outcome={"not": lit("ok")}))),
+                                                dict(accepted=lit(None)))]
+def file_named(name):
+    return obj(dict(name=lit(name),path=S,sha256=SHA))
+phase_files = dict(acceptance=("results",),a7=("results",),preflight=("calibration","canary"),
+                   decision=("basis","result"),report=("report",))
+schemas["phase_evidence"]["allOf"] = [
+    when(dict(kind=lit(kind)),dict(files=pair(*(file_named(n) for n in names)))) for kind,names in phase_files.items()
+] + [when(dict(kind=lit("release")),dict(files=array(file_named("owner_decision"),0,1))),
+     when(dict(kind=lit("controllers")),dict(files=array(obj(dict(name=anchored("bundle/.+"),path=S,sha256=SHA)))))]
 for name, schema in schemas.items():
     package_id = f"deephaul.{name}/0.2"
     (directory / f"{name}.schema.json").write_text(json.dumps(

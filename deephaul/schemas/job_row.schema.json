@@ -1,0 +1,767 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.job_row/0.2",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "agent": {
+      "$ref": "agent.schema.json"
+    },
+    "agent_tag": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "seed_ref": {
+      "type": "string",
+      "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01])|fixture:[^\\s]+)$(?![\\s\\S])"
+    },
+    "seed_commitment": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "config": {
+      "$ref": "config.schema.json"
+    },
+    "rollout": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grant": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ordinary"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "random"
+            },
+            "rollout": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "kind",
+            "rollout"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "diagnostic"
+            },
+            "bundle_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "projection": {
+              "enum": [
+                "rules",
+                "rules+hazards",
+                "map",
+                "singleton"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "bundle_sha",
+            "projection"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "launcher_key": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "canary_run_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "policy",
+        "qualification",
+        "planner",
+        "planner_replay",
+        "tiny",
+        "a1",
+        "a4",
+        "acceptance",
+        "tuning",
+        "diagnostic",
+        "preflight",
+        "stage_b"
+      ]
+    },
+    "replay_of": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "job_id",
+    "phase",
+    "agent",
+    "agent_tag",
+    "seed_ref",
+    "seed_commitment",
+    "config",
+    "rollout",
+    "grant",
+    "launcher_key",
+    "canary_run_id",
+    "purpose",
+    "replay_of"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "planner_replay"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "replay_of": {
+            "type": "string",
+            "minLength": 1
+          },
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "planner"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "replay_of": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "script"
+              },
+              "name": {
+                "const": "random"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "script"
+              },
+              "name": {
+                "const": "random"
+              }
+            }
+          },
+          "rollout": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "seed_ref": {
+            "not": {
+              "type": "string",
+              "pattern": "^fixture:"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rollout": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "launcher_key": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "canary_run_id": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "seed_ref": {
+            "type": "string",
+            "pattern": "^heldout:"
+          },
+          "agent": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "frp",
+                  "controller",
+                  "llm_step"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "launcher_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "canary_run_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "config": {
+            "properties": {
+              "profile": {
+                "const": "default-a4"
+              }
+            }
+          },
+          "seed_ref": {
+            "not": {
+              "type": "string",
+              "pattern": "^fixture:"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": {
+            "const": 0
+          },
+          "purpose": {
+            "enum": [
+              "a4",
+              "planner_replay"
+            ]
+          },
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "planner"
+              }
+            }
+          },
+          "seed_ref": {
+            "type": "string",
+            "pattern": "^dev:0(?:[0-2][0-9]|3[01])$(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 0
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 0
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 1
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 1
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 2
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 2
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 3
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 3
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 4
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 4
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 5
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 5
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 6
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 6
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 6
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "random"
+              },
+              "rollout": {
+                "const": 7
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollout": {
+            "const": 7
+          },
+          "agent": {
+            "properties": {
+              "rollout": {
+                "const": 7
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "projection": {
+                "const": "rules"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "oracle": {
+                "const": "rules"
+              },
+              "base": {
+                "const": "expert"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "projection": {
+                "const": "rules+hazards"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "oracle": {
+                "const": "rules+hazards"
+              },
+              "base": {
+                "const": "expert"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "projection": {
+                "const": "map"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "oracle": {
+                "const": "map"
+              },
+              "base": {
+                "const": "frp"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "grant": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "projection": {
+                "const": "singleton"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agent": {
+            "properties": {
+              "kind": {
+                "const": "diagnostic"
+              },
+              "oracle": {
+                "const": "singleton"
+              },
+              "base": {
+                "const": "frp"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

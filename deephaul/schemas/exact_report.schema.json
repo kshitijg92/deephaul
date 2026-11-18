@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.exact_report/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "fixture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initial_state_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "code_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "unique_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expanded_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "successor_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpu_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "const": "OPTIMAL"
+        },
+        "optimum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "witness_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "action.schema.json"
+          }
+        },
+        "labels_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "cap_reason": {
+          "const": null
+        }
+      },
+      "required": [
+        "fixture",
+        "initial_state_hash",
+        "config_hash",
+        "code_hash",
+        "unique_labels",
+        "expanded_labels",
+        "successor_count",
+        "cpu_s",
+        "status",
+        "optimum",
+        "witness_actions",
+        "labels_sha",
+        "cap_reason"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "fixture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initial_state_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "code_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "unique_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expanded_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "successor_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpu_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "const": "NO_ARRIVAL"
+        },
+        "optimum": {
+          "const": null
+        },
+        "witness_actions": {
+          "const": null
+        },
+        "labels_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "cap_reason": {
+          "const": null
+        }
+      },
+      "required": [
+        "fixture",
+        "initial_state_hash",
+        "config_hash",
+        "code_hash",
+        "unique_labels",
+        "expanded_labels",
+        "successor_count",
+        "cpu_s",
+        "status",
+        "optimum",
+        "witness_actions",
+        "labels_sha",
+        "cap_reason"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "fixture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initial_state_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "code_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "unique_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expanded_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "successor_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpu_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "const": "UNKNOWN"
+        },
+        "optimum": {
+          "const": null
+        },
+        "witness_actions": {
+          "const": null
+        },
+        "labels_sha": {
+          "const": null
+        },
+        "cap_reason": {
+          "enum": [
+            "label_cap",
+            "cpu_cap"
+          ]
+        }
+      },
+      "required": [
+        "fixture",
+        "initial_state_hash",
+        "config_hash",
+        "code_hash",
+        "unique_labels",
+        "expanded_labels",
+        "successor_count",
+        "cpu_s",
+        "status",
+        "optimum",
+        "witness_actions",
+        "labels_sha",
+        "cap_reason"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

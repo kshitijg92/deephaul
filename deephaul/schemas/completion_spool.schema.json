@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.completion_spool/0.2",
+  "type": "object",
+  "properties": {
+    "finish": {
+      "type": "object",
+      "properties": {
+        "rec": {
+          "const": "finish"
+        },
+        "invocation_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "$ref": "cli_attempt.schema.json"
+        },
+        "system_bytes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_bytes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivered_system_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivered_user_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rec",
+        "invocation_id",
+        "attempt",
+        "system_bytes",
+        "user_bytes",
+        "delivered_system_sha",
+        "delivered_user_sha",
+        "evidence_sha"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "system_bytes": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "delivered_system_sha": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "delivered_system_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "user_bytes": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "delivered_user_sha": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "delivered_user_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "accepted": {
+      "oneOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "harness.act"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "episode_id": {
+                      "type": "string",
+                      "pattern": "^e-[0-9a-f]{8}$(?![\\s\\S])"
+                    },
+                    "i": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "action": true,
+                    "provenance": {
+                      "$ref": "call_provenance.schema.json"
+                    }
+                  },
+                  "required": [
+                    "episode_id",
+                    "i",
+                    "action",
+                    "provenance"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "method",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "probe.answer"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "raw": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tokens": {
+                      "oneOf": [
+                        {
+                          "$ref": "tokens.schema.json"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "raw",
+                    "tokens"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "method",
+                "params"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "finish",
+    "accepted"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "finish": {
+            "properties": {
+              "attempt": {
+                "properties": {
+                  "outcome": {
+                    "not": {
+                      "const": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accepted": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

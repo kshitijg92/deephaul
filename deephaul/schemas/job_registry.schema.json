@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.job_registry/0.2",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "deephaul.job_registry/0.2"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+    },
+    "phase": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "parent_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prereg_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "job_row.schema.json"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "run_id",
+    "phase",
+    "parent_sha",
+    "prereg_sha",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "phase": {
+                  "const": 5
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prereg_sha": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

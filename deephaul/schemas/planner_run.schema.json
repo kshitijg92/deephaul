@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.planner_run/0.2",
+  "type": "object",
+  "properties": {
+    "planner": {
+      "enum": [
+        "P_A",
+        "P_B"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "cold",
+        "polish",
+        "audit",
+        "rescue"
+      ]
+    },
+    "objective": {
+      "enum": [
+        "haul",
+        "sprint"
+      ]
+    },
+    "budget_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "search_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "result": {
+      "$ref": "plan_summary.schema.json"
+    },
+    "log": {
+      "type": "string"
+    },
+    "log_final_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "schedule": {
+      "enum": [
+        "standard",
+        "audit"
+      ]
+    },
+    "checkpoint_parent_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cpu_s_total": {
+      "type": "number",
+      "minimum": 0
+    },
+    "work_units_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "work_units_this_run": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "replays": {
+      "type": "object",
+      "properties": {
+        "fog": {
+          "$ref": "replay.schema.json"
+        },
+        "full": {
+          "$ref": "replay.schema.json"
+        }
+      },
+      "required": [
+        "fog",
+        "full"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "planner",
+    "phase",
+    "objective",
+    "budget_s",
+    "search_seed",
+    "result",
+    "log",
+    "log_final_hash",
+    "job_id",
+    "schedule",
+    "checkpoint_parent_sha",
+    "cpu_s_total",
+    "work_units_total",
+    "work_units_this_run",
+    "replays"
+  ],
+  "additionalProperties": false
+}

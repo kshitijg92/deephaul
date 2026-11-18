@@ -37,6 +37,17 @@
           },
           "minItems": 0,
           "maxItems": 12
+        },
+        "last_probe_i": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -45,7 +56,8 @@
         "calls",
         "done",
         "notes",
-        "history"
+        "history",
+        "last_probe_i"
       ],
       "additionalProperties": false
     }

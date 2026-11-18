@@ -1,5 +1,6 @@
 """Validator for the Draft 2020-12 constructs used by the contract schemas."""
 import json
+from decimal import Decimal
 import math
 import re
 from functools import lru_cache
@@ -62,12 +63,14 @@ def _pointer(path, key):
 
 
 def _number(value):
-    return type(value) is int or type(value) is float and math.isfinite(value)
+    return type(value) is int or type(value) is float and math.isfinite(value) or isinstance(value, Decimal) and value.is_finite()
 
 
 def _is_type(value, kind):
     if kind == "integer":
-        return type(value) is int or type(value) is float and math.isfinite(value) and value.is_integer()
+        if isinstance(value, Decimal):
+            return value.is_finite() and value == value.to_integral_value()
+        return type(value) is int or type(value) is float and value.is_integer()
     if kind == "number":
         return _number(value)
     return type(value) is {
@@ -245,3 +248,9 @@ def validate_action(value: object, config: Config) -> str | None:
 for _file in files(__package__).iterdir():
     if _file.name.endswith(".schema.json"):
         _audit(_load(_file.name))
+
+
+def validate_phase_result(job: dict, result: dict) -> None:
+    """Apply the operation's closed result grammar in the context of its admitted job."""
+    validate("phase_job", job)
+    validate("phase_result_" + job["operation"], result)

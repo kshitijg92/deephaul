@@ -83,12 +83,12 @@ def test_published_tables_against_frozen_python_and_economy_inputs():
     ores = {name:i for i,name in enumerate(base["ORES"], 1)}
     def distribution(raw, ids):
         return tuple((ids[k], round(1000 * v)) for k,v in raw.items())
-    assert C.BAND_MIX == {k:distribution(v,codes) for k,v in base["BAND_MIX"].items()}
-    assert C.SCATTER_MIX == {k:distribution(v,ores) for k,v in base["SCATTER_MIX"].items()}
-    assert C.SCATTER_PERMILLE == tuple(round(1000*base["SCATTER_P"][k]) for k in C.SCATTER_MIX)
+    assert C.BAND_MIX == tuple(distribution(v,codes) for v in base["BAND_MIX"].values())
+    assert C.SCATTER_MIX == tuple(distribution(base["SCATTER_MIX"].get(k,{}),ores) for k in base["BAND_MIX"])
+    assert C.SCATTER_PERMILLE == tuple(round(1000*base["SCATTER_P"].get(k,0)) for k in base["BAND_MIX"])
     for band, count, size, fill, weights, distance in base["VEINS"]:
         rows = (3, 16) if band == "crust" else base["BAND_ROWS"][band]
-        assert C.VEIN_SPEC[band] == (rows, count, size, distribution(weights, ores), distance, base["VEIN_MIN_OFFSET"][band])
+        assert dict((v[0],v[1:]) for v in C.VEIN_SPEC)[band] == (rows, count, size, distribution(weights, ores), distance, base["VEIN_MIN_OFFSET"][band])
         assert C.VEIN_FILL_PERMILLE == round(fill*1000)
     assert C.LODE_CENTRE_SEP == base["LODE_CENTRE_SEPARATION"]
 
@@ -102,18 +102,17 @@ def test_placement_and_action_constants_in_spec_text():
     assert_capture(r"gap-left columns .*?\[(\d+)\.\.(\d+)\] \+ \[(\d+)\.\.(\d+)\].*?≥ (\d+)", (
         C.KEEL_GAP_LEFT[0], C.KEEL_GAP_LEFT[8], C.KEEL_GAP_LEFT[9], C.KEEL_GAP_LEFT[-1], C.KEEL_GAP_MIN_SEP))
     assert C.KEEL_GAP_LEFT == (*range(1,10), *range(22,30))
-    assert_capture(r"this order: crust (\d+), shelf (\d+), lode (\d+), core (\d+)", C.POCKET_COUNT)
-    assert_capture(r"centre `cx ∈ \[(\d+), (\d+)\]", C.POCKET_CENTER_X)
+    assert_capture(r"this order: crust (\d+), shelf (\d+), lode (\d+), core (\d+)", C.POCKET_COUNT[:3] + C.POCKET_COUNT[4:])
+    assert_capture(r"centre `cx ∈ \[(\d+), (\d+)\]", C.POCKET_CENTRE_X)
     assert_capture(r"half-width `a ∈ \[(\d+), (\d+)\]", C.POCKET_HALF_W)
     assert_capture(r"half-height `b ∈ \[(\d+), (\d+)\]", C.POCKET_HALF_H)
     assert_capture(r"in rows (\d+)–(\d+), in a keel", (1, C.POCKET_FIRST_ROW-1))
     assert_capture(r"in rows ≥ (\d+), or in x ∈ \[(\d+), (\d+)\] at y ≤ (\d+)",
                    (C.POCKET_LAST_ROW+1, *C.POCKET_SPAWN_COLS, C.POCKET_SPAWN_LAST_ROW))
-    assert C.POCKET_EXCLUSIONS == dict(allowed_rows=(3,115), keel_row_margin=1, gap_band_margin=1,
-                                       spawn_columns=(15,17), spawn_last_row=6)
-    assert_capture(r"at most \*\*(\d+) candidate draws in total", (C.POCKET_TRIES,))
-    assert_capture(r"Up to \*\*(\d+) centre draws", (C.VEIN_CENTRE_TRIES,))
-    assert_capture(r"count is at least (\d+)\..*?at most (\d+) complete tuples", (C.LODE_MIN_TYPES,C.LODE_TYPE_TRIES))
+    assert C.POCKET_EXCLUSIONS == (2,1,1,116,(15,17),6)
+    assert_capture(r"at most \*\*(\d+) candidate draws in total", (C.POCKET_ATTEMPTS,))
+    assert_capture(r"Up to \*\*(\d+) centre draws", (C.VEIN_CENTRE_ATTEMPTS,))
+    assert_capture(r"count is at least (\d+)\..*?at most (\d+) complete tuples", (C.LODE_MIN_TYPES,C.LODE_TYPE_ATTEMPTS))
     assert_capture(r"non-keel tile at rows ≥ (\d+) that is outside every blob", (C.SCATTER_FIRST_ROW,))
     assert_capture(r"hazard-eligible.*?at rows (\d+)–", (C.HAZARD_MIN_ROW,))
     assert_capture(r"Ring hazards are (\d+)% gas", (C.RING_GAS_PERMILLE//10,))

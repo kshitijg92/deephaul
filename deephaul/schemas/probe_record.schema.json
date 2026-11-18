@@ -42,49 +42,7 @@
     "answers": {
       "oneOf": [
         {
-          "type": "object",
-          "properties": {
-            "fuel_to_surface": {
-              "oneOf": [
-                {
-                  "type": "number",
-                  "minimum": 0
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "p_hazard": {
-              "oneOf": [
-                {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 1
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "hold_value": {
-              "oneOf": [
-                {
-                  "type": "number",
-                  "minimum": 0
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "required": [
-            "fuel_to_surface",
-            "p_hazard",
-            "hold_value"
-          ],
-          "additionalProperties": false
+          "$ref": "recorded_probe_answer.schema.json"
         },
         {
           "type": "null"
@@ -95,63 +53,7 @@
       "$ref": "probe_truth.schema.json"
     },
     "scores": {
-      "type": "object",
-      "properties": {
-        "fuel_rel_err": {
-          "oneOf": [
-            {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "brier": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "log_loss": {
-          "type": "number",
-          "minimum": 0
-        },
-        "value_rel_err": {
-          "oneOf": [
-            {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "malformed": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "fuel_to_surface",
-              "p_hazard",
-              "hold_value"
-            ]
-          },
-          "minItems": 0,
-          "maxItems": 3,
-          "uniqueItems": true
-        }
-      },
-      "required": [
-        "fuel_rel_err",
-        "brier",
-        "log_loss",
-        "value_rel_err",
-        "malformed"
-      ],
-      "additionalProperties": false
+      "$ref": "probe_scores.schema.json"
     },
     "tokens": {
       "oneOf": [
@@ -166,8 +68,26 @@
     "attempts": {
       "type": "array",
       "items": {
-        "$ref": "cli_attempt.schema.json"
+        "allOf": [
+          {
+            "$ref": "cli_attempt.schema.json"
+          },
+          {
+            "properties": {
+              "user_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        ]
       }
+    },
+    "prior_forecast": {
+      "$ref": "recorded_probe_answer.schema.json"
+    },
+    "expert_forecast": {
+      "$ref": "recorded_probe_answer.schema.json"
     }
   },
   "required": [
@@ -181,7 +101,9 @@
     "truth",
     "scores",
     "tokens",
-    "attempts"
+    "attempts",
+    "prior_forecast",
+    "expert_forecast"
   ],
   "additionalProperties": false
 }

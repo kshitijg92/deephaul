@@ -16,9 +16,9 @@ include = ["deephaul*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-deephaul = ["schemas/*.schema.json", "testing/fixtures/*.json", "testing/fixtures/*.jsonl"]
+deephaul = ["schemas/*.schema.json", "testing/fixtures/*.json", "testing/fixtures/*.jsonl", "testing/fixtures/stub_api/dh_api/*.py", "testing/fixtures/stub_api/dh_api/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-norecursedirs = ["docs", "runs", "runs_build"]
+norecursedirs = [".hypothesis", "docs", "runs", "runs_build"]

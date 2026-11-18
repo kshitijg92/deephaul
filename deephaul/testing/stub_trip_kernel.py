@@ -89,6 +89,29 @@ def propose(scn: Scenario, rs: RigState, *, objective: Literal["haul", "sprint"]
 
 def complete(scn: Scenario, rs: RigState, *, objective: Literal["haul", "sprint"], beam: int,
              max_trips: int, max_plans: int, work_units: int, seed: int) -> list[EpisodePlan]:
-    trips = propose(scn, rs, objective=objective, max_plans=min(beam, max_trips, max_plans),
-                    route_alts=1, work_units=work_units, seed=seed)
-    return [EpisodePlan((trip,), trip.est_tick, trip.est_calls, trip.est_haul) for trip in trips]
+    if min(beam, max_trips, max_plans, work_units) < 1:
+        return []
+    trips = propose(scn, rs, objective=objective, max_plans=1, route_alts=1, work_units=work_units, seed=seed)
+    if not trips:
+        return []
+    direct = trips[0]
+    result = [EpisodePlan((direct,), direct.est_tick, direct.est_calls, direct.est_haul)]
+    steps = profile(scn.profile).depot_row - rs.rig.y
+    # At the fixture base, a two-step open loop supplies a second, slower completion.
+    if (min(beam, max_plans, max_trips) >= 2 and rs.rig.y == 0 and rs.rig.x == profile(scn.profile).spawn[0]
+            and steps > 1 and scn.terrain[1,rs.rig.x] == 1 and not scn.hazard[1,rs.rig.x]
+            and not scn.ore[1,rs.rig.x] and work_units >= 2*steps+2):
+        from dataclasses import replace
+        from deephaul.core.constants import cargo_mass, lift_fuel, lift_ticks
+        mass = cargo_mass(rs.rig.cargo)
+        cost, ticks = 2 + lift_fuel(mass), 2 + lift_ticks(mass)
+        actions = ({"type":"moves", "seq":"DU"},) if rs.action_set == "macro" else (
+            {"type":"moves","seq":"D"}, {"type":"moves","seq":"U"})
+        base = TripPlan(actions, "base", rs.tick+ticks, rs.calls+len(actions), rs.rig.credits, None)
+        after = replace(rs, rig=replace(rs.rig, fuel=rs.rig.fuel-cost), tick=base.est_tick, calls=base.est_calls)
+        final = propose(scn, after, objective=objective, max_plans=1, route_alts=1,
+                        work_units=work_units-steps-2, seed=seed)
+        if final:
+            trip = final[0]
+            result.append(EpisodePlan((base, trip), trip.est_tick, trip.est_calls, trip.est_haul))
+    return result

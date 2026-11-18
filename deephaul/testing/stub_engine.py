@@ -9,11 +9,13 @@ from deephaul.core import constants as C
 from deephaul.core.rng import draw, stream
 from deephaul.core.state import GameState, HiddenRules, Ledger, Plan, World
 from deephaul.core.types import (
-    Action, Config, ConfigOverrides, Knowledge, KnowledgeView, Mode, Obs, ObsFormat, PlanEstimate, ProbeTruth, ReplyFull,
+    Direction, Event, PrimitiveRefusal, Action, Config, ConfigOverrides, Knowledge, KnowledgeView, Mode, Obs, ObsFormat, PlanEstimate, ProbeTruth, ReplyFull,
     Rig, SchemaError, Variant,
 )
 from deephaul.core.wire import state_delta
 from deephaul.schemas.validate import validate, validate_action
+
+from . import stub_knowledge, stub_market
 
 ZEROS = (0,) * len(C.ORE_GLYPHS)
 
@@ -56,15 +58,6 @@ def _open_world(seed: int, prof: C.RulesProfile) -> World:
                  draw(stream(seed, "scan_noise"), 0, (1 << 63) - 1), 0)
 
 
-def _passive(know: Knowledge, terrain: np.ndarray, ore: np.ndarray, rig: Rig) -> Knowledge:
-    radius = C.PASSIVE_R[rig.tiers[4]]
-    ys = slice(max(0, rig.y - radius), rig.y + radius + 1)
-    xs = slice(max(0, rig.x - radius), rig.x + radius + 1)
-    t, o = know.terrain_k.copy(), know.ore_k.copy()
-    t[ys, xs], o[ys, xs] = terrain[ys, xs], ore[ys, xs]
-    return replace(know, terrain_k=t, ore_k=o)
-
-
 def initial_state(world: World, config: Config, *, rig: Rig | None = None,
                   terrain: np.ndarray | None = None, ore: np.ndarray | None = None,
                   hazard: np.ndarray | None = None, tick: int = 0,
@@ -76,22 +69,22 @@ def initial_state(world: World, config: Config, *, rig: Rig | None = None,
     terrain = world.terrain0 if terrain is None else terrain
     ore = world.ore0 if ore is None else ore
     hazard = world.hazard0 if hazard is None else hazard
-    known = (terrain, ore) if config.variant == "full" else (np.zeros_like(terrain), np.zeros_like(ore))
-    hz = np.zeros(terrain.shape, dtype=np.uint16)
-    price_lo, price_hi = zip(*C.PRICE_RANGE)
-    burn_lo, burn_hi = zip(*C.BURN_RANGE)
-    know = Knowledge(*known, hz, hz, price_lo, price_hi, burn_lo, burn_hi, (-1, -1), -1)
-    if config.variant == "fog":
-        know = _passive(know, terrain, ore, rig)
+    know = stub_knowledge.initial_knowledge(terrain, ore, rig, config)
     return GameState(config, world, terrain, ore, hazard, rig, know, 0,
                      ZEROS if sold_surface is None else sold_surface, tick, 0, 0, 0,
                      rig.y, "running", None, Ledger(*([0] * 7), *([ZEROS] * 5)))
 
 
+def generate_world(seed: int, config: Config) -> World:
+    if config.profile != "default":
+        raise ValueError("generate_world requires default geometry")
+    return _open_world(seed, C.DEFAULT)
+
+
 def reset(seed: int, config: Config) -> GameState:
     if config.profile != "default":
         raise ValueError("reset requires default geometry; use initial_state with a fixture world")
-    return initial_state(_open_world(seed, C.profile(config.profile)), config)
+    return initial_state(generate_world(seed, config), config)
 
 
 def knowledge_view(state: GameState) -> KnowledgeView:
@@ -180,31 +173,41 @@ def _moves(state, seq, events):
         if state.tick + ticks > state.config.tick_budget:
             return state, executed, "budget"
         rig = replace(rig, x=x, y=y, fuel=rig.fuel - fuel)
-        know = state.know if state.config.variant == "full" else _passive(state.know, state.terrain, state.ore, rig)
+        know = state.know
         ledger = replace(state.ledger, fuel_burned=state.ledger.fuel_burned + fuel)
         state = replace(state, rig=rig, tick=state.tick + ticks, know=know, ledger=ledger,
                         max_depth=max(state.max_depth, y))
         executed += 1
         events.append(dict(e="move", pos=[x, y], ticks=ticks, fuel=fuel))
         if y == prof.depot_row:
-            lines = []
-            lo, hi = list(know.price_lo), list(know.price_hi)
-            for i, count in enumerate(rig.cargo):
-                if count:
-                    price = state.world.rules.price[i]
-                    units = [C.unit_price(price, k) for k in range(count)]
-                    lines.append(dict(ore=C.ORE_GLYPHS[i], units=count, unit_prices=units, credits=sum(units)))
-                    lo[i] = hi[i] = price
-            credits = sum(line["credits"] for line in lines)
+            credits, _, lines = stub_market.sell(state.world.rules.price, rig.cargo, ZEROS)
+            for line in lines:
+                ore_id = C.ORE_GLYPHS.index(line["ore"]) + 1
+                know = stub_knowledge.learn_price(know, ore_id, state.world.rules.price[ore_id-1])
             events.extend((dict(e="arrive", pos=[x, y]), dict(e="sell", market="depot", lines=lines, credits=credits)))
             state = replace(state, rig=replace(rig, credits=rig.credits + credits, cargo=ZEROS),
-                            know=replace(know, price_lo=tuple(lo), price_hi=tuple(hi)),
+                            know=know,
                             ledger=replace(ledger, credits_earned=ledger.credits_earned + credits,
                                            ore_sold=tuple(a+b for a,b in zip(ledger.ore_sold, rig.cargo))))
-            return replace(state, outcome="arrived"), executed, None
+            state = replace(state, outcome="arrived")
+        if state.config.variant == "fog":
+            know, _ = stub_knowledge.reveal_passive(state.know, state.terrain, state.ore, x, y, C.PASSIVE_R[rig.tiers[4]])
+            state = replace(state, know=know)
+        if state.outcome == "arrived":
+            return state, executed, None
         if state.tick == state.config.tick_budget:
             return state, executed, None
     return state, executed, None
+
+
+def primitive_step(state: GameState, direction: Direction) -> tuple[GameState, tuple[Event, ...], PrimitiveRefusal | None]:
+    if state.outcome != "running":
+        raise ValueError("primitive requires a running state")
+    events = []
+    next_state, _, stop = _moves(state, direction, events)
+    refusals = {"blocked": "out_of_bounds", "unexpected_terrain": "keel", "fuel_low": "insufficient_fuel",
+                "budget": "budget", None: None}
+    return next_state, tuple(events), refusals[stop]
 
 
 def _stranded(state: GameState) -> bool:
@@ -293,6 +296,18 @@ def step(state: GameState, action: Action | None) -> tuple[GameState, ReplyFull]
                     if state.outcome == "running":
                         state = replace(state, scan_index=state.scan_index + 1)
                         events.append(dict(e="scan", tiles_read=0, positive=0, revealed=0))
+            elif act == "jettison":
+                amounts = tuple(action["items"].get(g, 0) for g in C.ORE_GLYPHS)
+                cargo = tuple(a-b for a,b in zip(state.rig.cargo, amounts))
+                if min(cargo) < 0:
+                    error = "insufficient_cargo"
+                elif state.tick + C.JETTISON_TICKS > state.config.tick_budget:
+                    error = "budget"
+                else:
+                    lost = tuple(a+b for a,b in zip(state.ledger.ore_jettisoned, amounts))
+                    state = replace(state, tick=state.tick+C.JETTISON_TICKS,
+                                    rig=replace(state.rig, cargo=cargo), ledger=replace(state.ledger, ore_jettisoned=lost))
+                    events.append(dict(e="jettison",items=dict(action["items"])))
             elif act == "end_run":
                 state = replace(state, outcome="abandoned")
             else:

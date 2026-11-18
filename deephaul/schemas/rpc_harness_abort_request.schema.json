@@ -31,7 +31,19 @@
         "attempts": {
           "type": "array",
           "items": {
-            "$ref": "cli_attempt.schema.json"
+            "allOf": [
+              {
+                "$ref": "cli_attempt.schema.json"
+              },
+              {
+                "properties": {
+                  "user_sha": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                  }
+                }
+              }
+            ]
           }
         }
       },

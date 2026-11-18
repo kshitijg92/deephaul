@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.canary_renewal/0.2",
+  "type": "object",
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first_invocation_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "launcher_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "canary_run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "job_id",
+    "first_invocation_id",
+    "launcher_key",
+    "canary_run_id"
+  ],
+  "additionalProperties": false
+}

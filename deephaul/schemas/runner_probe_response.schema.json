@@ -11,14 +11,7 @@
         "result": {
           "oneOf": [
             {
-              "type": "object",
-              "properties": {
-                "fuel_to_surface": true,
-                "p_hazard": true,
-                "hold_value": true
-              },
-              "required": [],
-              "additionalProperties": false
+              "type": "object"
             },
             {
               "type": "null"

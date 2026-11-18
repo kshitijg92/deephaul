@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.phase_result_acceptance/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "reason": {
+          "const": null
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "acceptance": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+                }
+              },
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "acceptance"
+          ],
+          "additionalProperties": false
+        },
+        "next": {
+          "enum": [
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "outputs",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "error"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "next": {
+          "enum": [
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "outputs",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "blocked"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "next": {
+          "enum": [
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "outputs",
+        "next"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

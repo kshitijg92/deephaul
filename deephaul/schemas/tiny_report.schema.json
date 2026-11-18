@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.tiny_report/0.2",
+  "type": "object",
+  "properties": {
+    "suite_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "brute_force_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fixture": {
+            "type": "string",
+            "minLength": 1
+          },
+          "initial_state_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "exact_status": {
+            "enum": [
+              "OPTIMAL",
+              "NO_ARRIVAL",
+              "UNKNOWN"
+            ]
+          },
+          "optimum": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exact_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          },
+          "closure_ok": {
+            "type": "boolean"
+          },
+          "pa_job_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pb_job_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fixture",
+          "initial_state_hash",
+          "exact_status",
+          "optimum",
+          "exact_digest",
+          "closure_ok",
+          "pa_job_id",
+          "pb_job_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 40,
+      "maxItems": 40
+    }
+  },
+  "required": [
+    "suite_sha",
+    "brute_force_sha",
+    "rows"
+  ],
+  "additionalProperties": false
+}

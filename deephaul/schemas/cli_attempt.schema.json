@@ -1,114 +1,196 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "deephaul.cli_attempt/0.2",
-  "type": "object",
-  "properties": {
-    "invocation_id": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "attempt": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "started_utc": {
-      "type": "string",
-      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:Z|\\+00:00)$(?![\\s\\S])"
-    },
-    "model_reported": {
-      "oneOf": [
-        {
-          "type": "string"
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "invocation_id": {
+          "type": "integer",
+          "minimum": 1
         },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "user_sha": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
-    },
-    "outcome": {
-      "enum": [
-        "ok",
-        "crash",
-        "timeout",
-        "transport",
-        "acceptance",
-        "refusal",
-        "tool_attempt",
-        "model_changed",
-        "quota"
-      ]
-    },
-    "error": {
-      "oneOf": [
-        {
-          "type": "string"
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
         },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "exit_code": {
-      "oneOf": [
-        {
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "stdout_sha": {
-      "oneOf": [
-        {
+        "started_utc": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:Z|\\+00:00)$(?![\\s\\S])"
         },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "tokens": {
-      "oneOf": [
-        {
-          "$ref": "tokens.schema.json"
+        "model_reported": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
-        {
-          "type": "null"
+        "user_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "crash",
+            "timeout",
+            "transport",
+            "acceptance",
+            "refusal",
+            "tool_attempt",
+            "model_changed",
+            "quota"
+          ]
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_code": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stdout_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokens": {
+          "oneOf": [
+            {
+              "$ref": "tokens.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reservation": {
+          "enum": [
+            "action",
+            "probe",
+            "shared",
+            "preflight"
+          ]
         }
-      ]
+      },
+      "required": [
+        "invocation_id",
+        "attempt",
+        "started_utc",
+        "model_reported",
+        "user_sha",
+        "outcome",
+        "error",
+        "exit_code",
+        "stdout_sha",
+        "tokens",
+        "latency_ms",
+        "reservation"
+      ],
+      "additionalProperties": false
     },
-    "latency_ms": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "reservation": {
-      "enum": [
-        "action",
-        "probe",
-        "shared",
-        "preflight"
-      ]
+    {
+      "type": "object",
+      "properties": {
+        "invocation_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "started_utc": {
+          "const": null
+        },
+        "model_reported": {
+          "const": null
+        },
+        "user_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "const": "interrupted"
+        },
+        "error": {
+          "const": "interrupted"
+        },
+        "exit_code": {
+          "const": null
+        },
+        "stdout_sha": {
+          "const": null
+        },
+        "tokens": {
+          "const": null
+        },
+        "latency_ms": {
+          "const": null
+        },
+        "reservation": {
+          "enum": [
+            "action",
+            "probe",
+            "shared",
+            "preflight"
+          ]
+        }
+      },
+      "required": [
+        "invocation_id",
+        "attempt",
+        "started_utc",
+        "model_reported",
+        "user_sha",
+        "outcome",
+        "error",
+        "exit_code",
+        "stdout_sha",
+        "tokens",
+        "latency_ms",
+        "reservation"
+      ],
+      "additionalProperties": false
     }
-  },
-  "required": [
-    "invocation_id",
-    "attempt",
-    "started_utc",
-    "model_reported",
-    "user_sha",
-    "outcome",
-    "error",
-    "exit_code",
-    "stdout_sha",
-    "tokens",
-    "latency_ms",
-    "reservation"
-  ],
-  "additionalProperties": false
+  ]
 }

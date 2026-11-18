@@ -1862,6 +1862,16 @@
         },
         "user_sha": null,
         "raw": null,
+        "prior_forecast": {
+          "fuel_to_surface": null,
+          "p_hazard": null,
+          "hold_value": null
+        },
+        "expert_forecast": {
+          "fuel_to_surface": null,
+          "p_hazard": null,
+          "hold_value": null
+        },
         "answers": null,
         "truth": {
           "fuel_to_surface": null,
@@ -1883,7 +1893,7 @@
         "tokens": null,
         "attempts": [],
         "prev": "85277a62d115d9541cacf81d1aede17acefd9454965916695f11c8b3af3b5c82",
-        "hash": "6998b7231c4313d0d46486cf110d339402f58baf4b667ef67a3647b5adac0fa7"
+        "hash": "6a93c79305e4cb2b37343ba6d6e84a17d9092b1385a631f5a84d7dd491f60111"
       },
       "expected": {
         "schema": "log",
@@ -1908,6 +1918,16 @@
         },
         "user_sha": null,
         "raw": null,
+        "prior_forecast": {
+          "fuel_to_surface": null,
+          "p_hazard": null,
+          "hold_value": null
+        },
+        "expert_forecast": {
+          "fuel_to_surface": null,
+          "p_hazard": null,
+          "hold_value": null
+        },
         "answers": null,
         "truth": {
           "fuel_to_surface": null,
@@ -1929,7 +1949,7 @@
         "tokens": null,
         "attempts": [],
         "prev": "85277a62d115d9541cacf81d1aede17acefd9454965916695f11c8b3af3b5c82",
-        "hash": "6998b7231c4313d0d46486cf110d339402f58baf4b667ef67a3647b5adac0fa7",
+        "hash": "6a93c79305e4cb2b37343ba6d6e84a17d9092b1385a631f5a84d7dd491f60111",
         "extra": true
       },
       "expected": {
@@ -3514,6 +3534,7 @@
             "calls": 3,
             "done": false,
             "notes": "",
+            "last_probe_i": null,
             "history": [
               {
                 "ok": true,
@@ -4985,6 +5006,16 @@
             },
             "user_sha": null,
             "raw": null,
+            "prior_forecast": {
+              "fuel_to_surface": null,
+              "p_hazard": null,
+              "hold_value": null
+            },
+            "expert_forecast": {
+              "fuel_to_surface": null,
+              "p_hazard": null,
+              "hold_value": null
+            },
             "answers": null,
             "truth": {
               "fuel_to_surface": null,
@@ -5042,6 +5073,16 @@
             },
             "user_sha": null,
             "raw": null,
+            "prior_forecast": {
+              "fuel_to_surface": null,
+              "p_hazard": null,
+              "hold_value": null
+            },
+            "expert_forecast": {
+              "fuel_to_surface": null,
+              "p_hazard": null,
+              "hold_value": null
+            },
             "answers": null,
             "truth": {
               "fuel_to_surface": null,

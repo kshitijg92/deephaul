@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.plan_summary/0.2",
+  "type": "object",
+  "properties": {
+    "objective": {
+      "enum": [
+        "haul",
+        "sprint"
+      ]
+    },
+    "arrived": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "running",
+        "arrived",
+        "destroyed",
+        "stranded",
+        "timeout",
+        "call_cap",
+        "abandoned",
+        "invalid_streak"
+      ]
+    },
+    "haul": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "arrival_tick": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "initial_state_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "config_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "cpu_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "work_units": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "code_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "world_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "cpu_model": {
+      "type": "string"
+    },
+    "schedule": {
+      "enum": [
+        "standard",
+        "audit"
+      ]
+    },
+    "checkpoint_parent_sha": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "search_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "checkpoint_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "curve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cpu_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "work_units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "haul": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "arrival_tick": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cpu_s",
+          "work_units",
+          "haul",
+          "arrival_tick"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "objective",
+    "arrived",
+    "outcome",
+    "haul",
+    "arrival_tick",
+    "calls",
+    "initial_state_hash",
+    "config_hash",
+    "cpu_s",
+    "work_units",
+    "code_hash",
+    "world_hash",
+    "cpu_model",
+    "schedule",
+    "checkpoint_parent_sha",
+    "search_seed",
+    "checkpoint_id",
+    "curve"
+  ],
+  "additionalProperties": false
+}

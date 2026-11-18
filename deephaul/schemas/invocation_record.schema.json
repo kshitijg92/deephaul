@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.invocation_record/0.2",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "rec": {
+          "const": "reserve"
+        },
+        "invocation_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reserved_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:Z|\\+00:00)$(?![\\s\\S])"
+        },
+        "reservation": {
+          "enum": [
+            "action",
+            "probe",
+            "shared",
+            "preflight"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "step",
+            "probe",
+            "setup",
+            "smoke",
+            "canary",
+            "positive_control",
+            "quota_calibration"
+          ]
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "job_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seed_ref": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01])|fixture:[^\\s]+)$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "i": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "system_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rec",
+        "invocation_id",
+        "reserved_utc",
+        "reservation",
+        "purpose",
+        "vendor",
+        "account",
+        "job_id",
+        "seed_ref",
+        "i",
+        "attempt",
+        "system_sha",
+        "user_sha"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "step",
+                  "probe"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "job_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "seed_ref": {
+                "type": "string",
+                "pattern": "^(?:dev:(?:0[0-9]{2}|1[01][0-9]|12[0-7])|heldout:H(?:0[0-9]{2}|1[0-8][0-9]|19[01])|fixture:[^\\s]+)$(?![\\s\\S])"
+              },
+              "i": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "system_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              },
+              "user_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "rec": {
+          "const": "finish"
+        },
+        "invocation_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "$ref": "cli_attempt.schema.json"
+        },
+        "system_bytes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_bytes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivered_system_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivered_user_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_sha": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rec",
+        "invocation_id",
+        "attempt",
+        "system_bytes",
+        "user_bytes",
+        "delivered_system_sha",
+        "delivered_user_sha",
+        "evidence_sha"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "system_bytes": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "delivered_system_sha": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "delivered_system_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "user_bytes": {
+                "const": null
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "delivered_user_sha": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "delivered_user_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

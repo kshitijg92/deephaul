@@ -1,0 +1,700 @@
+{
+  "transitions": [
+    {
+      "case": {
+        "name": "move-refuse",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "tiny-stub",
+          "variant": "full",
+          "mode": "haul",
+          "tick_budget": 20,
+          "call_cap": 10,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "world": "stub",
+        "rig": {
+          "x": 2,
+          "y": 0,
+          "fuel": 300,
+          "hull": 100,
+          "credits": 400,
+          "cargo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tiers": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bits_owned": 1,
+          "bit_active": 0,
+          "items": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "terrain": null,
+        "ore": null,
+        "hazard": null,
+        "tick": 0,
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prefix": []
+      },
+      "actions": [
+        {
+          "type": "moves",
+          "seq": "U"
+        },
+        {
+          "type": "moves",
+          "seq": "D"
+        }
+      ],
+      "expected": [
+        {
+          "kind": "result",
+          "ok": true,
+          "error": null,
+          "action": "moves",
+          "events": [],
+          "executed": 0,
+          "interrupted": "blocked",
+          "learned": {},
+          "revealed_tiles": 0,
+          "d": {
+            "pos": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "ticks": 0,
+            "fuel": 0,
+            "credits": 0,
+            "cargo": {},
+            "hull": 0
+          }
+        },
+        {
+          "kind": "result",
+          "ok": true,
+          "error": null,
+          "action": "moves",
+          "events": [
+            {
+              "e": "move",
+              "pos": [
+                2,
+                1
+              ],
+              "fuel": 1,
+              "ticks": 1
+            }
+          ],
+          "executed": 1,
+          "interrupted": null,
+          "learned": {},
+          "revealed_tiles": 0,
+          "d": {
+            "pos": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "ticks": 1,
+            "fuel": -1,
+            "credits": 0,
+            "cargo": {},
+            "hull": 0
+          }
+        }
+      ],
+      "state_hashes": [
+        "sha256:9d9b97a14c45c4d8aebc151ed0c589f93fb97ea56be0d28854f7d28ba9b863d2",
+        "sha256:60047247d081b74978e6f1769dff1a19bb25cdc224ae16cda84096d1aa44fd29",
+        "sha256:dd9c8dd5427d4f9c283a287e5130a34b68e670181eb347175cea2ad215c4bc4e"
+      ]
+    },
+    {
+      "case": {
+        "name": "depot",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "tiny-stub",
+          "variant": "full",
+          "mode": "haul",
+          "tick_budget": 20,
+          "call_cap": 10,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "world": "stub",
+        "rig": {
+          "x": 2,
+          "y": 4,
+          "fuel": 300,
+          "hull": 100,
+          "credits": 400,
+          "cargo": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tiers": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bits_owned": 1,
+          "bit_active": 0,
+          "items": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "terrain": null,
+        "ore": null,
+        "hazard": null,
+        "tick": 0,
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prefix": []
+      },
+      "actions": [
+        {
+          "type": "moves",
+          "seq": "D"
+        },
+        {
+          "type": "scan"
+        }
+      ],
+      "expected": [
+        {
+          "kind": "result",
+          "ok": true,
+          "error": null,
+          "action": "moves",
+          "events": [
+            {
+              "e": "move",
+              "pos": [
+                2,
+                5
+              ],
+              "fuel": 1,
+              "ticks": 1
+            },
+            {
+              "e": "arrive",
+              "pos": [
+                2,
+                5
+              ]
+            },
+            {
+              "e": "sell",
+              "market": "depot",
+              "credits": 25,
+              "lines": [
+                {
+                  "ore": "h",
+                  "units": 2,
+                  "credits": 25,
+                  "unit_prices": [
+                    13,
+                    12
+                  ]
+                }
+              ]
+            },
+            {
+              "e": "end",
+              "outcome": "arrived"
+            }
+          ],
+          "executed": 1,
+          "interrupted": null,
+          "learned": {
+            "price": {
+              "h": 13
+            }
+          },
+          "revealed_tiles": 0,
+          "d": {
+            "pos": [
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                5
+              ]
+            ],
+            "ticks": 1,
+            "fuel": -1,
+            "credits": 25,
+            "cargo": {
+              "h": -2
+            },
+            "hull": 0
+          }
+        },
+        {
+          "kind": "result",
+          "ok": false,
+          "error": "episode_over",
+          "action": null,
+          "events": [],
+          "executed": 0,
+          "interrupted": null,
+          "learned": {},
+          "revealed_tiles": 0,
+          "d": {
+            "pos": [
+              [
+                2,
+                5
+              ],
+              [
+                2,
+                5
+              ]
+            ],
+            "ticks": 0,
+            "fuel": 0,
+            "credits": 0,
+            "cargo": {},
+            "hull": 0
+          }
+        }
+      ],
+      "state_hashes": [
+        "sha256:84f013c20da8ced3bd32f909598f04ff3977ad9ba15326c866599c32e3fcf58f",
+        "sha256:539aeb0e87156a6a3c7ab55416a253299c88b156da36da0ce135298ef084ef09",
+        "sha256:539aeb0e87156a6a3c7ab55416a253299c88b156da36da0ce135298ef084ef09"
+      ]
+    },
+    {
+      "case": {
+        "name": "stranded-preview",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "tiny-stub",
+          "variant": "full",
+          "mode": "haul",
+          "tick_budget": 20,
+          "call_cap": 10,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "world": "stub",
+        "rig": {
+          "x": 2,
+          "y": 2,
+          "fuel": 0,
+          "hull": 100,
+          "credits": 400,
+          "cargo": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tiers": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bits_owned": 1,
+          "bit_active": 0,
+          "items": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "terrain": null,
+        "ore": null,
+        "hazard": null,
+        "tick": 0,
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prefix": []
+      },
+      "actions": [
+        {
+          "type": "move_to",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "expected": [
+        {
+          "ok": true,
+          "kind": "preview",
+          "plan_id": "p-0001",
+          "target": [
+            2,
+            2
+          ],
+          "steps": 0,
+          "seq": "",
+          "est_ticks": {
+            "lo": 0,
+            "hi": 0
+          },
+          "est_fuel": {
+            "lo": 0,
+            "mid": 0,
+            "hi": 0
+          },
+          "est_heat_dmg": {
+            "lo": 0,
+            "hi": 0
+          },
+          "unknown_tiles": 0,
+          "flagged_tiles": 0,
+          "ore_on_path": {},
+          "mass_after": 30,
+          "warnings": [],
+          "end": {
+            "e": "end",
+            "outcome": "stranded"
+          },
+          "cargo_lost": {
+            "h": 2
+          }
+        }
+      ],
+      "state_hashes": [
+        "sha256:25b0871164389d8b35f28ceeef39a031eea1f902e582be62fc80046794941634",
+        "sha256:4dab26bed1392a3cc0f9ef21f52ce10b4ec680df4432e805b4a6a610907a41d3"
+      ]
+    }
+  ],
+  "callbacks": [
+    {
+      "case": {
+        "name": "depot",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "tiny-stub",
+          "variant": "full",
+          "mode": "haul",
+          "tick_budget": 20,
+          "call_cap": 10,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "world": "stub",
+        "rig": {
+          "x": 2,
+          "y": 4,
+          "fuel": 300,
+          "hull": 100,
+          "credits": 400,
+          "cargo": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tiers": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bits_owned": 1,
+          "bit_active": 0,
+          "items": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "terrain": null,
+        "ore": null,
+        "hazard": null,
+        "tick": 0,
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prefix": []
+      },
+      "direction": "D",
+      "ordered": [
+        "sell",
+        "learn_price",
+        "reveal_passive"
+      ],
+      "settle_args": [
+        [
+          13,
+          37,
+          72,
+          114,
+          56,
+          401
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": {
+        "outcome": "arrived",
+        "credits": 425,
+        "cargo": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": {
+        "name": "lethal-before-depot",
+        "config": {
+          "rules_version": "dh-0.2.1",
+          "profile": "tiny-stub",
+          "variant": "full",
+          "mode": "haul",
+          "tick_budget": 20,
+          "call_cap": 10,
+          "obs_format": "ascii_json",
+          "view_radius": 5,
+          "action_set": "macro"
+        },
+        "world": "stub",
+        "rig": {
+          "x": 2,
+          "y": 3,
+          "fuel": 300,
+          "hull": 1,
+          "credits": 400,
+          "cargo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tiers": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bits_owned": 1,
+          "bit_active": 0,
+          "items": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "terrain": {
+          "dtype": "u1",
+          "shape": [
+            6,
+            5
+          ],
+          "values": [
+            1,
+            1,
+            10,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            4,
+            1,
+            1,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        },
+        "ore": null,
+        "hazard": {
+          "dtype": "u1",
+          "shape": [
+            6,
+            5
+          ],
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "tick": 0,
+        "sold_surface": [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prefix": []
+      },
+      "direction": "D",
+      "before_damage": [
+        "learn_burn",
+        "sync_tiles"
+      ],
+      "damage_args": [
+        "gas",
+        22
+      ],
+      "forbidden_after": [
+        "sell",
+        "learn_price",
+        "reveal_passive"
+      ],
+      "expected": {
+        "outcome": "destroyed",
+        "hull": 0,
+        "credits": 400
+      }
+    }
+  ]
+}

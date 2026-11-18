@@ -160,6 +160,10 @@
     "seed_set_hash": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "registry_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
     }
   },
   "required": [
@@ -176,7 +180,8 @@
     "episodes",
     "invocations",
     "reference_set_hash",
-    "seed_set_hash"
+    "seed_set_hash",
+    "registry_sha"
   ],
   "additionalProperties": false
 }

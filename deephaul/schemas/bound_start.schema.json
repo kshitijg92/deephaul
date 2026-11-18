@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.bound_start/0.2",
+  "type": "object",
+  "properties": {
+    "y": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "credits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cargo": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "sold_surface": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "hold_tier": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shield_tier": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "y",
+    "credits",
+    "cargo",
+    "sold_surface",
+    "hold_tier",
+    "shield_tier"
+  ],
+  "additionalProperties": false
+}

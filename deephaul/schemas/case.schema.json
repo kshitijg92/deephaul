@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.case/0.2",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config": {
+      "$ref": "config.schema.json"
+    },
+    "world": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rig": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fuel": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hull": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "credits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cargo": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "tiers": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "bits_owned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bit_active": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "fuel",
+            "hull",
+            "credits",
+            "cargo",
+            "tiers",
+            "bits_owned",
+            "bit_active",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terrain": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u1"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ore": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u1"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hazard": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "dtype": {
+              "const": "u1"
+            },
+            "shape": {
+              "type": "array",
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "dtype",
+            "shape",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sold_surface": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "prefix": {
+      "type": "array",
+      "items": {
+        "$ref": "action.schema.json"
+      }
+    }
+  },
+  "required": [
+    "name",
+    "config",
+    "world",
+    "rig",
+    "terrain",
+    "ore",
+    "hazard",
+    "tick",
+    "sold_surface",
+    "prefix"
+  ],
+  "additionalProperties": false
+}

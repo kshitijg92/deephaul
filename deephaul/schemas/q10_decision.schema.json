@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deephaul.q10_decision/0.2",
+  "type": "object",
+  "properties": {
+    "question": {
+      "const": "Q-10"
+    },
+    "gating_scope": {
+      "enum": [
+        "durable",
+        "all paid"
+      ]
+    }
+  },
+  "required": [
+    "question",
+    "gating_scope"
+  ],
+  "additionalProperties": false
+}
