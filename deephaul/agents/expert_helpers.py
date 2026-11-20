@@ -88,6 +88,8 @@ LEAN_ORE_PERMILLE = 100            # EX5-04: ore tiles ever seen per thousand kn
 DIVE_PROSPECT_STEPS = 2            # EX3-06: sideways prospecting moves per core vein band
 DIVE_DETOUR_RADIUS = 6             # EX3-03: Chebyshev radius of the detour search below the vent band
 DIVE_DETOUR_MAX = 6                # EX3-03: nearest detour tiles priced per call below the vent band
+SCAN_DISC_NUM = 7                  # EX6-02: a scan disc of radius r holds about 22/7 * r * r tiles
+SCAN_DISC_DEN = 22
 # ---- END EXPERT CONSTANTS ----
 
 RECALL_USE_TICKS = RECALL_BUY_USE_TICKS - BUY_TICKS   # 20 v for a carried recall

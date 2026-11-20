@@ -629,6 +629,18 @@
    "value": 100,
    "kind": "implementation",
    "issue": "EX5-04"
+  },
+  {
+   "name": "SCAN_DISC_NUM",
+   "value": 7,
+   "kind": "implementation",
+   "issue": "EX6-02"
+  },
+  {
+   "name": "SCAN_DISC_DEN",
+   "value": 22,
+   "kind": "implementation",
+   "issue": "EX6-02"
   }
  ],
  "fitted": {

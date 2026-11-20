@@ -26,7 +26,7 @@ from dh_api.public_rules import (
 
 from .expert_helpers import (
     OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
-    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, SCAN_DISC_NUM, SCAN_DISC_DEN, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
     EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
     HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
     RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
@@ -391,6 +391,19 @@ class Ctx:
                 and PERMILLE * ore < LEAN_ORE_PERMILLE * known)
 
     @cached_property
+    def scanner_pays(self) -> bool:
+        """EX6-02: a scanner tier widens the scan disc. It is worth its price while the rock above
+        the vent band still hides at least one disc of the next tier's radius; on a map that is
+        already known (the full variant) it buys nothing the readings do not already give."""
+        tier = self.rig.tiers[SCANNER]
+        if tier + 1 >= len(SCAN_R):
+            return False
+        top = self.geo.vent_rows[0] if self.geo.vent_rows is not None else self.prof.depot_row
+        unknown = int(np.count_nonzero(self.kv.know.terrain_k[1:top] == UNKNOWN))
+        r = SCAN_R[tier + 1]
+        return SCAN_DISC_NUM * unknown >= SCAN_DISC_DEN * r * r
+
+    @cached_property
     def unpaid_gate(self) -> int:
         tier = self.rig.tiers[SHIELD]
         return sum(self.prof.tier_price[SHIELD][k] for k in range(tier + 1, self.geo.mandatory + 1))
@@ -620,7 +633,7 @@ class ExpertPolicy:
             a = self._return_action(c)
             return (a, ("return",)) if a else self._guard(c)
         action, purpose, cells = move
-        k = None if guard or not self.cfg.scan else self._ring_stop(c, cells)
+        k = None if guard or not self.cfg.scan else self._scan_stop(c, cells, purpose[0] == "explore")
         if k == 0 and self._scan_allowed(c):
             return SCAN, ("scan",)
         if k is not None and k > 0:
@@ -701,6 +714,8 @@ class ExpertPolicy:
                     continue        # EX5-06: on a seam map only the first tank tier is still bought
                 if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
                     continue
+                if item == "scanner" and not c.scanner_pays:
+                    continue        # EX6-02: a scanner tier is bought for the rock it would still reveal
                 return item, prof.tier_price[i][rig.tiers[i] + 1]
             b = BITS.index(item)
             if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0 or self.seam_seen:
@@ -1421,6 +1436,25 @@ class ExpertPolicy:
                 return i
         return None
 
+    def _unread_stop(self, c: Ctx, cells, permille: int) -> int | None:
+        """EX6-01: index of the first entered tile that carries no reading and whose prior hazard
+        estimate reaches `permille`. A rig that can scan reads such a tile before it digs it."""
+        if self.oracle and "hazards" in self.oracle:
+            return None
+        tot, p = c.kv.know.hz_tot, c.dive_pmap
+        for i, (x, y) in enumerate(cells):
+            if tot[y, x] == 0 and p[y, x] > 0 and p[y, x] * PERMILLE >= permille:
+                return i
+        return None
+
+    def _scan_stop(self, c: Ctx, cells, explore: bool = False) -> int | None:
+        """Rule 7 and EX6-01: the first tile of a field move before which the rig scans. A working
+        trip stops before an unread tile at the avoidance threshold (vein rings, in practice); an
+        exploration move stops before any unread tile that can hold a hazard."""
+        stops = [self._ring_stop(c, cells), self._unread_stop(c, cells, 0 if explore else DIVE_AVOID_PERMILLE)]
+        stops = [k for k in stops if k is not None]
+        return min(stops) if stops else None
+
     # --- rule 8 ---
     def _target_move(self, c: Ctx):
         trip = c.best_trip
@@ -1482,10 +1516,31 @@ class ExpertPolicy:
             return None
         move = self._explore_move(c)
         if move is not None:
+            move = self._explore_clear(c, move)
             action, _, cells = move
             if action["type"] in ("moves", "move_to") and cells and not self._reserve_ok(c, _seq_of(c.pos, cells)):
                 return None
         return move
+
+    def _explore_clear(self, c: Ctx, move):
+        """EX6-03: an exploration dig that would enter a tile read positive is replaced by the
+        fuel route to the same end tile, which pays plan_path's flagged-tile penalty to go round
+        it. Without such a route the move stops short of the tile."""
+        action, purpose, cells = move
+        pos = c.kv.know.hz_pos
+        if action["type"] != "moves" or not any(pos[y, x] > 0 and c.pmap[y, x] > 0 for x, y in cells):
+            return move
+        end = cells[-1]
+        est = c.plan(end, "fuel")
+        if est is not None and est["seq"]:
+            path = route_cells(c.rig.x, c.rig.y, est["seq"])
+            if (len(est["seq"]) <= MOVES_MAX and not any(self._explore_floor(c, y) for _, y in path)
+                    and all(self._fits(c, x, y) for x, y in path)):
+                return {"type": "moves", "seq": est["seq"]}, purpose, path
+        k = next(i for i, (x, y) in enumerate(cells) if pos[y, x] > 0 and c.pmap[y, x] > 0)
+        if k == 0:
+            return move
+        return {"type": "moves", "seq": action["seq"][:k]}, purpose, cells[:k]
 
     def _explore_floor(self, c: Ctx, y: int) -> bool:
         """Row y is closed to exploration. The shaft stops above the first row hotter than the
