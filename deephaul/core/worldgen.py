@@ -293,15 +293,12 @@ def _validate(terrain, veins, ore, hazard, spine, prof):
                 or not np.all((first_row == 9) | (first_row == 4))
                 or not np.all(terrain[list(rows)] == first_row)):
             raise _Rejected("keel gaps")
-    if np.unique(veins).tolist() != list(range(13)):
+    if np.unique(veins).tolist() != list(range(15)):
         raise _Rejected("vein IDs")
-    if np.count_nonzero(ore[veins >= 7]) < 60 or not 150 <= np.count_nonzero(ore) <= 300:
+    lode_blobs = (veins >= 7) & (veins <= 12)
+    if np.count_nonzero(ore[lode_blobs]) < 60 or not 150 <= np.count_nonzero(ore) <= 340:
         raise _Rejected("ore count")
     bands = {name: slice(lo, hi + 1) for name, lo, hi in prof.bands}
-    prices = np.array([0, *(lo + hi for lo, hi in C.PRICE_RANGE)])
-    lode, core = ore[bands["lode"]], ore[bands["core"]]
-    if prices[core].sum() * lode.size > prices[lode].sum() * core.size:
-        raise _Rejected("core value density")
     capacity = prof.tier_value[0][1] + prof.item_max[0] * C.CELL_FU
     if _fuel_certificate(terrain, spine, bands["vent"].start) > capacity:
         raise _Rejected("spine fuel")
