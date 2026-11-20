@@ -1486,14 +1486,17 @@ class ExpertPolicy:
 
     def _scan_stop(self, c: Ctx, cells, explore: bool = False) -> int | None:
         """Rule 7 and EX6-01: the first tile of a field move before which the rig scans. A working
-        trip also stops before an unread tile at the avoidance threshold (vein rings, in
-        practice); an exploration move keeps rule 7's stop alone."""
+        trip stops before an unread tile at the avoidance threshold (vein rings, in practice) and
+        before unknown rock; an exploration move stops before any unread tile that can hold a
+        hazard, known or unknown."""
         stops = [self._ring_stop(c, cells)]
-        if not explore:
-            stops.append(self._unread_stop(c, cells, DIVE_AVOID_PERMILLE))
-        elif self.survey is not None:
-            # EX6-07: a survey drift leaves the scanned columns, so it reads the rock ahead first
+        if explore:
             stops.append(next((i for i, cell in enumerate(cells) if self._dive_unread(c, cell)), None))
+        else:
+            stops.append(self._unread_stop(c, cells, DIVE_AVOID_PERMILLE))
+            terrain = c.kv.know.terrain_k
+            stops.append(next((i for i, (x, y) in enumerate(cells)
+                               if terrain[y, x] == UNKNOWN and self._dive_unread(c, (x, y))), None))
         stops = [k for k in stops if k is not None]
         return min(stops) if stops else None
 
@@ -1696,6 +1699,8 @@ class ExpertPolicy:
                         nx = x + dx * (run + n + 1)
                         if not (0 <= nx < c.kv.width) or terrain[y, nx] in (KEEL,) + OPENISH or not self._fits(c, nx, y):
                             break
+                        if c.kv.know.hz_pos[y, nx] > 0 and c.pmap[y, nx] > 0:
+                            break       # EX6-03: a lateral stub stops short of a tile read positive
                         n += 1
                     if n:
                         end = x + dx * (run + n)
@@ -1739,7 +1744,31 @@ class ExpertPolicy:
             self.explore = ("exhausted", c.shaft)
             return None
         self.explore = dict(pos=(x, y + n), phase="scan")
-        return {"type": "moves", "seq": "D" * n}, ("explore",), [(x, y + i + 1) for i in range(n)]
+        return self._explore_clear(c, ({"type": "moves", "seq": "D" * n}, ("explore",),
+                                       [(x, y + i + 1) for i in range(n)]))
+
+    def _explore_clear(self, c: Ctx, move):
+        """EX6-03: a shaft dig that would enter a tile read positive follows the fuel route to
+        the same end tile instead, when that route is a sidestep (known, unflagged tiles within
+        the ring distance of the straight dig). Otherwise the dig stops short of the tile."""
+        action, purpose, cells = move
+        pos, terrain = c.kv.know.hz_pos, c.kv.know.terrain_k
+        flagged = [i for i, (x, y) in enumerate(cells) if pos[y, x] > 0 and c.pmap[y, x] > 0]
+        if not flagged:
+            return move
+        est = c.plan(cells[-1], "fuel")
+        if est is not None and est["seq"] and len(est["seq"]) <= MOVES_MAX:
+            path = route_cells(c.rig.x, c.rig.y, est["seq"])
+            near = all(min(max(abs(x - cx), abs(y - cy)) for cx, cy in cells) <= RING_DIST[-1] for x, y in path)
+            if (near and not any(self._explore_floor(c, y) for _, y in path)
+                    and all(terrain[y, x] != UNKNOWN and self._fits(c, x, y) for x, y in path)
+                    and not any(pos[y, x] > 0 and c.pmap[y, x] > 0 for x, y in path)):
+                return {"type": "moves", "seq": est["seq"]}, purpose, path
+        k = flagged[0]
+        if not k:
+            return move
+        self.explore = None
+        return {"type": "moves", "seq": action["seq"][:k]}, purpose, cells[:k]
 
     # --- primitive action-set ablation (B2-12) ---
     def _primitive(self, c: Ctx, action: Action) -> Action:
