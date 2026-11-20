@@ -177,7 +177,7 @@ function draw(){
   const act = document.getElementById('act');
   if (!f) act.innerHTML = '<span class="chip warn">start</span>';
   else act.innerHTML = `<span>${f.a.replace(/</g,'&lt;')}</span>` + (f.err ? `<span class="chip ${f.err === 'bad_action' ? 'bad' : 'warn'}">${f.err === 'bad_action' ? 'invalid reply' : 'refused: ' + f.err}</span>` : f.itr ? `<span class="chip warn">${f.ex ? 'stopped after ' + f.ex + ': ' : 'blocked: '}${f.itr}</span>` : '<span class="chip ok">ok</span>') + (f.out !== 'running' ? `<span class="chip ${f.out === 'arrived' ? 'ok' : 'bad'}">${f.out}</span>` : '');
-  const w = document.getElementById('words'); w.textContent = f ? (f.w || (e.kind === 'bot' ? 'The scripted bot does not explain itself.' : '(no words outside the JSON)')) : 'Press Play or drag the slider.'; w.classList.toggle('muted', !(f && f.w));
+  const w = document.getElementById('words'); w.textContent = f ? (f.w || (e.kind === 'bot' ? 'This player is a program; it does not explain its moves.' : '(no words outside the JSON)')) : 'Press Play or drag the slider.'; w.classList.toggle('muted', !(f && f.w));
   document.getElementById('notes').textContent = f ? (f.n || '(no notes)') : '';
   scrub.value = k;
 }

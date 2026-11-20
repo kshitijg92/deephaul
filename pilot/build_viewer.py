@@ -13,7 +13,8 @@ from deephaul.core.rng import draw, stream  # noqa: E402
 NAMES = {"acceptance": "Scripted bot (scan on)", "acceptance-scan-off": "Scripted bot (scan off)",
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",
          "claude-fable-5-2": "Claude Fable 5.2", "qwen3-8b": "Qwen3 8B", "gpt-oss-20b": "gpt-oss 20B",
-         "hf.co_unsloth_Qwen3.8-27B-GGUF-UD-Q3_K_XL": "Qwen3.8 27B (Q3)"}
+         "hf.co_unsloth_Qwen3.8-27B-GGUF-UD-Q3_K_XL": "Qwen3.8 27B (Q3)",
+         "opus55_high_a": "Bot written by Claude Opus 5.5 (12 min)", "opus55_high_b": "Bot written by Claude Opus 5.5 (+45 min)"}
 
 
 def player(tag):
@@ -21,6 +22,8 @@ def player(tag):
     model, think = rest.rsplit("_", 3)[0], rest.rsplit("_", 3)[1]
     name = NAMES.get(model, model)
     if backend == "expert":
+        return name, "bot"
+    if backend == "controller":
         return name, "bot"
     if think not in ("default", "None", "false"):
         name += f" ({'thinking' if think == 'true' else think + ' effort'})"
@@ -42,7 +45,8 @@ if __name__ == "__main__":
                 footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+. "
                        "LLMs play step by step through the benchmark's own prompt and parser; each call returns one action. "
                        "The scripted bot is the benchmark's reference expert. Refused means the game rejected a legal-looking "
-                       "action (for example digging into keel rock without a charge); invalid means the reply had no valid action.")
+                       "(for example digging into keel rock without a charge); invalid means the reply had no valid action. "
+                       "Bots written by a model were authored in an isolated sandbox against dev seeds and run here with no network or files.")
     html = (HERE / "viewer_template.html").read_text().replace("/*DATA*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     out.write_text(html)
     print(out, len(eps), "episodes", out.stat().st_size // 1024, "KB")
