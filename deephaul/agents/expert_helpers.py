@@ -936,6 +936,7 @@ class LastLeg:
     credits: int                    # unpaid shield tier prices
     route_ticks: int
     by_bit: tuple                   # ((bit, ticks), ...) for every owned bit with a route
+    costs: tuple = ()               # ((bit, ticks, upper fuel, upper heat), ...) for the same bits (EX6-15)
 
 
 def last_leg(kv: KnowledgeView, digest: bytes, geo: Geometry, router: Router, shaft_x: int,
@@ -961,7 +962,8 @@ def last_leg(kv: KnowledgeView, digest: bytes, geo: Geometry, router: Router, sh
         return None
     ticks, b, est = min(options, key=lambda o: (o[0], o[1]))
     return LastLeg(ticks, est["est_fuel"]["hi"], est["est_heat_dmg"]["hi"], b, credits,
-                   est["est_ticks"]["hi"], tuple((o[1], o[0]) for o in options))
+                   est["est_ticks"]["hi"], tuple((o[1], o[0]) for o in options),
+                   tuple((o[1], o[0], o[2]["est_fuel"]["hi"], o[2]["est_heat_dmg"]["hi"]) for o in options))
 
 
 # ----------------------------------------------------------------------------------

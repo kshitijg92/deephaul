@@ -197,6 +197,20 @@ class Ctx:
         """EX3-01: the fuel-objective route home on a view where every tile that can hold a
         hazard is marked, so plan_path digs fresh rock only where no open way exists."""
         kv, digest = self._marked(self.pmap > 0)
+        # EX6-14: vent glass holds no hazard and so is never marked; a return that tunnels through
+        # it to spare marked rock takes the row's heat. Rows hotter than the shield are closed in
+        # the planning copy unless the rig stands in one.
+        hot = [y for y in range(kv.height) if heat_level(y, self.prof) > self.rig.tiers[SHIELD]]
+        if hot and self.rig.y not in hot:
+            k = kv.know
+            terrain = k.terrain_k.copy()
+            terrain[hot] = KEEL
+            closed = Knowledge(terrain, k.ore_k, k.hz_pos, k.hz_tot, k.price_lo, k.price_hi, k.burn_lo, k.burn_hi,
+                               k.dmg_seen, k.heat_rate_seen)
+            route = self.p.router.plan(replace(kv, know=closed), sha256(digest + bytes(hot)).digest(), self.root,
+                                       self.geo.spawn, "fuel", True)
+            if route is not None:
+                return route
         return self.p.router.plan(kv, digest, self.root, self.geo.spawn, "fuel", True)
 
     @cached_property
@@ -983,11 +997,32 @@ class ExpertPolicy:
         if a:
             return a, ("procure",)
         active = dict(leg.by_bit).get(rig.bit_active)
-        if leg.bit != rig.bit_active and (active is None or active - leg.ticks >= SWITCH_SAVING_TICKS):
+        frugal = self._frugal_bit(c, leg)
+        if frugal is not None:
+            if frugal != rig.bit_active:
+                return {"type": "switch_bit", "bit": BITS[frugal]}, ("procure",)
+        elif leg.bit != rig.bit_active and (active is None or active - leg.ticks >= SWITCH_SAVING_TICKS):
             return {"type": "switch_bit", "bit": BITS[leg.bit]}, ("procure",)
         self.endgame = "descend"
         a = self._descent(c)
         return (a, ("descend",)) if a else None
+
+    def _frugal_bit(self, c: Ctx, leg) -> int | None:
+        """EX6-15: fuel first at the base too. When the fuel and cells aboard do not cover the dive
+        with the bit rule 5.6 would take, the owned bit is taken whose dive they do cover, within
+        the clock and with no more heat (fastest first); None when rule 5.6 stands."""
+        rig, supply = c.rig, c.fuel_supply
+        fuel = {b: f for b, _, f, _ in leg.costs}
+        heat = {b: h for b, _, _, h in leg.costs}
+        chosen = leg.bit
+        active = dict(leg.by_bit).get(rig.bit_active)
+        if active is not None and active - leg.ticks < SWITCH_SAVING_TICKS:
+            chosen = rig.bit_active
+        if chosen not in fuel or fuel[chosen] <= supply:
+            return None
+        ok = [(t, b) for b, t, f, h in leg.costs
+              if f <= supply and h <= heat[chosen] and c.kv.tick + t + DEADLINE_MARGIN_TICKS <= c.kv.tick_budget]
+        return min(ok)[-1] if ok else None
 
     # --- rule 5 descent ---
     def _descent_target(self, c: Ctx):
