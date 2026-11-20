@@ -697,6 +697,11 @@ def _dug_cells(state: dict) -> tuple[tuple[int, int], ...]:
     return tuple(sorted(state["dug"], key=lambda c: (c[1], c[0])))
 
 
+def seam_cluster(geo: Geometry, cluster: Cluster) -> bool:
+    """The cluster lies in a heat row (sealed ore, EX5-01)."""
+    return any(heat_level(y, geo.prof) for _, y in cluster.tiles)
+
+
 def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = None) -> Trip | None:
     """The §6.5 trip estimate for one cluster on a public copy (None if no candidate)."""
     kv, rig, geo = ctx.kv, ctx.kv.rig, ctx.geo
@@ -787,11 +792,18 @@ def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = 
         ret_fuel_hi = 0
         walk_fuel = walk_ticks = None
         ticks += RECALL_BUY_USE_TICKS
-    else:
-        if not fuel_ok(ctx.fuel - fuel_hi, ctx.k1, ret["est_fuel"]["hi"], ctx.k2):
-            if legs and max_legs is None:
-                return trip_estimate(ctx, cluster, max_legs=0)
+    elif not fuel_ok(ctx.fuel - fuel_hi, ctx.k1, ret["est_fuel"]["hi"], ctx.k2):
+        if legs and max_legs is None:
+            return trip_estimate(ctx, cluster, max_legs=0)
+        if not (ctx.recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= fuel_hi):
             return None
+        # EX5-02: a sealed seam whose walk home the fuel reserve cannot cover is still
+        # reached on a recall: the outbound fuel is aboard and the recall brings the rig home.
+        recall_only = True
+        ret_fuel_hi = 0
+        walk_fuel = walk_ticks = None
+        ticks += RECALL_BUY_USE_TICKS
+    else:
         ret_fuel_hi = ret["est_fuel"]["hi"]
         walk_fuel, walk_ticks = ret["est_fuel"]["mid"], ret["est_ticks"]["hi"]
         # Return exposure on tiles still solid after the collection.
@@ -839,7 +851,9 @@ def optimistic_value(ctx: TripContext, cluster: Cluster) -> float | None:
             return None
         ret_t, ret_f = RECALL_BUY_USE_TICKS, 0
     elif ctx.ret_rig is not None and not fuel_ok(ctx.fuel - out_f, ctx.k1, ret_f, ctx.k2):
-        return None
+        if not (ctx.recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= out_f):
+            return None
+        ret_t, ret_f = RECALL_BUY_USE_TICKS, 0      # EX5-02
     leg_t = min(int(b["entry_ticks"][y, x]) for x, y in cluster.tiles)
     leg_f = min(int(b["entry_fuel"][y, x]) for x, y in cluster.tiles)
     best = 0.0

@@ -343,6 +343,17 @@ class Ctx:
         return not np.any((known != UNKNOWN) & (known != KEEL))
 
     @cached_property
+    def seam_level(self) -> int:
+        """EX5-01: the highest heat level of a row in which ore is known (0 if none). Ore in a
+        heat row is sealed: it is cut only at a shield tier of at least that level."""
+        know, level = self.kv.know, 0
+        for lo, hi, lv in self.prof.heat_bands:
+            rows = slice(lo, hi + 1)
+            if np.any((know.ore_k[rows] > 0) & (know.terrain_k[rows] != UNKNOWN)):
+                level = max(level, lv)
+        return min(level, len(self.prof.tier_value[SHIELD]) - 1)
+
+    @cached_property
     def unpaid_gate(self) -> int:
         tier = self.rig.tiers[SHIELD]
         return sum(self.prof.tier_price[SHIELD][k] for k in range(tier + 1, self.geo.mandatory + 1))
@@ -410,6 +421,7 @@ class ExpertPolicy:
         self.left_base = False
         self.switched_at_base = False
         self.deadline_intent = False
+        self.seam_seen = False          # sealed ore has been seen on this map (EX5-01)
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
@@ -627,6 +639,8 @@ class ExpertPolicy:
                 i = LINES.index(item)
                 if rig.tiers[i] >= counts[item]:
                     continue
+                if item == "hold" and self.seam_seen:
+                    continue        # EX5-01: a sealed seam is a compact prize; the hold is skipped
                 if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
                     continue
                 return item, prof.tier_price[i][rig.tiers[i] + 1]
@@ -652,7 +666,18 @@ class ExpertPolicy:
                 return _buy("refuel", qty)
         if finance:
             return None
+        if c.seam_level:
+            self.seam_seen = True
         entry = self._priority_next(c)
+        if c.seam_level > rig.tiers[SHIELD]:
+            # EX5-01: sealed ore is known and the shield cannot cut it yet. The shield comes
+            # before the priority list, and is bought as soon as it leaves one repair of an
+            # estimated hit plus a full tank.
+            price = c.prof.tier_price[SHIELD][rig.tiers[SHIELD] + 1]
+            service = c.bel.hit_hp * REPAIR_CREDITS_PER_HP + ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT)
+            if rig.credits - price >= service:
+                return _buy("shield")
+            entry = None
         if entry is not None and rig.credits - entry[1] >= c.reserve and c.dive_funded(entry[1]):
             return _buy(entry[0])
         a = self._switch_for_trip(c)
