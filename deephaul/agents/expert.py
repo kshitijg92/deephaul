@@ -1508,15 +1508,17 @@ class ExpertPolicy:
         step = EXPLORE_STUB_ROWS + EXPLORE_STUB_ROWS + 1
         row = depth - step
         while row > 0:
-            if (row not in self.wide_done and terrain[row, sx] in OPENISH
+            opened = [int(ox) for ox in np.nonzero(np.isin(terrain[row], OPENISH))[0]]
+            if (row not in self.wide_done and opened
                     and np.any(terrain[max(0, row - EXPLORE_STUB_ROWS):row + EXPLORE_STUB_ROWS + 1] == UNKNOWN)):
-                if c.pos == (sx, row):
+                ax = min(opened, key=lambda ox: (abs(ox - sx), ox))     # the row's open tile nearest the shaft
+                if c.pos == (ax, row):
                     self.wide = dict(row=row, phase="scan")
                     return self._explore_wide(c)
-                est = c.plan((sx, row), "fuel")
+                est = c.plan((ax, row), "fuel")
                 if est is not None and est["seq"]:
                     self.wide = dict(row=row, phase="scan")
-                    return ({"type": "move_to", "x": sx, "y": row, "confirm": True, "objective": "fuel"},
+                    return ({"type": "move_to", "x": ax, "y": row, "confirm": True, "objective": "fuel"},
                             ("explore",), route_cells(x, y, est["seq"]))
             row -= step
         return None
