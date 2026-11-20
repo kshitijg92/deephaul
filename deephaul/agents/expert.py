@@ -790,9 +790,10 @@ class ExpertPolicy:
                 working = item == "tank" or (item == "hold" and counts[item] <= HOLD_FREIGHT_TIER)
                 if not working and not c.stock_funded(price):
                     continue        # EX6-09: beyond the working kit, only when the known ore funds the dive
-                if item == "hold" and rig.tiers[i] + 1 < HOLD_FREIGHT_TIER:
-                    # EX6-04: the hold tiers up to the freight tier are one purchase. The first adds
-                    # 40 kg for 360 cr and pays only with the second, so it waits for both prices.
+                if item == "hold" and rig.tiers[i] + 1 < HOLD_FREIGHT_TIER and self.lode_blob <= LEAN_BLOB_MAX:
+                    # EX6-04: until a dense-province blob has been seen, the hold tiers up to the
+                    # freight tier are one purchase. The first adds 40 kg for 360 cr and pays only
+                    # with the second, so it waits for both prices.
                     price = sum(prof.tier_price[i][rig.tiers[i] + 1:HOLD_FREIGHT_TIER + 1])
                 return item, price
             b = BITS.index(item)
