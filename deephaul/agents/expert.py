@@ -652,7 +652,7 @@ class ExpertPolicy:
     def _leg_available(self, c: Ctx) -> bool:
         """E-017's availability test: the live descent route once descending, else est_last_leg."""
         if self.endgame == "descend" and not c.at_base:
-            return self._descent_route(c) is not None
+            return self._descent_route(c) is not None or self._ore_exit(c, None) is not None
         return c.last_leg is not None
 
     def _field(self, c: Ctx, guard: bool = False):
@@ -1053,6 +1053,46 @@ class ExpertPolicy:
                 best = (key, both)
         return best[1]
 
+    def _ore_exit(self, c: Ctx, route) -> Action | None:
+        """EX6-13: below the vent band a full hold turns the ore around the rig into walls (a dig
+        that would overflow the hold is refused), and the way round can cost more fuel than is
+        aboard. When the fuel does not cover the descent route (or there is none), the least-fuel
+        route on a copy without ore is priced; if the fuel covers that one, the rig follows it a
+        step at a time and, before an ore tile that does not fit, jettisons the cargo worth least
+        per kilogram until it does."""
+        rig, know = c.rig, c.kv.know
+        if c.at_base or c.geo.vent_rows is None or rig.y <= c.geo.vent_rows[1] or not any(rig.cargo):
+            return None
+        supply = c.fuel_supply
+        if route is not None and route["est_fuel"]["hi"] <= supply:
+            return None
+        bare = Knowledge(know.terrain_k, np.zeros_like(know.ore_k), know.hz_pos, know.hz_tot, know.price_lo,
+                         know.price_hi, know.burn_lo, know.burn_hi, know.dmg_seen, know.heat_rate_seen)
+        kv, digest = replace(c.kv, know=bare), sha256(c.digest + know.ore_k.tobytes()).digest()
+        best = None
+        for x in dict.fromkeys((c.shaft[0], rig.x)):
+            alt = self.router.plan(kv, digest, c.root, (x, c.prof.depot_row), "fuel", True)
+            if alt is not None and alt["seq"] and (best is None or alt["est_fuel"]["hi"] < best["est_fuel"]["hi"]):
+                best = alt
+        if best is None or best["est_fuel"]["hi"] > supply:
+            return None
+        if route is not None and best["est_fuel"]["hi"] >= route["est_fuel"]["hi"]:
+            return None
+        x, y = route_cells(rig.x, rig.y, best["seq"][:1])[0]
+        o = int(know.ore_k[y, x]) if know.terrain_k[y, x] != UNKNOWN else 0
+        need = c.mass + ORE_MASS[o - 1] - c.cap if o else 0
+        if need > 0:
+            cargo, drop = list(rig.cargo), [0] * len(rig.cargo)
+            for i in sorted((i for i, n in enumerate(cargo) if n), key=lambda i: (Fraction(c.bel.price[i], ORE_MASS[i]), i)):
+                while cargo[i] and need > 0:
+                    cargo[i] -= 1
+                    drop[i] += 1
+                    need -= ORE_MASS[i]
+            if need > 0:
+                return None
+            return {"type": "jettison", "items": {g: n for g, n in zip(ORE_GLYPHS, drop) if n}}
+        return {"type": "moves", "seq": best["seq"][:1]}
+
     def _no_progress(self, c: Ctx, action: Action) -> bool:
         """The same action as last call from an unchanged state, after a zero-step reply."""
         receipt = c.obs.get("last_receipt") or {}
@@ -1074,6 +1114,9 @@ class ExpertPolicy:
         if rig.tiers[SHIELD] < c.geo.mandatory:
             return None
         route = self._descent_route(c)
+        a = self._ore_exit(c, route)
+        if a is not None:
+            return a
         if route is None:
             return self._charge(c)
         cells = route_cells(rig.x, rig.y, route["seq"])
