@@ -1002,10 +1002,16 @@ class ExpertPolicy:
                         continue        # EX5-01: the move into sealed ore would be refused
                     late = c.kv.tick + route["est_ticks"]["hi"] + DEADLINE_MARGIN_TICKS > c.kv.tick_budget
                     loss = route["est_heat_dmg"]["hi"] + c.bel.hit_hp * c.dive_risk(c.pos, route["seq"])
-                    key = (route["est_fuel"]["hi"] > supply or late, loss, route["est_ticks"]["hi"])
+                    fuel, ticks = route["est_fuel"]["hi"], route["est_ticks"]["hi"]
+                    # EX6-11: fuel first. A route that goes round marked tiles counts as covered
+                    # only with rule 8's reserve on its upper fuel; among routes the fuel or the
+                    # clock does not cover, the least fuel is taken.
+                    short = fuel > supply or late or (marked and not fuel_ok(supply, self.cfg.k1, fuel, self.cfg.k2))
+                    key = (short, fuel, loss, ticks) if short else (short, loss, ticks, fuel)
                     if best is None or key < best[0]:
                         best = (key, route, target)
-                if best is not None and not best[0][0] and not best[1]["est_heat_dmg"]["hi"]:
+                if (best is not None and not best[0][0] and not best[1]["est_heat_dmg"]["hi"]
+                        and fuel_ok(supply, self.cfg.k1, best[1]["est_fuel"]["hi"], self.cfg.k2)):
                     break       # EX3-04: the shaft-column route is covered and cool: no second target
             c._descent = None if best is None else best[1]
             c._descent_target = (c.shaft[0], c.prof.depot_row) if best is None else best[-1]
@@ -1078,9 +1084,7 @@ class ExpertPolicy:
         # which one estimated hazard hit would be fatal.
         if self._descent_kit(c, c.pos, cells[0], route["seq"][0]) or self._heat_top_up(c, cells[0], route):
             return _use("repair_kit")
-        if self._descent_scan_point(c, c.pos, cells, route) or (
-                (self._ring_stop(c, cells[:1]) == 0 or self._dive_unread(c, cells[0]))
-                and self._descent_scan_ok(c, route)):
+        if self._descent_scan_point(c, c.pos, cells, route) or self._dive_scan(c, cells[0], route):
             return SCAN
         a = self._detour(c, route) or self._prospect(c, route)
         if a:
@@ -1098,8 +1102,7 @@ class ExpertPolicy:
             if i > 0 and (self._descent_scan_point(c, prev, cells[i:], route) or self._detour_point(c, prev, cells)
                           or self._prospect_band(c, prev[1]) is not None
                           or self._breach_point(c, prev) or self._descent_kit(c, prev, cell, route["seq"][i])
-                          or ((self._ring_stop(c, [cell]) == 0 or self._dive_unread(c, cell))
-                              and self._descent_scan_ok(c, route))):
+                          or self._dive_scan(c, cell, route)):
                 stop = i
                 break
             if c.heat_per_tick(cell[1]):
@@ -1148,13 +1151,22 @@ class ExpertPolicy:
                     and y not in c.geo.keel_rows and bool(c.geo.band_terrains(y)))
         return c.dive_pmap[y, x] > 0
 
-    def _descent_scan_ok(self, c: Ctx, route) -> bool:
+    def _dive_scan(self, c: Ctx, cell, route) -> bool:
+        """Rule 7 on the dive and EX6-05: scan before entering `cell` when rule 7's ring stop
+        fires or the tile is unread and can hold a hazard. The scan must leave the route's upper
+        fuel; before a tile at the avoidance threshold (a vein ring) the midpoint estimate is
+        enough, since digging that tile blind is the larger risk."""
+        ring = self._ring_stop(c, [cell]) == 0
+        if not ring and not self._dive_unread(c, cell):
+            return False
+        risky = ring or self._unread_stop(c, [cell], DIVE_AVOID_PERMILLE) is not None
+        return self._descent_scan_ok(c, route, risky)
+
+    def _descent_scan_ok(self, c: Ctx, route, risky: bool = False) -> bool:
         rig = c.rig
         if not self._scan_enabled() or c.heat_per_tick(rig.y) or rig.fuel < SCAN_FUEL:
             return False
-        # EX6-05: a reading before a blind dig is worth its fuel while the midpoint estimate of the
-        # route is still covered; a dive short of the upper bound is not made safer by digging blind.
-        if c.fuel_supply - SCAN_FUEL < route["est_fuel"]["mid"]:
+        if c.fuel_supply - SCAN_FUEL < route["est_fuel"]["mid" if risky else "hi"]:
             return False
         return c.kv.tick + SCAN_TICKS + route["est_ticks"]["hi"] <= c.kv.tick_budget
 
