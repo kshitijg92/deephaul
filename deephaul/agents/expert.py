@@ -435,6 +435,23 @@ class Ctx:
         return self.rig.credits - price + self.ore_stock // STOCK_DIVISOR >= self.dive_reserve
 
     @cached_property
+    def near_ore(self):
+        """EX6-01: tiles within the ring distance of any known ore tile in the bands whose veins
+        carry rings. Rule 7 and the ring prior know a vein only as a cluster of three or more
+        tiles; a lean vein shows one or two, and its ring is as full of hazards as any."""
+        know = self.kv.know
+        first = self.geo.shelf_rows[0] if self.geo.shelf_rows is not None else self.geo.lode_first
+        out = np.zeros(know.ore_k.shape, dtype=bool)
+        if first is None:
+            return out
+        d = RING_DIST[-1]
+        ore = (know.ore_k > 0) & (know.terrain_k != UNKNOWN)
+        ore[:first] = False
+        for y, x in zip(*np.nonzero(ore)):
+            out[max(0, y - d):y + d + 1, max(0, x - d):x + d + 1] = True
+        return out
+
+    @cached_property
     def scanner_pays(self) -> bool:
         """EX6-02: a scanner tier widens the scan disc. It is worth its price while the rock above
         the vent band still hides at least one disc of the next tier's radius; on a map that is
@@ -1616,9 +1633,9 @@ class ExpertPolicy:
             stops.append(next((i for i, cell in enumerate(cells) if self._dive_unread(c, cell)), None))
         else:
             stops.append(self._unread_stop(c, cells, DIVE_AVOID_PERMILLE))
-            terrain = c.kv.know.terrain_k
+            terrain, near = c.kv.know.terrain_k, c.near_ore
             stops.append(next((i for i, (x, y) in enumerate(cells)
-                               if terrain[y, x] == UNKNOWN and self._dive_unread(c, (x, y))), None))
+                               if (terrain[y, x] == UNKNOWN or near[y, x]) and self._dive_unread(c, (x, y))), None))
         stops = [k for k in stops if k is not None]
         return min(stops) if stops else None
 
