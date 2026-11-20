@@ -89,8 +89,10 @@ def test_fixture_full_hold_beside_valuable_ore_returns(expert):
     builder, family = CASES["rule3-return-full-hold-beside-ore"]
     state, prepare, _ = builder()
     assert state.ore[state.rig.y, state.rig.x + 1] == 6
-    assert _policy(expert, family, state).act(enrich_observation(engine.observe(state), None))["type"] == \
-        "return_to_base"
+    policy = _policy(expert, family, state)
+    # EX4-04: the return may be sent as moves through open tiles.
+    assert policy.act(enrich_observation(engine.observe(state), None))["type"] in ("return_to_base", "moves")
+    assert policy.last.purpose == ("return",)
 
 
 def test_fixture_low_reserve_with_profitable_target_returns(expert):
@@ -98,7 +100,7 @@ def test_fixture_low_reserve_with_profitable_target_returns(expert):
     state, prepare, _ = builder()
     policy = _policy(expert, family, state)
     obs = enrich_observation(engine.observe(state), None)
-    assert policy.act(obs)["type"] == "return_to_base"
+    assert policy.act(obs)["type"] in ("return_to_base", "moves") and policy.last.purpose == ("return",)
     # The target is profitable: with a full tank the same position targets it.
     full = replace(state, rig=replace(state.rig, fuel=300))
     policy = _policy(expert, family, full)
@@ -111,7 +113,7 @@ def test_fixture_endgame_trigger_underground_returns_then_procures(expert):
     policy = _policy(expert, "acceptance", state)
     obs = enrich_observation(engine.observe(state), None)
     action = policy.act(obs)
-    assert action == {"type": "return_to_base", "confirm": True} and policy.returning
+    assert action["type"] in ("return_to_base", "moves") and policy.returning
     while not obs["status"]["at_base"]:
         state, full = engine.step(state, action)
         obs = enrich_observation(engine.observe(state), public_reply(full))

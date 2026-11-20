@@ -7,7 +7,7 @@ file: ``selected[variant]`` names a configuration by its SHA-256, and the §8.3
 acceptance configuration is the default until tuning freezes a selection.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from functools import cached_property
 from hashlib import sha256
@@ -16,17 +16,17 @@ from pathlib import Path
 
 import numpy as np
 
-from dh_api.obs import KnowledgeView, decode_obs
+from dh_api.obs import Knowledge, KnowledgeView, decode_obs
 from dh_api.policy import Action, EpisodeInfo, Obs, Policy
 from dh_api.public_rules import (
     BITS, CELL_FU, KIT_HP, LINES, MOVES_MAX, ORE_GLYPHS, ORE_MASS, RING_DIST, SCAN_FUEL, SCAN_R,
-    SCAN_TICKS, USE_TICKS, armour, burn_slot, dig_fuel, dig_ticks, heat_level, lift_fuel, lift_ticks,
+    SCAN_TICKS, USE_TICKS, VEIN_SPEC, armour, burn_slot, dig_fuel, dig_ticks, heat_level, lift_fuel, lift_ticks,
     profile, unit_price,
 )
 
 from .expert_helpers import (
     OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
-    DEADLINE_MARGIN_TICKS, DIRS, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
     EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
     HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
     RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
@@ -137,6 +137,63 @@ class Ctx:
         return hazard_probability_map(self.kv, self.geo, self.rings, self.p.mult.value, self.bel)
 
     @cached_property
+    def dive_pmap(self):
+        """Tile hazard probabilities with every vein ring identified so far, mined out or not (EX2-10)."""
+        return hazard_probability_map(self.kv, self.geo, self.p.ring_memory, self.p.mult.value, self.bel)
+
+    @cached_property
+    def dive_view(self):
+        """EX2-10: the planning view for dive routes. Tiles whose hazard estimate reaches
+        DIVE_AVOID_PERMILLE (vein rings, in practice) carry a positive reading, so plan_path's
+        flagged-tile penalty steers the dive around them where a route exists."""
+        risky = self.dive_pmap * PERMILLE >= DIVE_AVOID_PERMILLE
+        if self.geo.vent_rows is not None:
+            # Below the vent the core veins are the dive's cargo: there a tile with a reading
+            # follows its reading, and only unread tiles carry the prior (EX4-01).
+            top = self.geo.vent_rows[0]
+            risky[top:] &= self.kv.know.hz_tot[top:] == 0
+        return self._marked(risky)
+
+    @cached_property
+    def hazard_view(self):
+        """EX4-01: the planning view for working trips. An unread tile whose prior hazard
+        estimate reaches DIVE_AVOID_PERMILLE carries a positive reading; a tile that has been
+        read follows its readings. With no scan information the expert so routes on its
+        priors; a scan replaces the prior tile by tile."""
+        risky = (self.dive_pmap * PERMILLE >= DIVE_AVOID_PERMILLE) & (self.kv.know.hz_tot == 0)
+        for y in range(self.kv.height):
+            if heat_level(y, self.prof) > self.rig.tiers[SHIELD]:
+                risky[y, :] = True      # plan_path does not price heat: a working trip keeps out of hot rows
+        return self._marked(risky)
+
+    def _marked(self, risky):
+        """The planning view with a positive reading on every `risky` tile, and its digest."""
+        know = self.kv.know
+        risky = risky & (know.hz_pos == 0)
+        if not risky.any():
+            return self.kv, self.digest
+        hz_pos = know.hz_pos.copy()
+        hz_pos[risky] = 1
+        marked = Knowledge(know.terrain_k, know.ore_k, hz_pos, np.maximum(know.hz_tot, hz_pos), know.price_lo,
+                           know.price_hi, know.burn_lo, know.burn_hi, know.dmg_seen, know.heat_rate_seen)
+        return replace(self.kv, know=marked), sha256(self.digest + risky.tobytes()).digest()
+
+    @cached_property
+    def safe_return(self):
+        """EX3-01: the fuel-objective route home on a view where every tile that can hold a
+        hazard is marked, so plan_path digs fresh rock only where no open way exists."""
+        kv, digest = self._marked(self.pmap > 0)
+        return self.p.router.plan(kv, digest, self.root, self.geo.spawn, "fuel", True)
+
+    def plan_dive(self, target, objective="ticks", mods: Mods | None = None, marked: bool = True):
+        kv, digest = self.dive_view if marked else (self.kv, self.digest)
+        return self.p.router.plan(kv, digest, mods or self.root, target, objective, True)
+
+    def dive_risk(self, start, seq: str) -> float:
+        """Expected hazard hits on the tiles a route digs."""
+        return sum(float(self.dive_pmap[y, x]) for x, y in route_cells(start[0], start[1], seq))
+
+    @cached_property
     def shaft(self):
         return shaft(self.kv, self.geo)
 
@@ -158,12 +215,12 @@ class Ctx:
                                        and items[RECALL] < self.prof.item_max[RECALL])
 
     def trip_context(self, bit: int | None = None) -> TripContext:
-        kv = self.kv
+        base, digest = self.hazard_view        # EX4-01: trips are routed on the prior-marked view
+        kv = base
         if bit is not None and bit != self.rig.bit_active:
-            kv = self.p.router.view(self.kv, Mods(self.rig.x, self.rig.y, self.rig.cargo, self.rig.tiers, bit))
-        ret = (self.ret_route if kv is self.kv else
-               self.p.router.plan(self.kv, self.digest, root_mods(kv), self.geo.spawn, "fuel", True))
-        return TripContext(kv, self.digest, self.geo, self.bel, self.p.router, self.pmap, self.cap,
+            kv = self.p.router.view(base, Mods(self.rig.x, self.rig.y, self.rig.cargo, self.rig.tiers, bit))
+        ret = self.p.router.plan(base, digest, root_mods(kv), self.geo.spawn, "fuel", True)
+        return TripContext(kv, digest, self.geo, self.bel, self.p.router, self.pmap, self.cap,
                            self.rig.fuel, self.cfg.k1, self.cfg.k2, ret, self.recall_ok())
 
     def invalid_keys(self):
@@ -203,6 +260,24 @@ class Ctx:
     def late(self) -> bool:
         return PERCENT * self.kv.tick >= LATE_GAME_PCT * self.kv.tick_budget
 
+    def dive_funded(self, price: int) -> bool:
+        """EX2-09: before the late-game reserve applies, a rule-4 purchase must leave the dive
+        bill within reach: the credits after it, plus the net earnings rate so far (credits
+        plus equipment bought, less the starting credits, per tick) over the ticks left before
+        the rule-5 deadline, cover R plus the gate and the last-leg consumables."""
+        leg, rig, prof = self.last_leg, self.rig, self.prof
+        if self.late or leg is None or not self.kv.tick:
+            return True
+        paid = sum(sum(prof.tier_price[i][:t + 1]) for i, t in enumerate(rig.tiers))
+        paid += sum(prof.bit_price[b] for b in range(len(BITS)) if rig.bits_owned & (1 << b))
+        earned = rig.credits + paid - prof.start_credits
+        k = self.cfg.k_end
+        left = (self.kv.tick_budget - self.kv.tick - DEADLINE_MARGIN_TICKS) * k.denominator - k.numerator * leg.ticks
+        bill = (self.cfg.R + self.unpaid_gate + self.cool_shield
+                + max(0, self.cells_needed(leg) - rig.items[CELL]) * prof.item_price[CELL]
+                + max(0, self.kits_needed(leg) - rig.items[KIT]) * prof.item_price[KIT])
+        return earned * left >= (bill - rig.credits + price) * self.kv.tick * k.denominator
+
     # --- endgame quantities (rule 5) ---
     def heat_per_tick(self, y: int) -> int:
         """Applied heat per tick in row y at the current shield and hull (estimated rate)."""
@@ -211,12 +286,54 @@ class Ctx:
         return armour(self.bel.heat, self.rig.tiers[HULL])
 
     def cells_needed(self, leg) -> int:
+        fuel = leg.fuel
+        if self.at_base:
+            # EX3-02: the dive follows the ring-marked route, which can be longer than est_last_leg's.
+            route = self.plan_dive((self.shaft[0], self.prof.depot_row), "ticks")
+            if route is not None:
+                fuel = max(fuel, route["est_fuel"]["hi"])
         return min(ENDGAME_CELLS_MAX, self.prof.item_max[CELL],
-                   ceil_div(max(0, leg.fuel - self.fuel_cap), CELL_FU))
+                   ceil_div(max(0, fuel - self.fuel_cap), CELL_FU))
 
-    def kits_needed(self, leg) -> int:
-        need = leg.heat + ENDGAME_KIT_HITS * self.bel.hit_hp - (self.hull_cap - 1)
-        return min(ENDGAME_KITS_MAX, self.prof.item_max[KIT], ceil_div(max(0, need), KIT_HP))
+    def kits_for(self, heat: int) -> int:
+        """Uncapped kits covering `heat` plus the hit allowance on a full hull (rule 5.4; EX2-03)."""
+        need = heat + (ENDGAME_KIT_HITS + DIVE_EXTRA_HITS + self.blind_hits) * self.bel.hit_hp - (self.hull_cap - 1)
+        return ceil_div(max(0, need), KIT_HP)
+
+    @cached_property
+    def blind_hits(self) -> int:
+        """EX4-03: expected hazard hits, rounded up, on the tiles of the dive route from the
+        base that carry no reading (the prior where nothing has been read). Zero away from
+        the base, where the kit list cannot change."""
+        if not self.at_base:
+            return 0
+        route = self.plan_dive((self.shaft[0], self.prof.depot_row), "ticks")
+        if route is None:
+            return 0
+        tot = self.kv.know.hz_tot
+        cells = route_cells(self.rig.x, self.rig.y, route["seq"])
+        return int(np.ceil(sum(float(self.dive_pmap[y, x]) for x, y in cells if tot[y, x] == 0)))
+
+    @cached_property
+    def kit_max(self) -> int:
+        return min(ENDGAME_KITS_MAX, self.prof.item_max[KIT])
+
+    @cached_property
+    def cool_shield(self) -> int:
+        """Price of the shield tier above the gate that removes the leg's heat, when that is
+        cheaper than the kits the heat would consume or no kit load covers the heat (EX2-02);
+        0 when the heat is carried on kits."""
+        leg, tier, price = self.last_leg, self.geo.mandatory + 1, self.prof.tier_price[SHIELD]
+        if leg is None or not leg.heat or self.rig.tiers[SHIELD] > self.geo.mandatory or tier >= len(price):
+            return 0
+        hot, cool = self.kits_for(leg.heat), self.kits_for(0)
+        if hot > self.kit_max or price[tier] <= (hot - cool) * self.prof.item_price[KIT]:
+            return price[tier]
+        return 0
+
+    def kits_needed(self, leg, cooled: bool | None = None) -> int:
+        cooled = bool(self.cool_shield) if cooled is None else cooled
+        return min(self.kit_max, self.kits_for(0 if cooled else leg.heat))
 
     def charge_needed(self) -> bool:
         if not self.fog or not self.prof.keel_rows or self.prof.item_max[CHARGE] == 0:
@@ -239,6 +356,7 @@ class Ctx:
             leg = self.last_leg
             if leg is not None:
                 price = self.prof.item_price
+                r += self.cool_shield
                 r += max(0, self.cells_needed(leg) - self.rig.items[CELL]) * price[CELL]
                 r += max(0, self.kits_needed(leg) - self.rig.items[KIT]) * price[KIT]
                 if self.charge_needed() and not self.rig.items[CHARGE]:
@@ -292,6 +410,11 @@ class ExpertPolicy:
         self.left_base = False
         self.switched_at_base = False
         self.deadline_intent = False
+        self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
+        self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
+        self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
+        self.prospect_steps = {}
+        self.prospect_scan = None
 
     def geometry(self, name: str) -> Geometry:
         if name not in self._geo:
@@ -324,6 +447,7 @@ class ExpertPolicy:
     # --- bookkeeping from the public reply ---
     def _ingest(self, c: Ctx) -> None:
         self.mult.update(c.kv0, c.geo, c.rings)
+        self.ring_memory = c.rings if self.ring_memory is None else np.maximum(self.ring_memory, c.rings)
         receipt = c.obs.get("last_receipt") or {}
         if self.last is not None and receipt:
             purpose = self.last.purpose
@@ -352,7 +476,7 @@ class ExpertPolicy:
         a = self._emergency(c)
         if a:
             return a, ("emergency",)
-        if self.endgame is None and c.deadline:
+        if (self.endgame is None or (self.endgame == "finance" and self.finance_elective)) and c.deadline:
             if c.at_base:
                 self.endgame = "procure"
             else:
@@ -459,8 +583,10 @@ class ExpertPolicy:
             need = c.return_fuel
         unaffordable = need is None or rig.fuel < need
         if items[CELL] and unaffordable and need is not None and rig.fuel < c.fuel_cap:
-            overflow = max(0, rig.fuel + CELL_FU - c.fuel_cap)
-            if CELL_OVERFLOW_DIVISOR * overflow <= CELL_FU:
+            # EX2-04: a cell is used when its whole charge fits the tank and the row is not
+            # hot, or once the engine has refused a step for fuel; never topped off early.
+            refused = (c.obs.get("last_receipt") or {}).get("interrupted") == "fuel_low"
+            if refused or (rig.fuel + CELL_FU <= c.fuel_cap and not c.heat_per_tick(rig.y)):
                 return _use("fuel_cell")
         if items[RECALL] and not c.at_base:
             if (unaffordable and (need is None or not items[CELL])) or pct_le(rig.hull, RECALL_HULL_PCT, c.hull_cap):
@@ -473,13 +599,18 @@ class ExpertPolicy:
             return True
         if c.return_fuel is None or fuel_low(c.rig.fuel, self.cfg.k1, c.return_fuel, self.cfg.k2):
             return True
-        return pct_le(c.rig.hull, RETURN_HULL_PCT, c.hull_cap)
+        # EX2-06: also when one more estimated hazard hit would destroy the rig.
+        return pct_le(c.rig.hull, RETURN_HULL_PCT, c.hull_cap) or c.rig.hull <= c.bel.hit_hp
 
     def _return_action(self, c: Ctx) -> Action | None:
         if c.rig.items[RECALL] and (self.return_method == "recall" or c.ret_route is None):
             return _use("recall")
         if c.ret_route is None:
             return None
+        # EX3-01, EX4-04: walk home through open tiles wherever the fuel allows, at any hull.
+        safe = c.safe_return
+        if safe is not None and safe["seq"] and safe["est_fuel"]["hi"] <= c.rig.fuel:
+            return {"type": "moves", "seq": safe["seq"][:MOVES_MAX]}
         action = {"type": "return_to_base", "confirm": True}
         if self._no_progress(c, action):
             return {"type": "end_run"}
@@ -522,7 +653,7 @@ class ExpertPolicy:
         if finance:
             return None
         entry = self._priority_next(c)
-        if entry is not None and rig.credits - entry[1] >= c.reserve:
+        if entry is not None and rig.credits - entry[1] >= c.reserve and c.dive_funded(entry[1]):
             return _buy(entry[0])
         a = self._switch_for_trip(c)
         if a:
@@ -565,48 +696,91 @@ class ExpertPolicy:
         return "recall" if c.prof.item_price[RECALL] + RECALL_BUY_USE_TICKS * v < walk else "walk"
 
     # --- rule 5 at the base ---
-    def _endgame_costs(self, c: Ctx, leg):
-        rig, prof = c.rig, c.prof
-        steps = []
-        for k in range(rig.tiers[SHIELD] + 1, c.geo.mandatory + 1):
-            steps.append(prof.tier_price[SHIELD][k])
-        steps.append((c.hull_cap - rig.hull) * REPAIR_CREDITS_PER_HP)
-        steps.append(ceil_div(c.fuel_cap - rig.fuel, REFUEL_FU_PER_CREDIT))
-        steps.append(max(0, c.cells_needed(leg) - rig.items[CELL]) * prof.item_price[CELL])
-        steps.append(max(0, c.kits_needed(leg) - rig.items[KIT]) * prof.item_price[KIT])
+    def _dive_bill(self, c: Ctx, leg, credits: int | None = None):
+        """Rule 5 purchases in the order their absence ends the run (EX2-01): the gate, fuel,
+        the heat shield tier, hull, cells, kits, the charge. Returns (gate credits, steps) with
+        steps of (item, quantity, credits). With `credits` the bill is the affordable one: a
+        heat tier that cannot be paid is dropped and the kits cover the heat instead."""
+        rig, prof, price = c.rig, c.prof, c.prof.item_price
+        steps = [("shield", 1, prof.tier_price[SHIELD][k])
+                 for k in range(rig.tiers[SHIELD] + 1, c.geo.mandatory + 1)]
+        gate = sum(cost for _, _, cost in steps)
+        fuel = min(c.fuel_cap, leg.fuel) - rig.fuel      # the leg's upper fuel first, the top-off last
+        if fuel > 0:
+            steps.append(("refuel", fuel, ceil_div(fuel, REFUEL_FU_PER_CREDIT)))
+        cooled = bool(c.cool_shield)
+        if cooled and credits is not None and credits < sum(cost for _, _, cost in steps) + c.cool_shield:
+            cooled = False
+        if cooled:
+            steps.append(("shield", 1, c.cool_shield))
+        hp = c.hull_cap - rig.hull
+        if hp > 0:
+            steps.append(("repair", hp, hp * REPAIR_CREDITS_PER_HP))
+        n = c.cells_needed(leg) - rig.items[CELL]
+        if n > 0:
+            steps.append(("fuel_cell", n, n * price[CELL]))
+        n = c.kits_needed(leg, cooled or not leg.heat) - rig.items[KIT]
+        if n > 0:
+            steps.append(("repair_kit", n, n * price[KIT]))
         if c.charge_needed() and not rig.items[CHARGE]:
-            steps.append(prof.item_price[CHARGE])
-        return sum(steps)
+            steps.append(("charge", 1, price[CHARGE]))
+        rest = c.fuel_cap - rig.fuel - max(0, fuel)
+        if rest > 0:
+            steps.append(("refuel", rest, ceil_div(rest, REFUEL_FU_PER_CREDIT)))
+        return gate, steps
+
+    def _dive_buy(self, c: Ctx, steps) -> Action | None:
+        """The first step of the bill the credits can pay, in part where it divides."""
+        credits = c.rig.credits
+        for item, qty, cost in steps:
+            if item == "refuel":
+                qty = min(qty, REFUEL_FU_PER_CREDIT * credits)
+            elif item == "repair":
+                qty = min(qty, credits // REPAIR_CREDITS_PER_HP)
+            elif item in ("shield", "charge"):
+                if credits >= cost:
+                    return _buy(item) if item == "shield" else _buy(item, qty)
+                continue
+            else:
+                qty = min(qty, credits // (cost // qty))
+            if qty >= 1:
+                return _buy(item, qty)
+        return None
+
+    def _dive_spare(self, c: Ctx, leg) -> Action | None:
+        """EX2-03: with the bill paid, the n-th spare kit or cell is bought while its price
+        is at most 1/DIVE_SPARE_WEALTH of the credits per spare carried."""
+        rig, prof = c.rig, c.prof
+        for item, idx, planned, most in (
+                ("repair_kit", KIT, c.kits_needed(leg), c.kit_max),
+                ("fuel_cell", CELL, c.cells_needed(leg), min(ENDGAME_CELLS_MAX, prof.item_max[CELL]))):
+            spares = max(0, rig.items[idx] - planned) + 1
+            if rig.items[idx] < most and rig.credits >= spares * DIVE_SPARE_WEALTH * prof.item_price[idx]:
+                return _buy(item, 1)
+        return None
 
     def _procure(self, c: Ctx):
-        rig, prof, leg = c.rig, c.prof, c.last_leg
-        need = self._endgame_costs(c, leg) - rig.credits
+        rig, leg = c.rig, c.last_leg
+        gate, steps = self._dive_bill(c, leg)
+        need = sum(cost for _, _, cost in steps) - rig.credits
         if need > 0 and any(rig.cargo):
             sel = financing_sale(rig.cargo, c.bel.price, c.kv.sold_surface, need)
             if any(sel):
                 return {"type": "sell", "items": {g: n for g, n in zip(ORE_GLYPHS, sel) if n}}, ("procure",)
-        if rig.tiers[SHIELD] < c.geo.mandatory:
-            price = prof.tier_price[SHIELD][rig.tiers[SHIELD] + 1]
-            if rig.credits >= price:
-                return _buy("shield"), ("procure",)
-            # Financing is short after selling the available cargo: return to feasible mining.
+        if rig.credits < gate or (need > 0 and gate and not c.deadline and c.best_trip is not None):
+            # Short after selling the available cargo: return to feasible mining. No gate tier
+            # is bought until the whole gate is affordable; with the gate affordable the trip
+            # is elective and the deadline still bounds it (EX2-01). Once the gate is bought the
+            # rig only dives: no working trip is planned through the vent.
+            self.finance_elective = rig.credits >= gate
             self.endgame = "finance"
             a = self._base_service(c, finance=True)
             return (a, ("finance",)) if a else None
-        if rig.hull < c.hull_cap:
-            qty = min(c.hull_cap - rig.hull, rig.credits // REPAIR_CREDITS_PER_HP)
-            if qty >= 1:
-                return _buy("repair", qty), ("procure",)
-        if rig.fuel < c.fuel_cap:
-            qty = min(c.fuel_cap - rig.fuel, REFUEL_FU_PER_CREDIT * rig.credits)
-            if qty >= 1:
-                return _buy("refuel", qty), ("procure",)
-        for item, idx, n in (("fuel_cell", CELL, c.cells_needed(leg)), ("repair_kit", KIT, c.kits_needed(leg))):
-            qty = min(n - rig.items[idx], rig.credits // prof.item_price[idx])
-            if qty >= 1:
-                return _buy(item, qty), ("procure",)
-        if c.charge_needed() and not rig.items[CHARGE] and rig.credits >= prof.item_price[CHARGE]:
-            return _buy("charge", 1), ("procure",)
+        a = self._dive_buy(c, self._dive_bill(c, leg, rig.credits)[1])
+        if a is None and need <= 0:
+            a = self._dive_spare(c, leg)
+        if a:
+            return a, ("procure",)
         active = dict(leg.by_bit).get(rig.bit_active)
         if leg.bit != rig.bit_active and (active is None or active - leg.ticks >= SWITCH_SAVING_TICKS):
             return {"type": "switch_bit", "bit": BITS[leg.bit]}, ("procure",)
@@ -616,21 +790,76 @@ class ExpertPolicy:
 
     # --- rule 5 descent ---
     def _descent_target(self, c: Ctx):
-        return (c.shaft[0], c.prof.depot_row)
+        self._descent_route(c)
+        return c._descent_target
 
     def _descent_route(self, c: Ctx):
         """The rule-5 descent route (objective ticks). When its upper fuel exceeds the fuel
-        and cells aboard, the fuel-objective route is used if it is cheaper (B2-13)."""
+        and cells aboard, the fuel-objective route is used if it is cheaper (B2-13). Candidates
+        are the shaft-column depot tile and, below the base, the depot tile under the rig, each
+        planned with and without the vein-ring marking (EX2-05, EX2-10). The route the fuel and
+        the clock cover is taken, then the least expected hull loss (heat plus expected hazard
+        hits), then the fewest ticks."""
         if not hasattr(c, "_descent"):
-            target = self._descent_target(c)
-            route = c.plan(target, "ticks")
             supply = c.fuel_supply
-            if route is not None and route["est_fuel"]["hi"] > supply:
-                alt = c.plan(target, "fuel")
-                if alt is not None and alt["est_fuel"]["hi"] < route["est_fuel"]["hi"]:
-                    route = alt
-            c._descent = route
+            best = None
+            for x in dict.fromkeys((c.shaft[0],) if c.at_base else (c.shaft[0], c.rig.x)):
+                target = (x, c.prof.depot_row)
+                for marked in (True, False):
+                    route = c.plan_dive(target, "ticks", marked=marked)
+                    if route is not None and route["est_fuel"]["hi"] > supply:
+                        alt = c.plan_dive(target, "fuel", marked=marked)
+                        if alt is not None and alt["est_fuel"]["hi"] < route["est_fuel"]["hi"]:
+                            route = alt
+                    if route is None:
+                        continue
+                    route = self._cool_exit(c, route, target, supply, marked)
+                    late = c.kv.tick + route["est_ticks"]["hi"] + DEADLINE_MARGIN_TICKS > c.kv.tick_budget
+                    loss = route["est_heat_dmg"]["hi"] + c.bel.hit_hp * c.dive_risk(c.pos, route["seq"])
+                    key = (route["est_fuel"]["hi"] > supply or late, loss, route["est_ticks"]["hi"])
+                    if best is None or key < best[0]:
+                        best = (key, route, target)
+                if best is not None and not best[0][0] and not best[1]["est_heat_dmg"]["hi"]:
+                    break       # EX3-04: the shaft-column route is covered and cool: no second target
+            c._descent = None if best is None else best[1]
+            c._descent_target = (c.shaft[0], c.prof.depot_row) if best is None else best[-1]
         return c._descent
+
+    def _cool_exit(self, c: Ctx, route, target, supply: int, marked: bool = False):
+        """EX2-05: plan_path prices ticks and fuel, not heat, so a route may run sideways along
+        a hot row (around a flagged tile, say). When it does, routes through each tile of the
+        first cool row below the route's heat within DETOUR_RADIUS columns of the rig are
+        priced, and the least-heat one replaces it if the fuel covers it no worse."""
+        rig = c.rig
+        cells = route_cells(rig.x, rig.y, route["seq"])
+        hot = [cell for prev, cell in zip([c.pos] + cells, cells)
+               if c.heat_per_tick(cell[1]) and cell[1] == prev[1]]
+        if not hot:
+            return route
+        y = max(cell[1] for cell in cells if c.heat_per_tick(cell[1])) + 1
+        if y <= rig.y or y > c.prof.depot_row:
+            return route
+        best = ((route["est_heat_dmg"]["hi"], route["est_ticks"]["hi"]), route)
+        for x in sorted(range(max(0, rig.x - DETOUR_RADIUS), min(c.kv.width, rig.x + DETOUR_RADIUS + 1)),
+                        key=lambda x: (abs(x - rig.x), x)):
+            a = c.plan_dive((x, y), "ticks", marked=marked)
+            if a is None or not a["seq"]:
+                continue
+            path = route_cells(rig.x, rig.y, a["seq"])
+            cargo = list(rig.cargo)
+            for g, n in a["ore_on_path"].items():
+                cargo[ORE_GLYPHS.index(g)] += n
+            mods = Mods(x, y, tuple(cargo), rig.tiers, rig.bit_active,
+                        tuple(sorted(set(path), key=lambda t: (t[1], t[0]))))
+            b = c.plan_dive(target, "ticks", mods, marked)
+            if b is None:
+                continue
+            both = dict(seq=a["seq"] + b["seq"], steps=a["steps"] + b["steps"],
+                        **{k: {q: a[k][q] + b[k][q] for q in a[k]} for k in ("est_ticks", "est_fuel", "est_heat_dmg")})
+            key = (both["est_heat_dmg"]["hi"], both["est_ticks"]["hi"])
+            if key < best[0] and both["est_fuel"]["hi"] <= max(supply, route["est_fuel"]["hi"]):
+                best = (key, both)
+        return best[1]
 
     def _no_progress(self, c: Ctx, action: Action) -> bool:
         """The same action as last call from an unchanged state, after a zero-step reply."""
@@ -661,12 +890,12 @@ class ExpertPolicy:
         # Descent emergencies on the projected hull of the next primitive (B2-10): a kit
         # before a hot primitive that would leave hull <= 35% of cap, or before a dig on
         # which one estimated hazard hit would be fatal.
-        if self._descent_kit(c, c.pos, cells[0], route["seq"][0]):
+        if self._descent_kit(c, c.pos, cells[0], route["seq"][0]) or self._heat_top_up(c, cells[0], route):
             return _use("repair_kit")
         if self._descent_scan_point(c, c.pos, cells, route) or (
                 self._ring_stop(c, cells[:1]) == 0 and self._descent_scan_ok(c, route)):
             return SCAN
-        a = self._detour(c, route)
+        a = self._detour(c, route) or self._prospect(c, route)
         if a:
             return a
         if self._breach_point(c, c.pos):
@@ -680,6 +909,7 @@ class ExpertPolicy:
                 break
             prev = c.pos if i == 0 else cells[i - 1]
             if i > 0 and (self._descent_scan_point(c, prev, cells[i:], route) or self._detour_point(c, prev, cells)
+                          or self._prospect_band(c, prev[1]) is not None
                           or self._breach_point(c, prev) or self._descent_kit(c, prev, cell, route["seq"][i])
                           or (self._ring_stop(c, [cell]) == 0 and self._descent_scan_ok(c, route))):
                 stop = i
@@ -694,6 +924,15 @@ class ExpertPolicy:
             # Nothing moves the rig on (E-017 item 3, then item 4).
             return self._charge(c) or {"type": "end_run"}
         return action
+
+    def _heat_top_up(self, c: Ctx, cell, route) -> bool:
+        """EX2-07: at the last cool tile a kit that fits the hull whole is used when the
+        route's heat would otherwise bring the hull to the rule-2 kit threshold inside the band."""
+        rig = c.rig
+        if not rig.items[KIT] or c.heat_per_tick(rig.y) or not c.heat_per_tick(cell[1]):
+            return False
+        return (rig.hull + KIT_HP <= c.hull_cap
+                and pct_le(rig.hull - route["est_heat_dmg"]["hi"], KIT_HULL_PCT, c.hull_cap))
 
     def _descent_kit(self, c: Ctx, pos, cell, direction) -> bool:
         rig = c.rig
@@ -741,12 +980,20 @@ class ExpertPolicy:
         know = c.kv.know
         x, y = pos
         out = []
-        for cy in range(max(0, y - DETOUR_RADIUS), min(c.kv.height, y + DETOUR_RADIUS + 1)):
-            for cx in range(max(0, x - DETOUR_RADIUS), min(c.kv.width, x + DETOUR_RADIUS + 1)):
+        # EX3-03: below the vent band the dive's cargo is the core ore, so the detour search
+        # reaches DIVE_DETOUR_RADIUS and keeps the DIVE_DETOUR_MAX nearest tiles.
+        deep = c.geo.vent_rows is not None and y > c.geo.vent_rows[1]
+        r = DIVE_DETOUR_RADIUS if deep else DETOUR_RADIUS
+        for cy in range(max(0, y - r), min(c.kv.height, y + r + 1)):
+            for cx in range(0 if deep else max(0, x - r), c.kv.width if deep else min(c.kv.width, x + r + 1)):
                 o = int(know.ore_k[cy, cx])
                 if (o and know.terrain_k[cy, cx] != UNKNOWN and (cx, cy) not in self.declined
                         and c.mass + ORE_MASS[o - 1] <= c.cap):
                     out.append((cx, cy))
+        if deep:
+            # dearest ore first, then nearest
+            out = sorted(out, key=lambda t: (-c.bel.price[int(know.ore_k[t[1], t[0]]) - 1],
+                                             max(abs(t[0] - x), abs(t[1] - y)), t[1], t[0]))[:DIVE_DETOUR_MAX]
         return out
 
     def _detour_point(self, c: Ctx, pos, cells) -> bool:
@@ -754,6 +1001,8 @@ class ExpertPolicy:
         return any(t not in on_route for t in self._detour_candidates(c, pos))
 
     def _detour(self, c: Ctx, route) -> Action | None:
+        if c.rig.hull <= (ENDGAME_KIT_HITS + DIVE_EXTRA_HITS) * c.bel.hit_hp and not c.rig.items[KIT]:
+            return None     # EX2-08: no kit and no more hull than the dive's hit budget: no optional digs
         cells = set(route_cells(c.rig.x, c.rig.y, route["seq"]))
         target = self._descent_target(c)
         remaining = route["est_ticks"]["hi"]
@@ -772,19 +1021,26 @@ class ExpertPolicy:
                 cargo[ORE_GLYPHS.index(g)] += n
             mods = Mods(tile[0], tile[1], tuple(cargo), c.rig.tiers, c.rig.bit_active,
                         tuple(sorted(set(path), key=lambda p: (p[1], p[0]))))
-            after = c.plan(target, "ticks", mods)
+            after = c.plan_dive(target, "ticks", mods)
             if after is None:
                 self.declined.add(tile)
                 continue
             detour = to["est_ticks"]["hi"] + after["est_ticks"]["hi"] - remaining
             slack = c.kv.tick_budget - c.kv.tick - remaining - DETOUR_MARGIN_TICKS
-            fuel_ok_ = to["est_fuel"]["hi"] + after["est_fuel"]["hi"] <= c.fuel_supply
+            # EX3-08: and the dive after the detour must fit the clock at rule 5's own safety
+            # factor (k_end on the upper ticks, plus the deadline margin).
+            k = self.cfg.k_end
+            timely = ((c.kv.tick_budget - c.kv.tick - DEADLINE_MARGIN_TICKS) * k.denominator
+                      >= k.numerator * (to["est_ticks"]["hi"] + after["est_ticks"]["hi"]))
+            # EX2-08: the detour keeps rule 8's reserve on the rest of the dive and adds no heat.
+            fuel_ok_ = (fuel_ok(c.fuel_supply - to["est_fuel"]["hi"], self.cfg.k1, after["est_fuel"]["hi"], self.cfg.k2)
+                        and to["est_heat_dmg"]["hi"] + after["est_heat_dmg"]["hi"] <= route["est_heat_dmg"]["hi"])
             value = unit_price(c.bel.price[o - 1], c.rig.cargo[o - 1])
             extra_fuel = to["est_fuel"]["mid"] + after["est_fuel"]["mid"] - route["est_fuel"]["mid"]
             hz = sum(float(c.pmap[py, px]) for px, py in path
                      if int(c.kv.know.terrain_k[py, px]) in NATURAL)
             profit = value - extra_fuel / FUEL_VALUE_DIVISOR - HAZARD_WEIGHT * c.bel.hit_hp * hz
-            if detour > slack or not fuel_ok_ or profit <= 0:
+            if detour > slack or not timely or not fuel_ok_ or profit <= 0:
                 self.declined.add(tile)
                 continue
             key = (-profit, tile[1], tile[0])
@@ -794,6 +1050,70 @@ class ExpertPolicy:
             return None
         x, y = best[1]
         return {"type": "move_to", "x": x, "y": y, "confirm": True, "objective": "ticks"}
+
+    # --- EX3-06 core prospecting ---
+    def _prospect_band(self, c: Ctx, y: int):
+        """Index of a vein band below the vent band whose middle row is y and which the dive
+        has not prospected, else None. Rows come from the public VEIN_SPEC."""
+        if c.geo.vent_rows is None:
+            return None
+        for i, spec in enumerate(VEIN_SPEC):
+            lo, hi = spec[1]
+            if lo > c.geo.vent_rows[1] and y == (lo + hi) // PRICE_MID_DIVISOR and i not in self.prospected:
+                return i
+        return None
+
+    def _prospect(self, c: Ctx, route) -> Action | None:
+        """EX3-06: in fog the dive meets a core vein only if its column happens to pass one.
+        At the middle row of each core vein band, while no ore of the band is known there, the
+        rig scans, then digs up to DIVE_DETOUR_RADIUS tiles sideways toward the side with more
+        unknown tiles and scans again, at most twice per band. Each step must keep the fuel
+        (upper route estimate plus k2), the clock (rule 5's detour margin) and the hull (the
+        detour guard). Found ore is then collected by the ordinary detour pricing."""
+        rig = c.rig
+        if self.prospect_scan == c.pos:
+            self.prospect_scan = None
+            if self._scan_enabled() and rig.fuel >= SCAN_FUEL and c.fuel_supply - SCAN_FUEL >= route["est_fuel"]["hi"]:
+                return SCAN
+        i = self._prospect_band(c, rig.y)
+        if i is None:
+            return None
+        _, (lo, hi), _, _, mix, *_ = VEIN_SPEC[i]
+        ores = [o for o, _ in mix]
+        ore = ores[0]
+        know = c.kv.know
+        rows = slice(lo, hi + 1)
+        steps = self.prospect_steps.get(i, 0)
+        unknown = know.terrain_k[rows] == UNKNOWN
+        if i not in self.prospect_steps:
+            self.prospect_steps[i] = 0
+            if self._scan_enabled() and rig.fuel >= SCAN_FUEL and c.fuel_supply - SCAN_FUEL >= route["est_fuel"]["hi"]:
+                return SCAN
+        if (steps >= DIVE_PROSPECT_STEPS or c.mass + ORE_MASS[ore - 1] > c.cap or not unknown.any()
+                or np.any(np.isin(know.ore_k[rows], ores) & ~unknown)
+                or (rig.hull <= (ENDGAME_KIT_HITS + DIVE_EXTRA_HITS) * c.bel.hit_hp and not rig.items[KIT])):
+            self.prospected.add(i)
+            return None
+        left, right = int(unknown[:, :rig.x].sum()), int(unknown[:, rig.x + 1:].sum())
+        d = "L" if left > right else "R"
+        dx = DIRS[d][0]
+        n = 0
+        while n < DIVE_DETOUR_RADIUS:
+            nx = rig.x + dx * (n + 1)
+            if not (0 <= nx < c.kv.width) or know.terrain_k[rig.y, nx] == KEEL or not self._fits(c, nx, rig.y):
+                break
+            n += 1
+        seq = d * n
+        fuel, _ = self._move_cost(c, seq) if n else (0, 0)
+        ticks = sum(self._entry_ticks(c, (rig.x + dx * (k + 1), rig.y), d) for k in range(n))
+        if (not n or not fuel_ok(c.fuel_supply - fuel - SCAN_FUEL, self.cfg.k1, route["est_fuel"]["hi"], self.cfg.k2)
+                or (c.kv.tick_budget - c.kv.tick - DEADLINE_MARGIN_TICKS - DETOUR_MARGIN_TICKS) * self.cfg.k_end.denominator
+                < self.cfg.k_end.numerator * (ticks + SCAN_TICKS + route["est_ticks"]["hi"])):
+            self.prospected.add(i)
+            return None
+        self.prospect_steps[i] = steps + 1
+        self.prospect_scan = (rig.x + dx * n, rig.y)
+        return {"type": "moves", "seq": seq}
 
     def _breach_point(self, c: Ctx, pos) -> bool:
         x, y = pos
@@ -1014,6 +1334,9 @@ class ExpertPolicy:
             return None
         x, y = trip.target
         action = {"type": "move_to", "x": x, "y": y, "confirm": True, "objective": "fuel", "avoid_flagged": True}
+        if trip.out["seq"]:
+            # EX4-01: the route was planned on the prior-marked view, so it is sent as moves.
+            action = {"type": "moves", "seq": trip.out["seq"][:MOVES_MAX]}
         return action, ("target", trip.cluster.key), route_cells(c.rig.x, c.rig.y, trip.out["seq"])
 
     # --- rule 9 ---

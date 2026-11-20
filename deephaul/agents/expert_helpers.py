@@ -78,6 +78,13 @@ RING_SHELF = 1                     # ring class of a shelf vein cluster (200 per
 RING_LODE = 2                      # ring class of a lode vein cluster (400 permille prior)
 LOGIT_PLACEHOLDER = 0.5            # finite stand-in where the prior is 0 or 1 (result unused)
 ROUTER_CACHE_LIMIT = 4096          # plan_path memo entries before the memo is cleared
+# Arrival-safety constants (redesign decision 4, round 2; EXPERT_FIX2.md)
+DIVE_EXTRA_HITS = 1                # EX2-03: hazard hits budgeted on the dive beyond rule 5.4's two
+DIVE_SPARE_WEALTH = 10             # EX2-03, EX3-10: the n-th spare kit or cell needs n * 10 * its price in credits
+DIVE_AVOID_PERMILLE = 100          # EX2-10: dive routes treat tiles at or above this hazard estimate as flagged
+DIVE_PROSPECT_STEPS = 2            # EX3-06: sideways prospecting moves per core vein band
+DIVE_DETOUR_RADIUS = 6             # EX3-03: Chebyshev radius of the detour search below the vent band
+DIVE_DETOUR_MAX = 6                # EX3-03: nearest detour tiles priced per call below the vent band
 # ---- END EXPERT CONSTANTS ----
 
 RECALL_USE_TICKS = RECALL_BUY_USE_TICKS - BUY_TICKS   # 20 v for a carried recall
