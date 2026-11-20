@@ -963,7 +963,7 @@ def last_leg(kv: KnowledgeView, digest: bytes, geo: Geometry, router: Router, sh
     ticks, b, est = min(options, key=lambda o: (o[0], o[1]))
     return LastLeg(ticks, est["est_fuel"]["hi"], est["est_heat_dmg"]["hi"], b, credits,
                    est["est_ticks"]["hi"], tuple((o[1], o[0]) for o in options),
-                   tuple((o[1], o[0], o[2]["est_fuel"]["hi"], o[2]["est_heat_dmg"]["hi"]) for o in options))
+                   tuple((bit, t, e["est_fuel"]["hi"], e["est_heat_dmg"]["hi"]) for t, bit, e in options))
 
 
 # ----------------------------------------------------------------------------------
