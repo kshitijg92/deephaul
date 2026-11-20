@@ -34,7 +34,7 @@ from .expert_helpers import (
     SCAN_UNKNOWN_PCT, SHIELD, SWITCH_SAVING_TICKS, TANK, UNKNOWN, Beliefs, Geometry, Mods,
     MultEstimator, Router, TripContext, best_target, cargo_mass, trip_estimate, ceil_div, find_clusters,
     financing_sale, fuel_low, fuel_ok, geometry, hazard_probability_map, last_leg, make_beliefs,
-    map_digest, pct_le, planning_view, probe_answer, ring_class_map, root_mods, route_cells, shaft,
+    map_digest, pct_le, planning_view, probe_answer, ring_class_map, root_mods, route_cells, seam_cluster, shaft,
 )
 
 CONFIG_PATH = Path(__file__).with_name("expert_configs.json")
@@ -440,6 +440,7 @@ class ExpertPolicy:
         self.switched_at_base = False
         self.deadline_intent = False
         self.seam_seen = False          # sealed ore has been seen on this map (EX5-01)
+        self.seam_trip = False          # the current trip is a recall-backed seam trip (EX5-02)
         self.ore_seen = None            # every tile on which ore has ever been seen (EX5-04)
         self.lean = False               # the lode looks lean at the last base visit (EX5-04)
         self.lode_blob = 0              # the largest lode cluster ever seen (EX5-04)
@@ -503,6 +504,7 @@ class ExpertPolicy:
                 # Back in the base zone: RETURN and the trip's return method are released.
                 self.returning = False
                 self.return_method = None
+                self.seam_trip = False
                 if self.endgame in ("descend", "finance") or (self.endgame is None and self.deadline_intent):
                     self.endgame = "procure"
                 self.deadline_intent = False
@@ -607,6 +609,9 @@ class ExpertPolicy:
             action = {"type": "moves", "seq": seq[:MOVES_MAX]}
         if purpose[0] == "target" and c.at_base:
             self.return_method = self._elective(c, c.best_trip, carried=True)
+            # EX5-02: a seam trip that can only come home by recall, with the recall aboard
+            self.seam_trip = bool(c.best_trip.recall_only and self.return_method == "recall"
+                                  and seam_cluster(c.geo, c.best_trip.cluster))
         return action, purpose
 
     # --- rule 2 ---
@@ -630,7 +635,7 @@ class ExpertPolicy:
         if items[RECALL] and not c.at_base:
             # EX5-02: on a trip planned to come home by recall, fuel short of the walk home is
             # the plan, not an emergency; the recall is used when the trip ends.
-            planned = self.return_method == "recall" and self.endgame is None and not self.returning
+            planned = self.seam_trip and self.endgame is None and not self.returning
             if ((unaffordable and not planned and (need is None or not items[CELL]))
                     or pct_le(rig.hull, RECALL_HULL_PCT, c.hull_cap)):
                 return _use("recall")
@@ -640,7 +645,7 @@ class ExpertPolicy:
     def _return_triggers(self, c: Ctx) -> bool:
         if PERCENT * c.mass >= RETURN_CARGO_PCT * c.cap:
             return True
-        planned = self.return_method == "recall" and c.rig.items[RECALL]     # EX5-02
+        planned = self.seam_trip and c.rig.items[RECALL]     # EX5-02
         if not planned and (c.return_fuel is None or fuel_low(c.rig.fuel, self.cfg.k1, c.return_fuel, self.cfg.k2)):
             return True
         # EX2-06: also when one more estimated hazard hit would destroy the rig.
