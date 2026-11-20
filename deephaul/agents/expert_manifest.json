@@ -611,6 +611,24 @@
    "value": 6,
    "kind": "implementation",
    "issue": "EX3-03"
+  },
+  {
+   "name": "LEAN_BLOB_MAX",
+   "value": 7,
+   "kind": "implementation",
+   "issue": "EX5-04"
+  },
+  {
+   "name": "LEAN_KNOWN_PCT",
+   "value": 50,
+   "kind": "implementation",
+   "issue": "EX5-04"
+  },
+  {
+   "name": "LEAN_ORE_PERMILLE",
+   "value": 100,
+   "kind": "implementation",
+   "issue": "EX5-04"
   }
  ],
  "fitted": {
