@@ -488,6 +488,8 @@ class ExpertPolicy:
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
+        self.scan_at = None             # where a truncated exploration move stopped to scan (EX6-01)
+        self.errand = None              # the keel-gap tile the explorer is heading for (EX6-01)
         self.shaft_done = False         # the exploration shaft has reached its floor (EX6-07)
         self.survey = None              # the side station the rig is heading for (EX6-07)
         self.surveyed = set()           # side stations scanned or given up (EX6-07)
@@ -615,6 +617,9 @@ class ExpertPolicy:
             a = self._recon(c)
             if a:
                 return a, ("recon",)
+            at, self.scan_at = self.scan_at, None
+            if at == c.pos and self._scan_allowed(c):
+                return SCAN, ("scan",)      # EX6-01: the stop of a truncated exploration move
             if self._scan_allowed(c) and c.fog and self._unknown_disk(c):
                 return SCAN, ("scan",)
         move = self._target_move(c)
@@ -655,6 +660,8 @@ class ExpertPolicy:
         if k is not None and k > 0:
             seq = _seq_of(c.pos, cells[:k])
             action = {"type": "moves", "seq": seq[:MOVES_MAX]}
+            if purpose[0] == "explore" and len(seq) <= MOVES_MAX:
+                self.scan_at = cells[k - 1]
         if purpose[0] == "target" and c.at_base:
             self.return_method = self._elective(c, c.best_trip, carried=True)
             # EX5-02: a seam trip that can only come home by recall, with the recall aboard
@@ -1557,6 +1564,7 @@ class ExpertPolicy:
         if (self.last is not None and self.last.purpose == ("explore",) and self.last.pos == c.pos
                 and receipt.get("executed") == 0 and receipt.get("interrupted")):
             self.explore_blocked = (c.pos, c.kv.tick)
+            self.errand = None
             if self.survey is not None:
                 self.surveyed.add(self.survey)      # EX6-07: a refused survey move gives the station up
                 self.survey = None
@@ -1580,6 +1588,14 @@ class ExpertPolicy:
     def _explore_move(self, c: Ctx):
         """Rule 9 with EX6-07: once the shaft has reached its floor, the side stations of the
         bands above the vent are surveyed before the bottom sweep."""
+        if self.errand is not None:
+            # EX6-01: a move toward a keel gap that stopped to scan goes on from where it stopped
+            gx, gy = self.errand
+            est = None if c.pos == self.errand or c.kv.know.terrain_k[gy, gx] == KEEL else c.plan(self.errand, "fuel")
+            if est is not None and est["seq"]:
+                return ({"type": "move_to", "x": gx, "y": gy, "confirm": True, "objective": "fuel"},
+                        ("explore",), route_cells(c.rig.x, c.rig.y, est["seq"]))
+            self.errand = None
         if self.shaft_done or self.survey is not None:
             move = self._survey_move(c)
             if move is not None:
@@ -1730,6 +1746,7 @@ class ExpertPolicy:
         if below in c.geo.keel_rows and terrain[below, x] == KEEL:
             move = self._gap_move(c)
             if move is not None:
+                self.errand = (move[0]["x"], move[0]["y"])
                 return move
             self.explore = dict(pos=c.pos, phase="keel_scan")
             return self._explore_shaft(c)
