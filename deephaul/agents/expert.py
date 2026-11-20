@@ -416,22 +416,30 @@ class Ctx:
 
     @cached_property
     def ore_stock(self) -> int:
-        """EX6-09: surface sale value, at estimated prices and with the market's saturation, of
-        the ore the rig knows of and can cut above the vent band."""
+        """EX6-09: an estimate of the ore still to be sold from above the vent band. The ore the
+        rig knows of and can cut is valued at estimated prices with the market's saturation; the
+        rock it has not seen is assumed to hold ore at the value density of the rock it has seen
+        (every ore tile ever seen, over the known tiles)."""
+        top = self.geo.vent_rows[0] if self.geo.vent_rows is not None else self.prof.depot_row
         counts = [0] * len(ORE_GLYPHS)
         shield = self.rig.tiers[SHIELD]
         for cl in self.clusters:
-            if self.geo.vent_rows is not None and cl.key[0] >= self.geo.vent_rows[0]:
-                continue
-            if any(heat_level(y, self.prof) > shield for _, y in cl.tiles):
+            if cl.key[0] >= top or any(heat_level(y, self.prof) > shield for _, y in cl.tiles):
                 continue
             counts[cl.ore - 1] += len(cl.tiles)
         sold = self.kv.sold_surface
-        return sum(unit_price(p, s0 + k) for p, n, s0 in zip(self.bel.price, counts, sold) for k in range(n))
+        stock = sum(unit_price(p, s0 + k) for p, n, s0 in zip(self.bel.price, counts, sold) for k in range(n))
+        terrain = self.kv.know.terrain_k[1:top]
+        known = int(np.count_nonzero(terrain != UNKNOWN))
+        if known and known < terrain.size and self.p.ore_ever is not None:
+            ever = self.p.ore_ever[1:top]
+            seen = sum(int(np.count_nonzero(ever == o + 1)) * p for o, p in enumerate(self.bel.price))
+            stock += seen * (terrain.size - known) // known
+        return stock
 
     def stock_funded(self, price: int) -> bool:
-        """EX6-09: the credits left after `price`, plus one part in STOCK_DIVISOR of the known ore's
-        sale value (trips cost fuel and repairs, and not every tile is reached), cover R, the
+        """EX6-09: the credits left after `price`, plus one part in STOCK_DIVISOR of the estimated
+        ore stock (trips cost fuel and repairs, and not every tile is reached), cover R, the
         unpaid gate kit and the last-leg consumables."""
         return self.rig.credits - price + self.ore_stock // STOCK_DIVISOR >= self.dive_reserve
 
