@@ -391,6 +391,14 @@ class Ctx:
                 and PERMILLE * ore < LEAN_ORE_PERMILLE * known)
 
     @cached_property
+    def freight_seen(self) -> bool:
+        """EX6-04: a lode cluster larger than LEAN_BLOB_MAX tiles has been seen (a dense-province
+        blob: freight the hold is for). True on a profile without a lode band or heat rows."""
+        if self.geo.lode_first is None or not self.prof.heat_bands:
+            return True
+        return self.p.lode_blob > LEAN_BLOB_MAX
+
+    @cached_property
     def scanner_pays(self) -> bool:
         """EX6-02: a scanner tier widens the scan disc. It is worth its price while the rock above
         the vent band still hides at least one disc of the next tier's radius; on a map that is
@@ -479,6 +487,9 @@ class ExpertPolicy:
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
+        self.shaft_done = False         # the exploration shaft has reached its floor (EX6-07)
+        self.survey = None              # the side station the rig is heading for (EX6-07)
+        self.surveyed = set()           # side stations scanned or given up (EX6-07)
         self.prospect_steps = {}
         self.prospect_scan = None
 
@@ -710,6 +721,8 @@ class ExpertPolicy:
                     continue
                 if item == "hold" and (self.seam_seen or self.lean):
                     continue        # EX5-01: a sealed seam is a compact prize; the hold is skipped
+                if item == "hold" and not c.freight_seen:
+                    return None     # EX6-04: no heavy freight seen yet; the list waits at the hold
                 if self.seam_seen and not (item == "tank" and counts[item] == 1):
                     continue        # EX5-06: on a seam map only the first tank tier is still bought
                 if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
@@ -748,7 +761,10 @@ class ExpertPolicy:
             # EX5-01: sealed ore is known and the shield cannot cut it yet. The shield comes
             # before the priority list, and is bought as soon as it leaves one repair of an
             # estimated hit plus a full tank.
-            price = c.prof.tier_price[SHIELD][rig.tiers[SHIELD] + 1]
+            # EX6-06: the tiers up to the one wanted are bought together, when the whole set leaves
+            # the service reserve; a lone lower tier opens nothing and leaves the rig short of fuel.
+            want = max(c.seam_level, c.geo.mandatory if self.lean else 0)
+            price = sum(c.prof.tier_price[SHIELD][k] for k in range(rig.tiers[SHIELD] + 1, want + 1))
             service = c.bel.hit_hp * REPAIR_CREDITS_PER_HP + ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT)
             if rig.credits - price >= service:
                 return _buy("shield")
@@ -1470,6 +1486,9 @@ class ExpertPolicy:
         stops = [self._ring_stop(c, cells)]
         if not explore:
             stops.append(self._unread_stop(c, cells, DIVE_AVOID_PERMILLE))
+        elif self.survey is not None:
+            # EX6-07: a survey drift leaves the scanned columns, so it reads the rock ahead first
+            stops.append(next((i for i, cell in enumerate(cells) if self._dive_unread(c, cell)), None))
         stops = [k for k in stops if k is not None]
         return min(stops) if stops else None
 
@@ -1530,6 +1549,9 @@ class ExpertPolicy:
         if (self.last is not None and self.last.purpose == ("explore",) and self.last.pos == c.pos
                 and receipt.get("executed") == 0 and receipt.get("interrupted")):
             self.explore_blocked = (c.pos, c.kv.tick)
+            if self.survey is not None:
+                self.surveyed.add(self.survey)      # EX6-07: a refused survey move gives the station up
+                self.survey = None
         if getattr(self, "explore_blocked", None) == (c.pos, c.kv.tick):
             return None
         move = self._explore_move(c)
@@ -1548,6 +1570,89 @@ class ExpertPolicy:
         return c.geo.vent_rows is not None and y > c.geo.vent_rows[1]
 
     def _explore_move(self, c: Ctx):
+        """Rule 9 with EX6-07: once the shaft has reached its floor, the side stations of the
+        bands above the vent are surveyed before the bottom sweep."""
+        if self.shaft_done or self.survey is not None:
+            move = self._survey_move(c)
+            if move is not None:
+                return move
+        move = self._explore_shaft(c)
+        if move is None and not self.shaft_done:
+            self.shaft_done = True      # the shaft can go no further: survey from here on
+            move = self._survey_move(c)
+        return move
+
+    def _survey_rows(self, c: Ctx, r: int) -> list[int]:
+        """Station rows: each band above the vent band is cut into slices about one scan disc
+        tall and a station row runs through the middle of each (never a keel row)."""
+        rows = []
+        for name, lo, hi in c.prof.bands:
+            if c.geo.vent_rows is None or lo >= c.geo.vent_rows[0]:
+                break
+            span = hi - lo + 1
+            n = max(1, (span + r) // (r + r))
+            for k in range(n):
+                y = lo + ((k + k + 1) * span) // (n + n)
+                while y in c.geo.keel_rows and y < hi:
+                    y += 1
+                if y not in c.geo.keel_rows:
+                    rows.append(y)
+        return rows
+
+    def _disc_unknown(self, c: Ctx, centre, r: int) -> bool:
+        """At least SCAN_UNKNOWN_PCT of the scan disc at `centre` is unknown (rule 7's test)."""
+        x, y = centre
+        terrain = c.kv.know.terrain_k
+        total = unknown = 0
+        for cy in range(max(0, y - r), min(c.kv.height, y + r + 1)):
+            for cx in range(max(0, x - r), min(c.kv.width, x + r + 1)):
+                if (cx - x) * (cx - x) + (cy - y) * (cy - y) <= r * r:
+                    total += 1
+                    unknown += int(terrain[cy, cx] == UNKNOWN)
+        return PERCENT * unknown >= SCAN_UNKNOWN_PCT * total
+
+    def _survey_move(self, c: Ctx):
+        """EX6-07 (fog income): the shaft and its scans show the columns within one scan radius
+        of the shaft; ore further out in the bands above the vent is never seen. A rig that can
+        scan visits side stations, one scan diameter (less the overlap of the ring distance) to
+        either side of the spawn column on each station row, cheapest route first, and scans
+        there. A station is pending while rule 7's share of its disc is unknown."""
+        if not self._scan_enabled() or c.geo.vent_rows is None:
+            return None
+        r = SCAN_R[c.rig.tiers[SCANNER]]
+        if self.survey is not None and c.pos == self.survey:
+            self.surveyed.add(self.survey)
+            self.survey = None
+            if self._scan_allowed(c):
+                return SCAN, ("explore",), []
+        sx = c.geo.spawn[0]
+        reach = r + r - RING_DIST[-1]
+        cols = [x for x in (max(0, sx - reach), min(c.kv.width - 1, sx + reach)) if x != sx]
+        stations = [(x, y) for y in self._survey_rows(c, r) for x in cols]
+        if self.survey is not None and self.survey in stations:
+            stations = [self.survey]        # keep heading for the station already chosen
+        best = None
+        for st in stations:
+            if st in self.surveyed or not self._disc_unknown(c, st, r):
+                continue
+            if c.kv.know.terrain_k[st[1], st[0]] == KEEL:
+                continue
+            est = c.plan(st, "fuel")
+            if est is None or not est["seq"]:
+                continue
+            seq = est["seq"][:MOVES_MAX]
+            if not self._reserve_ok(c, seq):
+                continue
+            key = (est["est_fuel"]["hi"], st[1], st[0])
+            if best is None or key < best[0]:
+                best = (key, st, seq)
+        if best is None:
+            self.survey = None
+            return None
+        _, self.survey, seq = best
+        return {"type": "moves", "seq": seq}, ("explore",), route_cells(c.rig.x, c.rig.y, seq)
+
+    def _explore_shaft(self, c: Ctx):
         sx, depth = c.shaft
         rig = c.rig
         if self.explore == ("exhausted", (sx, depth)):
@@ -1568,7 +1673,7 @@ class ExpertPolicy:
             self.explore = dict(pos=c.pos, phase=nxt)
             if self._scan_allowed(c):
                 return SCAN, ("explore",), []
-            return self._explore_move(c)
+            return self._explore_shaft(c)
         if phase in ("stub", "sweep", "keel_stub"):
             rows = (y + 1, y + 1) if phase == "keel_stub" else (y - EXPLORE_STUB_ROWS, y + EXPLORE_STUB_ROWS)
             lo, hi = max(0, rows[0]), min(c.kv.height - 1, rows[1])
@@ -1597,22 +1702,27 @@ class ExpertPolicy:
                 self.explore = ("exhausted", c.shaft)
                 return None
             self.explore = dict(pos=c.pos, phase="dig")
-            return self._explore_move(c)
+            return self._explore_shaft(c)
         # phase "dig"
         below = y + 1
         if self._explore_floor(c, below):
+            if not self.shaft_done:
+                self.shaft_done = True      # EX6-07: the side stations come before the bottom sweep
+                move = self._survey_move(c)
+                if move is not None:
+                    return move
             if not lode:
                 self.explore = ("exhausted", c.shaft)
                 return None
             # Shaft bottom above the vent band: sweep the lode zone laterally (B2-08).
             self.explore = dict(pos=c.pos, phase="sweep")
-            return self._explore_move(c)
+            return self._explore_shaft(c)
         if below in c.geo.keel_rows and terrain[below, x] == KEEL:
             move = self._gap_move(c)
             if move is not None:
                 return move
             self.explore = dict(pos=c.pos, phase="keel_scan")
-            return self._explore_move(c)
+            return self._explore_shaft(c)
         n = 0
         while n < EXPLORE_DIG_ROWS:
             yy = y + n + 1
