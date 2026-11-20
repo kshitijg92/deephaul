@@ -83,7 +83,7 @@ VEIN_SPEC = (
 PROVINCE_VENT_PERMILLE = 220
 VEIN_SPEC_VENT = VEIN_SPEC[:2] + (
     ("lode",(46,69),6,(4,7),((4,350),(5,300),(3,250),(6,100)),6,3),
-    ("vent seam",(78,81),2,(8,12),((4,500),(5,500)),3,0))
+    ("vent seam",(78,81),1,(3,5),((1,1000),),3,0))
 LODE_ORE_MIN, ORE_COUNT_RANGE = 60, (150, 340)
 LODE_ORE_MIN_VENT, ORE_COUNT_RANGE_VENT = 12, (80, 340)
 VEIN_FILL_PERMILLE = 800
@@ -220,6 +220,11 @@ def lift_ticks(mass: int) -> int:
 
 def heat_level(y: int, prof: RulesProfile) -> int:
     return next((level for lo, hi, level in prof.heat_bands if lo <= y <= hi), 0)
+
+
+def ore_sealed(y: int, shield_tier: int, prof: RulesProfile) -> bool:
+    """Ore in a heat row is fused in. It is cut free only at a shield tier of at least the row's level."""
+    return heat_level(y, prof) > shield_tier
 
 
 def armour(raw: int, hull_tier: int) -> int:

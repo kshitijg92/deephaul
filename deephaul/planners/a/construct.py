@@ -35,6 +35,7 @@ def route(w, goal, preference):
         diff = level - r.tiers[3]
         if diff == 1:
             costs[lo:hi+1] += w.scn.heat_rate
+            costs[lo:hi+1][w.ore[lo:hi+1] > 0] = infinity
         elif diff > 1:
             if goal == "depot" and hi > r.y:
                 return None
@@ -119,7 +120,9 @@ def order(w, alt, *, final=False):
     gains = value * np.minimum(5, room // masses)
     ranks = (1024 * gains // (12 + travel * (1 + (alt % 3 == 0))))
     ranked = np.lexsort((xs, ys, -ranks))
-    return [(int(xs[i]), int(ys[i])) for i in ranked if ys[i] <= cutoff and masses[i] <= room]
+    sealed = k.heat_rows(w.prof) > r.tiers[3]  # ore in a heat row above the shield tier is refused
+    return [(int(xs[i]), int(ys[i])) for i in ranked
+            if ys[i] <= cutoff and masses[i] <= room and not sealed[ys[i]]]
 
 
 def load(w, first, alt):
@@ -135,7 +138,8 @@ def load(w, first, alt):
         ids = w.ore[ys, xs] - 1
         dist = abs(xs-r.x) + abs(ys-r.y)
         values = np.take([unit_price(p, n) for p, n in zip(w.scn.price, w.sold)], ids)
-        eligible = (dist > 0) & (dist <= 4 + alt % 3) & (np.take(ORE_MASS, ids) <= room)
+        sealed = k.heat_rows(w.prof) > r.tiers[3]
+        eligible = (dist > 0) & (dist <= 4 + alt % 3) & (np.take(ORE_MASS, ids) <= room) & ~sealed[ys]
         if not eligible.any():
             break
         best = np.argmax(np.where(eligible, values * 128 // (1 + dist), -1))

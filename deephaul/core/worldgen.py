@@ -281,7 +281,7 @@ def _fuel_certificate(terrain, spine, vent_start):
     return int(np.count_nonzero(~deep_solid) + maxima[tiles[deep_solid] - 2].sum())
 
 
-def _validate(terrain, veins, ore, hazard, spine, prof, vent=False):
+def _validate(terrain, veins, ore, hazard, spine, prof, vent=False, spec=C.VEIN_SPEC):
     for rows in prof.keel_rows:
         first_row = terrain[rows[0]]
         xs = np.flatnonzero(first_row == 4).tolist()
@@ -293,7 +293,7 @@ def _validate(terrain, veins, ore, hazard, spine, prof, vent=False):
                 or not np.all((first_row == 9) | (first_row == 4))
                 or not np.all(terrain[list(rows)] == first_row)):
             raise _Rejected("keel gaps")
-    if np.unique(veins).tolist() != list(range(15)):
+    if np.unique(veins).tolist() != list(range(1 + sum(row[2] for row in spec))):
         raise _Rejected("vein IDs")
     lode_blobs = (veins >= 7) & (veins <= 12)
     lode_min = C.LODE_ORE_MIN_VENT if vent else C.LODE_ORE_MIN
@@ -331,7 +331,7 @@ def generate_world(seed: int, config: Config) -> World:
             _scatter(stream(seed, "ore", attempt), terrain, veins, ore, prof,
                      C.SCATTER_PERMILLE_VENT if vent else C.SCATTER_PERMILLE)
             hazard = _hazards(stream(seed, "hazard", attempt), terrain, veins, ore, rules)
-            _validate(terrain, veins, ore, hazard, spine, prof, vent)
+            _validate(terrain, veins, ore, hazard, spine, prof, vent, spec)
         except _Rejected:
             continue
         return World(terrain, ore, hazard, veins, rules, spine, noise_key, attempt)

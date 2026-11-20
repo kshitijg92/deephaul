@@ -128,6 +128,7 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
     fall_hit = C.armour(C.FALL_DMG, armour_tier)
     heat = [sim.heat_tick(y) for y in range(h)]
     lock = [sim.locked(y) for y in range(h)]
+    sealed = [sim.lvl[y] > shield for y in range(h)]     # ore in a heat row needs a shield tier of the row's level
     t_map, o_map, z_map = sim.t, sim.o, sim.z
     budget_left = sim.budget - sim.tick
     tier = sim.tiers[SCANNER]
@@ -182,7 +183,7 @@ def build(sim: Sim, pref: Pref, targets: frozenset[int] | None = None, *,
             ore = o_map[j]
             m2 = ms
             if ore:
-                if avoid and j not in goal:
+                if sealed[ny] or (avoid and j not in goal):
                     continue
                 m2 = ms + ore_mass[ore]
                 if m2 > cap:

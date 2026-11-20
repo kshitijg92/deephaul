@@ -173,6 +173,13 @@ def trip_ops(s: Sim, policy: Policy) -> list[dict]:
             elif sku in BIT and not s.owned >> BIT[sku] & 1 and s.prof.bit_price[BIT[sku]] >= 0:
                 if not do({"type": "buy", "item": sku}):
                     break
+    if (s.budget - s.tick) * 100 >= 35 * s.budget and any(
+            lvl and any(s.o[y * s.w:(y + 1) * s.w]) for y, lvl in enumerate(s.lvl)):
+        # Ore inside a heat band (vent province): after the policy's own upgrades, buy the shield up to
+        # the hottest row's level, so the sealed ore is workable on ordinary trips.
+        top = min(max(s.lvl), len(s.prof.tier_value[SHIELD]) - 1)
+        while s.tiers[SHIELD] < top and do({"type": "buy", "item": "shield"}):
+            pass
     if policy.recall and not s.items[RECALL] and s.prof.item_max[RECALL]:
         do({"type": "buy", "item": "recall"})
     if s.fuel * 10 < s.value(TANK) * 7:
