@@ -90,6 +90,7 @@ DIVE_DETOUR_RADIUS = 6             # EX3-03: Chebyshev radius of the detour sear
 DIVE_DETOUR_MAX = 6                # EX3-03: nearest detour tiles priced per call below the vent band
 SCAN_DISC_NUM = 7                  # EX6-02: a scan disc of radius r holds about 22/7 * r * r tiles
 SCAN_DISC_DEN = 22
+HOLD_FREIGHT_TIER = 2              # EX6-04: hold tiers up to this one are working kit, not held behind the dive bill
 # ---- END EXPERT CONSTANTS ----
 
 RECALL_USE_TICKS = RECALL_BUY_USE_TICKS - BUY_TICKS   # 20 v for a carried recall
