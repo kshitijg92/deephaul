@@ -647,6 +647,12 @@
    "value": 2,
    "kind": "implementation",
    "issue": "EX6-09"
+  },
+  {
+   "name": "STOCK_DIVISOR",
+   "value": 2,
+   "kind": "implementation",
+   "issue": "EX6-09"
   }
  ],
  "fitted": {

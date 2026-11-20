@@ -26,7 +26,7 @@ from dh_api.public_rules import (
 
 from .expert_helpers import (
     OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
-    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, SCAN_DISC_NUM, SCAN_DISC_DEN, HOLD_FREIGHT_TIER, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, SCAN_DISC_NUM, SCAN_DISC_DEN, HOLD_FREIGHT_TIER, STOCK_DIVISOR, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
     EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
     HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
     RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
@@ -415,12 +415,25 @@ class Ctx:
                 and PERMILLE * ore < LEAN_ORE_PERMILLE * known)
 
     @cached_property
-    def freight_seen(self) -> bool:
-        """EX6-04: a lode cluster larger than LEAN_BLOB_MAX tiles has been seen (a dense-province
-        blob: freight the hold is for). True on a profile without a lode band or heat rows."""
-        if self.geo.lode_first is None or not self.prof.heat_bands:
-            return True
-        return self.p.lode_blob > LEAN_BLOB_MAX
+    def ore_stock(self) -> int:
+        """EX6-09: surface sale value, at estimated prices and with the market's saturation, of
+        the ore the rig knows of and can cut above the vent band."""
+        counts = [0] * len(ORE_GLYPHS)
+        shield = self.rig.tiers[SHIELD]
+        for cl in self.clusters:
+            if self.geo.vent_rows is not None and cl.key[0] >= self.geo.vent_rows[0]:
+                continue
+            if any(heat_level(y, self.prof) > shield for _, y in cl.tiles):
+                continue
+            counts[cl.ore - 1] += len(cl.tiles)
+        sold = self.kv.sold_surface
+        return sum(unit_price(p, s0 + k) for p, n, s0 in zip(self.bel.price, counts, sold) for k in range(n))
+
+    def stock_funded(self, price: int) -> bool:
+        """EX6-09: the credits left after `price`, plus one part in STOCK_DIVISOR of the known ore's
+        sale value (trips cost fuel and repairs, and not every tile is reached), cover R, the
+        unpaid gate kit and the last-leg consumables."""
+        return self.rig.credits - price + self.ore_stock // STOCK_DIVISOR >= self.dive_reserve
 
     @cached_property
     def scanner_pays(self) -> bool:
@@ -773,13 +786,17 @@ class ExpertPolicy:
                     continue        # EX6-02: a scanner tier is bought for the rock it would still reveal
                 price = prof.tier_price[i][rig.tiers[i] + 1]
                 working = item == "tank" or (item == "hold" and counts[item] <= HOLD_FREIGHT_TIER)
-                if not working and rig.credits - price < c.dive_reserve:
-                    continue        # EX6-09: beyond the working kit, only from credits past the dive bill
+                if not working and not c.stock_funded(price):
+                    continue        # EX6-09: beyond the working kit, only when the known ore funds the dive
+                if item == "hold" and rig.tiers[i] + 1 < HOLD_FREIGHT_TIER:
+                    # EX6-04: the hold tiers up to the freight tier are one purchase. The first adds
+                    # 40 kg for 360 cr and pays only with the second, so it waits for both prices.
+                    price = sum(prof.tier_price[i][rig.tiers[i] + 1:HOLD_FREIGHT_TIER + 1])
                 return item, price
             b = BITS.index(item)
             if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0 or self.seam_seen:
                 continue
-            if rig.credits - prof.bit_price[b] < c.dive_reserve:
+            if not c.stock_funded(prof.bit_price[b]):
                 continue            # EX6-09
             return item, prof.bit_price[b]
         return None
@@ -818,14 +835,8 @@ class ExpertPolicy:
                 return _buy("shield")
             if not (entry and entry[0] == "tank" and not rig.tiers[TANK]):
                 entry = None        # the first tank tier is what reaches the seam; it is not held back
-        if entry is not None:
-            need = c.reserve
-            if not c.freight_seen and not (entry[0] == "tank" and not rig.tiers[TANK]):
-                # EX6-04: until a dense-province blob has been seen, an upgrade past the first tank
-                # tier must leave the whole gate kit as well as R.
-                need = max(need, self.cfg.R + c.unpaid_gate)
-            if rig.credits - entry[1] >= need and c.dive_funded(entry[1]):
-                return _buy(entry[0])
+        if entry is not None and rig.credits - entry[1] >= c.reserve and c.dive_funded(entry[1]):
+            return _buy(entry[0])
         a = self._switch_for_trip(c)
         if a:
             return a
