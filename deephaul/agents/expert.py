@@ -707,6 +707,8 @@ class ExpertPolicy:
             action = {"type": "moves", "seq": seq[:MOVES_MAX]}
             if purpose[0] == "explore" and len(seq) <= MOVES_MAX:
                 self.scan_at = cells[k - 1]
+                if move[0]["type"] == "move_to":
+                    self.errand = (move[0]["x"], move[0]["y"])     # the move goes on after the scan
         if purpose[0] == "target" and c.at_base:
             self.return_method = self._elective(c, c.best_trip, carried=True)
             # EX5-02: a seam trip that can only come home by recall, with the recall aboard
@@ -1644,7 +1646,7 @@ class ExpertPolicy:
         """Rule 9 with EX6-07: once the shaft has reached its floor, the side stations of the
         bands above the vent are surveyed before the bottom sweep."""
         if self.errand is not None:
-            # EX6-01: a move toward a keel gap that stopped to scan goes on from where it stopped
+            # EX6-01: a coordinate move (toward a keel gap) that stopped to scan goes on from there
             gx, gy = self.errand
             est = None if c.pos == self.errand or c.kv.know.terrain_k[gy, gx] == KEEL else c.plan(self.errand, "fuel")
             if est is not None and est["seq"]:
@@ -1801,7 +1803,6 @@ class ExpertPolicy:
         if below in c.geo.keel_rows and terrain[below, x] == KEEL:
             move = self._gap_move(c)
             if move is not None:
-                self.errand = (move[0]["x"], move[0]["y"])
                 return move
             self.explore = dict(pos=c.pos, phase="keel_scan")
             return self._explore_shaft(c)
