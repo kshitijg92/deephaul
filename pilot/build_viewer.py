@@ -1,0 +1,48 @@
+"""Build the replay viewer page from pilot episodes. usage: build_viewer.py OUT.html CALLS.jsonl [...]"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+from replay_export import export  # noqa: E402
+from deephaul.core import constants as C  # noqa: E402
+from deephaul.core.rng import draw, stream  # noqa: E402
+
+NAMES = {"acceptance": "Scripted bot (scan on)", "acceptance-scan-off": "Scripted bot (scan off)",
+         "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",
+         "claude-fable-5-2": "Claude Fable 5.2", "qwen3-8b": "Qwen3 8B", "gpt-oss-20b": "gpt-oss 20B",
+         "hf.co_unsloth_Qwen3.8-27B-GGUF-UD-Q3_K_XL": "Qwen3.8 27B (Q3)"}
+
+
+def player(tag):
+    backend, rest = tag.split("_", 1)
+    model, think = rest.rsplit("_", 3)[0], rest.rsplit("_", 3)[1]
+    name = NAMES.get(model, model)
+    if backend == "expert":
+        return name, "bot"
+    if think not in ("default", "None", "false"):
+        name += f" ({'thinking' if think == 'true' else think + ' effort'})"
+    return name, "llm"
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    eps = []
+    for p in sys.argv[2:]:
+        ep = export(Path(p))
+        ep["player"], ep["kind"] = player(ep["tag"])
+        ep["province"] = "vent" if draw(stream(ep["seed"], "province"), 0, 999) < C.PROVINCE_VENT_PERMILLE else "dense"
+        eps.append(ep)
+    eps.sort(key=lambda e: (e["seed"], e["kind"] != "bot", e["player"]))
+    start = next((i for i, e in enumerate(eps) if e["kind"] == "llm" and e["outcome"] == "arrived"),
+                 next((i for i, e in enumerate(eps) if e["kind"] == "llm"), 0))
+    data = dict(episodes=eps, start=start,
+                footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+. "
+                       "LLMs play step by step through the benchmark's own prompt and parser; each call returns one action. "
+                       "The scripted bot is the benchmark's reference expert. Refused means the game rejected a legal-looking "
+                       "action (for example digging into keel rock without a charge); invalid means the reply had no valid action.")
+    html = (HERE / "viewer_template.html").read_text().replace("/*DATA*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+    out.write_text(html)
+    print(out, len(eps), "episodes", out.stat().st_size // 1024, "KB")
