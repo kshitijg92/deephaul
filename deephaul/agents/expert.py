@@ -416,10 +416,8 @@ class Ctx:
 
     @cached_property
     def ore_stock(self) -> int:
-        """EX6-09: an estimate of the ore still to be sold from above the vent band. The ore the
-        rig knows of and can cut is valued at estimated prices with the market's saturation; the
-        rock it has not seen is assumed to hold ore at the value density of the rock it has seen
-        (every ore tile ever seen, over the known tiles)."""
+        """EX6-09: surface sale value, at estimated prices and with the market's saturation, of
+        the ore the rig knows of and can cut above the vent band."""
         top = self.geo.vent_rows[0] if self.geo.vent_rows is not None else self.prof.depot_row
         counts = [0] * len(ORE_GLYPHS)
         shield = self.rig.tiers[SHIELD]
@@ -428,18 +426,11 @@ class Ctx:
                 continue
             counts[cl.ore - 1] += len(cl.tiles)
         sold = self.kv.sold_surface
-        stock = sum(unit_price(p, s0 + k) for p, n, s0 in zip(self.bel.price, counts, sold) for k in range(n))
-        terrain = self.kv.know.terrain_k[1:top]
-        known = int(np.count_nonzero(terrain != UNKNOWN))
-        if known and known < terrain.size and self.p.ore_ever is not None:
-            ever = self.p.ore_ever[1:top]
-            seen = sum(int(np.count_nonzero(ever == o + 1)) * p for o, p in enumerate(self.bel.price))
-            stock += seen * (terrain.size - known) // known
-        return stock
+        return sum(unit_price(p, s0 + k) for p, n, s0 in zip(self.bel.price, counts, sold) for k in range(n))
 
     def stock_funded(self, price: int) -> bool:
-        """EX6-09: the credits left after `price`, plus one part in STOCK_DIVISOR of the estimated
-        ore stock (trips cost fuel and repairs, and not every tile is reached), cover R, the
+        """EX6-09: the credits left after `price`, plus one part in STOCK_DIVISOR of the known ore's
+        sale value (trips cost fuel and repairs, and not every tile is reached), cover R, the
         unpaid gate kit and the last-leg consumables."""
         return self.rig.credits - price + self.ore_stock // STOCK_DIVISOR >= self.dive_reserve
 
@@ -798,11 +789,6 @@ class ExpertPolicy:
                 working = item == "tank" or (item == "hold" and counts[item] <= HOLD_FREIGHT_TIER)
                 if not working and not c.stock_funded(price):
                     continue        # EX6-09: beyond the working kit, only when the known ore funds the dive
-                if item == "hold" and rig.tiers[i] + 1 < HOLD_FREIGHT_TIER and self.lode_blob <= LEAN_BLOB_MAX:
-                    # EX6-04: until a dense-province blob has been seen, the hold tiers up to the
-                    # freight tier are one purchase. The first adds 40 kg for 360 cr and pays only
-                    # with the second, so it waits for both prices.
-                    price = sum(prof.tier_price[i][rig.tiers[i] + 1:HOLD_FREIGHT_TIER + 1])
                 return item, price
             b = BITS.index(item)
             if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0 or self.seam_seen:
