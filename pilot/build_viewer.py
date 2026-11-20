@@ -1,5 +1,6 @@
 """Build the replay viewer page from pilot episodes. usage: build_viewer.py OUT.html CALLS.jsonl [...]"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -51,7 +52,9 @@ if __name__ == "__main__":
         ep["province"] = "vent" if draw(stream(ep["seed"], "province"), 0, 999) < C.PROVINCE_VENT_PERMILLE else "dense"
         eps.append(ep)
     eps.sort(key=lambda e: (e["seed"], e["kind"] != "bot", e["player"]))
-    start = next((i for i, e in enumerate(eps) if e["kind"] == "llm" and e["outcome"] == "arrived"),
+    want = os.environ.get("START_TAG")
+    start = next((i for i, e in enumerate(eps) if e["tag"] == want), None)
+    start = start if start is not None else next((i for i, e in enumerate(eps) if e["kind"] == "llm" and e["outcome"] == "arrived"),
                  next((i for i, e in enumerate(eps) if e["kind"] == "llm"), 0))
     data = dict(episodes=eps, start=start,
                 footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+. "
