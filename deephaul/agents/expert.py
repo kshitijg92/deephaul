@@ -324,6 +324,9 @@ class Ctx:
         cheaper than the kits the heat would consume or no kit load covers the heat (EX2-02);
         0 when the heat is carried on kits."""
         leg, tier, price = self.last_leg, self.geo.mandatory + 1, self.prof.tier_price[SHIELD]
+        if (tier < len(price) and self.rig.tiers[SHIELD] <= self.geo.mandatory
+                and (self.seam_level > self.geo.mandatory or self.p.lean)):
+            return price[tier]      # EX5-05: sealed ore is known, or the lode is lean: the dive may meet a seam
         if leg is None or not leg.heat or self.rig.tiers[SHIELD] > self.geo.mandatory or tier >= len(price):
             return 0
         hot, cool = self.kits_for(leg.heat), self.kits_for(0)
@@ -670,11 +673,13 @@ class ExpertPolicy:
                     continue
                 if item == "hold" and (self.seam_seen or self.lean):
                     continue        # EX5-01: a sealed seam is a compact prize; the hold is skipped
+                if self.seam_seen and not (item == "tank" and counts[item] == 1):
+                    continue        # EX5-06: on a seam map only the first tank tier is still bought
                 if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
                     continue
                 return item, prof.tier_price[i][rig.tiers[i] + 1]
             b = BITS.index(item)
-            if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0:
+            if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0 or self.seam_seen:
                 continue
             return item, prof.bit_price[b]
         return None
@@ -1042,12 +1047,15 @@ class ExpertPolicy:
         # EX3-03: below the vent band the dive's cargo is the core ore, so the detour search
         # reaches DIVE_DETOUR_RADIUS and keeps the DIVE_DETOUR_MAX nearest tiles.
         deep = c.geo.vent_rows is not None and y > c.geo.vent_rows[1]
+        if c.geo.vent_rows is not None and c.geo.vent_rows[0] <= y <= c.geo.vent_rows[1] and c.seam_level:
+            deep = True         # EX5-05: a known seam in the vent rows is dive cargo at any column
+        shield = c.rig.tiers[SHIELD]
         r = DIVE_DETOUR_RADIUS if deep else DETOUR_RADIUS
         for cy in range(max(0, y - r), min(c.kv.height, y + r + 1)):
             for cx in range(0 if deep else max(0, x - r), c.kv.width if deep else min(c.kv.width, x + r + 1)):
                 o = int(know.ore_k[cy, cx])
                 if (o and know.terrain_k[cy, cx] != UNKNOWN and (cx, cy) not in self.declined
-                        and c.mass + ORE_MASS[o - 1] <= c.cap):
+                        and heat_level(cy, c.prof) <= shield and c.mass + ORE_MASS[o - 1] <= c.cap):
                     out.append((cx, cy))
         if deep:
             # dearest ore first, then nearest
