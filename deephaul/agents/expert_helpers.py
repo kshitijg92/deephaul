@@ -705,14 +705,19 @@ def seam_cluster(geo: Geometry, cluster: Cluster) -> bool:
     return any(heat_level(y, geo.prof) for _, y in cluster.tiles)
 
 
+def sealed_cluster(geo: Geometry, cluster: Cluster, shield: int) -> bool:
+    """The shield cannot cut this cluster: it has ore in a row hotter than the shield tier."""
+    return any(heat_level(y, geo.prof) > shield for _, y in cluster.tiles)
+
+
 def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = None) -> Trip | None:
     """The §6.5 trip estimate for one cluster on a public copy (None if no candidate)."""
     kv, rig, geo = ctx.kv, ctx.kv.rig, ctx.geo
     terrain, ore_k = kv.know.terrain_k, kv.know.ore_k
     mass0 = cargo_mass(rig.cargo)
     m = ORE_MASS[cluster.ore - 1]
-    if mass0 + m > ctx.cap:
-        return None
+    if mass0 + m > ctx.cap or sealed_cluster(geo, cluster, rig.tiers[SHIELD]):
+        return None         # EX5-01: plan_path does not know the seal; a sealed cluster is no target
     start = (rig.x, rig.y)
     root = root_mods(kv)
 
@@ -839,7 +844,7 @@ def optimistic_value(ctx: TripContext, cluster: Cluster) -> float | None:
     mass0 = cargo_mass(rig.cargo)
     m = ORE_MASS[cluster.ore - 1]
     n_max = min(len(cluster.tiles), (ctx.cap - mass0) // m)
-    if n_max <= 0:
+    if n_max <= 0 or sealed_cluster(ctx.geo, cluster, rig.tiers[SHIELD]):
         return None
     b = ctx.lower_bounds()
     def least(name):

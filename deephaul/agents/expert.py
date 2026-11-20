@@ -169,7 +169,7 @@ class Ctx:
     def _marked(self, risky):
         """The planning view with a positive reading on every `risky` tile, and its digest."""
         know = self.kv.know
-        risky = risky & (know.hz_pos == 0)
+        risky = (risky | self.sealed) & (know.hz_pos == 0)
         if not risky.any():
             return self.kv, self.digest
         hz_pos = know.hz_pos.copy()
@@ -177,6 +177,20 @@ class Ctx:
         marked = Knowledge(know.terrain_k, know.ore_k, hz_pos, np.maximum(know.hz_tot, hz_pos), know.price_lo,
                            know.price_hi, know.burn_lo, know.burn_hi, know.dmg_seen, know.heat_rate_seen)
         return replace(self.kv, know=marked), sha256(self.digest + risky.tobytes()).digest()
+
+    @cached_property
+    def sealed(self):
+        """EX5-01: known ore the shield cannot cut. plan_path does not know the seal, so every
+        marked view carries these tiles as positive readings and routes go round them."""
+        know = self.kv.know
+        mask = np.zeros(know.ore_k.shape, dtype=bool)
+        for lo, hi, level in self.prof.heat_bands:
+            if level > self.rig.tiers[SHIELD]:
+                mask[lo:hi + 1] = (know.ore_k[lo:hi + 1] > 0) & (know.terrain_k[lo:hi + 1] != UNKNOWN)
+        return mask
+
+    def crosses_sealed(self, start, seq: str) -> bool:
+        return any(self.sealed[y, x] for x, y in route_cells(start[0], start[1], seq))
 
     @cached_property
     def safe_return(self):
@@ -493,7 +507,7 @@ class ExpertPolicy:
             purpose = self.last.purpose
             if purpose and purpose[0] == "target" and (
                     receipt.get("error") == "unreachable"
-                    or receipt.get("interrupted") in ("hold_full", "fuel_low")):
+                    or receipt.get("interrupted") in ("hold_full", "fuel_low", "heat_lock")):
                 self.invalid[purpose[1]] = (c.rig.cargo, c.digest)
             if purpose and purpose[0] == "recon" and receipt.get("ok") is False:
                 self.recon = "done"
@@ -883,6 +897,8 @@ class ExpertPolicy:
                     if route is None:
                         continue
                     route = self._cool_exit(c, route, target, supply, marked)
+                    if c.crosses_sealed(c.pos, route["seq"]):
+                        continue        # EX5-01: the move into sealed ore would be refused
                     late = c.kv.tick + route["est_ticks"]["hi"] + DEADLINE_MARGIN_TICKS > c.kv.tick_budget
                     loss = route["est_heat_dmg"]["hi"] + c.bel.hit_hp * c.dive_risk(c.pos, route["seq"])
                     key = (route["est_fuel"]["hi"] > supply or late, loss, route["est_ticks"]["hi"])
