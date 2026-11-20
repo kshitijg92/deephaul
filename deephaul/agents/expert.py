@@ -765,8 +765,6 @@ class ExpertPolicy:
                     continue
                 if item == "hold" and (self.seam_seen or self.lean):
                     continue        # EX5-01: a sealed seam is a compact prize; the hold is skipped
-                if item == "hold" and not c.freight_seen:
-                    return None     # EX6-04: no heavy freight seen yet; the list waits at the hold
                 if self.seam_seen and not (item == "tank" and counts[item] == 1):
                     continue        # EX5-06: on a seam map only the first tank tier is still bought
                 if (item == "scanner" and not self.cfg.scan) or rig.tiers[i] + 1 >= len(prof.tier_value[i]):
@@ -820,8 +818,14 @@ class ExpertPolicy:
                 return _buy("shield")
             if not (entry and entry[0] == "tank" and not rig.tiers[TANK]):
                 entry = None        # the first tank tier is what reaches the seam; it is not held back
-        if entry is not None and rig.credits - entry[1] >= c.reserve and c.dive_funded(entry[1]):
-            return _buy(entry[0])
+        if entry is not None:
+            need = c.reserve
+            if not c.freight_seen and not (entry[0] == "tank" and not rig.tiers[TANK]):
+                # EX6-04: until a dense-province blob has been seen, an upgrade past the first tank
+                # tier must leave the whole gate kit as well as R.
+                need = max(need, self.cfg.R + c.unpaid_gate)
+            if rig.credits - entry[1] >= need and c.dive_funded(entry[1]):
+                return _buy(entry[0])
         a = self._switch_for_trip(c)
         if a:
             return a
