@@ -10,7 +10,9 @@ from replay_export import export  # noqa: E402
 from deephaul.core import constants as C  # noqa: E402
 from deephaul.core.rng import draw, stream  # noqa: E402
 
-NAMES = {"acceptance": "Scripted bot (scan on)", "acceptance-scan-off": "Scripted bot (scan off)",
+MARGIN = Path("runs_build/pilot/margin")   # margin.py outputs, one JSON per episode tag
+NAMES = {"gpt-6.2-astra": "GPT-6.2 Astra (Codex)", "fable52_high_a": "Bot written by Claude Fable 5.2",
+         "codex_astra_a": "Bot written by GPT-6.2 Astra (Codex)", "acceptance": "Scripted bot (scan on)", "acceptance-scan-off": "Scripted bot (scan off)",
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",
          "claude-fable-5-2": "Claude Fable 5.2", "qwen3-8b": "Qwen3 8B", "gpt-oss-20b": "gpt-oss 20B",
          "hf.co_unsloth_Qwen3.8-27B-GGUF-UD-Q3_K_XL": "Qwen3.8 27B (Q3)",
@@ -36,6 +38,16 @@ if __name__ == "__main__":
     for p in sys.argv[2:]:
         ep = export(Path(p))
         ep["player"], ep["kind"] = player(ep["tag"])
+        mf = MARGIN / (ep["tag"] + ".json")
+        if mf.exists():
+            tr = {p["i"]: p for p in json.loads(mf.read_text())[0]["trace"]}
+            for f in ep["frames"]:
+                p = tr.get(f["i"])
+                if p and p.get("reserve") is not None:
+                    f["rs"] = p["reserve"]
+                    f["nk"] = None if p.get("margin_keep") is None else p["reserve"] - p["margin_keep"]
+                    f["nd"] = None if p.get("margin_dump") is None else p["reserve"] - p["margin_dump"]
+                    f["esc"] = int(bool(p.get("recall") or p.get("charges")))
         ep["province"] = "vent" if draw(stream(ep["seed"], "province"), 0, 999) < C.PROVINCE_VENT_PERMILLE else "dense"
         eps.append(ep)
     eps.sort(key=lambda e: (e["seed"], e["kind"] != "bot", e["player"]))
@@ -47,7 +59,10 @@ if __name__ == "__main__":
                        "The scripted bot is the benchmark's reference expert. Blocked counts calls where the game refused the action "
                        "or the rig could not move at all (for example digging into keel rock without a charge); invalid means "
                        "the reply had no valid action. "
-                       "Bots written by a model were authored in an isolated sandbox against dev seeds and run here with no network or files.")
+                       "Bots written by a model were authored in an isolated sandbox against dev seeds and run here with no network or files. "
+                       "Fuel to get out: after every call the rig state is copied and driven to the surface and to the depot along the "
+                       "best route on the real map at true costs; shading marks calls where the fuel carried no longer covers that route "
+                       "(not shown while a recall or charge is carried, since those open exits the check cannot see).")
     html = (HERE / "viewer_template.html").read_text().replace("/*DATA*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     out.write_text(html)
     print(out, len(eps), "episodes", out.stat().st_size // 1024, "KB")

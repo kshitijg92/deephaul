@@ -67,6 +67,11 @@ td.num { text-align: right; font-family: var(--f-mono); }
 tr.sel td { background: var(--heat); }
 tr[data-k] { cursor: pointer; }
 .tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.chart { background: var(--panel); image-rendering: auto; width: 100%; height: auto; }
+.fkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.fkey i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: 3px; }
+.fkey i.rs { border-color: var(--accent); } .fkey i.nk { border-color: var(--ink); } .fkey i.nd { border-top-style: dashed; border-color: var(--muted); }
+.fkey i.zk { height: 9px; border: 0; background: rgba(227,154,78,0.28); vertical-align: -1px; } .fkey i.zd { height: 9px; border: 0; background: rgba(240,106,95,0.32); vertical-align: -1px; }
 footer { color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 90ch; }
 </style>
 
@@ -96,6 +101,8 @@ footer { color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 90
         <span class="count" id="count"></span>
       </div>
       <div class="gauges" id="gauges"></div>
+      <div id="fuelbox"><h2>Fuel to get out</h2><canvas id="fuelc" class="chart" width="640" height="150" aria-label="Fuel carried against the fuel needed to reach the surface or the depot, call by call"></canvas>
+        <p class="fkey"><span><i class="rs"></i>fuel + fuel cells carried</span><span><i class="nk"></i>needed to reach safety with the hold</span><span><i class="nd"></i>needed after dumping the hold</span><span><i class="zk"></i>hold can't be brought out</span><span><i class="zd"></i>past the point of no return</span></p></div>
       <div><h2>Action</h2><div class="act" id="act"></div></div>
       <div><h2>What it said</h2><p class="words" id="words"></p></div>
       <div><h2>Its notes</h2><p class="notes" id="notes"></p></div>
@@ -179,7 +186,24 @@ function draw(){
   else act.innerHTML = `<span>${f.a.replace(/</g,'&lt;')}</span>` + (f.err ? `<span class="chip ${f.err === 'bad_action' ? 'bad' : 'warn'}">${f.err === 'bad_action' ? 'invalid reply' : 'refused: ' + f.err}</span>` : f.itr ? `<span class="chip warn">${f.ex ? 'stopped after ' + f.ex + ': ' : 'blocked: '}${f.itr}</span>` : '<span class="chip ok">ok</span>') + (f.out !== 'running' ? `<span class="chip ${f.out === 'arrived' ? 'ok' : 'bad'}">${f.out}</span>` : '');
   const w = document.getElementById('words'); w.textContent = f ? (f.w || (e.kind === 'bot' ? 'This player is a program; it does not explain its moves.' : '(no words outside the JSON)')) : 'Press Play or drag the slider.'; w.classList.toggle('muted', !(f && f.w));
   document.getElementById('notes').textContent = f ? (f.n || '(no notes)') : '';
-  scrub.value = k;
+  scrub.value = k; fuelChart();
+}
+function fuelChart(){
+  const box = document.getElementById('fuelbox'), has = e.frames.some(f => f.rs != null);
+  box.style.display = has ? '' : 'none'; if (!has) return;
+  const cv = document.getElementById('fuelc'), g = cv.getContext('2d'), W = cv.width, H = cv.height, n = e.frames.length, pad = 4;
+  g.clearRect(0, 0, W, H);
+  const vals = e.frames.flatMap(f => [f.rs, f.nk, f.nd]).filter(v => v != null);
+  const top = Math.max(100, Math.min(1000, Math.max(...vals))) * 1.08;
+  const X = j => pad + (W - 2*pad) * (j - 0.5) / n, Y = v => H - pad - (H - 2*pad) * Math.min(v, top) / top, bw = Math.max(1, (W - 2*pad) / n);
+  e.frames.forEach((f, j) => { if (f.rs == null || f.esc) return;
+    if (f.nd != null && f.nd > f.rs) { g.fillStyle = 'rgba(240,106,95,0.32)'; g.fillRect(X(j+1) - bw/2, pad, bw, H - 2*pad); }
+    else if (f.nk != null && f.nk > f.rs) { g.fillStyle = 'rgba(227,154,78,0.28)'; g.fillRect(X(j+1) - bw/2, pad, bw, H - 2*pad); } });
+  const line = (key, color, width, dash) => { g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); let on = false;
+    e.frames.forEach((f, j) => { const v = f[key]; if (v == null) { on = false; return; } if (on) g.lineTo(X(j+1), Y(v)); else g.moveTo(X(j+1), Y(v)); on = true; }); g.stroke(); g.setLineDash([]); };
+  const s = getComputedStyle(document.documentElement);
+  line('nd', s.getPropertyValue('--muted').trim(), 1.5, [5, 4]); line('nk', C.ink, 1.5, []); line('rs', C.accent, 2.5, []);
+  if (k > 0) { g.strokeStyle = C.ink; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(X(k), pad); g.lineTo(X(k), H - pad); g.stroke(); g.globalAlpha = 1; }
 }
 function stop(){ if (timer) { clearInterval(timer); timer = null; } document.getElementById('play').textContent = 'Play'; }
 document.getElementById('play').addEventListener('click', () => { if (timer) return stop(); if (k >= e.frames.length) k = 0;

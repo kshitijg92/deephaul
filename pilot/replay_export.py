@@ -49,7 +49,7 @@ def words(raw):
 
 def export(path):
     rows = [json.loads(l) for l in open(path)]
-    m = re.search(r"_(\d{4})_(fog|full)\.calls\.jsonl$", path.name)
+    m = re.search(r"_(\d+)_(fog|full)\.calls\.jsonl$", path.name)
     seed, variant = int(m.group(1)), m.group(2)
     tag = path.name[: -len(".calls.jsonl")]
     st = engine.reset(seed, engine.make_config(variant=variant))
