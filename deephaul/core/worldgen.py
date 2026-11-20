@@ -233,10 +233,10 @@ def _veins(rng, terrain, spine, spawn_x, spec=C.VEIN_SPEC):
     return veins, ore
 
 
-def _scatter(rng, terrain, veins, ore, prof):
+def _scatter(rng, terrain, veins, ore, prof, rates=C.SCATTER_PERMILLE):
     eligible = (terrain >= 2) & (terrain <= 7) & (veins == 0)
     eligible[:C.SCATTER_FIRST_ROW] = False
-    for (_, lo, hi), rate, weights in zip(prof.bands, C.SCATTER_PERMILLE, C.SCATTER_MIX):
+    for (_, lo, hi), rate, weights in zip(prof.bands, rates, C.SCATTER_MIX):
         if rate:
             band = ore[lo:hi + 1].reshape(-1)
             for index in np.flatnonzero(eligible[lo:hi + 1]).tolist():
@@ -328,7 +328,8 @@ def generate_world(seed: int, config: Config) -> World:
             _pockets(stream(seed, "air", attempt), terrain, prof, gaps)
             spine = _spine(terrain, prof.spawn, prof.depot_row)
             veins, ore = _veins(stream(seed, "vein", attempt), terrain, spine, prof.spawn[0], spec)
-            _scatter(stream(seed, "ore", attempt), terrain, veins, ore, prof)
+            _scatter(stream(seed, "ore", attempt), terrain, veins, ore, prof,
+                     C.SCATTER_PERMILLE_VENT if vent else C.SCATTER_PERMILLE)
             hazard = _hazards(stream(seed, "hazard", attempt), terrain, veins, ore, rules)
             _validate(terrain, veins, ore, hazard, spine, prof, vent)
         except _Rejected:
