@@ -231,9 +231,10 @@ class Ctx:
                            k.dmg_seen, k.heat_rate_seen)
         return replace(kv, know=walled), sha256(digest + wall.tobytes()).digest()
 
-    def plan_dive(self, target, objective="ticks", mods: Mods | None = None, marked: bool = True):
+    def plan_dive(self, target, objective="ticks", mods: Mods | None = None, marked: bool = True,
+                  walls: bool = True):
         mods = mods or self.root
-        if marked and self.dive_wall_view is not None:
+        if marked and walls and self.dive_wall_view is not None:
             kv, digest = self.dive_wall_view
             route = self.p.router.plan(kv, digest, mods, target, objective, True)
             if route is not None:
@@ -1039,37 +1040,37 @@ class ExpertPolicy:
         if not hasattr(c, "_descent"):
             supply = c.fuel_supply
             best = None
+            # EX6-10, EX6-11: the route round read-positive tiles is a third candidate. It counts as
+            # covered only with rule 8's reserve on its upper fuel, so a detour never spends the
+            # fuel the plain way down needs.
+            kinds = ([(True, True)] if c.dive_wall_view is not None else []) + [(True, False), (False, False)]
             for x in dict.fromkeys((c.shaft[0],) if c.at_base else (c.shaft[0], c.rig.x)):
                 target = (x, c.prof.depot_row)
-                for marked in (True, False):
-                    route = c.plan_dive(target, "ticks", marked=marked)
+                for marked, walls in kinds:
+                    route = c.plan_dive(target, "ticks", marked=marked, walls=walls)
                     if route is not None and route["est_fuel"]["hi"] > supply:
-                        alt = c.plan_dive(target, "fuel", marked=marked)
+                        alt = c.plan_dive(target, "fuel", marked=marked, walls=walls)
                         if alt is not None and alt["est_fuel"]["hi"] < route["est_fuel"]["hi"]:
                             route = alt
                     if route is None:
                         continue
-                    route = self._cool_exit(c, route, target, supply, marked)
+                    route = self._cool_exit(c, route, target, supply, marked, walls)
                     if c.crosses_sealed(c.pos, route["seq"]):
                         continue        # EX5-01: the move into sealed ore would be refused
                     late = c.kv.tick + route["est_ticks"]["hi"] + DEADLINE_MARGIN_TICKS > c.kv.tick_budget
                     loss = route["est_heat_dmg"]["hi"] + c.bel.hit_hp * c.dive_risk(c.pos, route["seq"])
-                    fuel, ticks = route["est_fuel"]["hi"], route["est_ticks"]["hi"]
-                    # EX6-11: fuel first. A route that goes round marked tiles counts as covered
-                    # only with rule 8's reserve on its upper fuel; among routes the fuel or the
-                    # clock does not cover, the least fuel is taken.
-                    short = fuel > supply or late or (marked and not fuel_ok(supply, self.cfg.k1, fuel, self.cfg.k2))
-                    key = (short, fuel, loss, ticks) if short else (short, loss, ticks, fuel)
+                    fuel = route["est_fuel"]["hi"]
+                    short = fuel > supply or late or (walls and not fuel_ok(supply, self.cfg.k1, fuel, self.cfg.k2))
+                    key = (short, loss, route["est_ticks"]["hi"])
                     if best is None or key < best[0]:
                         best = (key, route, target)
-                if (best is not None and not best[0][0] and not best[1]["est_heat_dmg"]["hi"]
-                        and fuel_ok(supply, self.cfg.k1, best[1]["est_fuel"]["hi"], self.cfg.k2)):
+                if best is not None and not best[0][0] and not best[1]["est_heat_dmg"]["hi"]:
                     break       # EX3-04: the shaft-column route is covered and cool: no second target
             c._descent = None if best is None else best[1]
             c._descent_target = (c.shaft[0], c.prof.depot_row) if best is None else best[-1]
         return c._descent
 
-    def _cool_exit(self, c: Ctx, route, target, supply: int, marked: bool = False):
+    def _cool_exit(self, c: Ctx, route, target, supply: int, marked: bool = False, walls: bool = False):
         """EX2-05: plan_path prices ticks and fuel, not heat, so a route may run sideways along
         a hot row (around a flagged tile, say). When it does, routes through each tile of the
         first cool row below the route's heat within DETOUR_RADIUS columns of the rig are
@@ -1086,7 +1087,7 @@ class ExpertPolicy:
         best = ((route["est_heat_dmg"]["hi"], route["est_ticks"]["hi"]), route)
         for x in sorted(range(max(0, rig.x - DETOUR_RADIUS), min(c.kv.width, rig.x + DETOUR_RADIUS + 1)),
                         key=lambda x: (abs(x - rig.x), x)):
-            a = c.plan_dive((x, y), "ticks", marked=marked)
+            a = c.plan_dive((x, y), "ticks", marked=marked, walls=walls)
             if a is None or not a["seq"]:
                 continue
             path = route_cells(rig.x, rig.y, a["seq"])
@@ -1095,7 +1096,7 @@ class ExpertPolicy:
                 cargo[ORE_GLYPHS.index(g)] += n
             mods = Mods(x, y, tuple(cargo), rig.tiers, rig.bit_active,
                         tuple(sorted(set(path), key=lambda t: (t[1], t[0]))))
-            b = c.plan_dive(target, "ticks", mods, marked)
+            b = c.plan_dive(target, "ticks", mods, marked, walls)
             if b is None:
                 continue
             both = dict(seq=a["seq"] + b["seq"], steps=a["steps"] + b["steps"],
