@@ -19,7 +19,7 @@ import numpy as np
 from dh_api.obs import Knowledge, KnowledgeView, decode_obs
 from dh_api.policy import Action, EpisodeInfo, Obs, Policy
 from dh_api.public_rules import (
-    BITS, CELL_FU, KIT_HP, LINES, MOVES_MAX, ORE_GLYPHS, ORE_MASS, RING_DIST, SCAN_FUEL, SCAN_R,
+    BITS, CELL_FU, HAZARD_MIN_ROW, KIT_HP, LINES, MOVES_MAX, ORE_GLYPHS, ORE_MASS, RING_DIST, SCAN_FUEL, SCAN_R,
     SCAN_TICKS, USE_TICKS, VEIN_SPEC, armour, burn_slot, dig_fuel, dig_ticks, heat_level, lift_fuel, lift_ticks,
     profile, unit_price,
 )
@@ -999,7 +999,8 @@ class ExpertPolicy:
         if self._descent_kit(c, c.pos, cells[0], route["seq"][0]) or self._heat_top_up(c, cells[0], route):
             return _use("repair_kit")
         if self._descent_scan_point(c, c.pos, cells, route) or (
-                self._ring_stop(c, cells[:1]) == 0 and self._descent_scan_ok(c, route)):
+                (self._ring_stop(c, cells[:1]) == 0 or self._dive_unread(c, cells[0]))
+                and self._descent_scan_ok(c, route)):
             return SCAN
         a = self._detour(c, route) or self._prospect(c, route)
         if a:
@@ -1017,7 +1018,8 @@ class ExpertPolicy:
             if i > 0 and (self._descent_scan_point(c, prev, cells[i:], route) or self._detour_point(c, prev, cells)
                           or self._prospect_band(c, prev[1]) is not None
                           or self._breach_point(c, prev) or self._descent_kit(c, prev, cell, route["seq"][i])
-                          or (self._ring_stop(c, [cell]) == 0 and self._descent_scan_ok(c, route))):
+                          or ((self._ring_stop(c, [cell]) == 0 or self._dive_unread(c, cell))
+                              and self._descent_scan_ok(c, route))):
                 stop = i
                 break
             if c.heat_per_tick(cell[1]):
@@ -1051,6 +1053,20 @@ class ExpertPolicy:
         t = int(c.kv.know.terrain_k[y, x])
         risky = (t == UNKNOWN and c.geo.band_terrains(y) and not c.geo.in_vent(y)) or c.pmap[y, x] > 0
         return bool(risky) and rig.hull - heat <= c.bel.hit_hp
+
+    def _dive_unread(self, c: Ctx, cell) -> bool:
+        """EX6-05: the tile carries no reading and can hold a hazard: known rock with a hazard
+        estimate, or unknown rock of a hazard-bearing row. A dive that can scan reads it first."""
+        if self.oracle and "hazards" in self.oracle:
+            return False
+        x, y = cell
+        know = c.kv.know
+        if know.hz_tot[y, x] > 0:
+            return False
+        if know.terrain_k[y, x] == UNKNOWN:
+            return (HAZARD_MIN_ROW <= y < c.prof.depot_row and not c.geo.in_vent(y)
+                    and y not in c.geo.keel_rows and bool(c.geo.band_terrains(y)))
+        return c.dive_pmap[y, x] > 0
 
     def _descent_scan_ok(self, c: Ctx, route) -> bool:
         rig = c.rig
