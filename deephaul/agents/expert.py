@@ -601,7 +601,11 @@ class ExpertPolicy:
             if refused or (rig.fuel + CELL_FU <= c.fuel_cap and not c.heat_per_tick(rig.y)):
                 return _use("fuel_cell")
         if items[RECALL] and not c.at_base:
-            if (unaffordable and (need is None or not items[CELL])) or pct_le(rig.hull, RECALL_HULL_PCT, c.hull_cap):
+            # EX5-02: on a trip planned to come home by recall, fuel short of the walk home is
+            # the plan, not an emergency; the recall is used when the trip ends.
+            planned = self.return_method == "recall" and self.endgame is None and not self.returning
+            if ((unaffordable and not planned and (need is None or not items[CELL]))
+                    or pct_le(rig.hull, RECALL_HULL_PCT, c.hull_cap)):
                 return _use("recall")
         return None
 
@@ -609,7 +613,8 @@ class ExpertPolicy:
     def _return_triggers(self, c: Ctx) -> bool:
         if PERCENT * c.mass >= RETURN_CARGO_PCT * c.cap:
             return True
-        if c.return_fuel is None or fuel_low(c.rig.fuel, self.cfg.k1, c.return_fuel, self.cfg.k2):
+        planned = self.return_method == "recall" and c.rig.items[RECALL]     # EX5-02
+        if not planned and (c.return_fuel is None or fuel_low(c.rig.fuel, self.cfg.k1, c.return_fuel, self.cfg.k2)):
             return True
         # EX2-06: also when one more estimated hazard hit would destroy the rig.
         return pct_le(c.rig.hull, RETURN_HULL_PCT, c.hull_cap) or c.rig.hull <= c.bel.hit_hp
@@ -684,7 +689,10 @@ class ExpertPolicy:
         if a:
             return a
         if (not rig.items[RECALL] and c.best_trip is not None and c.recall_ok()
-                and self._elective(c, c.best_trip, carried=False) == "recall"):
+                and self._elective(c, c.best_trip, carried=False) == "recall"
+                and (not c.best_trip.recall_only
+                     or rig.credits - c.prof.item_price[RECALL] >= ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT))):
+            # EX5-02: a recall bought to reach a seam must leave the price of a full tank.
             return _buy("recall", 1)
         return None
 
