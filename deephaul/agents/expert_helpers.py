@@ -286,6 +286,32 @@ def find_clusters(kv: KnowledgeView, geo: Geometry) -> list[Cluster]:
     return clusters
 
 
+def largest_cluster(ore: np.ndarray, first_row: int, last_row: int) -> int:
+    """Tiles in the largest four-connected single-ore cluster of `ore` whose top row lies in
+    first_row..last_row (EX6-04)."""
+    height, width = ore.shape
+    seen = np.zeros(ore.shape, dtype=bool)
+    best = 0
+    for y, x in zip(*np.nonzero(ore)):
+        y, x = int(y), int(x)
+        if seen[y, x]:
+            continue
+        kind, stack, size, top = int(ore[y, x]), [(x, y)], 0, y
+        seen[y, x] = True
+        while stack:
+            cx, cy = stack.pop()
+            size += 1
+            top = min(top, cy)
+            for dx, dy in DIRS.values():
+                nx, ny = cx + dx, cy + dy
+                if 0 <= nx < width and 0 <= ny < height and not seen[ny, nx] and ore[ny, nx] == kind:
+                    seen[ny, nx] = True
+                    stack.append((nx, ny))
+        if first_row <= top <= last_row:
+            best = max(best, size)
+    return best
+
+
 def ring_class_map(kv: KnowledgeView, clusters: list[Cluster]) -> np.ndarray:
     """Max ring class within Chebyshev RING_DIST of a vein-cluster tile (2 lode, 1 shelf)."""
     out = np.zeros((kv.height, kv.width), dtype=np.int8)

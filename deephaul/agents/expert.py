@@ -33,7 +33,7 @@ from .expert_helpers import (
     REPAIR_BELOW_PCT, REPAIR_CREDITS_PER_HP, RETURN_CARGO_PCT, RETURN_HULL_PCT, RUBBLE, SCANNER,
     SCAN_UNKNOWN_PCT, SHIELD, SWITCH_SAVING_TICKS, TANK, UNKNOWN, Beliefs, Geometry, Mods,
     MultEstimator, Router, TripContext, best_target, cargo_mass, trip_estimate, ceil_div, find_clusters,
-    financing_sale, fuel_low, fuel_ok, geometry, hazard_probability_map, last_leg, make_beliefs,
+    financing_sale, fuel_low, fuel_ok, geometry, hazard_probability_map, largest_cluster, last_leg, make_beliefs,
     map_digest, pct_le, planning_view, probe_answer, ring_class_map, root_mods, route_cells, seam_cluster, shaft,
 )
 
@@ -484,6 +484,7 @@ class ExpertPolicy:
         self.ore_seen = None            # every tile on which ore has ever been seen (EX5-04)
         self.lean = False               # the lode looks lean at the last base visit (EX5-04)
         self.lode_blob = 0              # the largest lode cluster ever seen (EX5-04)
+        self.ore_ever = None            # the ore id last seen on every tile (EX6-04)
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
@@ -526,11 +527,15 @@ class ExpertPolicy:
         self.mult.update(c.kv0, c.geo, c.rings)
         self.ring_memory = c.rings if self.ring_memory is None else np.maximum(self.ring_memory, c.rings)
         seen = (c.kv.know.ore_k > 0) & (c.kv.know.terrain_k != UNKNOWN)
+        fresh = self.ore_seen is None or bool(np.any(seen & ~self.ore_seen))
         self.ore_seen = seen if self.ore_seen is None else self.ore_seen | seen    # EX5-04
         lode = next(((lo, hi) for name, lo, hi in c.prof.bands if name == "lode"), None)
-        if lode is not None:
-            self.lode_blob = max([self.lode_blob] + [len(cl.tiles) for cl in c.clusters
-                                                     if lode[0] <= min(y for _, y in cl.tiles) <= lode[1]])
+        if lode is not None and fresh:
+            # EX6-04: the largest lode cluster over every ore tile ever seen, so that a blob the rig
+            # mines while it uncovers it is still measured whole.
+            ore = np.where(seen, c.kv.know.ore_k, 0)
+            self.ore_ever = ore if self.ore_ever is None else np.where(seen, ore, self.ore_ever)
+            self.lode_blob = max(self.lode_blob, largest_cluster(self.ore_ever, lode[0], lode[1]))
         receipt = c.obs.get("last_receipt") or {}
         if self.last is not None and receipt:
             purpose = self.last.purpose
