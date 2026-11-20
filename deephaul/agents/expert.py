@@ -234,8 +234,13 @@ class Ctx:
         if bit is not None and bit != self.rig.bit_active:
             kv = self.p.router.view(base, Mods(self.rig.x, self.rig.y, self.rig.cargo, self.rig.tiers, bit))
         ret = self.p.router.plan(base, digest, root_mods(kv), self.geo.spawn, "fuel", True)
+        items, price = self.rig.items, self.prof.item_price[RECALL]
+        seam_recall = bool(items[RECALL]) or (
+            self.at_base and items[RECALL] < self.prof.item_max[RECALL]
+            and self.rig.credits - price >= ceil_div(self.fuel_cap, REFUEL_FU_PER_CREDIT))
         return TripContext(kv, digest, self.geo, self.bel, self.p.router, self.pmap, self.cap,
-                           self.rig.fuel, self.cfg.k1, self.cfg.k2, ret, self.recall_ok())
+                           self.rig.fuel, self.cfg.k1, self.cfg.k2, ret, self.recall_ok(),
+                           seam_recall_ok=seam_recall)
 
     def invalid_keys(self):
         sig = (self.rig.cargo, self.digest)

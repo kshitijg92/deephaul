@@ -638,6 +638,7 @@ class TripContext:
     ret_rig: dict | None            # rig -> spawn fuel preview (the actual return)
     recall_ok: bool                 # a recall is carried, or affordable at the base
     bounds: dict = field(default_factory=dict)
+    seam_recall_ok: bool = False    # EX5-02: a recall is carried, or can be bought leaving a full tank's price
 
     def lower_bounds(self) -> dict:
         """Per-tile lower bounds on outbound and return ticks and fuel (pruning only)."""
@@ -803,7 +804,7 @@ def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = 
     elif not fuel_ok(ctx.fuel - fuel_hi, ctx.k1, ret["est_fuel"]["hi"], ctx.k2):
         if legs and max_legs is None:
             return trip_estimate(ctx, cluster, max_legs=0)
-        if not (ctx.recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= fuel_hi):
+        if not (ctx.seam_recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= fuel_hi):
             return None
         # EX5-02: a sealed seam whose walk home the fuel reserve cannot cover is still
         # reached on a recall: the outbound fuel is aboard and the recall brings the rig home.
@@ -859,7 +860,7 @@ def optimistic_value(ctx: TripContext, cluster: Cluster) -> float | None:
             return None
         ret_t, ret_f = RECALL_BUY_USE_TICKS, 0
     elif ctx.ret_rig is not None and not fuel_ok(ctx.fuel - out_f, ctx.k1, ret_f, ctx.k2):
-        if not (ctx.recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= out_f):
+        if not (ctx.seam_recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= out_f):
             return None
         ret_t, ret_f = RECALL_BUY_USE_TICKS, 0      # EX5-02
     leg_t = min(int(b["entry_ticks"][y, x]) for x, y in cluster.tiles)
