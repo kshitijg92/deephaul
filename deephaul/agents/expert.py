@@ -842,6 +842,8 @@ class ExpertPolicy:
             want = max(c.seam_level, c.geo.mandatory if self.lean else 0)
             price = sum(c.prof.tier_price[SHIELD][k] for k in range(rig.tiers[SHIELD] + 1, want + 1))
             service = c.bel.hit_hp * REPAIR_CREDITS_PER_HP + ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT)
+            if c.seam_level > rig.tiers[SHIELD] and not rig.items[RECALL]:
+                service += c.prof.item_price[RECALL]    # EX6-06: and the recall the first seam trip rides home on
             if rig.credits - price >= service:
                 return _buy("shield")
             if not (entry and entry[0] == "tank" and not rig.tiers[TANK]):
