@@ -44,8 +44,9 @@ if __name__ == "__main__":
     data = dict(episodes=eps, start=start,
                 footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+. "
                        "LLMs play step by step through the benchmark's own prompt and parser; each call returns one action. "
-                       "The scripted bot is the benchmark's reference expert. Refused means the game rejected a legal-looking "
-                       "(for example digging into keel rock without a charge); invalid means the reply had no valid action. "
+                       "The scripted bot is the benchmark's reference expert. Blocked counts calls where the game refused the action "
+                       "or the rig could not move at all (for example digging into keel rock without a charge); invalid means "
+                       "the reply had no valid action. "
                        "Bots written by a model were authored in an isolated sandbox against dev seeds and run here with no network or files.")
     html = (HERE / "viewer_template.html").read_text().replace("/*DATA*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     out.write_text(html)
