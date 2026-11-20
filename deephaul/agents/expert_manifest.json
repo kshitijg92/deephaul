@@ -641,12 +641,6 @@
    "value": 22,
    "kind": "implementation",
    "issue": "EX6-02"
-  },
-  {
-   "name": "HOLD_FREIGHT_TIER",
-   "value": 2,
-   "kind": "implementation",
-   "issue": "EX6-04"
   }
  ],
  "fitted": {
