@@ -1508,6 +1508,12 @@ class ExpertPolicy:
     def _scan_allowed(self, c: Ctx) -> bool:
         if not self.cfg.scan or c.rig.fuel < SCAN_FUEL:
             return False
+        if self.seam_trip and c.rig.items[RECALL] and not self.returning:
+            # EX6-12: a recall-backed seam trip does not keep the walk-home reserve (EX5-02), so
+            # its scans are held to the outbound fuel instead; without them it dug its way to the
+            # seam through unread vein rings.
+            trip = c.best_trip
+            return trip is None or c.rig.fuel - SCAN_FUEL >= trip.out["est_fuel"]["hi"]
         ret = c.return_fuel
         return ret is not None and fuel_ok(c.rig.fuel - SCAN_FUEL, self.cfg.k1, ret, self.cfg.k2)
 
