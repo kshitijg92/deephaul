@@ -200,14 +200,14 @@ def _blob_types(rng, weights, occupied, lode):
     raise _Rejected("lode type attempts exhausted")
 
 
-def _veins(rng, terrain, spine, spawn_x):
+def _veins(rng, terrain, spine, spawn_x, spec=C.VEIN_SPEC):
     veins = np.zeros_like(terrain)
     ore = np.zeros_like(terrain)
     on_spine = np.zeros(terrain.shape, dtype=bool)
     on_spine[spine[:, 1], spine[:, 0]] = True
     available = (terrain >= 2) & (terrain <= 7)
     blob_id = 0
-    for name, (lo, hi), count, sizes, weights, distance, offset in C.VEIN_SPEC:
+    for name, (lo, hi), count, sizes, weights, distance, offset in spec:
         band = slice(lo, hi + 1)
         clear = ~_near(on_spine, distance - 1)[band]
         centres = np.broadcast_to(abs(np.arange(terrain.shape[1]) - spawn_x) >= offset,
@@ -281,7 +281,7 @@ def _fuel_certificate(terrain, spine, vent_start):
     return int(np.count_nonzero(~deep_solid) + maxima[tiles[deep_solid] - 2].sum())
 
 
-def _validate(terrain, veins, ore, hazard, spine, prof):
+def _validate(terrain, veins, ore, hazard, spine, prof, vent=False):
     for rows in prof.keel_rows:
         first_row = terrain[rows[0]]
         xs = np.flatnonzero(first_row == 4).tolist()
@@ -296,7 +296,9 @@ def _validate(terrain, veins, ore, hazard, spine, prof):
     if np.unique(veins).tolist() != list(range(15)):
         raise _Rejected("vein IDs")
     lode_blobs = (veins >= 7) & (veins <= 12)
-    if np.count_nonzero(ore[lode_blobs]) < 60 or not 150 <= np.count_nonzero(ore) <= 340:
+    lode_min = C.LODE_ORE_MIN_VENT if vent else C.LODE_ORE_MIN
+    count_lo, count_hi = C.ORE_COUNT_RANGE_VENT if vent else C.ORE_COUNT_RANGE
+    if np.count_nonzero(ore[lode_blobs]) < lode_min or not count_lo <= np.count_nonzero(ore) <= count_hi:
         raise _Rejected("ore count")
     bands = {name: slice(lo, hi + 1) for name, lo, hi in prof.bands}
     capacity = prof.tier_value[0][1] + prof.item_max[0] * C.CELL_FU
@@ -317,16 +319,18 @@ def generate_world(seed: int, config: Config) -> World:
     prof = C.profile(config.profile)
     rules = _rules(stream(seed, "rules"))
     noise_key = draw(stream(seed, "scan_noise"), 0, 2**63 - 1)
+    vent = draw(stream(seed, "province"), 0, 999) < C.PROVINCE_VENT_PERMILLE
+    spec = C.VEIN_SPEC_VENT if vent else C.VEIN_SPEC
     for attempt in range(8):
         try:
             terrain = _strata(stream(seed, "terrain", attempt), prof)
             gaps = _keels(stream(seed, "keel", attempt), terrain, prof)
             _pockets(stream(seed, "air", attempt), terrain, prof, gaps)
             spine = _spine(terrain, prof.spawn, prof.depot_row)
-            veins, ore = _veins(stream(seed, "vein", attempt), terrain, spine, prof.spawn[0])
+            veins, ore = _veins(stream(seed, "vein", attempt), terrain, spine, prof.spawn[0], spec)
             _scatter(stream(seed, "ore", attempt), terrain, veins, ore, prof)
             hazard = _hazards(stream(seed, "hazard", attempt), terrain, veins, ore, rules)
-            _validate(terrain, veins, ore, hazard, spine, prof)
+            _validate(terrain, veins, ore, hazard, spine, prof, vent)
         except _Rejected:
             continue
         return World(terrain, ore, hazard, veins, rules, spine, noise_key, attempt)

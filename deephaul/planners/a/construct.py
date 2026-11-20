@@ -264,6 +264,7 @@ def constructor(scn, rs, variant, work):
             return
     if not mandatory_shield_tier(w.prof):
         yield from finish(w, variant, False)
+    hot = any(level and w.ore[lo:hi+1].any() for lo, hi, level in w.prof.heat_bands)
     for trip in range(rs.call_cap - rs.calls):
         w.work.check()
         if w.outcome != "running":
@@ -281,6 +282,15 @@ def constructor(scn, rs, variant, work):
             buy(w, "tank")
         if variant & 4 and w.rig.credits > 2 * sum(w.prof.tier_price[3][:3]) and w.rig.tiers[2] < 2:
             buy(w, "hold")
+        if hot:
+            # Ore inside a heat band (vent province): the gate shields are a working tool, not
+            # only the price of the last descent. Buy them, and one tier above the gate where
+            # sold, as soon as cash allows; variants with bit 4 try the hold before the shields.
+            if variant & 4 and w.rig.tiers[2] < min(2, len(w.prof.tier_price[2])-1):
+                buy(w, "hold")
+            top = min(mandatory_shield_tier(w.prof) + 1, len(w.prof.tier_price[3])-1)
+            while w.rig.tiers[3] < top and buy(w, "shield"):
+                pass
         if not service(w):
             return
         if variant & 8 and not w.rig.items[3] and w.rig.credits > 2 * w.prof.item_price[3]:

@@ -78,6 +78,14 @@ VEIN_SPEC = (
     ("lode",(46,69),6,(14,28),((4,350),(5,300),(3,250),(6,100)),6,3),
     ("upper core",(84,95),1,(10,18),((1,700),(6,300)),4,0),
     ("lower core",(102,115),1,(14,22),((1,1000),),5,0))
+# Vent province (dh-0.3 R2c): drawn per seed on its own stream. The lode is lean, the core
+# prospects are absent and two seams sit inside the level-3 heat rows.
+PROVINCE_VENT_PERMILLE = 220
+VEIN_SPEC_VENT = VEIN_SPEC[:2] + (
+    ("lode",(46,69),6,(4,7),((4,350),(5,300),(3,250),(6,100)),6,3),
+    ("vent seam",(78,81),2,(8,12),((4,500),(5,500)),3,0))
+LODE_ORE_MIN, ORE_COUNT_RANGE = 60, (150, 340)
+LODE_ORE_MIN_VENT, ORE_COUNT_RANGE_VENT = 12, (100, 340)
 VEIN_FILL_PERMILLE = 800
 VEIN_CENTRE_ATTEMPTS = 50
 LODE_CENTRE_SEP = 6
