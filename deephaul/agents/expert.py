@@ -443,8 +443,6 @@ class ExpertPolicy:
         self.ore_seen = None            # every tile on which ore has ever been seen (EX5-04)
         self.lean = False               # the lode looks lean at the last base visit (EX5-04)
         self.lode_blob = 0              # the largest lode cluster ever seen (EX5-04)
-        self.wide = None                # the row being swept above the shaft bottom (EX5-07)
-        self.wide_done = set()
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
@@ -1470,64 +1468,11 @@ class ExpertPolicy:
             return True
         return c.geo.vent_rows is not None and y > c.geo.vent_rows[1]
 
-    def _explore_wide(self, c: Ctx):
-        """EX5-07 (fog income): when the shaft bottom has nothing left to explore, the rig sweeps
-        sideways along higher rows of the shaft, one row per 2 * EXPLORE_STUB_ROWS + 1 rows going
-        up, with the same stub-and-scan steps as the bottom sweep, until no unknown tile is left
-        within EXPLORE_STUB_ROWS rows of a swept row."""
-        sx, depth = c.shaft
-        x, y = c.pos
-        terrain = c.kv.know.terrain_k
-        st = self.wide
-        if st is not None and y == st["row"] and not c.at_base:
-            if st["phase"] == "scan":
-                st["phase"] = "stub"
-                if self._scan_allowed(c):
-                    return SCAN, ("explore",), []
-            lo, hi = max(0, y - EXPLORE_STUB_ROWS), min(c.kv.height - 1, y + EXPLORE_STUB_ROWS)
-            left = int(np.count_nonzero(terrain[lo:hi + 1, :x] == UNKNOWN))
-            right = int(np.count_nonzero(terrain[lo:hi + 1, x + 1:] == UNKNOWN))
-            if left or right:
-                for d in ("LR" if left >= right else "RL"):
-                    dx = DIRS[d][0]
-                    run = 0
-                    while 0 <= x + dx * (run + 1) < c.kv.width and terrain[y, x + dx * (run + 1)] in OPENISH:
-                        run += 1
-                    n = 0
-                    while n < EXPLORE_STUB_TILES and run + n < MOVES_MAX:
-                        nx = x + dx * (run + n + 1)
-                        if not (0 <= nx < c.kv.width) or terrain[y, nx] in (KEEL,) + OPENISH or not self._fits(c, nx, y):
-                            break
-                        n += 1
-                    if n:
-                        st["phase"] = "scan"
-                        return ({"type": "moves", "seq": d * (run + n)}, ("explore",),
-                                [(x + dx * (i + 1), y) for i in range(run + n)])
-            self.wide_done.add(st["row"])
-            self.wide = None
-        step = EXPLORE_STUB_ROWS + EXPLORE_STUB_ROWS + 1
-        row = depth - step
-        while row > 0:
-            opened = [int(ox) for ox in np.nonzero(np.isin(terrain[row], OPENISH))[0]]
-            if (row not in self.wide_done and opened
-                    and np.any(terrain[max(0, row - EXPLORE_STUB_ROWS):row + EXPLORE_STUB_ROWS + 1] == UNKNOWN)):
-                ax = min(opened, key=lambda ox: (abs(ox - sx), ox))     # the row's open tile nearest the shaft
-                if c.pos == (ax, row):
-                    self.wide = dict(row=row, phase="scan")
-                    return self._explore_wide(c)
-                est = c.plan((ax, row), "fuel")
-                if est is not None and est["seq"]:
-                    self.wide = dict(row=row, phase="scan")
-                    return ({"type": "move_to", "x": ax, "y": row, "confirm": True, "objective": "fuel"},
-                            ("explore",), route_cells(x, y, est["seq"]))
-            row -= step
-        return None
-
     def _explore_move(self, c: Ctx):
         sx, depth = c.shaft
         rig = c.rig
         if self.explore == ("exhausted", (sx, depth)):
-            return self._explore_wide(c)
+            return None
         if rig.y < depth:
             est = c.plan((sx, depth), "fuel")
             if est is None or not est["seq"]:
@@ -1571,7 +1516,7 @@ class ExpertPolicy:
             if phase != "stub":
                 # No unknown tile is left within lateral reach of the shaft bottom (B2-08).
                 self.explore = ("exhausted", c.shaft)
-                return self._explore_wide(c)
+                return None
             self.explore = dict(pos=c.pos, phase="dig")
             return self._explore_move(c)
         # phase "dig"
@@ -1579,7 +1524,7 @@ class ExpertPolicy:
         if self._explore_floor(c, below):
             if not lode:
                 self.explore = ("exhausted", c.shaft)
-                return self._explore_wide(c)
+                return None
             # Shaft bottom above the vent band: sweep the lode zone laterally (B2-08).
             self.explore = dict(pos=c.pos, phase="sweep")
             return self._explore_move(c)
@@ -1598,7 +1543,7 @@ class ExpertPolicy:
             n += 1
         if n == 0:
             self.explore = ("exhausted", c.shaft)
-            return self._explore_wide(c)
+            return None
         self.explore = dict(pos=(x, y + n), phase="scan")
         return {"type": "moves", "seq": "D" * n}, ("explore",), [(x, y + i + 1) for i in range(n)]
 
