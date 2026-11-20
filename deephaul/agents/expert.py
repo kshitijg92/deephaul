@@ -737,7 +737,8 @@ class ExpertPolicy:
             service = c.bel.hit_hp * REPAIR_CREDITS_PER_HP + ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT)
             if rig.credits - price >= service:
                 return _buy("shield")
-            entry = None
+            if not (entry and entry[0] == "tank" and not rig.tiers[TANK]):
+                entry = None        # the first tank tier is what reaches the seam; it is not held back
         if entry is not None and rig.credits - entry[1] >= c.reserve and c.dive_funded(entry[1]):
             return _buy(entry[0])
         a = self._switch_for_trip(c)
