@@ -26,7 +26,7 @@ from dh_api.public_rules import (
 
 from .expert_helpers import (
     OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
-    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
     EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
     HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
     RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
@@ -356,8 +356,8 @@ class Ctx:
     @cached_property
     def lean_lode(self) -> bool:
         """EX5-04: observable evidence of a lean lode. At least LEAN_KNOWN_PCT of the lode band
-        is known, and the ore tiles ever seen in it number fewer than LEAN_ORE_PERMILLE per
-        thousand known tiles."""
+        is known, the ore tiles ever seen in it number fewer than LEAN_ORE_PERMILLE per thousand
+        known tiles, and no lode cluster larger than LEAN_BLOB_MAX tiles has ever been seen."""
         rows = next(((lo, hi) for name, lo, hi in self.prof.bands if name == "lode"), None)
         if rows is None or self.p.ore_seen is None or not self.prof.heat_bands:
             return False
@@ -365,7 +365,8 @@ class Ctx:
         terrain = self.kv.know.terrain_k[band]
         known = int(np.count_nonzero(terrain != UNKNOWN))
         ore = int(np.count_nonzero(self.p.ore_seen[band]))
-        return PERCENT * known >= LEAN_KNOWN_PCT * terrain.size and PERMILLE * ore < LEAN_ORE_PERMILLE * known
+        return (self.p.lode_blob <= LEAN_BLOB_MAX and PERCENT * known >= LEAN_KNOWN_PCT * terrain.size
+                and PERMILLE * ore < LEAN_ORE_PERMILLE * known)
 
     @cached_property
     def unpaid_gate(self) -> int:
@@ -438,6 +439,7 @@ class ExpertPolicy:
         self.seam_seen = False          # sealed ore has been seen on this map (EX5-01)
         self.ore_seen = None            # every tile on which ore has ever been seen (EX5-04)
         self.lean = False               # the lode looks lean at the last base visit (EX5-04)
+        self.lode_blob = 0              # the largest lode cluster ever seen (EX5-04)
         self.finance_elective = False   # the gate is paid for; the trip tops up the dive bill (EX2-01)
         self.ring_memory = None         # the largest ring class seen per tile (EX2-10)
         self.prospected = set()         # core vein bands the dive has finished prospecting (EX3-06)
@@ -478,6 +480,10 @@ class ExpertPolicy:
         self.ring_memory = c.rings if self.ring_memory is None else np.maximum(self.ring_memory, c.rings)
         seen = (c.kv.know.ore_k > 0) & (c.kv.know.terrain_k != UNKNOWN)
         self.ore_seen = seen if self.ore_seen is None else self.ore_seen | seen    # EX5-04
+        lode = next(((lo, hi) for name, lo, hi in c.prof.bands if name == "lode"), None)
+        if lode is not None:
+            self.lode_blob = max([self.lode_blob] + [len(cl.tiles) for cl in c.clusters
+                                                     if lode[0] <= min(y for _, y in cl.tiles) <= lode[1]])
         receipt = c.obs.get("last_receipt") or {}
         if self.last is not None and receipt:
             purpose = self.last.purpose
