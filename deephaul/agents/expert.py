@@ -26,7 +26,7 @@ from dh_api.public_rules import (
 
 from .expert_helpers import (
     OPEN_MOVE_FUEL, RECON_S1_TIER, RECON_S2_TIER, CELL, RECON_HULL_PCT, RECON_S1_SCANNER, RECON_S2_SCANNER, CELL_OVERFLOW_DIVISOR, CHARGE, CHARGE_RADIUS, DETOUR_MARGIN_TICKS, DETOUR_RADIUS,
-    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, SCAN_DISC_NUM, SCAN_DISC_DEN, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
+    DEADLINE_MARGIN_TICKS, DIRS, DIVE_AVOID_PERMILLE, SCAN_DISC_NUM, SCAN_DISC_DEN, HOLD_FREIGHT_TIER, LEAN_BLOB_MAX, LEAN_KNOWN_PCT, LEAN_ORE_PERMILLE, DIVE_PROSPECT_STEPS, PRICE_MID_DIVISOR, DIVE_DETOUR_MAX, DIVE_DETOUR_RADIUS, DIVE_EXTRA_HITS, DIVE_SPARE_WEALTH, PERMILLE, ENDGAME_CELLS_MAX, ENDGAME_KIT_HITS, ENDGAME_KITS_MAX,
     EXPLORE_DIG_ROWS, EXPLORE_STUB_ROWS, EXPLORE_STUB_TILES, FUEL_VALUE_DIVISOR, HAZARD_WEIGHT, HOLD,
     HULL, KEEL, KIT, KIT_HULL_PCT, LATE_GAME_PCT, NATURAL, NO_TARGET_TRIP_TICKS, OPENISH, PERCENT,
     RECALL, RECALL_BUY_USE_TICKS, RECALL_HULL_PCT, RECALL_USE_TICKS, REFUEL_FU_PER_CREDIT,
@@ -199,9 +199,33 @@ class Ctx:
         kv, digest = self._marked(self.pmap > 0)
         return self.p.router.plan(kv, digest, self.root, self.geo.spawn, "fuel", True)
 
+    @cached_property
+    def dive_wall_view(self):
+        """EX6-10: the dive view with every tile read positive (and still at the avoidance
+        threshold after all its readings) made impassable in the planning copy. plan_path's
+        flagged-tile penalty is worth about fifty ticks; a tile read positive is a near-certain
+        hit, so the dive goes round it wherever a route exists."""
+        know = self.kv.know
+        wall = (know.hz_pos > 0) & (self.dive_pmap * PERMILLE >= DIVE_AVOID_PERMILLE)
+        kv, digest = self.dive_view
+        if not wall.any():
+            return None
+        terrain = kv.know.terrain_k.copy()
+        terrain[wall] = KEEL
+        k = kv.know
+        walled = Knowledge(terrain, k.ore_k, k.hz_pos, k.hz_tot, k.price_lo, k.price_hi, k.burn_lo, k.burn_hi,
+                           k.dmg_seen, k.heat_rate_seen)
+        return replace(kv, know=walled), sha256(digest + wall.tobytes()).digest()
+
     def plan_dive(self, target, objective="ticks", mods: Mods | None = None, marked: bool = True):
+        mods = mods or self.root
+        if marked and self.dive_wall_view is not None:
+            kv, digest = self.dive_wall_view
+            route = self.p.router.plan(kv, digest, mods, target, objective, True)
+            if route is not None:
+                return route
         kv, digest = self.dive_view if marked else (self.kv, self.digest)
-        return self.p.router.plan(kv, digest, mods or self.root, target, objective, True)
+        return self.p.router.plan(kv, digest, mods, target, objective, True)
 
     def dive_risk(self, start, seq: str) -> float:
         """Expected hazard hits on the tiles a route digs."""
@@ -419,8 +443,16 @@ class Ctx:
     @cached_property
     def reserve(self) -> int:
         """R, raised after 0.45 budget by the unpaid gate kit and the last-leg consumables."""
+        return self._reserve(self.late)
+
+    @cached_property
+    def dive_reserve(self) -> int:
+        """EX6-09: R plus the unpaid gate kit and the last-leg consumables, at any time."""
+        return self._reserve(True)
+
+    def _reserve(self, late: bool) -> int:
         r = self.cfg.R
-        if self.late:
+        if late:
             r += self.unpaid_gate
             leg = self.last_leg
             if leg is not None:
@@ -741,10 +773,16 @@ class ExpertPolicy:
                     continue
                 if item == "scanner" and not c.scanner_pays:
                     continue        # EX6-02: a scanner tier is bought for the rock it would still reveal
-                return item, prof.tier_price[i][rig.tiers[i] + 1]
+                price = prof.tier_price[i][rig.tiers[i] + 1]
+                working = item == "tank" or (item == "hold" and counts[item] <= HOLD_FREIGHT_TIER)
+                if not working and rig.credits - price < c.dive_reserve:
+                    continue        # EX6-09: beyond the working kit, only from credits past the dive bill
+                return item, price
             b = BITS.index(item)
             if rig.bits_owned & (1 << b) or prof.bit_price[b] < 0 or self.seam_seen:
                 continue
+            if rig.credits - prof.bit_price[b] < c.dive_reserve:
+                continue            # EX6-09
             return item, prof.bit_price[b]
         return None
 
@@ -1100,7 +1138,9 @@ class ExpertPolicy:
         rig = c.rig
         if not self._scan_enabled() or c.heat_per_tick(rig.y) or rig.fuel < SCAN_FUEL:
             return False
-        if c.fuel_supply - SCAN_FUEL < route["est_fuel"]["hi"]:
+        # EX6-05: a reading before a blind dig is worth its fuel while the midpoint estimate of the
+        # route is still covered; a dive short of the upper bound is not made safer by digging blind.
+        if c.fuel_supply - SCAN_FUEL < route["est_fuel"]["mid"]:
             return False
         return c.kv.tick + SCAN_TICKS + route["est_ticks"]["hi"] <= c.kv.tick_budget
 
