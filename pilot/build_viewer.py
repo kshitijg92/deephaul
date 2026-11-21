@@ -17,7 +17,9 @@ NAMES = {"gpt-6.2-astra": "GPT-6.2 Astra (Codex)", "fable52_high_a": "Bot writte
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",
          "claude-fable-5-2": "Claude Fable 5.2", "qwen3-8b": "Qwen3 8B", "gpt-oss-20b": "gpt-oss 20B",
          "hf.co_unsloth_Qwen3.8-27B-GGUF-UD-Q3_K_XL": "Qwen3.8 27B (Q3)",
-         "opus55_high_a": "Bot written by Claude Opus 5.5 (12 min)", "opus55_high_b": "Bot written by Claude Opus 5.5 (+45 min)"}
+         "opus55_high_a": "Bot written by Claude Opus 5.5 (12 min)", "opus55_high_b": "Bot written by Claude Opus 5.5 (+45 min)",
+         "codex_astra_b": "Bot written by GPT-6.2 Astra (Codex), run 2", "codex_astra_20m": "Bot written by GPT-6.2 Astra (Codex, 20 min)",
+         "fable52_full_a": "Bot written by Claude Fable 5.2 (full hour)", "fable52_clock_a": "Bot written by Claude Fable 5.2 (clock given)"}
 
 
 def player(tag):
@@ -56,8 +58,10 @@ if __name__ == "__main__":
     start = next((i for i, e in enumerate(eps) if e["tag"] == want), None)
     start = start if start is not None else next((i for i, e in enumerate(eps) if e["kind"] == "llm" and e["outcome"] == "arrived"),
                  next((i for i, e in enumerate(eps) if e["kind"] == "llm"), 0))
+    for e in eps:
+        e["seed"] = str(e["seed"])   # fresh seeds exceed 2**53; JS numbers would round them
     data = dict(episodes=eps, start=start,
-                footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+. "
+                footer="Exploratory pilot on the dh-0.3 candidate rules (R2c), fog variant, pilot seeds 9000+ and 16 fresh random seeds (the long seed numbers). "
                        "LLMs play step by step through the benchmark's own prompt and parser; each call returns one action. "
                        "The scripted bot is the benchmark's reference expert. Blocked counts calls where the game refused the action "
                        "or the rig could not move at all (for example digging into keel rock without a charge); invalid means "
