@@ -3,7 +3,7 @@ from hashlib import sha256
 import numpy as np
 
 COMPONENT = {"rules": 1, "terrain": 2, "keel": 3, "air": 4, "vein": 5, "ore": 6,
-             "hazard": 7, "scan_noise": 8, "policy": 9}
+             "hazard": 7, "scan_noise": 8, "policy": 9, "province": 10}
 MASK64 = (1 << 64) - 1
 
 

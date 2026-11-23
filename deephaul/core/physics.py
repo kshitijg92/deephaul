@@ -49,7 +49,8 @@ def stranded(state: GameState) -> bool:
         x, y = rig.x + dx, rig.y + dy
         if 0 <= x < prof.width and 0 <= y < prof.height:
             tile = int(state.know.terrain_k[y, x])
-            if tile != 9 and not _locked(y, state, prof):
+            if (tile != 9 and not _locked(y, state, prof)
+                    and not (state.know.ore_k[y, x] and C.ore_sealed(y, rig.tiers[3], prof))):
                 candidate = True
                 if rig.fuel >= _known_fuel(state, tile):
                     return False
@@ -184,6 +185,8 @@ def _primitive_step(state: GameState, direction: Direction, knowledge: Knowledge
     if _locked(y, state, prof):
         return state, (), "heat_lock"
     ore_id = int(state.know.ore_k[y, x])
+    if ore_id and C.ore_sealed(y, rig.tiers[3], prof):
+        return state, (), "heat_lock"
     mass = C.cargo_mass(rig.cargo) if dy == -1 or ore_id else 0
     if ore_id and mass + C.ORE_MASS[ore_id - 1] > prof.tier_value[2][rig.tiers[2]]:
         return state, (), "hold_full"

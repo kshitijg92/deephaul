@@ -100,6 +100,8 @@ class Sim:
         if self.lvl[y] - self.tiers[SHIELD] >= 2:
             return "heat_lock"
         o = self.o[i]
+        if o and self.lvl[y] > self.tiers[SHIELD]:
+            return "heat_lock"
         if o and mass + C.ORE_MASS[o - 1] > self.value(HOLD):
             return "hold_full"
         up = d == "U"

@@ -1,6 +1,7 @@
 """Physical route proposals on fully specified current maps. Safe to vendor in the FRP."""
 from copy import copy
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import product
 import json
@@ -66,6 +67,11 @@ _OFFSETS = {"D": (0, 1), "L": (-1, 0), "R": (1, 0), "U": (0, -1)}
 _REFUEL_PER_CREDIT = 5
 _REPAIR_PER_HP = 2
 _ZERO = (0,) * 6
+
+
+@lru_cache(maxsize=None)
+def heat_rows(prof):
+    return np.array([heat_level(y, prof) for y in range(prof.height)])
 
 
 def _slot(values, index, value):
@@ -148,6 +154,8 @@ class _Walk:
             t = int(self.terrain[y, x])
             if t == 9 or heat_level(y, self.prof) > rig.tiers[3] + 1:
                 continue
+            if self.ore[y, x] and heat_level(y, self.prof) > rig.tiers[3]:
+                continue
             candidate = True
             need = dig_fuel(self.hi[burn_slot(t)], t, rig.bit_active) if 2 <= t <= 8 else 1
             if rig.fuel >= need:
@@ -203,6 +211,8 @@ class _Walk:
         if heat_level(y, self.prof) > r.tiers[3] + 1:
             return "heat_lock"
         ore = int(self.ore[y, x])
+        if ore and heat_level(y, self.prof) > r.tiers[3]:
+            return "heat_lock"
         if ore and cargo_mass(r.cargo) + ORE_MASS[ore - 1] > self.cap(2):
             return "hold_full"
         ticks, cost, need = self.costs(t, direction == "U")
@@ -439,7 +449,7 @@ def _path(w, goal, preference):
             if ny == prof.depot_row and goal != "depot":
                 continue
             tile, ore = int(w.terrain[ny, nx]), int(w.ore[ny, nx])
-            if tile == 0 or (tile == 9 and not r.items[2]):
+            if tile == 0 or (tile == 9 and not r.items[2]) or (ore and heat[ny] >= 1):
                 continue
             edge = costs[tile] + hazard_cost[int(w.hazard[ny, nx])]
             if preference % 8 in (2, 6) and r.items[2] and 2 <= tile <= 8 and not ore:
@@ -571,7 +581,9 @@ def _base_actions(w):
 
 
 def _targets(w, seed, preferred=()):
-    cells = [(int(x), int(y)) for y, x in np.argwhere(w.ore)]
+    # Ore in a heat row above the shield tier is sealed (refused by the engine).
+    levels, tier = heat_rows(w.prof), w.rig.tiers[3]
+    cells = [(int(x), int(y)) for y, x in np.argwhere(w.ore) if levels[y] <= tier]
     def key(pos):
         x, y = pos
         value = w.scn.price[int(w.ore[y, x]) - 1]
