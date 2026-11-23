@@ -3,6 +3,10 @@ from dataclasses import replace
 from .types import BITS, ITEMS, LINES, ORE_GLYPHS, TERRAIN_GLYPHS, RulesProfile
 
 RULES_VERSION = "dh-0.2.1"
+# dh-0.3: named rejection reasons, a goal sentence, and at most
+# one recall use per game. dh-0.2.1 stays the default and is frozen as v0.
+RULES_VERSIONS = ("dh-0.2.1", "dh-0.3")
+RECALL_USES_MAX = {"dh-0.3": 1}
 BIT_TICKS = ((2, 3, 4, 6, 5, 5), (1, 1, 5, 7, 6, 6),
              (3, 4, 2, 3, 2, 2), (3, 4, 5, 6, 6, 6))
 BIT_FUEL_PCT = ((100, 100, 100, 100, 100, 100), (100, 75, 125, 150, 150, 150),
@@ -266,3 +270,8 @@ def unit_price(price: int, sold: int) -> int:
 
 def mandatory_shield_tier(prof: RulesProfile) -> int:
     return max(0, max((level for _, _, level in prof.heat_bands), default=0) - 1)
+
+
+def recall_cap(rules_version: str) -> int | None:
+    """Recall uses allowed per game under a rules version; None means unlimited (dh-0.2.1)."""
+    return RECALL_USES_MAX.get(rules_version)

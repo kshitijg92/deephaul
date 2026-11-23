@@ -30,7 +30,7 @@ Error = Literal["episode_over", "bad_action", "not_available", "not_at_base",
                 "tier_max", "item_max", "already_owned", "no_item", "not_owned",
                 "already_active", "insufficient_cargo", "nothing_to_sell",
                 "already_full", "insufficient_credits", "insufficient_fuel",
-                "blocked", "stale_plan", "unreachable", "budget"]
+                "blocked", "stale_plan", "unreachable", "budget", "recall_limit"]
 Warning = Literal["unknown_ore", "flagged", "heat", "fuel_upper_exceeds_current", "budget"]
 
 LINES = ("tank", "hull", "hold", "shield", "scanner")
@@ -139,6 +139,7 @@ class KnowledgeView:
     call_cap: int
     sold_surface: tuple[int, ...]
     outcome: Outcome
+    recalls_used: int | None = None     # dh-0.3: recall uses so far; None under dh-0.2.1 (no cap, not shown)
 
 
 class UnsolvableSeed(Exception):
@@ -483,6 +484,7 @@ class Status(TypedDict):
     surface_market_pct: dict[OreGlyph, int]
     damage_seen: DamageSeen
     heat_rate_seen: int | None
+    recalls_used: NotRequired[int]      # dh-0.3 only
 
 
 class ObservationFields(TypedDict):

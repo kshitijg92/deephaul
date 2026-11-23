@@ -86,6 +86,16 @@ class GameState:
             array.flags.writeable = False
 
 
+@dataclass(frozen=True, slots=True)
+class GameState03(GameState):
+    """A dh-0.3 state: GameState plus the recall uses so far (at most one per game).
+
+    A subclass, not a new GameState field, so that dh-0.2.1 states, their records and
+    hashes stay byte-identical. engine.initial_state builds it for a capped rules version.
+    """
+    recalls_used: int = 0
+
+
 PrimitiveFn = Callable[[GameState, Direction], tuple[GameState, tuple[Event, ...], PrimitiveRefusal | None]]
 
 
