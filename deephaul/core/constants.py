@@ -4,8 +4,9 @@ from .types import BITS, ITEMS, LINES, ORE_GLYPHS, TERRAIN_GLYPHS, RulesProfile
 
 RULES_VERSION = "dh-0.2.1"
 # dh-0.3: named rejection reasons, a goal sentence, and at most
-# one recall use per game. dh-0.2.1 stays the default and is frozen as v0.
-RULES_VERSIONS = ("dh-0.2.1", "dh-0.3")
+# one recall use per game. dh-0.3-loop (coordinator, same day): dh-0.3's harness with the recall
+# rule of dh-0.2.1 (no cap), for the loop-legal arm. dh-0.2.1 stays the default and is frozen as v0.
+RULES_VERSIONS = ("dh-0.2.1", "dh-0.3", "dh-0.3-loop")
 RECALL_USES_MAX = {"dh-0.3": 1}
 BIT_TICKS = ((2, 3, 4, 6, 5, 5), (1, 1, 5, 7, 6, 6),
              (3, 4, 2, 3, 2, 2), (3, 4, 5, 6, 6, 6))

@@ -19,7 +19,7 @@ from deephaul.schemas.validate import validate, validate_action
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 9000
-V03, V021 = "dh-0.3", "dh-0.2.1"
+V03, V021, LOOP = "dh-0.3", "dh-0.2.1", "dh-0.3-loop"
 
 
 def cfg(version=V03, variant="fog"):
@@ -60,6 +60,7 @@ def assert_refused(before, action, error="recall_limit"):
 # ---------------------------------------------------------------- the cap
 def test_config_accepts_dh03_and_only_known_versions():
     assert cfg().rules_version == V03 and engine.make_config().rules_version == V021
+    assert cfg(LOOP).rules_version == LOOP
     with pytest.raises(ValueError):
         engine.make_config(rules_version="dh-0.4")
 
@@ -371,6 +372,7 @@ def test_dh03_assets_match_their_builder():
     spec.loader.exec_module(builder)
     assert (ROOT / "pilot/RULES_dh03.md").read_text() == builder.rules()
     assert (ROOT / "pilot/step_dh03.txt").read_bytes() == builder.template()
+    assert (ROOT / "pilot/RULES_dh03loop.md").read_text() == builder.rules("dh-0.3-loop")
 
 
 SCRIPT = ['{"action":{"type":"moves","seq":"DD RR"}}', '{"action":{"type":"buy","item":"recall"}}',
@@ -474,3 +476,58 @@ def recalled_once_021():
                           {"type": "moves", "seq": "DDDD"}, {"type": "use", "item": "recall"})
     assert all(r["ok"] for r in replies)
     return state
+
+
+# ---------------------------------------------------------------- dh-0.3-loop: dh-0.3's harness, dh-0.2.1's recall rule
+def test_loop_engine_matches_dh021():
+    loop_actions = [{"type": "buy", "item": "recall"}, {"type": "moves", "seq": "DDDD"},
+                    {"type": "use", "item": "recall"}] * 3
+    a, b = rich(engine.reset(SEED, cfg(LOOP))), rich(engine.reset(SEED, cfg(V021)))
+    assert type(a) is GameState and type(engine.knowledge_view(a)) is KnowledgeView
+    for action in loop_actions:
+        a, ra = engine.step(a, action)
+        b, rb = engine.step(b, action)
+        assert ra["ok"] and canon(ra) == canon(rb) and canon(engine.observe(a)) == canon(engine.observe(b))
+    assert "recalls_used" not in engine.observe(a)["status"] and "recalls_used" not in state_record(a)
+    assert {k: v for k, v in state_record(a)["config"].items() if k != "rules_version"} == \
+        {k: v for k, v in state_record(b)["config"].items() if k != "rules_version"}
+
+
+@pytest.mark.parametrize("raw,code", REPLIES)
+def test_loop_receipts_and_reasons_match_dh03(raw, code):
+    rp = runner()
+    pubs = []
+    for version in (V03, LOOP):
+        config = cfg(version)
+        _, full = engine.step(engine.reset(SEED, config), None)
+        pubs.append(rp.receipt(full, parse_envelope(raw, config), raw, config))
+    assert pubs[0] == pubs[1] and pubs[1]["reason"] == PHRASES[code]
+
+
+def test_loop_prompt_assets():
+    rp = runner()
+    tmpl03, rules03 = rp.prompt_assets(V03)
+    tmpl, rules = rp.prompt_assets(LOOP)
+    pilot = (ROOT / "pilot/RULES_pilot.md").read_bytes()
+    assert tmpl == tmpl03 and rules.startswith(b"# DeepHaul public rules (dh-0.3-loop)\n")
+    assert b"recall_limit" not in rules and b"recalls_used" not in rules and b"candidate R2c" not in rules
+    recall_line = lambda text: next(l for l in text.split(b"\n") if l.startswith(b"Items ("))  # noqa: E731
+    assert recall_line(rules) == recall_line(pilot) != recall_line(rules03)     # dh-0.2.1's recall text
+    reject = next(l for l in rules03.split(b"\n") if l.startswith(b"A reply is rejected"))
+    assert reject in rules.split(b"\n")                                         # dh-0.3's reasons paragraph
+    assert rules.replace(b"(dh-0.3-loop)", b"(dh-0.3)") == rules03.replace(
+        recall_line(rules03), recall_line(pilot))
+
+
+def test_runner_loop_end_to_end(tmp_path, monkeypatch):
+    rp, rows, summary, seen = run_scripted(tmp_path, monkeypatch, "--rules", LOOP)
+    assert [r["error"] for r in rows] == ["bad_action", None, None, None, "insufficient_credits", None]
+    assert rows[0]["reason"] == PHRASES["seq_chars"] and PHRASES["seq_chars"] in seen[1][1]
+    assert all("recalls_used" not in u for _, u in seen)
+    assert seen[0][0].startswith("ROLE\nYou control a drilling rig in DeepHaul. Goal: reach the Floor Depot")
+    tmpl, rules = rp.prompt_assets(LOOP)
+    assert summary["tag"].endswith("_dh03loop") and summary["rules_version"] == LOOP
+    assert summary["recalls_used"] is None
+    assert summary["rules_sha"] == sha256(rules).hexdigest()[:16]
+    assert summary["tmpl_sha"] == sha256(tmpl).hexdigest()[:16]
+    assert summary["sys_sha"] == sha256(seen[0][0].encode()).hexdigest()[:16]
