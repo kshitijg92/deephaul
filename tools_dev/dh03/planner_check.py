@@ -31,6 +31,7 @@ from deephaul.core import engine  # noqa: E402
 assert Path(engine.__file__).resolve().is_relative_to(TREE)
 
 gate = collections.Counter()
+recall_gate = collections.Counter()      # recall actions the search submitted, by kind and acceptance
 _step = engine.step
 
 
@@ -38,6 +39,8 @@ def counting_step(state, action):
     after, reply = _step(state, action)
     if reply.get("kind") == "result" and not reply["ok"]:
         gate[reply["error"]] += 1
+    if isinstance(action, dict) and action.get("item") == "recall" and action.get("type") in ("buy", "use"):
+        recall_gate[f'{action["type"]}_{"ok" if reply.get("ok") else reply.get("error")}'] += 1
     return after, reply
 
 
@@ -51,9 +54,10 @@ with open(args.out, "a") as out:
             cfg = engine.make_config(variant="fog", rules_version=args.rules_version)
             initial = engine.reset(seed, cfg)
             gate.clear()
+            recall_gate.clear()
             kw = {} if args.units is None else {"stop_after_units": args.units}
             result = (plan_a if planner == "P_A" else plan_b)(initial, args.budget, search_seed=0, **kw)
-            seen = dict(gate)
+            seen, recall_seen = dict(gate), dict(recall_gate)
             state, refused, recalls = engine.reset(seed, cfg), collections.Counter(), 0
             for a in result["actions"]:
                 if state.outcome != "running":
@@ -71,10 +75,11 @@ with open(args.out, "a") as out:
                        actions_sha=hashlib.sha256(json.dumps(result["actions"], sort_keys=True).encode()).hexdigest()[:16],
                        recalls_in_plan=recalls, recalls_used=getattr(state, "recalls_used", None),
                        refused_on_replay=dict(refused), gate_refusals=seen,
-                       gate_recall_limit=seen.get("recall_limit", 0))
+                       gate_recall_limit=seen.get("recall_limit", 0), gate_recall_actions=recall_seen)
             out.write(json.dumps(row) + "\n")
             out.flush()
             print(json.dumps({k: row[k] for k in ("rules_version", "planner", "seed", "work_units", "cpu_s",
                                                    "planner_haul", "replay_haul", "recalls_in_plan",
-                                                   "refused_on_replay", "gate_recall_limit", "actions_sha")}),
+                                                   "refused_on_replay", "gate_recall_limit", "gate_recall_actions",
+                                                   "actions_sha")}),
                   flush=True)

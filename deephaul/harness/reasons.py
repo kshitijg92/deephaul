@@ -212,6 +212,13 @@ def envelope_code(value: dict, config: Config) -> str | None:
 
 def reply_code(raw: str, config: Config) -> str | None:
     """The cause code for a reply parse_envelope rejected; None if a candidate is in fact valid."""
+    try:
+        return _reply_code(raw, config)
+    except RecursionError:      # pathologically nested values; parse_envelope rejects these too
+        return "other"
+
+
+def _reply_code(raw: str, config: Config) -> str | None:
     cands = list(_candidates(raw))
     with_action = [v for _, v in cands if isinstance(v, dict) and "action" in v]
     for value in with_action:

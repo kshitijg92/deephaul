@@ -378,21 +378,27 @@ SCRIPT = ['{"action":{"type":"moves","seq":"DD RR"}}', '{"action":{"type":"buy",
           '{"action":{"type":"buy","item":"recall"}}', '{"action":{"type":"end_run"}}']
 
 
-def run_scripted(tmp_path, monkeypatch, *extra):
+PROBE_ANSWER = '{"fuel_to_surface": 0, "p_hazard": 0.1, "hold_value": 0}'
+
+
+def run_scripted(tmp_path, monkeypatch, *extra, script=SCRIPT, probes=False):
     """The runner's main loop end to end, with a canned backend in place of a model."""
     rp = runner()
     seen = []
 
     def backend(args):
-        replies = iter(SCRIPT)
+        replies = iter(script)
 
         def invoke(system, user, obs, config):
             seen.append((system, user))
+            if "\nPROBE\n" in user:
+                return PROBE_ANSWER, {}
             return next(replies), {}
         return invoke
     monkeypatch.setattr(rp, "ollama_backend", backend)
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))     # the probe path builds dh_api in a temp dir
     monkeypatch.setattr("sys.argv", ["run_pilot.py", "ollama", "fake", str(SEED), "fog", str(tmp_path),
-                                     "--probes", "0", *extra])
+                                     "--probes", "1" if probes else "0", *extra])
     rp.main()
     rows = [json.loads(line) for line in open(next(tmp_path.glob("*.calls.jsonl")))]
     summary = json.loads((tmp_path / "summary.jsonl").read_text())
@@ -426,3 +432,29 @@ def test_runner_default_path_unchanged(tmp_path, monkeypatch):
     system = seen[0][0].encode()
     assert system == rp.build_prompt(rp.TMPL, rp.RULES, rp.ACTS, "", [], engine.observe(
         engine.reset(SEED, cfg(V021))), cfg(V021))[0]
+
+
+@pytest.mark.parametrize("depth", [400, 900, 3000])
+def test_deeply_nested_replies_get_a_reason(depth):
+    config = cfg()
+    raw = '{"action":{"type":"scan","x":' + "[" * depth + "]" * depth + "}}"
+    assert not parse_envelope(raw, config)["valid"]
+    assert reply_code(raw, config) in CAUSES
+    rp = runner()
+    _, full = engine.step(engine.reset(SEED, config), None)
+    assert rp.receipt(full, parse_envelope(raw, config), raw, config)["reason"] in PHRASES.values()
+
+
+def test_runner_dh03_probe_path(tmp_path, monkeypatch):
+    """Probes (every 20 calls, on by default for model backends) read a dh-0.3 observation whose
+    status has recalls_used and whose last receipt carries a reason."""
+    script = (SCRIPT[:4] + ['{"action":{"type":"scan"}}'] * 15 + ["{}"] + ['{"action":{"type":"scan"}}'] * 4
+              + ['{"action":{"type":"end_run"}}'])
+    rp, rows, summary, seen = run_scripted(tmp_path, monkeypatch, "--rules", V03, script=script, probes=True)
+    assert len(rows) == 25 and rows[19]["reason"] == PHRASES["no_action"] and summary["recalls_used"] == 1
+    probe_prompts = [u for _, u in seen if "\nPROBE\n" in u]
+    assert len(probe_prompts) == 1
+    assert '"recalls_used":1' in probe_prompts[0] and PHRASES["no_action"] in probe_prompts[0]
+    (probe,) = [json.loads(line) for line in open(next(tmp_path.glob("*.probes.jsonl")))]
+    assert probe["i"] == 20 and probe["answer"] is not None and probe["truth"]["fuel_to_surface"] == 0
+    assert probe["prior"] is not None and probe["score"] is not None

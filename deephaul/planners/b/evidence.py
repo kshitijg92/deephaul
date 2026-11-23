@@ -103,7 +103,10 @@ def companion_start(state, backend):
     k = state.know
     know = replace(twin.know, price_lo=k.price_lo, price_hi=k.price_hi, burn_lo=k.burn_lo, burn_hi=k.burn_hi,
                    dmg_seen=k.dmg_seen, heat_rate_seen=k.heat_rate_seen)
-    return replace(twin, know=know, calls=state.calls, scan_index=state.scan_index, max_depth=state.max_depth)
+    twin = replace(twin, know=know, calls=state.calls, scan_index=state.scan_index, max_depth=state.max_depth)
+    if hasattr(state, "recalls_used"):      # dh-0.3: the rebuilt twin keeps the recall count
+        twin = replace(twin, recalls_used=state.recalls_used)
+    return twin
 
 
 def import_edges() -> list[list[str]]:
