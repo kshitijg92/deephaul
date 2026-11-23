@@ -6,7 +6,7 @@ from typing import get_args
 import numpy as np
 
 from deephaul.core import constants as C
-from deephaul.core.types import Knowledge, KnowledgeView, Obs, ObsFormat, Outcome, Rig, Status
+from deephaul.core.types import Knowledge, KnowledgeView, KnowledgeView03, Obs, ObsFormat, Outcome, Rig, Status
 
 
 _BURNS = C.TERRAIN_GLYPHS[2:8]
@@ -37,7 +37,7 @@ def _status(kv: KnowledgeView) -> Status:
         damage_seen={g: None if v == -1 else v for g, v in zip(("gas", "cave"), know.dmg_seen)},
         heat_rate_seen=None if know.heat_rate_seen == -1 else know.heat_rate_seen,
     )
-    if kv.recalls_used is not None:      # dh-0.3: the one recall use per game is visible once spent
+    if isinstance(kv, KnowledgeView03):  # dh-0.3: the one recall use per game is visible once spent
         status["recalls_used"] = kv.recalls_used
     return status
 
@@ -191,12 +191,11 @@ def _decode(obs: Obs) -> KnowledgeView:
               C.BITS.index(bits["active"]), tuple(_integer(status["items"][i]) for i in C.ITEMS))
     if status["outcome"] not in get_args(Outcome):
         raise ValueError("invalid outcome")
+    view = (prof.name, prof.width, prof.height, obs["variant"], obs["mode"], know, rig,
+            _integer(status["tick"]), _integer(status["tick_budget"]), calls, _integer(status["call_cap"], 65535),
+            tuple(_integer(status["sold_surface"][g]) for g in C.ORE_GLYPHS), status["outcome"])
     recalls = status.get("recalls_used")
-    kv = KnowledgeView(prof.name, prof.width, prof.height, obs["variant"], obs["mode"], know, rig,
-                       _integer(status["tick"]), _integer(status["tick_budget"]), calls,
-                       _integer(status["call_cap"], 65535),
-                       tuple(_integer(status["sold_surface"][g]) for g in C.ORE_GLYPHS), status["outcome"],
-                       None if recalls is None else _integer(recalls))
+    kv = KnowledgeView(*view) if recalls is None else KnowledgeView03(*view, _integer(recalls))
     # JSON equality keeps booleans distinct from integers in redundant fields.
     if json.dumps(_status(kv), sort_keys=True) != json.dumps(status, sort_keys=True):
         raise ValueError("inconsistent observation status")

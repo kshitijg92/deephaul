@@ -39,6 +39,8 @@ RULES = [
     (("core.observe", "core.pathing", "planners.a.trip_kernel"), ("core.constants", "core.types")),
     (("server.*",), ("server.*", "core.*", "schemas.*")),
     (H1, (*H1, "core.canon", "schemas.*", "core.types", "core.parse", "core.wire", "core.hashing", "harness.probes")),
+    # dh-0.3 named rejection reasons: a classifier beside parse_envelope for the step runner.
+    (("harness.reasons",), ("core.canon", "core.constants", "core.parse", "core.types", "schemas.*")),
     (("harness.probes",), ("core.canon", "schemas.*", *PUBLIC)),
     (("harness.policy_runner", "harness.dev_client"), PUBLIC),
     (H3, (*H3, "core.canon", "schemas.*", "harness.probes", *PUBLIC)),

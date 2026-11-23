@@ -1,6 +1,5 @@
 """Planner A. Only the ordinary engine step can promote a candidate to an incumbent."""
 from collections import OrderedDict, deque
-from dataclasses import replace
 from hashlib import sha256
 from itertools import islice
 import json
@@ -56,12 +55,12 @@ def _scenario(state):
     r, c = state.world.rules, state.config
     scn = kernel.Scenario(c.profile, state.terrain, state.ore, state.hazard, r.price, r.burn,
                           r.gas_dmg, r.cave_dmg, r.heat_rate)
-    rs = kernel.RigState(state.rig, state.tick, state.calls, c.tick_budget, c.call_cap,
-                         c.action_set, state.sold_surface, state.know.burn_hi)
+    rig = (state.rig, state.tick, state.calls, c.tick_budget, c.call_cap, c.action_set,
+           state.sold_surface, state.know.burn_hi)
     cap = recall_cap(c.rules_version)
     if cap is not None:      # dh-0.3: the walk model respects the one recall use per game
-        rs = replace(rs, recalls_used=state.recalls_used, recall_cap=cap)
-    return scn, rs
+        return scn, kernel.RigState03(*rig, state.recalls_used, cap)
+    return scn, kernel.RigState(*rig)
 
 
 def _useful_assay(state):

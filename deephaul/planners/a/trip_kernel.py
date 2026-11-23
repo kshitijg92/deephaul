@@ -41,8 +41,16 @@ class RigState:
     action_set: ActionSet
     sold_surface: tuple[int, ...]
     burn_hi: tuple[int, ...]
-    recalls_used: int = 0                 # dh-0.3: recall uses so far
-    recall_cap: int | None = None         # dh-0.3: recall uses per game (None: no cap, dh-0.2.1)
+
+
+@dataclass(frozen=True, slots=True)
+class RigState03(RigState):
+    """dh-0.3: RigState plus the recall uses so far and the uses allowed per game.
+
+    A subclass, so that the frozen RigState ABI is unchanged; a plain RigState has no cap.
+    """
+    recalls_used: int = 0
+    recall_cap: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,7 +128,7 @@ class _Walk:
         self.packing = 0
         self.capacity = MOVES_MAX if rs.action_set == "macro" else 1
         self.outcome = "running"
-        self.recalls = rs.recalls_used
+        self.recalls = getattr(rs, "recalls_used", 0)
 
     def fork(self, *, new_trip=False):
         branch = copy(self)
@@ -143,7 +151,8 @@ class _Walk:
 
     def recall_spent(self):
         """dh-0.3: the engine refuses recall use and purchase once the game's recall uses are spent."""
-        return self.rs.recall_cap is not None and self.recalls >= self.rs.recall_cap
+        cap = getattr(self.rs, "recall_cap", None)
+        return cap is not None and self.recalls >= cap
 
     def target(self, direction):
         dx, dy = _OFFSETS[direction]
@@ -380,7 +389,7 @@ class _Walk:
                 change["hull"] = min(self.cap(1), self.rig.hull + KIT_HP)
             self.rig = replace(self.rig, **change)
             self.sold = sold
-            if kind == "use" and item == 3 and self.rs.recall_cap is not None:
+            if kind == "use" and item == 3 and isinstance(self.rs, RigState03):
                 self.recalls += 1
             if blast:
                 self.writable_maps()

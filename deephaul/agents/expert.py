@@ -122,7 +122,7 @@ class Ctx:
         self.root = root_mods(self.kv)
         # dh-0.3 allows one recall use per game and shows status.recalls_used (absent under dh-0.2.1).
         # Once it is spent, the engine refuses every recall use and purchase.
-        self.recall_spent = kv0.recalls_used is not None and kv0.recalls_used > 0
+        self.recall_spent = getattr(kv0, "recalls_used", 0) > 0
 
     def plan(self, target, objective="fuel", mods: Mods | None = None, avoid=True):
         return self.p.router.plan(self.kv, self.digest, mods or self.root, target, objective, avoid)

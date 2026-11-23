@@ -139,7 +139,15 @@ class KnowledgeView:
     call_cap: int
     sold_surface: tuple[int, ...]
     outcome: Outcome
-    recalls_used: int | None = None     # dh-0.3: recall uses so far; None under dh-0.2.1 (no cap, not shown)
+
+
+@dataclass(frozen=True, slots=True)
+class KnowledgeView03(KnowledgeView):
+    """dh-0.3: the public view plus the recall uses so far (status.recalls_used; one use per game).
+
+    A subclass, so that the frozen dh-0.2.1 KnowledgeView and its records stay unchanged.
+    """
+    recalls_used: int = 0
 
 
 class UnsolvableSeed(Exception):

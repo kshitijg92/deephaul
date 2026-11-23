@@ -15,7 +15,7 @@ from .scoring import haul
 from .state import GameState, GameState03, Ledger, World
 from .types import (
     Action, Config, ConfigOverrides, Direction, KnowledgeView, Mode, Obs, ObsFormat,
-    PlanEstimate, ProbeTruth, ReplyFull, Rig, SchemaError, Variant,
+    PlanEstimate, ProbeTruth, ReplyFull, Rig, SchemaError, Variant, KnowledgeView03,
 )
 from .wire import state_delta
 from .worldgen import generate_world
@@ -71,10 +71,11 @@ def reset(seed: int, config: Config) -> GameState:
 def knowledge_view(state: GameState) -> KnowledgeView:
     cfg = state.config
     prof = C.profile(cfg.profile)
-    return KnowledgeView(cfg.profile, prof.width, prof.height, cfg.variant, cfg.mode,
-                         state.know, state.rig, state.tick, cfg.tick_budget,
-                         state.calls, cfg.call_cap, state.sold_surface, state.outcome,
-                         getattr(state, "recalls_used", None))
+    view = (cfg.profile, prof.width, prof.height, cfg.variant, cfg.mode, state.know, state.rig,
+            state.tick, cfg.tick_budget, state.calls, cfg.call_cap, state.sold_surface, state.outcome)
+    if isinstance(state, GameState03):
+        return KnowledgeView03(*view, state.recalls_used)
+    return KnowledgeView(*view)
 
 
 def observe(state: GameState, fmt: ObsFormat | None = None) -> Obs:

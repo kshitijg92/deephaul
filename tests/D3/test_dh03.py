@@ -13,6 +13,7 @@ from deephaul.core.canon import canon
 from deephaul.core.hashing import state_record
 from deephaul.core.parse import parse_envelope
 from deephaul.core.state import GameState, GameState03
+from deephaul.core.types import KnowledgeView
 from deephaul.harness.reasons import CAUSES, PHRASES, SUFFIX, action_code, reply_code
 from deephaul.schemas.validate import validate, validate_action
 
@@ -117,6 +118,7 @@ def test_observation_shows_recalls_used():
     assert obs["status"]["recalls_used"] == 1
     assert engine.decode_obs(obs).recalls_used == 1                              # round trip (bots decode it)
     assert "recalls_used" not in engine.observe(engine.reset(SEED, cfg(V021)))["status"]
+    assert type(engine.knowledge_view(engine.reset(SEED, cfg(V021)))) is KnowledgeView
 
 
 def test_prompt_shows_recalls_used():
@@ -144,10 +146,10 @@ def test_dh021_states_and_records_unchanged():
 # ---------------------------------------------------------------- planner and bot models
 def test_planner_a_walk_respects_the_cap():
     from deephaul.planners.a import plan as pa
-    from deephaul.planners.a.trip_kernel import _Walk, _Work
+    from deephaul.planners.a.trip_kernel import RigState, RigState03, _Walk, _Work
     fresh = engine.reset(SEED, cfg())
     scn, rs = pa._scenario(fresh)
-    assert (rs.recalls_used, rs.recall_cap) == (0, 1)
+    assert type(rs) is RigState03 and (rs.recalls_used, rs.recall_cap) == (0, 1)
     walk = _Walk(scn, rs, _Work(10 ** 6))
     assert walk.transaction({"type": "buy", "item": "recall"})
     assert walk.move("D") is None and walk.move("D") is None
@@ -157,7 +159,7 @@ def test_planner_a_walk_respects_the_cap():
     walk = _Walk(scn, rs, _Work(10 ** 6))
     assert walk.recall_spent() and not walk.transaction({"type": "buy", "item": "recall"})
     _, rs021 = pa._scenario(engine.reset(SEED, cfg(V021)))
-    assert (rs021.recalls_used, rs021.recall_cap) == (0, None)
+    assert type(rs021) is RigState and not _Walk(scn, rs021, _Work(1)).recall_spent()
 
 
 def test_planner_b_model_respects_the_cap():
