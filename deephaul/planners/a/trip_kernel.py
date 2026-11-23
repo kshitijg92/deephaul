@@ -41,6 +41,8 @@ class RigState:
     action_set: ActionSet
     sold_surface: tuple[int, ...]
     burn_hi: tuple[int, ...]
+    recalls_used: int = 0                 # dh-0.3: recall uses so far
+    recall_cap: int | None = None         # dh-0.3: recall uses per game (None: no cap, dh-0.2.1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +120,7 @@ class _Walk:
         self.packing = 0
         self.capacity = MOVES_MAX if rs.action_set == "macro" else 1
         self.outcome = "running"
+        self.recalls = rs.recalls_used
 
     def fork(self, *, new_trip=False):
         branch = copy(self)
@@ -138,13 +141,17 @@ class _Walk:
     def cap(self, line):
         return self.prof.tier_value[line][self.rig.tiers[line]]
 
+    def recall_spent(self):
+        """dh-0.3: the engine refuses recall use and purchase once the game's recall uses are spent."""
+        return self.rs.recall_cap is not None and self.recalls >= self.rs.recall_cap
+
     def target(self, direction):
         dx, dy = _OFFSETS[direction]
         return self.rig.x + dx, self.rig.y + dy
 
     def stranded(self):
         rig = self.rig
-        if self.at_base() or rig.items[0] or rig.items[3]:
+        if self.at_base() or rig.items[0] or (rig.items[3] and not self.recall_spent()):
             return False
         candidate = False
         for direction in _OFFSETS:
@@ -287,6 +294,8 @@ class _Walk:
         change, ticks, sold, blast = {}, 1, self.sold, None
         if kind == "use":
             item = ITEMS.index(action["item"])
+            if item == 3 and self.recall_spent():
+                return False
             if not r.items[item]:
                 return False
             ticks = USE_TICKS[item]
@@ -322,6 +331,8 @@ class _Walk:
                 change.update(bits_owned=r.bits_owned | (1 << bit), bit_active=bit)
             elif sku in ITEMS:
                 item = ITEMS.index(sku)
+                if item == 3 and self.recall_spent():
+                    return False
                 if qty < 1 or qty + r.items[item] > self.prof.item_max[item]:
                     return False
                 change["items"] = _slot(r.items, item, qty + r.items[item])
@@ -369,6 +380,8 @@ class _Walk:
                 change["hull"] = min(self.cap(1), self.rig.hull + KIT_HP)
             self.rig = replace(self.rig, **change)
             self.sold = sold
+            if kind == "use" and item == 3 and self.rs.recall_cap is not None:
+                self.recalls += 1
             if blast:
                 self.writable_maps()
                 self.terrain[blast], self.ore[blast], self.hazard[blast] = 1, 0, 0

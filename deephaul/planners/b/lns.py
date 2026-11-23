@@ -21,6 +21,12 @@ from .exact import Label
 from .macros import Ctx
 from .routes import BLAST_PREF, PREFS
 
+
+def _recall_spent(state) -> bool:
+    cap = C.recall_cap(state.config.rules_version)
+    return cap is not None and state.recalls_used >= cap
+
+
 OPS = ("trip", "purchase", "final", "local", "suffix")
 WEIGHTS = {"standard": (30, 20, 20, 20, 10), "audit": (30, 20, 20, 20, 20)}
 BEAM = {"standard": 128, "audit": 256}
@@ -196,6 +202,8 @@ class Search:
             elif sub == 1:                              # recall as the elective return, or back on foot
                 if it[2] == "recall":
                     it[2] = "foot"
+                elif _recall_spent(traj.marks[a].state):
+                    return None                         # dh-0.3: this game's one recall use is already spent
                 else:
                     it[2] = "recall"
                     ints.insert(a, ["base", [{"type": "buy", "item": "recall"}]])

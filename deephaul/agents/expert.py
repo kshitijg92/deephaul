@@ -120,6 +120,9 @@ class Ctx:
         self.fog = kv0.variant == "fog"
         self.cfg: ExpertConfig = policy.cfg
         self.root = root_mods(self.kv)
+        # dh-0.3 allows one recall use per game and shows status.recalls_used (absent under dh-0.2.1).
+        # Once it is spent, the engine refuses every recall use and purchase.
+        self.recall_spent = kv0.recalls_used is not None and kv0.recalls_used > 0
 
     def plan(self, target, objective="fuel", mods: Mods | None = None, avoid=True):
         return self.p.router.plan(self.kv, self.digest, mods or self.root, target, objective, avoid)
@@ -264,8 +267,9 @@ class Ctx:
 
     def recall_ok(self) -> bool:
         items = self.rig.items
-        return bool(items[RECALL]) or (self.at_base and self.rig.credits >= self.prof.item_price[RECALL]
-                                       and items[RECALL] < self.prof.item_max[RECALL])
+        return not self.recall_spent and (
+            bool(items[RECALL]) or (self.at_base and self.rig.credits >= self.prof.item_price[RECALL]
+                                    and items[RECALL] < self.prof.item_max[RECALL]))
 
     def trip_context(self, bit: int | None = None) -> TripContext:
         base, digest = self.hazard_view        # EX4-01: trips are routed on the prior-marked view
@@ -274,9 +278,9 @@ class Ctx:
             kv = self.p.router.view(base, Mods(self.rig.x, self.rig.y, self.rig.cargo, self.rig.tiers, bit))
         ret = self.p.router.plan(base, digest, root_mods(kv), self.geo.spawn, "fuel", True)
         items, price = self.rig.items, self.prof.item_price[RECALL]
-        seam_recall = bool(items[RECALL]) or (
+        seam_recall = not self.recall_spent and (bool(items[RECALL]) or (
             self.at_base and items[RECALL] < self.prof.item_max[RECALL]
-            and self.rig.credits - price >= ceil_div(self.fuel_cap, REFUEL_FU_PER_CREDIT))
+            and self.rig.credits - price >= ceil_div(self.fuel_cap, REFUEL_FU_PER_CREDIT)))
         return TripContext(kv, digest, self.geo, self.bel, self.p.router, self.pmap, self.cap,
                            self.rig.fuel, self.cfg.k1, self.cfg.k2, ret, self.recall_ok(),
                            seam_recall_ok=seam_recall)
@@ -765,7 +769,7 @@ class ExpertPolicy:
             refused = (c.obs.get("last_receipt") or {}).get("interrupted") == "fuel_low"
             if refused or (rig.fuel + CELL_FU <= c.fuel_cap and not c.heat_per_tick(rig.y)):
                 return _use("fuel_cell")
-        if items[RECALL] and not c.at_base:
+        if items[RECALL] and not c.at_base and not c.recall_spent:
             # EX5-02: on a trip planned to come home by recall, fuel short of the walk home is
             # the plan, not an emergency; the recall is used when the trip ends.
             planned = self.seam_trip and self.endgame is None and not self.returning
@@ -785,7 +789,7 @@ class ExpertPolicy:
         return pct_le(c.rig.hull, RETURN_HULL_PCT, c.hull_cap) or c.rig.hull <= c.bel.hit_hp
 
     def _return_action(self, c: Ctx) -> Action | None:
-        if c.rig.items[RECALL] and (self.return_method == "recall" or c.ret_route is None):
+        if c.rig.items[RECALL] and not c.recall_spent and (self.return_method == "recall" or c.ret_route is None):
             return _use("recall")
         if c.ret_route is None:
             return None
@@ -860,7 +864,7 @@ class ExpertPolicy:
             want = max(c.seam_level, c.geo.mandatory if self.lean else 0)
             price = sum(c.prof.tier_price[SHIELD][k] for k in range(rig.tiers[SHIELD] + 1, want + 1))
             service = c.bel.hit_hp * REPAIR_CREDITS_PER_HP + ceil_div(c.fuel_cap, REFUEL_FU_PER_CREDIT)
-            if c.seam_level > rig.tiers[SHIELD] and not rig.items[RECALL]:
+            if c.seam_level > rig.tiers[SHIELD] and not rig.items[RECALL] and not c.recall_spent:
                 service += c.prof.item_price[RECALL]    # EX6-06: and the recall the first seam trip rides home on
             if rig.credits - price >= service:
                 return _buy("shield")
@@ -901,7 +905,7 @@ class ExpertPolicy:
 
     def _elective(self, c: Ctx, trip, *, carried: bool) -> str:
         """Rule 8 elective recall: recall iff cost < walk cost; walk on equality."""
-        if trip is None:
+        if trip is None or c.recall_spent:
             return "walk"
         if trip.recall_only:
             return "recall" if c.rig.items[RECALL] or not carried else "walk"

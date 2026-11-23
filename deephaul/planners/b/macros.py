@@ -377,7 +377,7 @@ def grow_trip(ctx: Ctx, sim: Sim, first: int, policy, reserve: int, rng=None) ->
 def home_reachable(ctx: Ctx, s: Sim, pref, reserve: int) -> bool:
     """The model can return to base from `s` (on foot through its current map, or by a carried recall)
     and still leave `reserve` ticks for the final excursion."""
-    if s.items[RECALL]:
+    if s.items[RECALL] and not s.recall_spent():
         return s.tick + C.USE_TICKS[RECALL] + reserve <= s.budget
     base = base_tiles(s)
     tr = ctx.router.tree(s, pref, base, relief=_relief(s))

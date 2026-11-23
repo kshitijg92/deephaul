@@ -42,7 +42,7 @@ CAUSES = {
     "field_type": "a field has the wrong type",
     "seq_chars": "seq has a character other than U, D, L, R",
     "seq_length": f"seq must have 1 to {C.MOVES_MAX} letters",
-    "bad_name": "a name that is not allowed there",
+    "bad_name": "a name not allowed in that field",
     "out_of_range": "a number is out of range",
     "items_empty": "items must name at least one ore",
     "commit_form": "a commit needs a valid plan_id and confirm true",

@@ -502,12 +502,12 @@ def expansions(ctx: Ctx, lab: Label, policy: Policy, rng, k: int, retains=None) 
             calls_left = s.cap - s.calls - est[1]
             if s.running() and calls_left > 2:
                 for sites in trip_proposals(ctx, s, policy, reserve + 4, k, rng):
-                    ret = "recall" if s.items[RECALL] else "foot"
+                    ret = "recall" if s.items[RECALL] and not s.recall_spent() else "foot"
                     add(trips, ([["base", ops]] if ops else []) + [["trip", to_xy(ctx, sites), ret, policy.pref]])
     else:
         for lam in policy.lams:
             add(finals, [["final", to_xy(ctx, final_sites(ctx, sim, lam, policy.final_pref)), policy.final_pref]])
-        ret = "recall" if sim.items[RECALL] else "foot"
+        ret = "recall" if sim.items[RECALL] and not sim.recall_spent() else "foot"
         add(trips, [["trip", [], ret, policy.pref]])
         for sites in trip_proposals(ctx, sim, policy, reserve + 4, k, rng):
             add(trips, [["trip", to_xy(ctx, sites), ret, policy.pref]])

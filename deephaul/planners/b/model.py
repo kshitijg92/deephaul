@@ -35,7 +35,8 @@ class Sim:
 
     __slots__ = ("prof", "w", "h", "lvl", "t", "o", "z", "x", "y", "fuel", "hull", "credits", "cargo",
                  "tiers", "owned", "bit", "items", "tick", "calls", "budget", "cap", "sold", "blo", "bhi",
-                 "price", "burn", "gas", "cave", "heat", "outcome", "prim_only", "hit", "latch")
+                 "price", "burn", "gas", "cave", "heat", "outcome", "prim_only", "hit", "latch",
+                 "recalls", "rcap")
 
     @classmethod
     def of(cls, state) -> "Sim":
@@ -56,6 +57,9 @@ class Sim:
         s.gas, s.cave, s.heat = rules.gas_dmg, rules.cave_dmg, rules.heat_rate
         s.outcome, s.prim_only = state.outcome, state.config.action_set == "primitive"
         s.hit = s.latch = False
+        # dh-0.3: at most one recall use per game (rcap None: no cap, dh-0.2.1)
+        s.rcap = C.recall_cap(state.config.rules_version)
+        s.recalls = state.recalls_used if s.rcap is not None else 0
         return s
 
     def clone(self) -> "Sim":
@@ -78,6 +82,10 @@ class Sim:
     def at_base(self) -> bool:
         lo, hi = self.prof.base_x
         return self.y == 0 and lo <= self.x <= hi
+
+    def recall_spent(self) -> bool:
+        """dh-0.3: the engine refuses recall use and purchase once the game's recall uses are spent."""
+        return self.rcap is not None and self.recalls >= self.rcap
 
     def running(self) -> bool:
         return self.outcome == "running"
@@ -195,7 +203,7 @@ class Sim:
 
     # ---- whole actions (§4.1 action-level semantics) --------------------------
     def stranded(self) -> bool:
-        if self.at_base() or self.items[CELL] or self.items[RECALL]:
+        if self.at_base() or self.items[CELL] or (self.items[RECALL] and not self.recall_spent()):
             return False
         candidate = False
         for d in DIRS:
@@ -343,6 +351,8 @@ class Sim:
             i, n = ITEM[item], a.get("qty", 1)
             if prof.item_max[i] == 0:
                 return "not_available", 0, None
+            if i == RECALL and self.recall_spent():
+                return "recall_limit", 0, None
             if self.items[i] + n > prof.item_max[i]:
                 return "item_max", 0, None
             cost, ticks = n * prof.item_price[i], n * C.BUY_TICKS
@@ -379,6 +389,8 @@ class Sim:
 
     def _use(self, a, prof):
         i = ITEM[a["item"]]
+        if i == RECALL and self.recall_spent():
+            return "recall_limit", 0, None
         if not self.items[i]:
             return "no_item", 0, None
         if i == CELL and self.fuel >= self.value(TANK) or i == KIT and self.hull >= self.value(HULL):
@@ -400,6 +412,8 @@ class Sim:
             self.hull = min(self.value(HULL), self.hull + C.KIT_HP)
         elif i == RECALL:
             self.x, self.y = prof.spawn
+            if self.rcap is not None:
+                self.recalls += 1
         else:
             for yy in range(cy - 1, cy + 2):
                 for xx in range(cx - 1, cx + 2):
