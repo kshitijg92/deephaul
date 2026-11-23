@@ -10,7 +10,7 @@ usage: v1_table.py PILOTDIR [--test]
   intent note (R1intent), o_cap -> v0 Opus, f_cap -> v0 Fable. Its labels mean nothing. Cross-checks against
   intent_table.py: L_loop = +8,997 (Codex intent vs Opus), H = -6,332 (Codex intent vs Codex v0).
 An arm prints only once all 16 seeds have a finished row; a reading prints only once every arm it needs has.
-Rows with a quota stop are ignored. A 10-invalid ending with 5 or more empty replies is a backend failure: flagged
+Rows with a quota stop are ignored. A 10-invalid ending with 5 or more empty or "API Error: ..." replies (the CLI's own
 RERUN and left out.
 """
 import json, sys
@@ -47,7 +47,7 @@ def episode(d, row):
                 rbuy=sum((r["action"].get("qty") or 1) for r in ok if is_recall(r, "buy")),
                 refused_recall=sum(1 for r in calls if r.get("valid") and not r.get("ok") and is_recall(r, "use")),
                 limit_err=sum(1 for r in calls if "recall_limit" in str(r.get("error") or "")),
-                reasons=reasons, empty=sum(1 for r in calls if not (r.get("raw") or "").strip()),
+                reasons=reasons, empty=sum(1 for r in calls if not (r.get("raw") or "").strip() or (r.get("raw") or "").lstrip().startswith("API Error")),
                 sys_bytes=calls[0].get("sys_bytes") if calls else None,
                 fp=(row.get("rules_sha"), row.get("tmpl_sha"), row.get("sys_sha")))
 
@@ -127,7 +127,7 @@ def main():
     if test:
         print("TEST MODE: v1 arms mapped onto finished v0/intent data; labels mean nothing")
     for name, s in rerun:
-        print(f"RERUN: {name} seed {s} ended on the 10-invalid rule with empty replies (backend failure)")
+        print(f"RERUN: {name} seed {s} ended on the 10-invalid rule with 5+ empty or 'API Error' replies (backend failure)")
     for arm in V1:
         arm_block(res, arm)
 
