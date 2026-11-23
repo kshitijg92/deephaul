@@ -458,3 +458,19 @@ def test_runner_dh03_probe_path(tmp_path, monkeypatch):
     (probe,) = [json.loads(line) for line in open(next(tmp_path.glob("*.probes.jsonl")))]
     assert probe["i"] == 20 and probe["answer"] is not None and probe["truth"]["fuel_to_surface"] == 0
     assert probe["prior"] is not None and probe["score"] is not None
+
+
+def test_planner_b_recall_haul_policy_skips_a_spent_recall():
+    from deephaul.planners.b.construct import POLICIES, trip_ops
+    from deephaul.planners.b.model import Sim
+    policy = next(p for p in POLICIES if p.name == "recall-haul")
+    assert {"type": "buy", "item": "recall"} in trip_ops(Sim.of(rich(engine.reset(SEED, cfg()))), policy)
+    assert not any(op.get("item") == "recall" for op in trip_ops(Sim.of(recalled_once()), policy))
+    assert {"type": "buy", "item": "recall"} in trip_ops(Sim.of(rich(recalled_once_021())), policy)
+
+
+def recalled_once_021():
+    state, replies = play(rich(engine.reset(SEED, cfg(V021))), {"type": "buy", "item": "recall"},
+                          {"type": "moves", "seq": "DDDD"}, {"type": "use", "item": "recall"})
+    assert all(r["ok"] for r in replies)
+    return state
