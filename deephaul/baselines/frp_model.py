@@ -10,6 +10,17 @@ OFFSETS = {"D": (0, 1), "L": (-1, 0), "R": (1, 0), "U": (0, -1)}
 EMPTY = (0,) * len(R.ORE_GLYPHS)
 
 
+def sealed(y, ore, tier, p):
+    """RULES R2c: ore in a heat row is cut free only at a shield tier of at least the row's level."""
+    return bool(ore) and R.heat_level(y, p) > tier
+
+
+def sealed_grid(ore, tier, p):
+    """Known or sampled ore that the current shield tier cannot cut (entry is refused, heat_lock)."""
+    rows = np.array([R.heat_level(y, p) for y in range(ore.shape[0])]) > tier
+    return (ore > 0) & rows[:, None]
+
+
 def slot(values, i, value):
     return values[:i] + (value,) + values[i+1:]
 
@@ -76,6 +87,8 @@ class Model:
         if R.heat_level(y, p) > r.tiers[3]+1:
             return "heat_lock"
         tile, ore = int(self.terrain[y, x]), int(self.ore[y, x])
+        if sealed(y, ore, r.tiers[3], p):
+            return "heat_lock"
         mass = R.cargo_mass(r.cargo)
         cargo = r.cargo
         if ore:
@@ -247,7 +260,7 @@ class Model:
             if not (0 <= x < p.width and 0 <= y < p.height):
                 continue
             t = int(self.terrain[y, x])
-            if t == 9 or R.heat_level(y, p) > r.tiers[3]+1:
+            if t == 9 or R.heat_level(y, p) > r.tiers[3]+1 or sealed(y, self.ore[y, x], r.tiers[3], p):
                 continue
             candidate = True
             cost = R.dig_fuel(self.burn_hi[R.burn_slot(t)], t, r.bit_active) if 2 <= t <= 8 else 1
@@ -302,7 +315,7 @@ def safe_prefix(view, seq, action_set="macro"):
         if not (0 <= x < p.width and 0 <= y < p.height):
             break
         t, ore = (1, 0) if (x, y) in dug else (int(k.terrain_k[y,x]), int(k.ore_k[y,x]))
-        if t in (0, 9) or R.heat_level(y, p) > r.tiers[3]+1:
+        if t in (0, 9) or R.heat_level(y, p) > r.tiers[3]+1 or sealed(y, ore, r.tiers[3], p):
             break
         solid = 2 <= t <= 8
         ticks = R.dig_ticks(t, r.bit_active) if solid else 1

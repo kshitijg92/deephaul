@@ -100,6 +100,8 @@ class Policy:
         if isinstance(b,DiagnosticBelief):
             view = b.project(view)
             self.plan.known_hazard = b.hazard
+        # The public controller mixes the province priors by the latest posterior.
+        self.plan.vent_prob = b.vent_probability
         if self.cadence:
             self.cadence.observe(view,receipt,self.previous)
         counts = b.proposals,b.accepted,b.rebuilds
@@ -132,6 +134,7 @@ class Policy:
             guarded = 1
             self.guards += 1
             self.rng.bit_generator.state = checkpoint
+        self.plan.vent_prob = b.vent_probability
         self.previous = action
         self.cpu += process_time()-start
         print("DH_METRICS",json.dumps(dict(i=view.calls+1,guard_hits=guarded,ess=b.ess,

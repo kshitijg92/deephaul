@@ -12,8 +12,24 @@ import numpy as np
 from dh_api import public_rules as R
 from dh_api.constants import REFUEL_FU_PER_CREDIT, REPAIR_CREDITS_PER_HP
 from dh_api.local_preview import plan_path
-from frp_model import Model, OFFSETS, rig_state, safe_prefix, sale
+from frp_model import Model, OFFSETS, rig_state, safe_prefix, sale, sealed_grid
+from frp_sampler import SCATTER, SPECS, VENT_PRIOR
 from trip_kernel import complete, propose
+
+
+def band_rows(name, spec=SPECS[0]):
+    """Rows of a named vein band of the published (dense) spec."""
+    return next(row[1] for row in spec if row[0]==name)
+
+
+def province_bands(vent_prob):
+    """Public vein and scatter rows of each province, weighted by its probability.
+
+    Yields (weight, spec, scatter rates); provinces of zero weight are skipped.
+    """
+    for vent,weight in ((0,1-vent_prob),(1,vent_prob)):
+        if weight>0:
+            yield weight,SPECS[vent],SCATTER[vent]
 
 
 def canonical(value):
@@ -124,6 +140,7 @@ def site_options(view, worlds, cfg, action_set):
         if lv>r.tiers[3]+1:
             cost[lo:hi+1] = np.inf
     cost[t==9] = np.inf
+    cost[sealed_grid(k.ore_k,r.tiers[3],p)] = np.inf
     mass,hold = R.cargo_mass(r.cargo),p.tier_value[2][r.tiers[2]]
     masses = np.array((0,*R.ORE_MASS))
     cost[masses[k.ore_k]+mass>hold] = np.inf
@@ -751,6 +768,7 @@ def roads(view,worlds,home,cfg):
         cost = np.array([1,1,*[R.dig_fuel(v,j+2,bit) for j,v in enumerate(w.burn)],
                          R.dig_fuel(w.burn[0],8,bit),1,1,1],float)[w.terrain]
         cost[w.terrain==9]=np.inf
+        cost[sealed_grid(w.ore,r.tiers[3],p)]=np.inf
         # Proposal-only paths can use the sampled map, including its hypothetical hazards.
         cost += (w.hazard!=0)*p.item_price[1]/R.KIT_HP*w.gas_dmg
         frombase = replace(view,rig=replace(r,x=b[0],y=0))
@@ -773,7 +791,7 @@ def roads(view,worlds,home,cfg):
         site = (x,y)
         # Extend the access road through visible or proposed adjacent ore.
         taken = set(zip(*route_cells(*b,farm)))|{(0,b[0])}
-        for _ in range(3*max(n[3][1] for n in R.VEIN_SPEC)):
+        for _ in range(3*max(n[3][1] for spec in SPECS for n in spec)):
             choices = []
             for d,(dx,dy) in OFFSETS.items():
                 nx,ny=x+dx,y+dy
@@ -1064,6 +1082,7 @@ class ArrivalPlan:
     """
     def __init__(self,voi_scans=True):
         self.voi_scans = voi_scans
+        self.vent_prob = VENT_PRIOR  # set from the belief after each update
         self.known_hazard = None
         self.returning = False
         self.service_return = False
@@ -1158,15 +1177,20 @@ class ArrivalPlan:
         known_bad = (k.hz_pos>0)&(o==0)
         # Use published ring geometry conservatively near visible lode/shelf ore.
         danger = np.zeros_like(t,bool)
-        for _,(lo,hi),_,_,_,_,_ in R.VEIN_SPEC[1:]:
+        ringed = sorted({row[1] for spec in SPECS for row in spec[1:]})
+        for lo,hi in ringed:
             pad = np.pad(o[lo:hi+1]>0,2)
-            danger[lo:hi+1] = np.logical_or.reduce([pad[i:i+hi-lo+1,j:j+p.width] for i in range(5) for j in range(5)])
-        danger &= (o==0)&(t!=1)
+            danger[lo:hi+1] |= np.logical_or.reduce([pad[i:i+hi-lo+1,j:j+p.width] for i in range(5) for j in range(5)])
+        danger &= (o==0)&(t!=1)&(t!=6)
         if self.known_hazard is not None:
             known_bad = danger = self.known_hazard!=0
         cost = dt+.35*fu+danger*16+known_bad*45
         rcost=fu.astype(float)+dt*.05+((t>=2)&(t<=7))*(35+danger*20+known_bad*40)
         rcost[(t==0)|(t==9)|(mass+capacities[o]>hold)] = np.inf
+        # Known ore the shield cannot cut is refused (heat_lock): no route enters it.
+        seal = sealed_grid(o,r.tiers[3],p)
+        cost[seal] = np.inf
+        rcost[seal] = np.inf
         # Existing excavations provide an unobstructed cargo return. If a cave
         # interrupts, both the changed rubble and the new endpoint enter here.
         rd,rpath = routes(view,rcost)
@@ -1490,7 +1514,7 @@ class ArrivalPlan:
                     spare-=disks*R.SCAN_FUEL
                     time_slack-=disks*R.SCAN_TICKS
                     call_slack-=disks
-                nearby=(o>0)&(capacities[o]+mass<=hold)&(abs(y-r.y)+abs(x-r.x)<=9)&(y>=r.y)
+                nearby=(o>0)&~seal&(capacities[o]+mass<=hold)&(abs(y-r.y)+abs(x-r.x)<=9)&(y>=r.y)
                 if spare>4 and nearby.any():
                     local_cost=fcost.copy()
                     local_cost[(t==0)|(t==9)|(mass+capacities[o]>hold)]=np.inf
@@ -1585,18 +1609,20 @@ class ArrivalPlan:
         out=np.zeros_like(cost)
         rad=R.SCAN_R[r.tiers[4]]
         slots=np.zeros_like(cost)
-        for idx,(_,lo,hi) in enumerate(p.bands):
-            scatter=R.SCATTER_PERMILLE[idx]/1000
-            expected=sum(price[j-1]*w/1000 for j,w in R.SCATTER_MIX[idx])
-            out[lo:hi+1]=scatter*expected
-            slots[lo:hi+1]=scatter
-        for _,(lo,hi),count,size,mix,_,_ in R.VEIN_SPEC:
-            density=count*sum(size)/2*R.VEIN_FILL_PERMILLE/1000/((hi-lo+1)*p.width)
-            out[lo:hi+1]+=density*sum(price[j-1]*w/1000 for j,w in mix)
-            slots[lo:hi+1]+=density
+        # Public mineral densities per province, mixed by the belief's province probability.
+        for weight,spec,rates in province_bands(self.vent_prob):
+            for idx,(_,lo,hi) in enumerate(p.bands):
+                scatter=weight*rates[idx]/1000
+                expected=sum(price[j-1]*w/1000 for j,w in R.SCATTER_MIX[idx])
+                out[lo:hi+1]+=scatter*expected
+                slots[lo:hi+1]+=scatter
+            for _,(lo,hi),count,size,mix,_,_ in spec:
+                density=weight*count*sum(size)/2*R.VEIN_FILL_PERMILLE/1000/((hi-lo+1)*p.width)
+                out[lo:hi+1]+=density*sum(price[j-1]*w/1000 for j,w in mix)
+                slots[lo:hi+1]+=density
         # Revealed ore inside a finite connected vein carries information
         # across the light boundary. Keep mined observations for this proposal.
-        for _,(lo,hi),_,_,mix,_,_ in R.VEIN_SPEC:
+        for (lo,hi),mix in sorted({(row[1],row[4]) for spec in SPECS for row in spec}):
             for ore,_ in mix:
                 patch=self.minerals[lo:hi+1]==ore
                 if not patch.any():
@@ -1622,7 +1648,7 @@ class ArrivalPlan:
         # Opening a new deep access road is a distinct investment. A later
         # return can reuse it, but this trip must first reach the prospective
         # vein, mine a saleable load and lift that load along the actual road.
-        lode=R.VEIN_SPEC[-1][1][0]
+        lode=band_rows("lode")[0]
         if not np.any((t[lode:]==1)|(o[lode:]>0)):
             explore[y>=lode]*=.8
         # Shallow exploration can use the entire 1-tick surface to reach a
@@ -1707,7 +1733,7 @@ class ArrivalPlan:
         local_scan=explore[r.y,r.x]
         for ey,ex in self.exhausted:
             rank[ey,ex]=0
-        rank[y>max((v[1][1] for v in R.VEIN_SPEC),default=p.depot_row)]=0
+        rank[y>max((v[1][1] for spec in SPECS for v in spec),default=p.depot_row)]=0
         rank[~np.isfinite(dist)]=0
         separation=abs(x-r.x)+abs(y-r.y)
         projected_mass=np.minimum(hold,mass+capacities[o])
@@ -1793,7 +1819,7 @@ class ArrivalPlan:
                 neighbors=[]
                 for direction,(dx,dy) in OFFSETS.items():
                     nx,ny=cx+dx,cy+dy
-                    if 0<=nx<p.width and 0<ny<p.depot_row and o[ny,nx] and (ny,nx) not in visited:
+                    if 0<=nx<p.width and 0<ny<p.depot_row and o[ny,nx] and not seal[ny,nx] and (ny,nx) not in visited:
                         neighbors.append((-value[ny,nx]/dt[ny,nx],direction,nx,ny))
                 if not neighbors:
                     break
