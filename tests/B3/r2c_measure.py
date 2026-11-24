@@ -6,6 +6,7 @@ for reporting the province and refusal targets. The ordinary FRP gets only obser
 
   python tests/B3/r2c_measure.py one AGENT SEED OUT.jsonl     # play one game, append one JSON row
   python tests/B3/r2c_measure.py table [--measure] OUT.jsonl  # summary (--measure: all 64 seeds required)
+  python tests/B3/r2c_measure.py paired OLD.jsonl NEW.jsonl AGENT  # same agent, two runs, paired by seed
 
 AGENT is frp, expert or frp_truth. policy_cpu is the CPU time inside the policy (reset and act for
 the FRP; act, as b2_support.run_inprocess counts it, for the expert); process_cpu adds the engine. Seeds are limited to the R2c development range
@@ -211,6 +212,32 @@ def table(paths, expected=None):
     print("refusals by reason (expert not instrumented):", json.dumps(refusals, sort_keys=True))
 
 
+def paired(old_path, new_path, agent):
+    """Paired comparison of two runs of one agent on the measurement seeds (new minus old)."""
+    def load(path):
+        rows = {}
+        for line in Path(path).read_text().splitlines():
+            r = json.loads(line) if line.strip() else None
+            if r and r["agent"] == agent:
+                if r["seed"] in rows:
+                    raise SystemExit(f"duplicate {agent} row for seed {r['seed']} in {path}")
+                rows[r["seed"]] = r
+        return rows
+    old, new = load(old_path), load(new_path)
+    missing = [s for s in MEASURE if s not in old or s not in new]
+    if missing:
+        raise SystemExit(f"missing {agent} rows: {missing}")
+    print(f"{agent}: old {sorted({r['commit'] for r in old.values()})}, new {sorted({r['commit'] for r in new.values()})}")
+    for label, seeds in (("all", list(MEASURE)), ("dense", [s for s in MEASURE if not old[s]["vent"]]),
+                         ("vent", [s for s in MEASURE if old[s]["vent"]])):
+        d = [new[s]["haul"] - old[s]["haul"] for s in seeds]
+        print(f"{label} ({len(seeds)}): new vs old wins {sum(x > 0 for x in d)}, ties {sum(x == 0 for x in d)}, "
+              f"losses {sum(x < 0 for x in d)}, mean difference {sum(d) / len(d):.1f}; arrivals old "
+              f"{sum(old[s]['outcome'] == 'arrived' for s in seeds)} new {sum(new[s]['outcome'] == 'arrived' for s in seeds)}; "
+              f"mean Haul old {sum(old[s]['haul'] for s in seeds) / len(seeds):.1f} new "
+              f"{sum(new[s]['haul'] for s in seeds) / len(seeds):.1f}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "one":
         agent, seed, out = sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])
@@ -225,6 +252,8 @@ if __name__ == "__main__":
         with out.open("a") as f:
             f.write(json.dumps(result) + "\n")
         print(json.dumps({k: result[k] for k in ("agent", "seed", "vent", "outcome", "haul", "policy_cpu", "refusals")}))
+    elif sys.argv[1] == "paired":
+        paired(sys.argv[2], sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "table":
         args = sys.argv[2:]
         measure = "--measure" in args
