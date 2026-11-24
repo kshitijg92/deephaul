@@ -1,0 +1,1 @@
+Designer's note: in this run, your notes may hold up to 10000 Unicode code points (the notes limit stated above).
