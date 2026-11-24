@@ -145,10 +145,20 @@ class Belief:
 
     @property
     def vent_probability(self):
-        """Posterior probability of a vent province (the prior before any particle exists)."""
+        """Particle estimate of P(vent province) (the prior before any particle exists).
+
+        With 24 particles it collapses to 0 or 1 after each resample, so it only steers the
+        province proposal (clipped and importance-corrected); see province_hint.
+        """
         if not self.particles:
             return VENT_PRIOR
         return float(np.dot(self.weights,[q.geometry.vent for q in self.particles]))
+
+    @property
+    def province_hint(self):
+        """P(vent) for the public heuristics: exact once observed ore forces the province, else the prior."""
+        forced = getattr(self.sampler,"forced",None)
+        return VENT_PRIOR if forced is None else float(forced)
 
     def multiplier(self,rng):
         lo,hi = R.MULT_RANGE
@@ -298,6 +308,7 @@ class DiagnosticBelief:
         # Truth-injected only: the injected blob count names the province (dense 14, vent 13).
         self.vent_probability = float(self.original.veins.max()==sum(row[2] for row in SPECS[1])
                                       and self.profile.name=="default")
+        self.province_hint = self.vent_probability
         self.exact = {}
         if "rules" in oracle:
             rules = oracle["rules"]
