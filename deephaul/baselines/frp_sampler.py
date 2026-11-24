@@ -2,11 +2,61 @@
 from dataclasses import dataclass
 from collections import deque
 from functools import lru_cache
+import json
 from math import log
+from pathlib import Path
 
 import numpy as np
 
 from dh_api import public_rules as R
+
+# R2c provinces (RULES "Provinces and sealed ore"). dh_api does not export these names, so the
+# bundle carries them in its own public prior; tests/B3/regen_public_prior.py rebuilds that entry.
+PRIOR = json.loads(Path(__file__).with_name("frp_public_prior.json").read_bytes())
+_PROVINCE = PRIOR["province"]
+VENT_PRIOR = _PROVINCE["vent_permille"]/1000
+
+
+def _spec_row(row):
+    name,(lo,hi),count,(nmin,nmax),mix,dist,offset = row
+    return (name,(lo,hi),count,(nmin,nmax),tuple(tuple(m) for m in mix),dist,offset)
+
+
+# Indexed by province: 0 dense (the published VEIN_SPEC), 1 vent.
+SPECS = (tuple(R.VEIN_SPEC),tuple(map(_spec_row,_PROVINCE["vent_spec"])))
+SCATTER = (tuple(R.SCATTER_PERMILLE),tuple(_PROVINCE["vent_scatter_permille"]))
+LODE_MIX = next(row[4] for row in R.VEIN_SPEC if row[0]=="lode")
+
+
+def band_slice(spec, name):
+    """Growth-trace indices of one named vein band."""
+    start = 0
+    for row in spec:
+        if row[0]==name:
+            return slice(start,start+row[2])
+        start += row[2]
+    return slice(start,start)
+
+
+@lru_cache(None)
+def ore_rows(vent, height):
+    """Rows where a province can hold any ore (vein band or positive scatter weight)."""
+    rows = np.zeros(height,bool)
+    for _,(lo,hi),*_ in SPECS[vent]:
+        rows[lo:hi+1] = True
+    p = R.profile("default")
+    for (_,lo,hi),rate,mix in zip(p.bands,SCATTER[vent],R.SCATTER_MIX):
+        if rate and mix:
+            rows[max(3,lo):hi+1] = True
+    rows.flags.writeable = False
+    return rows
+
+
+def forced_province(ore):
+    """Observed ore in a row only one province can fill decides the province (None if neither)."""
+    rows = np.flatnonzero((ore>0).any(axis=1))
+    possible = [v for v in (0,1) if ore_rows(v,ore.shape[0])[rows].all()]
+    return possible[0] if len(possible)==1 else None
 
 
 def categorical(rng, weights):
@@ -241,6 +291,7 @@ class Geometry:
     path: tuple
     growth: tuple
     log_weight: float
+    vent: int = 0
 
 
 def mandatory_tree(center, required, allowed, width, size):
@@ -297,14 +348,15 @@ def lode_factor(n):
     """Integrate the capped rejection sampler over its unobserved rejected tuples."""
     if n<R.LODE_MIN_TYPES:
         return 0.
-    mix=[w/1000 for _,w in R.VEIN_SPEC[-1][4]]
+    mix=[w/1000 for _,w in LODE_MIX]
     one=sum(v**n for v in mix)
     two=sum((a+b)**n for j,a in enumerate(mix) for b in mix[j+1:])
     ok=1-(two-(len(mix)-2)*one)
     return (1-(1-ok)**R.LODE_TYPE_ATTEMPTS)/ok
 
 
-def mineralize(terrain, known, observed, path, p, rng):
+def mineralize(terrain, known, observed, path, p, rng, vent=0):
+    spec, rates = SPECS[vent], SCATTER[vent]
     h,w = terrain.shape
     solid = (terrain>=2)&(terrain<=7)
     ore = np.zeros_like(terrain)
@@ -317,14 +369,14 @@ def mineralize(terrain, known, observed, path, p, rng):
     scatter_log = np.zeros_like(terrain,dtype=float)
     for i,(_,lo,hi) in enumerate(p.bands):
         ys = slice(max(3,lo),hi+1)
-        if not R.SCATTER_MIX[i]:
-            continue
-        prob = R.SCATTER_PERMILLE[i]/1000
+        prob = rates[i]/1000 if R.SCATTER_MIX[i] else 0.
         c = np.zeros(7)
         c[0] = 1-prob
         for typ,frac in R.SCATTER_MIX[i]:
-            c[typ] = prob*frac/1000
-        draw = np.searchsorted(c.cumsum(),rng.random(ore[ys].shape))
+            # An ore id can be listed twice (shelf); the generator adds its weights.
+            c[typ] += prob*frac/1000
+        cum = c.cumsum()
+        draw = np.searchsorted(cum/cum[-1],rng.random(ore[ys].shape))
         ore[ys] = np.where(solid[ys],draw,0)
         seen = known[ys]
         forbidden_scatter[ys] = seen & (c[observed[ys]]==0)
@@ -334,7 +386,7 @@ def mineralize(terrain, known, observed, path, p, rng):
     traces = []
     idx = 0
     cols = np.arange(w)
-    for band,(name,(lo,hi),count,(nmin,nmax),mix,dist,offset) in enumerate(R.VEIN_SPEC):
+    for band,(name,(lo,hi),count,(nmin,nmax),mix,dist,offset) in enumerate(spec):
         eligible = solid & ~dilate(spine_mask,dist-1)
         eligible[:lo] = False
         eligible[hi+1:] = False
@@ -415,6 +467,8 @@ def mineralize(terrain, known, observed, path, p, rng):
             log_w+=log(lode_factor(len(types)))
     if np.any(forbidden_scatter & (labels==0)):
         return None
+    # As in the generator: shelf blobs 4-6 take the halved rate, every later blob (lode, core
+    # veins, vent seam) the lode rate. Both provinces share the crust and shelf counts.
     shelf = (labels>3)&(labels<=6)
     ring = np.maximum(dilate(shelf,2),2*dilate(labels>6,2)).astype(np.uint8)
     ring[labels>0] = 0
@@ -428,6 +482,18 @@ class Sampler:
         self.support = pocket_support(terrain,profile) if profile.name=="default" else None
         self.full_path = spine(terrain,profile.spawn) if self.full and profile.name=="default" else None
         self.structural = profile.name=="default"
+        # The province is a latent of every proposal. Observed ore in rows that only one
+        # province can fill fixes it; otherwise propose vent with probability q_vent and
+        # correct by prior/proposal in the log weight.
+        self.forced = forced_province(ore) if self.structural else 0
+        self.q_vent = VENT_PRIOR
+
+    def province(self,rng):
+        if self.forced is not None:
+            return self.forced,0.
+        q = min(.9,max(.1,self.q_vent))
+        vent = int(rng.random()<q)
+        return vent,(log(VENT_PRIOR/q) if vent else log((1-VENT_PRIOR)/(1-q)))
 
     def draw(self,rng):
         p, known = self.profile, self.terrain
@@ -459,11 +525,13 @@ class Sampler:
             if ((known!=0)&(base!=known)).any():
                 return None
             path = spine(base,p.spawn)
-        result = mineralize(base,known!=0,self.ore,path,p,rng)
+        vent,province_lw = self.province(rng)
+        result = mineralize(base,known!=0,self.ore,path,p,rng,vent)
         if result is None:
             return None
         ore,labels,ring,growth,lw = result
-        return Geometry(base,ore,labels,ring,tuple(pair for pair,_ in gaps),shapes,path,growth,weight+lw)
+        return Geometry(base,ore,labels,ring,tuple(pair for pair,_ in gaps),shapes,path,growth,
+                        weight+lw+province_lw,vent)
 
 
 def geometry_sweep(g,known,p,beta,rng):
@@ -514,10 +582,11 @@ def geometry_sweep(g,known,p,beta,rng):
                         g=replace(g,terrain=candidate)
                         accepted+=1
     if g.growth:
+        spec=SPECS[g.vent]
         b=int(rng.integers(len(g.growth)))
         size,typ,order=g.growth[b]
-        group=int(np.searchsorted(np.cumsum([v[2] for v in R.VEIN_SPEC]),b,side="right"))
-        mix=R.VEIN_SPEC[group][4]
+        group=int(np.searchsorted(np.cumsum([v[2] for v in spec]),b,side="right"))
+        mix=spec[group][4]
         members=np.array(order)
         seen=known.ravel()[members]!=0
         original=g.ore.ravel()[members]
@@ -527,9 +596,10 @@ def geometry_sweep(g,known,p,beta,rng):
         free=members[~seen]
         ore.flat[members[original!=0]]=draw
         ore.flat[free]=draw*(rng.random(len(free))<R.VEIN_FILL_PERMILLE/1000)
+        lodes=band_slice(spec,"lode")
         occupied_types={draw if j==b else t for j,(_,t,trace) in enumerate(g.growth)
-                        if j>=R.VEIN_SPEC[0][2]+R.VEIN_SPEC[1][2] and np.any(ore.ravel()[list(trace)])}
-        lode=g.growth[R.VEIN_SPEC[0][2]+R.VEIN_SPEC[1][2]:]
+                        if lodes.start<=j<lodes.stop and np.any(ore.ravel()[list(trace)])}
+        lode=g.growth[lodes]
         nold=sum(bool(np.any(g.ore.ravel()[list(trace)])) for _,_,trace in lode)
         nnew=sum(bool(np.any(ore.ravel()[list(trace)])) for _,_,trace in lode)
         if len(occupied_types)>=R.LODE_MIN_TYPES and rng.random()*lode_factor(nold)<=lode_factor(nnew):
@@ -537,7 +607,7 @@ def geometry_sweep(g,known,p,beta,rng):
             # both on the frontier. Account for the different frontier sizes.
             j=int(rng.integers(1,len(order)-1)) if len(order)>2 else 0
             if j:
-                _,(lo,hi),_,_,_,dist,_=R.VEIN_SPEC[group]
+                _,(lo,hi),_,_,_,dist,_=spec[group]
                 field=(g.terrain>=2)&(g.terrain<=7)
                 field[:lo]=field[hi+1:]=False
                 sp=np.zeros_like(field)
