@@ -11,7 +11,9 @@ import numpy as np
 from dh_api import public_rules as R
 
 # R2c provinces (RULES "Provinces and sealed ore"). dh_api does not export these names, so the
-# bundle carries them in its own public prior; tests/B3/regen_public_prior.py rebuilds that entry.
+# bundle carries them in its own public prior, built from the RULES.md text alone by
+# tests/B3/regen_public_prior.py. The vent seam's spine distance and centre offset are not
+# published; the prior gives 0 for both, meaning no constraint beyond the general vein rules.
 PRIOR = json.loads(Path(__file__).with_name("frp_public_prior.json").read_bytes())
 _PROVINCE = PRIOR["province"]
 VENT_PRIOR = _PROVINCE["vent_permille"]/1000
@@ -273,6 +275,11 @@ def spine(terrain, spawn):
     return tuple(reversed(trace))
 
 
+def near_spine(spine_mask, dist):
+    """Tiles closer than the band's minimum Chebyshev spine distance (none for distance 0)."""
+    return dilate(spine_mask,dist-1) if dist>0 else np.zeros_like(spine_mask)
+
+
 def dilate(array, radius):
     h,w = array.shape
     pad = np.pad(array,radius)
@@ -387,7 +394,7 @@ def mineralize(terrain, known, observed, path, p, rng, vent=0):
     idx = 0
     cols = np.arange(w)
     for band,(name,(lo,hi),count,(nmin,nmax),mix,dist,offset) in enumerate(spec):
-        eligible = solid & ~dilate(spine_mask,dist-1)
+        eligible = solid & ~near_spine(spine_mask,dist)
         eligible[:lo] = False
         eligible[hi+1:] = False
         centers,types = [], []
@@ -467,12 +474,21 @@ def mineralize(terrain, known, observed, path, p, rng, vent=0):
             log_w+=log(lode_factor(len(types)))
     if np.any(forbidden_scatter & (labels==0)):
         return None
-    # As in the generator: shelf blobs 4-6 take the halved rate, every later blob (lode, core
-    # veins, vent seam) the lode rate. Both provinces share the crust and shelf counts.
-    shelf = (labels>3)&(labels<=6)
-    ring = np.maximum(dilate(shelf,2),2*dilate(labels>6,2)).astype(np.uint8)
-    ring[labels>0] = 0
+    # RULES: rings surround lode blobs (lode rate) and shelf blobs (half rate) only; crust blobs,
+    # core veins and the vent seam have none. (The generator also rings core veins and the
+    # seam at the lode rate; RULES does not publish that, so the FRP does not use it.)
+    ring = ring_classes(labels,spec)
     return ore,labels,ring,tuple(traces),float(log_w)
+
+
+def ring_classes(labels, spec):
+    """Ring class per tile: 2 near a lode blob, 1 near a shelf blob, 0 otherwise or inside any blob."""
+    def blobs(name):
+        ids = band_slice(spec,name)
+        return (labels>ids.start)&(labels<=ids.stop)  # blob labels are one-based
+    ring = np.maximum(dilate(blobs("shelf"),2),2*dilate(blobs("lode"),2)).astype(np.uint8)
+    ring[labels>0] = 0
+    return ring
 
 
 class Sampler:
@@ -613,7 +629,7 @@ def geometry_sweep(g,known,p,beta,rng):
                 sp=np.zeros_like(field)
                 sy,sx=zip(*g.path)
                 sp[sy,sx]=True
-                field &= ~dilate(sp,dist-1) & ~dilate((g.blobs>0)&(g.blobs<=b),1)
+                field &= ~near_spine(sp,dist) & ~dilate((g.blobs>0)&(g.blobs<=b),1)
                 prefix=set(order[:j])
                 def fringe(cells):
                     return {n for v in cells for n in (v-p.width,v-1,v+1,v+p.width)

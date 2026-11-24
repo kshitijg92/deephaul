@@ -7,16 +7,17 @@ The prior was hand-written by the B3 builder; no script produced it. Its derived
 - kernel.source_sha256: sha256 of the vendored deephaul/planners/a/trip_kernel.py;
 - terrain_surrogate.beta: the fit of tests/B3/fit_terrain.py (dev 0-63). _strata and BAND_MIX are
   unchanged since that fit, so it is kept frozen and not refitted here;
-- province and sealed_ore (R2c): the generator's vent-province constants, transcribed from
-  deephaul/core/constants.py and cross-checked against the RULES.md paragraph that publishes them.
-  dh_api does not export these names (they are not in docs/rules_manifest.json), so the FRP reads
-  them from this file at run time.
+- province and sealed_ore (R2c): read from the RULES.md paragraph "Provinces and sealed ore" and
+  what RULES.md publishes). Facts the generator uses but RULES.md does not state are printed as
+  differences and not used. dh_api does not export these names (they are not in
+  docs/rules_manifest.json), so the FRP reads them from this file at run time.
 
 Usage: python tests/B3/regen_public_prior.py [--check]
 """
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,55 +41,81 @@ def _jsonable(value):
     return value
 
 
+def _search(pattern, text, number):
+    match = re.search(pattern, text)
+    if not match:
+        raise SystemExit(f"RULES.md line {number} no longer matches {pattern!r}")
+    return match
+
+
 def province_entry(rules_text):
+    """The vent province from the published text alone (RULES.md 'Provinces and sealed ore').
+
+    The dense bands are the published VEIN_SPEC and SCATTER_PERMILLE (RULES 'Public world
+    structure', also in dh_api). The paragraph gives the vent probability, the lean lode size, the
+    removal of every core vein and of core scatter, and one all-Halvine seam vein by rows, count
+    and size. It gives no minimum spine distance or centre column offset for the seam, so both
+    are 0: no constraint beyond the general vein placement rules (solid, inside the rows, outside
+    earlier blobs and their borders). The ring rule (RULES 'Eligible tiles ... of a lode blob ...
+    Shelf rings ...') rings lode and shelf blobs only; the FRP follows it.
+    """
     number, text = _province_line(rules_text)
-    lode = next(row for row in C.VEIN_SPEC_VENT if row[0] == "lode")
-    seam = C.VEIN_SPEC_VENT[-1]
-    dense_names = [row[0] for row in C.VEIN_SPEC]
-    vent_names = [row[0] for row in C.VEIN_SPEC_VENT]
-    removed = [n for n in dense_names if n not in vent_names]
-    halvine = C.ORE_NAMES[0] if hasattr(C, "ORE_NAMES") else "Halvine"
-    published = {
-        f"vent with probability {C.PROVINCE_VENT_PERMILLE} per thousand": True,
-        f"size with ({lode[3][0]}, {lode[3][1]}) tiles": True,
-        f"rows {seam[1][0]}–{seam[1][1]} of size ({seam[3][0]}, {seam[3][1]})": True,
-        f"all {halvine}": seam[4] == ((1, 1000),),
-        f"({C.ORE_COUNT_RANGE[0]}, {C.ORE_COUNT_RANGE[1]}) on dense maps": True,
-        f"({C.ORE_COUNT_RANGE_VENT[0]}, {C.ORE_COUNT_RANGE_VENT[1]}) on vent maps": True,
-        f"at least {C.LODE_ORE_MIN} and {C.LODE_ORE_MIN_VENT} lode ore": True,
-        "no core veins and no core scatter": removed == ["upper core", "lower core"]
-        and C.SCATTER_PERMILLE_VENT == C.SCATTER_PERMILLE[:4] + (0,),
-    }
-    missing = [phrase for phrase, ok in published.items() if not ok or phrase not in text]
-    if missing:
-        raise SystemExit(f"RULES.md line {number} does not publish: {missing}")
-    if C.VEIN_SPEC_VENT[:2] != C.VEIN_SPEC[:2] or lode[1:3] + lode[4:] != C.VEIN_SPEC[2][1:3] + C.VEIN_SPEC[2][4:]:
-        raise SystemExit("vent spec differs from the dense spec beyond what RULES.md states")
-    return {
+    permille = int(_search(r"vent with probability (\d+) per thousand", text, number)[1])
+    lode_size = tuple(map(int, _search(r"replaces the lode veins' size with \((\d+), (\d+)\) tiles", text, number).groups()))
+    _search(r"has no core veins and no core scatter", text, number)
+    seam = _search(r"adds one vent seam vein in rows (\d+)\D(\d+) of size \((\d+), (\d+)\) that is all (\w+)", text, number)
+    ore_id = 1 + C.ORE_NAMES.index(seam[5])
+    counts = _search(r"ore counts lie in \((\d+), (\d+)\) on dense maps and \((\d+), (\d+)\) on vent maps, "
+                     r"with at least (\d+) and (\d+) lode ore", text, number)
+    vent_spec = []
+    for name, rows, count, size, mix, dist, offset in C.VEIN_SPEC:
+        if "core" in name:
+            continue  # "no core veins"
+        vent_spec.append((name, rows, count, lode_size if name == "lode" else size, mix, dist, offset))
+    vent_spec.append(("vent seam", (int(seam[1]), int(seam[2])), 1, (int(seam[3]), int(seam[4])),
+                      ((ore_id, 1000),), 0, 0))
+    bands = [name for name, _, _ in C.DEFAULT.bands]
+    scatter = tuple(0 if name == "core" else rate for name, rate in zip(bands, C.SCATTER_PERMILLE))
+    entry = {
         "rules_line": number,
         "facts": ("Each map draws a hidden province, vent with vent_permille per thousand, otherwise dense. "
                   "Dense maps use RULES VEIN_SPEC and SCATTER_PERMILLE. Vent maps use vent_spec (crust and shelf as "
-                  "dense, lode size replaced, no core veins, one Halvine vent seam appended after the lode) and "
-                  "vent_scatter_permille (no core scatter). Ring replacement treats every blob after the shelf, "
-                  "including core veins and the seam, as a lode blob, as the generator does."),
-        "vent_permille": C.PROVINCE_VENT_PERMILLE,
-        "vent_spec": _jsonable(C.VEIN_SPEC_VENT),
-        "vent_scatter_permille": _jsonable(C.SCATTER_PERMILLE_VENT),
-        "ore_count": {"dense": _jsonable(C.ORE_COUNT_RANGE), "vent": _jsonable(C.ORE_COUNT_RANGE_VENT)},
-        "lode_ore_min": {"dense": C.LODE_ORE_MIN, "vent": C.LODE_ORE_MIN_VENT},
-        "unpublished": {
-            "vent_seam_spine_distance": seam[5],
-            "vent_seam_centre_offset": seam[6],
-            "core_and_seam_rings": "lode rate",
-            "note": ("RULES.md gives the seam's rows, count, size and type but not its minimum spine distance "
-                     "or centre column offset, and its ring sentence names only lode blobs. These three facts "
-                     "are taken from deephaul/core (VEIN_SPEC_VENT, _hazards: veins >= 7) and are general "
-                     "rules, not per-map information."),
+                  "dense, lode size replaced, no core veins, one all-Halvine vent seam) and vent_scatter_permille "
+                  "(no core scatter). Every number is read from the RULES.md text."),
+        "vent_permille": permille,
+        "vent_spec": _jsonable(tuple(vent_spec)),
+        "vent_scatter_permille": _jsonable(scatter),
+        "ore_count": {"dense": [int(counts[1]), int(counts[2])], "vent": [int(counts[3]), int(counts[4])]},
+        "lode_ore_min": {"dense": int(counts[5]), "vent": int(counts[6])},
+        "not_published": {
+            "vent_seam_spine_distance": 0,
+            "vent_seam_centre_offset": 0,
+            "note": ("RULES.md gives no minimum spine distance or centre column offset for the vent seam. "
+                     "0 means no constraint beyond the general vein placement rules (least informative). "
+                     "The seam is appended after the lode; its rows do not interact with earlier blobs."),
         },
+        "rings": ("RULES rings lode blobs (lode rate) and shelf blobs (half rate) only. Core veins and the vent "
+                  "seam get no ring, although the generator rings them at the lode rate (unpublished; not used)."),
         "validation": ("The ore-count and lode-ore predicates are not modelled. On dev seeds "
                        "17,000,000-17,000,399 the generator rejected 0 attempts for any reason."),
         "reproduction": "tests/B3/regen_public_prior.py",
     }
+    return entry
+
+
+def generator_differences(entry):
+    """Where the published-rules prior differs from deephaul/core (reported, not used)."""
+    diffs = []
+    for mine, theirs in zip(entry["vent_spec"], _jsonable(C.VEIN_SPEC_VENT)):
+        for field, a, b in zip(("name", "rows", "count", "size", "mix", "spine distance", "centre offset"), mine, theirs):
+            if a != b:
+                diffs.append(f"{mine[0]} {field}: prior {a}, generator {b}")
+    if entry["vent_permille"] != C.PROVINCE_VENT_PERMILLE:
+        diffs.append("vent permille")
+    if tuple(entry["vent_scatter_permille"]) != C.SCATTER_PERMILLE_VENT:
+        diffs.append("vent scatter")
+    diffs.append("rings: prior shelf and lode only; generator also rings core veins and the seam (veins >= 7)")
+    return diffs
 
 
 def sealed_entry(rules_text):
@@ -120,6 +147,8 @@ def regenerate(prior):
 def main(argv):
     prior = json.loads(PRIOR.read_bytes())
     fresh = regenerate(prior)
+    for line in generator_differences(fresh["province"]):
+        print("differs from the generator (unpublished, not used):", line)
     if "--check" in argv:
         if fresh != prior:
             stale = sorted(k for k in fresh if fresh[k] != prior.get(k))

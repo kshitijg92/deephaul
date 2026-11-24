@@ -168,7 +168,7 @@
   },
   "province": {
     "rules_line": 57,
-    "facts": "Each map draws a hidden province, vent with vent_permille per thousand, otherwise dense. Dense maps use RULES VEIN_SPEC and SCATTER_PERMILLE. Vent maps use vent_spec (crust and shelf as dense, lode size replaced, no core veins, one Halvine vent seam appended after the lode) and vent_scatter_permille (no core scatter). Ring replacement treats every blob after the shelf, including core veins and the seam, as a lode blob, as the generator does.",
+    "facts": "Each map draws a hidden province, vent with vent_permille per thousand, otherwise dense. Dense maps use RULES VEIN_SPEC and SCATTER_PERMILLE. Vent maps use vent_spec (crust and shelf as dense, lode size replaced, no core veins, one all-Halvine vent seam) and vent_scatter_permille (no core scatter). Every number is read from the RULES.md text.",
     "vent_permille": 220,
     "vent_spec": [
       [
@@ -268,7 +268,7 @@
             1000
           ]
         ],
-        3,
+        0,
         0
       ]
     ],
@@ -293,12 +293,12 @@
       "dense": 60,
       "vent": 12
     },
-    "unpublished": {
-      "vent_seam_spine_distance": 3,
+    "not_published": {
+      "vent_seam_spine_distance": 0,
       "vent_seam_centre_offset": 0,
-      "core_and_seam_rings": "lode rate",
-      "note": "RULES.md gives the seam's rows, count, size and type but not its minimum spine distance or centre column offset, and its ring sentence names only lode blobs. These three facts are taken from deephaul/core (VEIN_SPEC_VENT, _hazards: veins >= 7) and are general rules, not per-map information."
+      "note": "RULES.md gives no minimum spine distance or centre column offset for the vent seam. 0 means no constraint beyond the general vein placement rules (least informative). The seam is appended after the lode; its rows do not interact with earlier blobs."
     },
+    "rings": "RULES rings lode blobs (lode rate) and shelf blobs (half rate) only. Core veins and the vent seam get no ring, although the generator rings them at the lode rate (unpublished; not used).",
     "validation": "The ore-count and lode-ore predicates are not modelled. On dev seeds 17,000,000-17,000,399 the generator rejected 0 attempts for any reason.",
     "reproduction": "tests/B3/regen_public_prior.py"
   },

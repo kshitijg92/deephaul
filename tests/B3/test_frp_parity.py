@@ -170,12 +170,16 @@ def proposals(frp):
     return proposal_maps(frp.sampler, frp.rules, N_PROPOSALS, 20261124)
 
 
-def test_prior_entry_matches_generator(frp):
-    """The bundle's province facts reproduce the generator's constants."""
+def test_prior_entry_is_the_published_rules(frp):
+    """The bundle's province facts equal the generator's on every published field. The vent seam's
+    spine distance and centre offset are not published: the prior uses 0 (no constraint), where
+    the generator uses 3 and 0."""
     from deephaul.core import constants as C
     s = frp.sampler
     assert s.VENT_PRIOR * 1000 == C.PROVINCE_VENT_PERMILLE
-    assert s.SPECS == (C.VEIN_SPEC, C.VEIN_SPEC_VENT)
+    assert s.SPECS[0] == C.VEIN_SPEC and s.SPECS[1][:3] == C.VEIN_SPEC_VENT[:3]
+    seam, real_seam = s.SPECS[1][3], C.VEIN_SPEC_VENT[3]
+    assert seam[:5] == real_seam[:5] and seam[5:] == (0, 0) and real_seam[5:] == (3, 0)
     assert s.SCATTER == (C.SCATTER_PERMILLE, C.SCATTER_PERMILLE_VENT)
     assert s.LODE_MIX == C.VEIN_SPEC[2][4]
 
@@ -212,3 +216,77 @@ def test_negative_control_forced_dense(frp, real):
     _, failures = compare(real, proposal_maps(frp.sampler, frp.rules, 400, 7, forced=0))
     names = {name for name, _ in failures}
     assert {"vent frequency", "ore per type, ids 1-6 (pooled)", "seam present (vent)"} <= names, failures
+
+
+def _chebyshev_to(points, mask):
+    """Minimum Chebyshev distance from any of points (y, x) to a true tile of mask."""
+    ys, xs = np.nonzero(mask)
+    return int(min(np.maximum(abs(ys - y), abs(xs - x)).min() for y, x in points))
+
+
+def test_unpublished_features_report(frp):
+    """Report, not a bound: the two generator features RULES.md does not publish.
+
+    1. Vent seam distance from the spine: the generator keeps the seam 3 or more tiles from the
+       spine; the FRP's published-rules prior has no such constraint.
+    2. Hazard rings: the generator rings core veins and the seam at the lode rate; RULES rings lode
+       and shelf blobs only. Compared as the hazard rate of eligible tiles outside blobs within
+       Chebyshev distance 2 of each blob kind: empirical on real maps against the FRP's modelled
+       probability (frp_belief.probabilities, multipliers uniform on MULT_RANGE). Lode rings are
+       the published control.
+    """
+    n = 300
+    dilate = frp.sampler.dilate
+    rng = np.random.default_rng(5)
+    lo_m, hi_m = frp.rules.MULT_RANGE
+
+    def regions(terrain, ore, blobs, vent):
+        y = np.arange(terrain.shape[0])[:, None]
+        eligible = (terrain >= 2) & (terrain <= 7) & (terrain != 6) & (ore == 0) & (y >= 4) & (blobs == 0)
+        lode = (blobs >= 7) & (blobs <= 12)
+        other = (blobs == 13) if vent else (blobs >= 13)
+        name = "vent seam" if vent else "core veins"
+        return {"lode blobs (published ring)": eligible & dilate(lode, 2),
+                f"{name} (unpublished ring)": eligible & dilate(other, 2) & ~dilate(lode, 2)}
+
+    seam_gen, seam_frp = [], []
+    gen, model = {}, {}
+    cfg = engine.make_config()
+    for seed in range(DEV0, DEV0 + n):
+        w = engine.generate_world(seed, cfg)
+        vent = int(w.vein_id0.max()) == SEAM_ID
+        spine = np.zeros(w.terrain0.shape, bool)
+        spine[w.spine[:, 1], w.spine[:, 0]] = True
+        if vent:
+            seam_gen.append(_chebyshev_to(np.argwhere(w.vein_id0 == SEAM_ID), spine))
+        for key, region in regions(w.terrain0, w.ore0, w.vein_id0, vent).items():
+            hits, tiles = gen.get(key, (0, 0))
+            gen[key] = (hits + int((w.hazard0[region] > 0).sum()), tiles + int(region.sum()))
+    p = frp.rules.profile("default")
+    blank = np.zeros((p.height, p.width), np.uint8)
+    sampler = frp.sampler.Sampler(blank, blank.copy(), p, BETA)
+    draws = []
+    while len(draws) < n:
+        g = sampler.draw(rng)
+        if g is not None:
+            draws.append(g)
+    for g in draws:
+        spine = np.zeros(g.terrain.shape, bool)
+        sy, sx = zip(*g.path)
+        spine[list(sy), list(sx)] = True
+        if g.vent:
+            seam_frp.append(_chebyshev_to(np.argwhere(g.blobs == SEAM_ID), spine))
+        gas, cave = frp.belief.probabilities(g.terrain, g.ore, g.ring, tuple(rng.integers(lo_m, hi_m + 1, 2)))
+        for key, region in regions(g.terrain, g.ore, g.blobs, g.vent).items():
+            total, tiles = model.get(key, (0.0, 0))
+            model[key] = (total + float((gas + cave)[region].sum()), tiles + int(region.sum()))
+    print("\nunpublished-feature report (real maps: dev seeds 17,000,000-17,000,299; 300 proposals)")
+    for name, values in (("generator", seam_gen), ("FRP proposals", seam_frp)):
+        hist = np.bincount(values, minlength=8)
+        print(f"vent seam min spine distance, {name}: maps {len(values)}, distance 0..7+ counts "
+              f"{hist[:7].tolist() + [int(hist[7:].sum())]}")
+    for key in gen:
+        (hits, tiles), (total, mtiles) = gen[key], model[key]
+        print(f"hazard rate near {key}: generator {hits}/{tiles} = {hits / max(tiles, 1):.4f}; "
+              f"FRP model {total / max(mtiles, 1):.4f} over {mtiles} tiles")
+    assert seam_gen and min(seam_gen) >= 3

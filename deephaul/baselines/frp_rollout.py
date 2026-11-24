@@ -1177,7 +1177,8 @@ class ArrivalPlan:
         known_bad = (k.hz_pos>0)&(o==0)
         # Use published ring geometry conservatively near visible lode/shelf ore.
         danger = np.zeros_like(t,bool)
-        ringed = sorted({row[1] for spec in SPECS for row in spec[1:]})
+        # RULES rings only shelf and lode blobs (not crust, core veins or the vent seam).
+        ringed = sorted({row[1] for spec in SPECS for row in spec if row[0] in ("shelf","lode")})
         for lo,hi in ringed:
             pad = np.pad(o[lo:hi+1]>0,2)
             danger[lo:hi+1] |= np.logical_or.reduce([pad[i:i+hi-lo+1,j:j+p.width] for i in range(5) for j in range(5)])
