@@ -14,6 +14,8 @@ SPEC.md is written separately and must already be in STAGING_DIR."""
 import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # importing play_adapter from the staging folder must not leave __pycache__ behind
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(HERE))
@@ -201,7 +203,8 @@ def main():
             "first_obs_sha256 = sha256 of json.dumps(new_game(seed)[1], sort_keys=True, separators=(',', ':'))",
         python=sys.version.split()[0], numpy=np.__version__, seeds=ref), indent=1))
     # manifest of engine files (must come back byte-identical)
-    man = {str(p.relative_to(stage)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(eng.rglob("*")) if p.is_file()}
+    man = {str(p.relative_to(stage)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(eng.rglob("*"))
+           if p.is_file() and "__pycache__" not in p.parts}   # the manifest lists exactly the files the zip ships
     (stage / "reference" / "engine_manifest_sha256.json").write_text(json.dumps(man, indent=1))
     # zip: fixed timestamps, no extra metadata
     if out.exists():
