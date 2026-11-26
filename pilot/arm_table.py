@@ -19,7 +19,9 @@ import v1_table as V
 UB = {"1446832": 38706, "3341847": 35285, "3554643": 4205, "4778693": 14094, "4888384": 48943, "4907329": 33362,
       "5255933": 21503, "5327315": 16133, "5365399": 44856, "5441413": 6982, "5584400": 46933, "6512461": 19677,
       "6586889": 23763, "7225987": 30824, "7232494": 7306, "9052160": 7060}   # UB_market
-PRICE = {"gpt-6.2-astra": (8.0, 0.40, 40.0)}   # uncached input, cached input, output; $ per million
+# $ per million at list price: (uncached input, cache write, cache read, output)
+PRICE = {"gpt-6.2-astra": (8.0, 8.0, 0.40, 40.0), "claude-opus-5-5": (4.0, 5.0, 0.20, 20.0),
+         "claude-fable-5-2": (8.0, 10.0, 0.20, 40.0)}
 
 
 def rows(d, sub, backend, model, think):
@@ -55,9 +57,14 @@ def game(d, sub, r):
         if m.get("usd") is not None:
             usd += m["usd"]
         elif r["model"] in PRICE and u:
-            pu, pc, po = PRICE[r["model"]]
-            i, cr = u.get("input_tokens") or 0, u.get("cached_input_tokens") or 0
-            usd += ((i - cr) * pu + cr * pc + (u.get("output_tokens") or 0) * po) / 1e6
+            pu, pw, pr, po = PRICE[r["model"]]
+            if "cached_input_tokens" in u:   # Codex: input_tokens includes the cached part
+                i, cr = u.get("input_tokens") or 0, u.get("cached_input_tokens") or 0
+                usd += ((i - cr) * pu + cr * pr) / 1e6
+            else:   # Claude CLI: three disjoint input counts
+                usd += ((u.get("input_tokens") or 0) * pu + (u.get("cache_creation_input_tokens") or 0) * pw
+                        + (u.get("cache_read_input_tokens") or 0) * pr) / 1e6
+            usd += (u.get("output_tokens") or 0) * po / 1e6
         tin += (u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
         tout += u.get("output_tokens") or 0
         treas += u.get("reasoning_output_tokens") or 0
@@ -128,9 +135,12 @@ def main():
             print(f"left out as backend failures, {lab}: " + ", ".join(f"{g['seed']} ({g['empty']} empty or API Error, {g['lost']} transport-lost, of {g['calls']} calls)" for g in F))
     if pair:
         n, wa, wb, ties, p = sign(G[pair[0]], G[pair[1]])
-        lab = ("more effort, better play" if wa > wb else "less effort, better play") if p < 0.05 else "no clear effect of effort"
         print(f"\nSIGN TEST {pair[0]} vs {pair[1]} on Haul: {n} paired seeds; {pair[0]} wins {wa}, {pair[1]} wins {wb}, "
-              f"ties {ties}; two-sided p = {p:.3f} -> label (if {pair[0]} is the higher effort): \"{lab}\"")
+              f"ties {ties}; two-sided p = {p:.3f}")
+        spec = {lab: (model, think) for lab, sub, backend, model, think in specs}
+        if spec[pair[0]][0] == spec[pair[1]][0]:
+            lab = ("more effort, better play" if wa > wb else "less effort, better play") if p < 0.05 else "no clear effect of effort"
+            print
     if bot and (d / "R1exp_v03" / "summary.jsonl").exists():
         B = [json.loads(l) for l in open(d / "R1exp_v03" / "summary.jsonl") if l.strip()]
         B = [r for r in B if r["backend"] == "expert" and r.get("variant") == "fog" and r["seed"] in V.SEEDS]
