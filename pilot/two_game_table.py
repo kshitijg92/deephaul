@@ -1,6 +1,6 @@
 """Two-game readout per seed.
 
-usage: two_game_table.py PILOTDIR LABEL=G1SUB:G2SUB[+G2SUB...]:BACKEND:MODEL:THINK [...] [--sign A,B ...]
+usage: two_game_table.py PILOTDIR LABEL=G1SUB:G2SUB[+G2SUB...]:BACKEND:MODEL:THINK[:HINT] [...] [--sign A,B ...]
   Game 1 is the arm_table row in G1SUB; game 2 is the first matching row in the G2SUB list (for example the Codex high
   arm's second games live in R1v03_rep2 and, for seeds 0-3, in the parity repeats R1cli_repeat).
   Per arm: game 1, game 2 and the two-game mean of Haul/UB_market (mean +- SE over seeds with both games); M_run (mean
@@ -13,11 +13,11 @@ from pathlib import Path
 import arm_table as A
 
 
-def arm(d, g1, g2s, backend, model, think):
-    G1 = {r["seed"]: A.game(d, g1, r) for r in A.rows(d, g1, backend, model, think).values()}
+def arm(d, g1, g2s, backend, model, think, hint=None):
+    G1 = {r["seed"]: A.game(d, g1, r) for r in A.rows(d, g1, backend, model, think, hint).values()}
     G2 = {}
     for sub in g2s:
-        for s, r in A.rows(d, sub, backend, model, think).items():
+        for s, r in A.rows(d, sub, backend, model, think, hint).items():
             G2.setdefault(s, A.game(d, sub, r))
     ok = lambda g: g is not None and not g["backend_failure"]
     seeds = [s for s in G1 if ok(G1[s]) and ok(G2.get(s))]
@@ -33,14 +33,14 @@ def main():
             pairs.append(args.pop(0).split(","))
         else:
             lab, spec = a.split("=", 1)
-            g1, g2, backend, model, think = spec.split(":", 4)
-            specs.append((lab, g1, g2.split("+"), backend, model, think))
+            f = spec.split(":")
+            specs.append((lab, f[0], f[1].split("+"), f[2], f[3], f[4], f[5] if len(f) > 5 else None))
     R = {}
     w = max(len(s[0]) for s in specs) + 1
     print(f"{'arm':{w}s} {'seeds':>5s} {'game 1':>15s} {'game 2':>15s} {'two-game mean':>15s} {'M_run':>6s} "
           f"{'arrived g1/g2':>13s} {'arrival differs':>15s} {'min/game':>8s}")
-    for lab, g1, g2s, backend, model, think in specs:
-        P, n1, n2 = arm(d, g1, g2s, backend, model, think)
+    for lab, g1, g2s, backend, model, think, hint in specs:
+        P, n1, n2 = arm(d, g1, g2s, backend, model, think, hint)
         R[lab] = (P, model)
         if not P:
             print(f"{lab:{w}s}     0 (game 1 rows {n1}, game 2 rows {n2})"); continue

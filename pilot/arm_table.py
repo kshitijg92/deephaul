@@ -1,7 +1,8 @@
 """Readout for any set of R1 arms named on the command line (effort sweep, API arms, OpenRouter arms; descriptive
 measures, plus the paired sign test between two arms).
 
-usage: arm_table.py PILOTDIR LABEL=SUBDIR:BACKEND:MODEL:THINK [...] [--sign LABEL_A,LABEL_B] [--bot]
+usage: arm_table.py PILOTDIR LABEL=SUBDIR:BACKEND:MODEL:THINK[:HINT] [...] [--sign LABEL_A,LABEL_B] [--bot]
+  HINT: the hint stem (for example fullclock1); omitted = no hint.
   One game per seed: the last summary row for (backend, model, think), fog, no hint, rules dh-0.3, quota stops left out.
   consecutive invalid calls (outcome invalid_streak) with 5 or more empty or "API Error" replies; in API arms an empty
   "lost/game" counts calls whose request failed in transport (the provider returned an error; the model never answered),
@@ -24,14 +25,14 @@ PRICE = {"gpt-6.2-astra": (8.0, 8.0, 0.40, 40.0), "claude-opus-5-5": (4.0, 5.0, 
          "claude-fable-5-2": (8.0, 10.0, 0.20, 40.0)}
 
 
-def rows(d, sub, backend, model, think):
+def rows(d, sub, backend, model, think, hint=None):
     last = {}
     for l in open(d / sub / "summary.jsonl"):
         if not l.strip():
             continue
         r = json.loads(l)
         if (r["backend"], r["model"], r.get("think")) == (backend, model, think) and r.get("variant") == "fog" \
-                and r.get("hint") is None and r.get("rules_version") == "dh-0.3" and r["seed"] in V.SEEDS \
+                and (r.get("hint") or None) == (hint or None) and r.get("rules_version") == "dh-0.3" and r["seed"] in V.SEEDS \
                 and not str(r["outcome"]).startswith("quota_stop"):
             last[r["seed"]] = r
     return last
@@ -102,10 +103,11 @@ def main():
             bot = True
         else:
             lab, spec = a.split("=", 1)
-            specs.append((lab, *spec.split(":", 3)))
+            f = spec.split(":")
+            specs.append((lab, f[0], f[1], f[2], f[3], f[4] if len(f) > 4 else None))
     G, failed = {}, {}
-    for lab, sub, backend, model, think in specs:
-        gs = [game(d, sub, r) for r in rows(d, sub, backend, model, think).values()]
+    for lab, sub, backend, model, think, hint in specs:
+        gs = [game(d, sub, r) for r in rows(d, sub, backend, model, think, hint).values()]
         failed[lab] = [g for g in gs if g["backend_failure"]]
         G[lab] = [g for g in gs if not g["backend_failure"]]
     w = max(len(l) for l in G) + 1
@@ -137,7 +139,7 @@ def main():
         n, wa, wb, ties, p = sign(G[pair[0]], G[pair[1]])
         print(f"\nSIGN TEST {pair[0]} vs {pair[1]} on Haul: {n} paired seeds; {pair[0]} wins {wa}, {pair[1]} wins {wb}, "
               f"ties {ties}; two-sided p = {p:.3f}")
-        spec = {lab: (model, think) for lab, sub, backend, model, think in specs}
+        spec = {lab: (model, think) for lab, sub, backend, model, think, hint in specs}
         if spec[pair[0]][0] == spec[pair[1]][0]:
             lab = ("more effort, better play" if wa > wb else "less effort, better play") if p < 0.05 else "no clear effect of effort"
             print
