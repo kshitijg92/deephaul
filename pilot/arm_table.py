@@ -3,7 +3,7 @@ measures, plus the paired sign test between two arms).
 
 usage: arm_table.py PILOTDIR LABEL=SUBDIR:BACKEND:MODEL:THINK [...] [--sign LABEL_A,LABEL_B] [--bot]
   One game per seed: the last summary row for (backend, model, think), fog, no hint, rules dh-0.3, quota stops left out.
-  consecutive invalid calls (outcome invalid_streak) with 5 or more empty or "API Error" replies.
+  consecutive invalid calls (outcome invalid_streak) with 5 or more empty or "API Error" replies; in API arms an empty
   "lost/game" counts calls whose request failed in transport (the provider returned an error; the model never answered),
   which the runner scores as empty replies; it is shown so that provider trouble outside that rule stays visible.
   $/game: the cost the API reported per call (meta.usd) when present; otherwise, for the Codex CLI, the API-equivalent
@@ -38,13 +38,19 @@ def rows(d, sub, backend, model, think):
 def game(d, sub, r):
     calls = [json.loads(l) for l in open(d / sub / f"{r['tag']}.calls.jsonl") if l.strip()]
     usd = tout = treas = tin = 0.0
-    lost = empty = 0
+    lost = empty = refusals = budget = 0
     for c in calls:
         m = c.get("meta") or {}
         u = m.get("usage") or {}
         if m.get("transport_error"):
             lost += 1
-        if not c.get("valid") and (not str(c.get("raw") or "").strip() or str(c.get("raw")).startswith("API Error")):
+        sr = m.get("stop_reason") or m.get("finish_reason")
+        refused = bool(m.get("refusal")) or sr == "refusal"
+        if not c.get("valid") and refused:
+            refusals += 1
+        elif not c.get("valid") and not str(c.get("raw") or "").strip() and sr in ("max_tokens", "length"):
+            budget += 1
+        elif not c.get("valid") and (not str(c.get("raw") or "").strip() or str(c.get("raw")).startswith("API Error")):
             empty += 1
         if m.get("usd") is not None:
             usd += m["usd"]
@@ -56,7 +62,7 @@ def game(d, sub, r):
         tout += u.get("output_tokens") or 0
         treas += u.get("reasoning_output_tokens") or 0
     return dict(seed=r["seed"], outcome=r["outcome"], haul=r["haul"], norm=r["haul"] / UB[str(r["seed"])[:7]],
-                calls=len(calls), invalid=sum(1 for c in calls if not c.get("valid")), lost=lost, empty=empty,
+                calls=len(calls), invalid=sum(1 for c in calls if not c.get("valid")), lost=lost, empty=empty, refusals=refusals, budget=budget,
                 backend_failure=r["outcome"] == "invalid_streak" and empty >= 5,
                 wall=sum(c.get("dt") or 0 for c in calls), usd=usd, tin=tin, tout=tout, treas=treas,
                 clock=(3000 - r["ticks"]) / 3000 if r["outcome"] == "arrived" else None)
@@ -113,6 +119,10 @@ def main():
     print("$/game: reported API cost, or list-price equivalent for the Codex CLI. "
           "Output tokens include reasoning tokens (counted, never read). min/game: sum of per-call latency.\n"
           "invalid and lost: per game (lost = transport failures, also counted in invalid).")
+    for lab, E in G.items():
+        if any(e["refusals"] or e["budget"] for e in E):
+            print(f"{lab}: empty replies with the output budget spent (max_tokens/length) {sum(e['budget'] for e in E)}, "
+                  f"refusals {sum(e['refusals'] for e in E)} (model behaviour; games scored as played)")
     for lab, F in failed.items():
         if F:
             print(f"left out as backend failures, {lab}: " + ", ".join(f"{g['seed']} ({g['empty']} empty or API Error, {g['lost']} transport-lost, of {g['calls']} calls)" for g in F))
