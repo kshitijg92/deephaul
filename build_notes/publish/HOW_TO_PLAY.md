@@ -12,7 +12,7 @@ If you don't make it (your rig is destroyed, you run out of fuel, or you run out
 
 | | You start with | If it runs out |
 |---|---|---|
-| **Time** | 3,000 ticks. Every move, dig and action costs some. | Game over, score 0 |
+| **Time** | 3,000 ticks. Moving, digging, scanning and buying cost time; route previews and refused commands don't. | Game over, score 0 |
 | **Actions** | 400 per game. Every command counts, including route previews and refused commands. Sending several moves at once counts as one. | Game over, score 0 |
 | **Fuel** | 300. Moving and digging burn it. | Stranded, score 0 |
 | **Hull** | 100 hp. Hazards and heat damage it. | Destroyed, score 0 |
@@ -73,8 +73,8 @@ Each ore tile holds one chunk. Prices are fixed for the whole game but hidden. Y
 | Sell ore | (see "Ore" above) |
 | Refuel | 1 credit per 5 fuel |
 | Repair | 2 credits per hp |
-| **Fuel cell** (carry up to 3): use anywhere for +150 fuel | 110 |
-| **Repair kit** (carry up to 3): use anywhere for +70 hp | 160 |
+| **Fuel cell** (carry up to 3): use anywhere for up to +150 fuel | 110 |
+| **Repair kit** (carry up to 3): use anywhere for up to +70 hp | 160 |
 | **Charge** (carry up to 3): blasts a 3×3 area next to you, including keel. It destroys any ore and hazards in it. | 200 |
 | **Recall** (once per game): teleports you and your cargo back to base | 220 |
 
@@ -102,7 +102,7 @@ Buying a bigger tank or hull doesn't fill it, so refuel or repair afterwards.
 ## Tips
 
 - **Keep enough fuel to get home,** or carry a fuel cell. Running dry away from base ends the game.
-- **The deep core holds Halvine,** which is worth far more than anything near the surface. You need a big hold and shield 2 or 3 to bring it down.
+- **Halvine is found deep,** usually in the core, and on some maps in a seam inside the hot vent layer instead. It's worth far more than anything near the surface. You need a big hold and shield 2 or 3 to bring it down.
 - **Your score is what you arrive with.** A full, valuable hold on the final trip down is the usual way to score big.
 - **Watch the clock.** Arriving early with room to spare leaves points on the table, and arriving late scores nothing.
 
