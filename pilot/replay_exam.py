@@ -13,6 +13,9 @@ Per state: 3 re-asks of each condition, interleaved (C,M,T or C,I, repeated). Em
 retried (up to 2 times) and never scored; a quota stop ends the run.
 
 usage: replay_exam.py run PILOTDIR/SUBDIR MODEL RULES OUT.jsonl [--reps 3] [--max-states N] [--strata S1,S2]
+                              [--think high] [--hint STEM]
+  --think picks the games played at that effort and re-asks at the same effort (default high, as );
+  --hint picks the games played with that hint (default none); the rebuilt prompts include it (replay_decisions).
        replay_exam.py table OUT.jsonl"""
 import argparse
 import copy
@@ -109,14 +112,15 @@ def outcome(stratum, raw, cfg):
 def run(a):
     d = Path(a.dir)
     rows = [json.loads(l) for l in open(d / "summary.jsonl") if l.strip()]
-    rows = [r for r in rows if r["model"] == a.model and r.get("hint") is None and r.get("rules_version") == a.rules
+    rows = [r for r in rows if r["model"] == a.model and (r.get("hint") or None) == (a.hint or None)
+            and (r.get("think") or "high") == a.think and r.get("rules_version") == a.rules
             and r["variant"] == "fog" and not str(r["outcome"]).startswith("quota")]
     last = {}
     for r in rows:
         last[r["seed"]] = r
     if a.seeds:
         last = {s: r for s, r in last.items() if s in set(a.seeds)}
-    args = argparse.Namespace(model=a.model, think="high")
+    args = argparse.Namespace(model=a.model, think=a.think)
     invoke = (RP.codex_backend if a.model.startswith("gpt") else RP.claude_backend)(args)
     strata = a.strata.split(",")
     todo = [(r, s, i) for r in last.values() for s, i in states_of(d, r) if s in strata]
@@ -203,7 +207,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd"); ap.add_argument("dir", nargs="?"); ap.add_argument("model", nargs="?")
     ap.add_argument("rules", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--reps", type=int, default=3); ap.add_argument("--max-states", type=int, default=0)
-    ap.add_argument("--strata", default="S1,S2"); ap.add_argument("--seeds", type=int, nargs="*")
+    ap.add_argument("--strata", default="S1,S2"); ap.add_argument("--think", default="high"); ap.add_argument("--hint", default=None); ap.add_argument("--seeds", type=int, nargs="*")
     a = ap.parse_args()
     if a.cmd == "run":
         run(a)
