@@ -368,7 +368,7 @@ def palette_report(mode, palette):
 def write_readme():
     lines = ["# DeepHaul figures", "",
              "Build the SVGs, 1600 × 900 PNGs and value register from this folder with", "",
-             "```sh", "MPLCONFIGDIR=./.mpl .venv_charts/bin/python make_charts.py",
+             "```sh", "MPLCONFIGDIR=./.mpl python make_charts.py",
              "```", "", "## Captions", ""]
     for name, caption in captions.items():
         lines.append(f"- **{name}** — {caption}")

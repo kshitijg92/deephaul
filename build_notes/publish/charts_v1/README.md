@@ -3,7 +3,7 @@
 Build the SVGs, 1600 × 900 PNGs and value register from this folder with
 
 ```sh
-MPLCONFIGDIR=./.mpl .venv_charts/bin/python make_charts.py
+MPLCONFIGDIR=./.mpl python make_charts.py
 ```
 
 ## Captions
