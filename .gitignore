@@ -18,3 +18,4 @@ docs/harness_spike/raw/codex_promptinput_control.json
 # API keys for the API backends (local only, never committed)
 .secrets/
 .venv_api/
+.venv_charts/
