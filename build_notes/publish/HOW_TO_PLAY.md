@@ -34,9 +34,19 @@ If you don't make it (your rig is destroyed, you run out of fuel, or you run out
 ## Moving and digging
 
 - **Arrow keys or WASD** queue moves (up to 64 at once), and **Enter** sends them as one action. Moving into rock digs it.
-- **Going up while carrying heavy cargo** costs extra fuel.
+- **Going up while carrying cargo** costs extra fuel and time (see "Climbing with cargo" below). Moving down or sideways doesn't.
 - **The route planner:** click a tile to **preview** a route (costs 1 action, no time), then **confirm** it to drive there.
 - **The rig stops by itself** if something goes wrong on the way, for example a hazard.
+
+**Climbing with cargo.** Each step up costs extra, based on the weight you're carrying, not on how full your hold is. That's +1 fuel for every full 80 kg, and +1 tick for every full 400 kg. A normal step up through open space costs 1 fuel and 1 tick.
+
+| Cargo you carry | Extra fuel per step up | Extra time per step up |
+|---|---|---|
+| under 80 kg | none | none |
+| 80–159 kg | +1 | none |
+| 160–239 kg | +2 | none |
+| 400 kg | +5 | +1 tick |
+| 680 kg (biggest hold, full) | +8 | +1 tick |
 
 ## Ore
 
