@@ -10,7 +10,7 @@ usage: two_game_table.py PILOTDIR LABEL=G1SUB:G2SUB[+G2SUB...]:BACKEND:MODEL:THI
 import sys
 from pathlib import Path
 
-import arm_table as A
+import arm_table as A  # A.game uses A.UB, including ub_r2.json.
 
 
 def arm(d, g1, g2s, backend, model, think, hint=None):

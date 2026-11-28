@@ -1,0 +1,1 @@
+Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. Arriving ends the run, so ticks left at arrival are mining time given up. Strong runs use most of the 3,000 ticks: allocate time to mining and the final descent. Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.

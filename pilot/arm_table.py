@@ -20,6 +20,8 @@ import v1_table as V
 UB = {"1446832": 38706, "3341847": 35285, "3554643": 4205, "4778693": 14094, "4888384": 48943, "4907329": 33362,
       "5255933": 21503, "5327315": 16133, "5365399": 44856, "5441413": 6982, "5584400": 46933, "6512461": 19677,
       "6586889": 23763, "7225987": 30824, "7232494": 7306, "9052160": 7060}   # UB_market
+for _prefix, _bound in json.loads(Path(__file__).with_name("ub_r2.json").read_text()).items():
+    UB.setdefault(_prefix, _bound)
 # $ per million at list price: (uncached input, cache write, cache read, output)
 PRICE = {"gpt-6.2-astra": (8.0, 8.0, 0.40, 40.0), "claude-opus-5-5": (4.0, 5.0, 0.20, 20.0),
          "claude-fable-5-2": (8.0, 10.0, 0.20, 40.0)}
