@@ -6,6 +6,7 @@ Top-level maps are R2; map_sets also provides the distinct R1 cohort.
 Setup means and matrix cells average available repeats within each map first.
 game_statistics and by_game retain the ordinary one-game readout statistics.
 """
+import os
 import argparse
 import ast
 import csv
@@ -19,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
 
-ROOT = Path('/work')
+ROOT = Path(os.environ.get('DH_EXPORT_ROOT', '/work'))   # repo runs: DH_EXPORT_ROOT=<dir>
 PILOT = Path('runs_build/pilot')
 CODE = Path('deephaul_wt/dh03/pilot')
 SITE = Path('deephaul_deploy/site')
