@@ -46,4 +46,4 @@ C.reading("R2-C2 Astra high vs Opus high (two-game means)", {s: as2[s] for s in 
           ("Astra ahead", "Opus ahead", "no clear difference"))
 
 print("=== Descriptive (not as a test)")
-C.reading("Opus low vs high (game 1)", low1, hi1, C.EFF)
+C.reading("Opus high vs low (game 1)", hi1, low1, C.EFF)   # high first, so the EFF labels read the right way
