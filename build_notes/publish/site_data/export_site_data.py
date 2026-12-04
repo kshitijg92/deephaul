@@ -42,11 +42,13 @@ FOLDERS = {
     'R2_rep2': ('R2', 2), 'R2_effort_rep2': ('R2', 2),
     'R2_gen_rep2': ('R2', 2), 'R2_bot': ('R2', 1),
     **{'R2_' + h: ('R2', 1) for h in ('clock1', 'hold1', 'fullclock1')},
+    **{'R2_' + h + '_rep2': ('R2', 2) for h in ('clock1', 'hold1', 'fullclock1')},   # 2026-12-03: hint arms' second games
+    'R1pplx': ('R1', 1), 'R2_pplx': ('R2', 1), 'R2_pplx_rep2': ('R2', 2),   # 2026-12-03: Perplexity arms
     **{'R1adv_' + a: ('R1', 1) for a in ('A_sol62', 'A_terra61', 'A_sol56', 'S_sol62')},
 }
 PATH_NAMES = {'codex': 'Codex CLI', 'claude': 'Claude CLI',
               'openai_api': 'OpenAI API', 'anthropic_api': 'Anthropic API',
-              'openrouter_api': 'OpenRouter API', 'expert': 'scripted bot'}
+              'openrouter_api': 'OpenRouter API', 'perplexity_api': 'Perplexity API', 'expert': 'scripted bot'}
 
 # Selective JSON projection: unrequested strings (including hidden reasoning,
 # advice, notes, and prompts) are skipped lexically, never decoded or exported.
@@ -316,7 +318,7 @@ def build():
                     events.append({'i': e['i'], 'input_tokens': u.get('input_tokens') or 0,
                                    'output_tokens': u.get('output_tokens') or 0})
             g['advisor'] = {'asks': r.get('advisor_asks', 0), 'events': events}
-        if sub == 'R2_effort_rep2' and r['model'] == 'gpt-6.2-astra':
+        if sub == 'R2_effort_rep2' and r['model'] == 'gpt-6.2-astra' and r.get('think') in ('low', 'xhigh'):   # medium (Dec 3) was unthrottled
             g['note'] = 'Descriptive only: played under Astra throttle (game_matrix.py:95-97).'
         groups[key].append(g)
         accepted += 1
