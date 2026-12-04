@@ -46,11 +46,12 @@ def bot():
     return b
 
 
-def calls(sub, backend, model, games):
-    """Per-call stats over the selected games' call logs."""
+def calls(sub, backend, model, games, think="high"):
+    """Per-call stats over the selected games' call logs. The effort is in the filename: before 2026-12-04 00:45 the glob
+    used * there, so DeepSeek's R2 call stats mixed its low-effort games into high (descriptive only; no reading used them)."""
     out = dict(n=0, tout=[], treason=[], dt=[], waited=0, invalid=0, rchars=[])
     for s in games:
-        pat = str(D / sub / f"{backend}_{model.replace('/', '_')}_*_{s}_fog_dh03.calls.jsonl")
+        pat = str(D / sub / f"{backend}_{model.replace('/', '_')}_{think}_{s}_fog_dh03.calls.jsonl")
         for f in glob.glob(pat):
             for l in open(f, errors="replace"):
                 try:
@@ -72,13 +73,13 @@ def calls(sub, backend, model, games):
     return out
 
 
-def describe(lab, d, sub=None, backend=None, model=None):
+def describe(lab, d, sub=None, backend=None, model=None, think="high"):
     C.level(lab, d)
     g = [x for v in d.values() for x in v if "outcome" in x]
     if g:
         print(f"  {'':40s} outcomes {dict(Counter(x['outcome'] for x in g))}")
     if sub:
-        st = calls(sub, backend, model, list(d))
+        st = calls(sub, backend, model, list(d), think)
         if st["n"]:
             print(f"  {'':40s} calls {st['n']}, invalid {st['invalid']} ({100 * st['invalid'] / st['n']:.1f}%), "
                   f"median output tokens/call {median(st['tout']):,.0f}, median reasoning tokens/call {median(st['treason']) if st['treason'] else float('nan'):,.0f}, "
@@ -128,3 +129,5 @@ if (not want and complete(dlow, dhi1)) or "E" in want:
 print("=== R2 so far (descriptive)")
 describe("DeepSeek R2 (games so far; call stats game 1)", ds2, "R2_pplx", PB, DS)
 describe("GLM R2 (games so far; call stats game 1)", gl2, "R2_pplx", PB, GL)
+describe("DeepSeek R2 game 1, high", dhi1, "R2_pplx", PB, DS)
+describe("DeepSeek R2 game 1, low", dlow, "R2_pplx", PB, DS, "low")
