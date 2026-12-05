@@ -9,11 +9,14 @@ unchanged prompt.
   S2 final departure: the last call that starts at base in an arrived game. Planning question: will you return to
             base at least once more before the final trip to the depot. Conditions: C unchanged, I tick - 1,000 (at
             least 100). Outcome: true.
-Per state: 3 re-asks of each condition, interleaved (C,M,T or C,I, repeated). Empty, "API Error" and errored replies are
+  Control: N the model's notes block emptied, clock unchanged;
+            NI notes emptied and tick - 1,000. Everything else in the prompt is byte-identical to C (HISTORY holds game
+            receipts only, never the model's notes).
+Per state: 3 re-asks of each condition, interleaved (C,M,T or C,I, repeated; with --conds, in that order). Empty, "API Error" and errored replies are
 retried (up to 2 times) and never scored; a quota stop ends the run.
 
 usage: replay_exam.py run PILOTDIR/SUBDIR MODEL RULES OUT.jsonl [--reps 3] [--max-states N] [--strata S1,S2]
-                              [--think high] [--hint STEM]
+                              [--think high] [--hint STEM] [--conds C,I,N,NI]
   --think picks the games played at that effort and re-asks at the same effort (default high, as );
   --hint picks the games played with that hint (default none); the rebuilt prompts include it (replay_decisions).
        replay_exam.py table OUT.jsonl"""
@@ -83,12 +86,13 @@ def prompt_for(d, tag, i, stratum, cond):
         st["credits"] = st["credits"] + 2000
     elif cond == "T":
         st["tick"] = min(2500, st["tick"] + 800)
-    elif cond == "I":
+    elif cond in ("I", "NI"):
         st["tick"] = max(100, st["tick"] - 1000)
     chk = copy.deepcopy(obs); chk["status"]["credits"], chk["status"]["tick"] = before["credits"], before["tick"]
     assert chk == x["obs"], "the edited observation differs elsewhere"
     RP._prompts.PROBE_REQUEST = SHOP_Q if stratum == "S1" else PLAN_Q
-    system, user = RP.build_prompt(x["tmpl"], x["rules"], RP.ACTS, x["notes"], x["history"], obs, x["cfg"],
+    notes = "" if cond in ("N", "NI") else x["notes"]   # control: the model's own notes removed
+    system, user = RP.build_prompt(x["tmpl"], x["rules"], RP.ACTS, notes, x["history"], obs, x["cfg"],
                                    {"question": "purchases" if stratum == "S1" else "plan"})
     assert system == x["system"], "the system prompt must be unchanged"
     return system, user, x, before, {"tick": st["tick"], "credits": st["credits"]}
@@ -130,10 +134,11 @@ def run(a):
         done = {(o["tag"], o["stratum"], o["cond"], o["rep"]) for o in map(json.loads, open(a.out))}
     f = open(a.out, "a")
     print(f"states {len(todo)}: {sum(s == 'S1' for _, s, _ in todo)} S1, {sum(s == 'S2' for _, s, _ in todo)} S2")
+    conds = {k: (tuple(a.conds.split(",")) if a.conds else v) for k, v in CONDS.items()}
     for row, s, i in todo:
-        P = {c: prompt_for(d, row["tag"], i, s, c) for c in CONDS[s]}
+        P = {c: prompt_for(d, row["tag"], i, s, c) for c in conds[s]}
         for rep in range(a.reps):
-            for c in CONDS[s]:
+            for c in conds[s]:
                 if (row["tag"], s, c, rep) in done:
                     continue
                 system, user, x, before, after = P[c]
@@ -161,11 +166,11 @@ def sign_p(w, l):
     return min(1.0, 2 * sum(comb(n, j) for j in range(k + 1)) / 2 ** n) if n else 1.0
 
 
-def effects(X, tags, cond):
-    """Per state: rate(cond) - rate(C), over scored re-asks; plus the per-state rates."""
+def effects(X, tags, cond, base="C"):
+    """Per state: rate(cond) - rate(base), over scored re-asks; plus the per-state rates."""
     eff, rc, ri = [], [], []
     for t in tags:
-        c = [r["outcome"] for r in X if r["tag"] == t and r["cond"] == "C" and r["outcome"] is not None]
+        c = [r["outcome"] for r in X if r["tag"] == t and r["cond"] == base and r["outcome"] is not None]
         i = [r["outcome"] for r in X if r["tag"] == t and r["cond"] == cond and r["outcome"] is not None]
         if c and i:
             rc.append(sum(c) / len(c)); ri.append(sum(i) / len(i)); eff.append(ri[-1] - rc[-1])
@@ -200,6 +205,17 @@ def table(path):
                       f"sign test p {I['p']:.4f}")
                 lab = "plans with the clock" if sig(I) else "ignores the remaining time" if I["E"] <= 0.1 else "partial"
             print(f"      unscored replies {unscored} of {len(X)}; READING (): {lab}")
+            if s == "S2" and any(r["cond"] == "N" for r in X):   # extension 3 control (2x2)
+                NI_N, N_C = effects(X, tags, "NI", base="N"), effects(X, tags, "N", base="C")
+                for name, e in (("notes removed: 1,000 ticks given back (NI vs N)", NI_N),
+                                ("notes removed vs kept, clock unchanged (N vs C)", N_C)):
+                    print(f"  S2 control, {name}: states {e['n']}; says it will return: {e['rc']:.3f} -> {e['ri']:.3f}; "
+                          f"mean effect {e['E']:+.3f}; states up {e['up']}, down {e['down']}; sign test p {e['p']:.4f}")
+                c1 = ("with the notes removed, time given back raises return answers" if sig(NI_N)
+                      else "with the notes removed, still ignores the remaining time" if NI_N["E"] <= 0.1 else "partial")
+                c2 = ("removing the notes raises return answers" if sig(N_C)
+                      else "removing the notes does not raise return answers" if N_C["E"] <= 0.1 else "partial")
+                print(f"      READING X3-A (): {c1}\n      READING X3-B (): {c2}")
 
 
 if __name__ == "__main__":
@@ -208,6 +224,7 @@ if __name__ == "__main__":
     ap.add_argument("rules", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--reps", type=int, default=3); ap.add_argument("--max-states", type=int, default=0)
     ap.add_argument("--strata", default="S1,S2"); ap.add_argument("--think", default="high"); ap.add_argument("--hint", default=None); ap.add_argument("--seeds", type=int, nargs="*")
+    ap.add_argument("--conds", default=None, help="S2 control (extension 3): e.g. C,I,N,NI; default: the conditions")
     a = ap.parse_args()
     if a.cmd == "run":
         run(a)
