@@ -67,9 +67,10 @@
       "players": [
         "Claude Fable 5.2 (high)",
         "GPT-6.2 Astra (high)",
+        "GPT-6.2 Sol (high)",
         "Claude Opus 5.5 (high)"
       ],
-      "runs": 48
+      "runs": 64
     },
     "outcomes": {
       "players": "all nine leaderboard players",
