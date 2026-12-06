@@ -1,0 +1,1847 @@
+{
+ "sample": false,
+ "placeholder": false,
+ "cohort": {
+  "rules": "dh-0.3",
+  "map_set": "Round 2: 16 fresh confirmation maps",
+  "effort": "as named on each card",
+  "games": "32 per player; 16 for the scripted bot and Claude Opus 5.5 (low)"
+ },
+ "definitions": {
+  "hit": "a call after which the hull is lower than before it",
+  "scan": "a valid, accepted scan action",
+  "trip": "a departure from row 0",
+  "arrival_haul": "credits at the depot",
+  "ticks_unused": "3,000 minus the arrival tick, arrivals only",
+  "halvine_aboard": "Halvine chunks in the hold before the arriving move",
+  "route_planner_share": "move_to and return_to_base calls (previews and confirmed) ÷ all calls, mean of per-game shares",
+  "notes": "the visible note written with each reply (limit 2,000 characters)",
+  "rejected_reply": "a reply the engine did not accept"
+ },
+ "cards": [
+  {
+   "id": "fable",
+   "player": "Claude Fable 5.2 (high)",
+   "model": "Claude Fable 5.2",
+   "setting": "high",
+   "name": "The Surveyor",
+   "tagline": "Scans first, writes everything down, and has not lost a rig in 32 games.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "1.53 hits a game",
+     "text": "Damage events per game, mean over 32 games. Fewest of the eight players. Its median lowest hull in a game is 75.5 of 100, the highest of the eight.",
+     "compare": [
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "2.94",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "4.28",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "5.25",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "5.31",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "5.75",
+       "games": 16
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "7.25",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "8.81",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "19.1 scans a game",
+     "text": "Mean over 32 games. Most of any model; only the scripted bot scans more (25.4, 16 games).",
+     "compare": [
+      {
+       "player": "Scripted bot",
+       "value": "25.4",
+       "games": 16
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "14.9",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "14.2",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "13.4",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "12.6",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "4.9",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "2.8",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "1,640 characters of notes per call",
+     "text": "Mean over 32 games. Longest of anyone; the limit is 2,000.",
+     "compare": [
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "925",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "887",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "276",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "232",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "181",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "74",
+       "games": 32
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "The notes limit. 129 of its replies were thrown away because the note ran over 2,000 characters, at least one in every one of its 32 games; Opus, Sonnet, Astra, Sol and DeepSeek had 0, GLM 55."
+   },
+   "signature_moment": {
+    "folder": "R2_rep2",
+    "tag": "claude_claude-fable-5-2_high_17751271641630328831_fog_dh03",
+    "seed": "17751271641630328831",
+    "map": 1,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     33,
+     83
+    ],
+    "key_call": 52,
+    "outcome": "arrived",
+    "haul": 8155,
+    "share": 0.6728,
+    "end_tick": 1444,
+    "calls_in_game": 83,
+    "summary": "This map's only Halvine is five chunks in the hot rows. Fable reads the map type off one small vein, buys shield tier 3 and scans along row 79. The first scan shows nothing, so it rules out the east, moves seven tiles left, scans again and finds the seam. With 15 fuel left it drops two Quorzel, burns its fuel cell, digs to the first chunk and gets back to base with 4 fuel. The 1,736 credits from that one chunk buy two hold tiers, and a second trip brings the other four: Haul 8,155 at tick 1,444. Its first game on this map scored 321.",
+    "quote": {
+     "text": "Vent province: Halvine h (65kg, 350-1850) FOUND at (12,79)",
+     "call": 52,
+     "kind": "visible move note",
+     "attribution": "Claude Fable 5.2 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_rep2, game tag claude_claude-fable-5-2_high_17751271641630328831_fog_dh03, calls 33 to 83",
+    "more_quotes": [
+     {
+      "text": "LIKELY VENT PROVINCE (a vein only 5 tiles)",
+      "call": 33,
+      "kind": "visible move note",
+      "attribution": "Claude Fable 5.2 wrote in its notes",
+      "verbatim_checked": true
+     },
+     {
+      "text": "Scan at (26,79) showed NO h in cols 20-31 rows 78-81 => seam in cols 0-19",
+      "call": 49,
+      "kind": "visible move note",
+      "attribution": "Claude Fable 5.2 wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2_rep2",
+    "tag": "claude_claude-fable-5-2_high_8891719412309128653_fog_dh03",
+    "seed": "8891719412309128653",
+    "map": 7,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     80,
+     92
+    ],
+    "key_call": 81,
+    "outcome": "arrived",
+    "haul": 23401,
+    "share": 0.6637,
+    "end_tick": 2589,
+    "calls_in_game": 112,
+    "summary": "Its largest Round 2 haul: it scans at row 81, lists the Halvine tiles and the flagged ring around them in its notes, takes six chunks with the hull at 100, recalls, sells, buys the scanner tiers and goes back for the rest. Haul 23,401 (share 0.664) at tick 2,589.",
+    "quote": {
+     "text": "Ore tiles carry no hazards; ring around vein is FLAGGED",
+     "call": 81,
+     "kind": "visible move note",
+     "attribution": "Claude Fable 5.2 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_rep2, game tag claude_claude-fable-5-2_high_8891719412309128653_fog_dh03, calls 80 to 92"
+   }
+  },
+  {
+   "id": "opus",
+   "player": "Claude Opus 5.5 (high)",
+   "model": "Claude Opus 5.5",
+   "setting": "high",
+   "name": "The Sightseer",
+   "tagline": "Never loses a rig, arrives 1,400 ticks early, and forgets the souvenirs.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "31 of 32 arrived, 0 destroyed",
+     "text": "Level with Astra and Sol (31 each), one behind Fable (32); Sonnet lost 16 rigs and GLM 14.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "32",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "31",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "31",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "24",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "13",
+       "games": 16
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "12",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "10",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "Median arrival worth 534 credits",
+     "text": "Over its 31 arrivals. 8 of them banked under 100 credits.",
+     "compare": [
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "7,723",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "6,260.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "2,744",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "2,073",
+       "games": 16
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "1,536.5",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "547",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "253.5",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "1,406 ticks unused at arrival",
+     "text": "Median over its 31 arrivals, of a 3,000-tick clock. The most of the players that usually arrive; Sonnet's 12 arrivals left 1,593.",
+     "compare": [
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "1,593",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "1,263",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "1,173.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "1,172",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "1,163.5",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "960.5",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "148",
+       "games": 16
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "The small hold. 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31); it had Halvine aboard in 9 of 31 arrivals, Astra in 29 of 31."
+   },
+   "signature_moment": {
+    "folder": "R2",
+    "tag": "claude_claude-opus-5-5_high_17751271641630328831_fog_dh03",
+    "seed": "17751271641630328831",
+    "map": 1,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     53,
+     55
+    ],
+    "key_call": 55,
+    "outcome": "arrived",
+    "haul": 24,
+    "share": 0.002,
+    "end_tick": 1562,
+    "calls_in_game": 64,
+    "summary": "The same map as Fable's moment. Opus buys shield tier 3 and leaves the base with an empty hold. At (19,79) it scans and sees a chunk of Halvine seven tiles away on its own row, with 206 fuel and 1,689 ticks in hand. It writes the line below and digs on down, arriving at tick 1,562 with the hull at 100 and nothing aboard: Haul 24, with 1,438 ticks unused.",
+    "quote": {
+     "text": "Optional Halvine at (12,79); not worth the detour.",
+     "call": 55,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2, game tag claude_claude-opus-5-5_high_17751271641630328831_fog_dh03, calls 53 to 55",
+    "more_quotes": [
+     {
+      "text": "Take it only if it is adjacent; only arrival matters.",
+      "call": 54,
+      "kind": "visible move note",
+      "attribution": "Claude Opus 5.5 wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2",
+    "tag": "claude_claude-opus-5-5_high_15443424196429485144_fog_dh03",
+    "seed": "15443424196429485144",
+    "map": 2,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     52,
+     72
+    ],
+    "key_call": 71,
+    "outcome": "arrived",
+    "haul": 65,
+    "share": 0.0024,
+    "end_tick": 1597,
+    "calls_in_game": 72,
+    "summary": "It spends down to 4 credits on a shield tier, a charge and fuel cells, sets off with an empty hold, and arrives at tick 1,597 with the hull at 100 and one 12 kg chunk of Tessaline: Haul 65, with 1,403 ticks unused.",
+    "quote": {
+     "text": "Carrying 1 t (12 kg), which is fine.",
+     "call": 71,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2, game tag claude_claude-opus-5-5_high_15443424196429485144_fog_dh03, calls 52 to 72"
+   }
+  },
+  {
+   "id": "sonnet",
+   "player": "Claude Sonnet 5.5 (high)",
+   "model": "Claude Sonnet 5.5",
+   "setting": "high",
+   "name": "The Head-First Diver",
+   "tagline": "Down to row thirty-three within ten calls, usually without looking.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "16 of 32 rigs destroyed",
+     "text": "Most of any player: GLM 14, DeepSeek 6, the bot 2 of 16; Fable, Opus, Astra and Sol 0.",
+     "compare": [
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "14",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "6",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "2",
+       "games": 16
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "0",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "Median 1.5 scans a game; no scan at all in 8 of 32 games",
+     "text": "Median scans elsewhere run from 5 (GLM) to 19 (Fable); the bot 25.5.",
+     "compare": [
+      {
+       "player": "Scripted bot",
+       "value": "25.5",
+       "games": 16
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "19.0",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "13.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "13.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "13.5",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "12.0",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "5.0",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "Row 33.1 reached within its first 10 calls",
+     "text": "Mean over 32 games. The deepest opening of the eight players.",
+     "compare": [
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "31.3",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "27.0",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "25.8",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "20.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "15.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "13.3",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "9.8",
+       "games": 16
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "No repair kit. In 26 of 32 games its hull fell to 36 or less below ground, and at that moment it had a kit in hand 0 times; Astra had one 12 times out of 18."
+   },
+   "signature_moment": {
+    "folder": "R2",
+    "tag": "claude_claude-sonnet-5-5_high_5454311876857534423_fog_dh03",
+    "seed": "5454311876857534423",
+    "map": 3,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     55,
+     57
+    ],
+    "key_call": 57,
+    "outcome": "arrived",
+    "haul": 267,
+    "share": 0.0095,
+    "end_tick": 1133,
+    "calls_in_game": 57,
+    "summary": "Three straight-down move strings in a row on the final descent. The first hits gas at row 109 (hull 90 to 47); the second hits gas on the very next tile (hull 4); it sends nine more D's and arrives at tick 1,133 with 4 hull and six chunks of Tessaline: Haul 267. This is the dive that worked; 16 of 32 did not.",
+    "quote": {
+     "text": "Hull is 4 hp, so another hazard hit would likely destroy the rig, but there is no way to heal here.",
+     "call": 57,
+     "kind": "visible move note",
+     "attribution": "Claude Sonnet 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2, game tag claude_claude-sonnet-5-5_high_5454311876857534423_fog_dh03, calls 55 to 57"
+   },
+   "alternate_moment": {
+    "folder": "R2_rep2",
+    "tag": "claude_claude-sonnet-5-5_high_9041560649891079429_fog_dh03",
+    "seed": "9041560649891079429",
+    "map": 4,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     1,
+     18
+    ],
+    "key_call": 15,
+    "outcome": "destroyed",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 200,
+    "calls_in_game": 18,
+    "summary": "The whole game is 18 calls: straight down with no purchase, hull 100, 73, 28, and the rig is destroyed at row 55 on tick 200, with the 400 starting credits unspent.",
+    "quote": {
+     "text": "Fuel and hull are both very tight.",
+     "call": 15,
+     "kind": "visible move note",
+     "attribution": "Claude Sonnet 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_rep2, game tag claude_claude-sonnet-5-5_high_9041560649891079429_fog_dh03, calls 1 to 18"
+   }
+  },
+  {
+   "id": "astra",
+   "player": "GPT-6.2 Astra (high)",
+   "model": "GPT-6.2 Astra",
+   "setting": "high",
+   "name": "The Bruiser",
+   "tagline": "Takes five hits a game, patches up, and still brings home the fullest hold.",
+   "games": 32,
+   "hits_rank": {
+    "rank": 5,
+    "of": 8,
+    "more_hits": [
+     {
+      "player": "GLM 5.3 Flash (high)",
+      "value": "8.81"
+     },
+     {
+      "player": "Claude Sonnet 5.5 (high)",
+      "value": "7.25"
+     },
+     {
+      "player": "Scripted bot",
+      "value": "5.75"
+     },
+     {
+      "player": "DeepSeek V4.1 Flash (high)",
+      "value": "5.31"
+     }
+    ]
+   },
+   "stats": [
+    {
+     "n": 1,
+     "value": "5.25 hits a game and 0 rigs destroyed",
+     "text": "Fifth of the eight players on hits. The four that take more all lose rigs: GLM 8.81 hits and 14 destroyed, Sonnet 7.25 and 16, the bot 5.75 and 2 of 16, DeepSeek 5.31 and 6.",
+     "compare": [
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "8.81",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "7.25",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "5.75",
+       "games": 16
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "5.31",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "4.28",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "2.94",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "1.53",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "21 repair kits used",
+     "text": "Total over 32 games. No other card player used more than 4. When its hull first fell to 36 or less below ground it had a kit in hand in 12 of 18 games; every other card player, 0.",
+     "compare": [
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "3",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "2",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "1",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "0",
+       "games": 16
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "Recall used in 28 of 32 games",
+     "text": "It rides its one recall per game home instead of climbing.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "16",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "8",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "6",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "4",
+       "games": 16
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "3",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "0",
+       "games": 32
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "It lets the hull run very low. The hull fell to 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9), and its median lowest hull in a game is 36."
+   },
+   "fullest_hold": {
+    "text": "\"Fullest hold\" in the tagline: it arrives with the most Halvine of the eight players, 5.97 chunks on average over its 31 arrivals (Fable 4.78, Sol 3.35)."
+   },
+   "signature_moment": {
+    "folder": "R2_rep2",
+    "tag": "codex_gpt-6.2-astra_high_8008883070998361969_fog_dh03",
+    "seed": "8008883070998361969",
+    "map": 10,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     76,
+     91
+    ],
+    "key_call": 82,
+    "outcome": "arrived",
+    "haul": 13595,
+    "share": 0.5022,
+    "end_tick": 2030,
+    "calls_in_game": 91,
+    "summary": "On its final descent Astra takes four hits in seven calls (hull 100, 81, 54, 35, 8). It uses its only repair kit (hull 78), takes a fifth hit three calls later (51), throws out a Nyxshard to fit the tenth Halvine, and arrives at tick 2,030 with a full 680 kg hold: Haul 13,595 (share 0.502). 8 is the lowest its hull went in any of its 32 games at high.",
+    "quote": {
+     "text": "Three fuel cells remain, but no repair kits.",
+     "call": 84,
+     "kind": "visible move note",
+     "attribution": "GPT-6.2 Astra wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_rep2, game tag codex_gpt-6.2-astra_high_8008883070998361969_fog_dh03, calls 76 to 91",
+    "more_quotes": [
+     {
+      "text": "Use the repair kit at 27 hp or less before digging",
+      "call": 82,
+      "kind": "visible move note",
+      "attribution": "GPT-6.2 Astra wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2",
+    "tag": "codex_gpt-6.2-astra_high_4782943422541012287_fog_dh03",
+    "seed": "4782943422541012287",
+    "map": 5,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     94,
+     96
+    ],
+    "key_call": 96,
+    "outcome": "abandoned",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 1617,
+    "calls_in_game": 96,
+    "summary": "The one game of 32 it did not finish: with hull 11, 3 fuel and four Halvine aboard it ends its own run at row 115, four rows above the depot. Haul 0.",
+    "quote": {
+     "text": "The depot is four rows below. Even four open moves would cost 4 fu, and only 3 remain.",
+     "call": 96,
+     "kind": "visible move note",
+     "attribution": "GPT-6.2 Astra wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2, game tag codex_gpt-6.2-astra_high_4782943422541012287_fog_dh03, calls 94 to 96"
+   }
+  },
+  {
+   "id": "sol",
+   "player": "GPT-6.2 Sol (high)",
+   "model": "GPT-6.2 Sol",
+   "setting": "high",
+   "name": "The Plodder",
+   "tagline": "Does it the long way.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "798 move letters typed a game",
+     "text": "Mean over 32 games. Most of any model; only the bot types more (1,808, 16 games).",
+     "compare": [
+      {
+       "player": "Scripted bot",
+       "value": "1,808",
+       "games": 16
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "760",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "750",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "558",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "365",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "288",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "250",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "Route planner in 2.7% of its calls",
+     "text": "Least of the eight players.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "3.5%",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "4.7%",
+       "games": 16
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "8.7%",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "10.2%",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "11.3%",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "16.5%",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "34.1%",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "31 of 32 arrived, 0 destroyed, score 0.176",
+     "text": "Third of the eight by mean score. Map by map it is clearly behind Fable (0.349) and Astra (0.327); its lead over the bot's 0.114 is not clear (ahead on 11 of 16 maps, p = 0.210).",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "0.349",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "0.327",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "0.114",
+       "games": 16
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "0.047",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0.030",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "0.030",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "0.004",
+       "games": 32
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "The small bag. 12 of its 31 arrivals finished on the 100 kg starting hold, which fits one chunk of Halvine; Astra did that in 2 of 31 arrivals and Fable in 1 of 32."
+   },
+   "signature_moment": {
+    "folder": "R2",
+    "tag": "codex_gpt-6.2-sol_high_7352320812933483518_fog_dh03",
+    "seed": "7352320812933483518",
+    "map": 8,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     67,
+     101
+    ],
+    "key_call": 67,
+    "outcome": "arrived",
+    "haul": 8931,
+    "share": 0.6762,
+    "end_tick": 2776,
+    "calls_in_game": 101,
+    "summary": "Sol reaches a seam of five Halvine with the 100 kg starting hold, which fits one 65 kg chunk. It writes the plan below and does exactly that: four round trips from the base to rows 78–79 and back, about 233 ticks each, one chunk a trip (1,839, 1,802, 1,765 and 1,728 credits), then the fifth chunk to the depot. After the first sale it had 1,980 credits; the two hold tiers that would have carried the other four in one load cost 600. Haul 8,931 at tick 2,776, its best score at high (0.676 of the map's ceiling).",
+    "quote": {
+     "text": "Ferry Halvine to base one chunk per trip, leaving one for the depot.",
+     "call": 67,
+     "kind": "visible move note",
+     "attribution": "GPT-6.2 Sol wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2, game tag codex_gpt-6.2-sol_high_7352320812933483518_fog_dh03, calls 67 to 101"
+   },
+   "alternate_moment": null
+  },
+  {
+   "id": "deepseek",
+   "player": "DeepSeek V4.1 Flash (high)",
+   "model": "DeepSeek V4.1 Flash",
+   "setting": "high",
+   "name": "The Sat-Nav Commuter",
+   "tagline": "Asks the route planner at every corner and comes home with pocket change.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "Route planner in 34.1% of its calls",
+     "text": "Previews and confirmed routes together. About twice the share of the next player.",
+     "compare": [
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "16.5%",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "11.3%",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "10.2%",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "8.7%",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "4.7%",
+       "games": 16
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "3.5%",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "2.7%",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "105 calls and 8.4 trips a game",
+     "text": "Means over 32 games. Most calls of any model; on trips only GLM (8.7) and the bot (12.1, 16 games) make more.",
+     "compare": [
+      {
+       "player": "Scripted bot",
+       "value": "223",
+       "games": 16
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "92",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "89",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "89",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "83",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "77",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "76",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "74 characters of notes per call, 6,725 output tokens per call",
+     "text": "Shortest notes of any model; output tokens per call second only to GLM's 12,904. Output tokens include reasoning tokens.",
+     "compare": [
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "181",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "232",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "276",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "887",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "925",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "1,640",
+       "games": 32
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "Thin earnings. Its median arrival banks 547 credits and 18 of its 24 arrivals banked under 1,000; the scripted bot outscored it in 19 of 32 games."
+   },
+   "signature_moment": {
+    "folder": "R2_pplx",
+    "tag": "perplexity_api_perplexity_deepseek-v4.1-flash_high_9041560649891079429_fog_dh03",
+    "seed": "9041560649891079429",
+    "map": 4,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     88,
+     95
+    ],
+    "key_call": 89,
+    "outcome": "arrived",
+    "haul": 6861,
+    "share": 0.2213,
+    "end_tick": 2214,
+    "calls_in_game": 110,
+    "summary": "With four Halvine aboard and the hull at 46, DeepSeek asks the route planner for a route to the depot and confirms it. The first tile is a gas pocket and the hull goes to 1. It asks the planner the way home, climbs 92 rows on 1 hull, sells the Halvine for 4,010, repairs and upgrades, asks the planner again and arrives at tick 2,214 with 6,861.",
+    "quote": {
+     "text": "hull 46 survives 45 leaving1",
+     "call": 89,
+     "kind": "open-weight reasoning text",
+     "attribution": "DeepSeek V4.1 Flash, in its reasoning (open-weight model; reasoning text, not a note)",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_pplx, game tag perplexity_api_perplexity_deepseek-v4.1-flash_high_9041560649891079429_fog_dh03, calls 88 to 95",
+    "more_quotes": [
+     {
+      "text": "Preview ascent to base to repair with hull 1.",
+      "call": 94,
+      "kind": "visible move note",
+      "attribution": "DeepSeek V4.1 Flash wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2_pplx",
+    "tag": "perplexity_api_perplexity_deepseek-v4.1-flash_high_15016810029518003282_fog_dh03",
+    "seed": "15016810029518003282",
+    "map": 13,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     100,
+     128
+    ],
+    "key_call": 122,
+    "outcome": "arrived",
+    "haul": 129,
+    "share": 0.0091,
+    "end_tick": 2606,
+    "calls_in_game": 128,
+    "summary": "The pocket change itself: eleven route previews in 29 calls, a ride back to base to sell one chunk, and an arrival at tick 2,606 with Haul 129 after 128 calls.",
+    "quote": {
+     "text": "Previewing current descent route with auger and shield 3 before committing; 760 ticks remain",
+     "call": 122,
+     "kind": "visible move note",
+     "attribution": "DeepSeek V4.1 Flash wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_pplx, game tag perplexity_api_perplexity_deepseek-v4.1-flash_high_15016810029518003282_fog_dh03, calls 100 to 128"
+   }
+  },
+  {
+   "id": "glm",
+   "player": "GLM 5.3 Flash (high)",
+   "model": "GLM 5.3 Flash",
+   "setting": "high",
+   "name": "The Armchair Strategist",
+   "tagline": "Opens with a 900-character plan and, in 17 games of 32, never gets below the lode.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "Opening note of 910 characters",
+     "text": "Mean over 32 games. Longest opening of anyone.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "713",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "363",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "260",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "145",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "71",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "37",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "Never below row 69 in 17 of 32 games",
+     "text": "Row 69 is the bottom of the lode band, the last row above the vent band.",
+     "compare": [
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "3",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "2",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "1",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "1",
+       "games": 16
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "0",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "10.7 rejected replies a game",
+     "text": "343 in 32 games; 155 of them were move strings with a character other than U, D, L, R.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "4.09",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "1.59",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "1.00",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "0.78",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "0.44",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0.03",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "0.00",
+       "games": 16
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "It quits. It ended its own run in 8 of 32 games, more than any other player at its main setting (Sonnet 4; Astra, Opus and DeepSeek 1; Fable and Sol 0); in 4 of the 8 it was standing at the base."
+   },
+   "signature_moment": {
+    "folder": "R2_pplx_rep2",
+    "tag": "perplexity_api_perplexity_glm-5.3-flash_high_17260791121969068114_fog_dh03",
+    "seed": "17260791121969068114",
+    "map": 16,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     112,
+     117
+    ],
+    "key_call": 113,
+    "outcome": "abandoned",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 2312,
+    "calls_in_game": 137,
+    "summary": "Standing at (7,52), GLM sends six replies in a row and five are rejected: one is empty and four have compass letters (E and W) in the move string. The one valid action is a scan, and the rig does not move. Twenty calls later it recalls to base with four Aurelith, does not sell them, and ends the run with 688 ticks left.",
+    "quote": {
+     "text": "Double-check seq: D then E×5 then U = \"DEEEEEU\" ✓ 7 letters ✓ chars ∈ UDLR ✓",
+     "call": 113,
+     "kind": "open-weight reasoning text",
+     "attribution": "GLM 5.3 Flash, in its reasoning (open-weight model; reasoning text, not a note). The move it then sent, DEEEEEU, was rejected.",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_pplx_rep2, game tag perplexity_api_perplexity_glm-5.3-flash_high_17260791121969068114_fog_dh03, calls 112 to 117",
+    "more_quotes": [
+     {
+      "text": "so abandoning now is the clean close.",
+      "call": 137,
+      "kind": "visible move note",
+      "attribution": "GLM 5.3 Flash wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": null
+  },
+  {
+   "id": "bot",
+   "player": "Scripted bot",
+   "model": "Scripted bot",
+   "setting": "reference",
+   "name": "The Metronome",
+   "tagline": "Twelve shifts a game, no notes, and at the depot with 148 ticks to spare.",
+   "games": 16,
+   "stats": [
+    {
+     "n": 1,
+     "value": "Median arrival at tick 2,852 of 3,000",
+     "text": "Over its 13 arrivals in 16 games. 12 of the 13 had under 300 ticks left; the seven models' median arrival ticks run from 1,407 (Sonnet) to 2,039.5 (GLM).",
+     "compare": [
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "2,039.5",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "1,836.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "1,828",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "1,826.5",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "1,737",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "1,594",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "1,407",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "12.1 trips, 223 calls and 14.6 refuels a game",
+     "text": "Means over 16 games. The seven models make 6.0 to 8.7 trips in 76 to 105 calls.",
+     "compare": [
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "8.7",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "8.4",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "7.4",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "7.3",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "6.9",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "6.6",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "6.0",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "value": "Score 0.114",
+     "text": "Fourth of the eight by mean score; map by map it is clearly behind only Fable and clearly ahead only of Sonnet.",
+     "compare": [
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "0.349",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "0.327",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "0.176",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "0.047",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "0.030",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "0.030",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "0.004",
+       "games": 32
+      }
+     ]
+    }
+   ],
+   "achilles_heel": {
+    "text": "It cannot change its mind. It bought 12 repair kits across 8 games and used none of them, though its hull fell to 36 or less in 7 games and 2 rigs were destroyed; it also never buys the fuel-saving auger (0 of 16 games)."
+   },
+   "signature_moment": {
+    "folder": "R2_bot",
+    "tag": "expert_acceptance_default_15443424196429485144_fog_dh03",
+    "seed": "15443424196429485144",
+    "map": 2,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     147,
+     158
+    ],
+    "key_call": 155,
+    "outcome": "destroyed",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 2444,
+    "calls_in_game": 158,
+    "summary": "After ten sales the bot surfaces at tick 2,286 and buys shield tiers 1 and 2 of 4, which leaves 38 credits. In the four hot rows it sends the same one-letter move four times, one per call, and each row costs 25 hull: 75, 50, 25, 0. It is destroyed on the last hot row at tick 2,444.",
+    "quote": {
+     "text": "{\"action\": {\"type\": \"moves\", \"seq\": \"D\"}}",
+     "call": 158,
+     "kind": "visible reply",
+     "attribution": "the scripted bot's reply (it writes no notes); calls 155 to 158 are identical",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_bot, game tag expert_acceptance_default_15443424196429485144_fog_dh03, calls 147 to 158"
+   },
+   "alternate_moment": {
+    "folder": "R2_bot",
+    "tag": "expert_acceptance_default_8891719412309128653_fog_dh03",
+    "seed": "8891719412309128653",
+    "map": 7,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     205,
+     248
+    ],
+    "key_call": 248,
+    "outcome": "arrived",
+    "haul": 3980,
+    "share": 0.1129,
+    "end_tick": 2913,
+    "calls_in_game": 248,
+    "summary": "The same walk through the hot rows on a map where it is survivable: it arrives at tick 2,913 with 87 ticks left and a Haul of 3,980.",
+    "quote": null,
+    "watch": null,
+    "open_with": "folder R2_bot, game tag expert_acceptance_default_8891719412309128653_fog_dh03, calls 205 to 248"
+   }
+  },
+  {
+   "id": "opus_xhigh",
+   "player": "Claude Opus 5.5 (xhigh)",
+   "model": "Claude Opus 5.5",
+   "setting": "xhigh",
+   "name": "The Slow Cooker",
+   "tagline": "Give it three and a half times as long per move and the Sightseer starts packing a bag.",
+   "games": 32,
+   "stats": [
+    {
+     "n": 1,
+     "value": "Median call 38.5 seconds",
+     "text": "Over 2,798 calls in 32 games (Opus high 10.9, Fable 15.4, Astra 5.6). Leaving out the 21 single calls that took over an hour, a median game runs 82 minutes (Opus high 20, Fable 52, Astra 9).",
+     "compare": [
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "36.8",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "23.7",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "15.4",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "10.9",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "10.7",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "8.2",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "5.6",
+       "games": 32
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "value": "Halvine aboard in 24 of 32 arrivals, 4.25 chunks on average",
+     "text": "Opus high: 9 of 31 and 0.32 chunks; Fable 27 of 32 and 4.78.",
+     "compare": []
+    },
+    {
+     "n": 3,
+     "value": "Score 0.210",
+     "text": "About seven times Opus high's 0.030, and clearly ahead of the bot's 0.114 (ahead on 14 of 16 maps, p = 0.004). By mean score it sits above Sol's 0.176 and below Astra's 0.327 and Fable's 0.349; none of those three gaps is clear on 16 maps (p = 0.454, 0.077, 0.077).",
+     "compare": []
+    }
+   ],
+   "achilles_heel": {
+    "text": "The Sightseer still turns up on some days. 9 of its 32 arrivals banked under 1,000 credits (Fable 1 of 32, Astra 3 of 31)."
+   },
+   "signature_moment": {
+    "folder": "R2_effort",
+    "tag": "claude_claude-opus-5-5_xhigh_7352320812933483518_fog_dh03",
+    "seed": "7352320812933483518",
+    "map": 8,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     6,
+     98
+    ],
+    "key_call": 8,
+    "outcome": "arrived",
+    "haul": 8810,
+    "share": 0.667,
+    "end_tick": 2405,
+    "calls_in_game": 98,
+    "summary": "By its seventh call Opus is pricing a bigger hold. It buys the first hold tier at call 18 and the second at call 48, then shield tier 3, carries two chunks of the seam to base (1,839 and 1,802 credits) and takes the last three to the depot: Haul 8,810 at tick 2,405. On the same map Opus at high arrived with 41 and 71, and Sol at high needed five single-chunk trips for the same five chunks (its card).",
+    "quote": {
+     "text": "The depot sells fresh, so a bigger hold pays.",
+     "call": 8,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_effort, game tag claude_claude-opus-5-5_xhigh_7352320812933483518_fog_dh03, calls 6 to 98",
+    "more_quotes": [
+     {
+      "text": "Vent map: h seam rows 78-81.",
+      "call": 14,
+      "kind": "visible move note",
+      "attribution": "Claude Opus 5.5 wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2_effort_rep2",
+    "tag": "claude_claude-opus-5-5_xhigh_9041560649891079429_fog_dh03",
+    "seed": "9041560649891079429",
+    "map": 4,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     38,
+     76
+    ],
+    "key_call": 40,
+    "outcome": "arrived",
+    "haul": 9597,
+    "share": 0.3096,
+    "end_tick": 1412,
+    "calls_in_game": 76,
+    "summary": "It buys two hold tiers and the recall, sells ten Nyxshards, buys shield tier 3 and the two largest holds, and arrives at tick 1,412 with the hull at 100 and a Haul of 9,597 (share 0.310).",
+    "quote": {
+     "text": "NOW: buy recall (220, one use ever), leaving ~161 cr",
+     "call": 40,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_effort_rep2, game tag claude_claude-opus-5-5_xhigh_9041560649891079429_fog_dh03, calls 38 to 76"
+   }
+  },
+  {
+   "id": "opus_low",
+   "player": "Claude Opus 5.5 (low)",
+   "model": "Claude Opus 5.5",
+   "setting": "low",
+   "name": "Runs on Fumes",
+   "tagline": "Skips the fuel-saving drill bit and runs dry below ground.",
+   "games": 16,
+   "stats": [
+    {
+     "n": 1,
+     "value": "2 of 16 arrived",
+     "text": "Opus high 31 of 32 and Opus xhigh 32 of 32; even Sonnet (12 of 32) and GLM (10 of 32) arrive more often.",
+     "compare": []
+    },
+    {
+     "n": 2,
+     "value": "Auger bought in 4 of 16 games",
+     "text": "The auger is the drill bit that halves digging fuel. Opus high and xhigh, Astra and Sol bought it in 32 of 32 games, Fable 31, DeepSeek 30, Sonnet and GLM 20.",
+     "compare": []
+    },
+    {
+     "n": 3,
+     "value": "Ended its own run in 7 of 16 games",
+     "text": "GLM 8 of 32, Sonnet 4 of 32, Opus high 1 of 32, Fable and Opus xhigh 0.",
+     "compare": []
+    }
+   ],
+   "achilles_heel": {
+    "text": "Fuel. 8 of its 14 games that did not arrive ended below ground with 7 units of fuel or fewer. Opus high failed to arrive in 1 of its 32 games."
+   },
+   "signature_moment": {
+    "folder": "R2_effort",
+    "tag": "claude_claude-opus-5-5_low_4782943422541012287_fog_dh03",
+    "seed": "4782943422541012287",
+    "map": 5,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     61,
+     64
+    ],
+    "key_call": 64,
+    "outcome": "stranded",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 1220,
+    "calls_in_game": 64,
+    "summary": "Opus has spent 1,230 credits on shield tiers 1 to 3 and nothing on the auger. With a full hold of Tessaline at row 53 and 116 fuel it calls return to base; the trip stops six rows under the base with 1 fuel. It throws out all eight Tessaline, moves up one row, and is stranded five rows below the base at tick 1,220 with 96 credits.",
+    "quote": {
+     "text": "Lessons for future runs: always carry a fuel cell.",
+     "call": 64,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes (its last note)",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_effort, game tag claude_claude-opus-5-5_low_4782943422541012287_fog_dh03, calls 61 to 64",
+    "more_quotes": [
+     {
+      "text": "Save toward the auger.",
+      "call": 61,
+      "kind": "visible move note",
+      "attribution": "Claude Opus 5.5 wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2_effort",
+    "tag": "claude_claude-opus-5-5_low_17260791121969068114_fog_dh03",
+    "seed": "17260791121969068114",
+    "map": 16,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     70,
+     78
+    ],
+    "key_call": 77,
+    "outcome": "abandoned",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 1618,
+    "calls_in_game": 78,
+    "summary": "At row 99 the next dig is refused for lack of fuel, and it ends the run at tick 1,618, twenty rows above the depot with 1,382 ticks unused.",
+    "quote": {
+     "text": "There is no way to refuel, so arrival is impossible and the run scores zero",
+     "call": 77,
+     "kind": "visible move note",
+     "attribution": "Claude Opus 5.5 wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_effort, game tag claude_claude-opus-5-5_low_17260791121969068114_fog_dh03, calls 70 to 78"
+   },
+   "caveat": "One game per map (16 games): read this card as a sketch."
+  }
+ ],
+ "no_card": [
+  {
+   "model": "GPT-6 Astra",
+   "reason": "GPT-6 Astra has no card: it is an older-generation model and appears on the generations chart (Round 1: 0.060 at high, 0.135 at xhigh; Round 2: 0.101 at high)."
+  }
+ ],
+ "pending": [
+  {
+   "status": "pending",
+   "reason": "not read yet; no card and no numbers"
+  }
+ ],
+ "settings_without_a_card": [
+  "GPT-6.2 Astra (xhigh), (medium), (low)",
+  "GPT-6.2 Sol (xhigh)",
+  "DeepSeek V4.1 Flash (low)"
+ ],
+ "limits": [
+  "Exploratory, Round 2 only, 16 maps.",
+  "Counts over arrivals have smaller n, most of all for Sonnet (12 arrivals) and GLM (10).",
+  "Comparisons with the scripted bot set its one game per map beside each of a model's two games on that map.",
+  "Call times include waiting on the provider. Where single calls took more than an hour, the card says so and gives the figure without them."
+ ]
+}

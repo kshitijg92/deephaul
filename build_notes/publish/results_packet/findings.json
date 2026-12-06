@@ -1,0 +1,277 @@
+{
+  "leaderboard": {
+    "placeholder": false,
+    "sample": false,
+    "kicker": "Round 2 · high effort",
+    "heading": "Who brings more back?",
+    "score_label": "Mean share",
+    "rows": [
+      {
+        "name": "Claude Fable 5.2 (high)",
+        "score": 0.3489,
+        "_se": 0.0373
+      },
+      {
+        "name": "GPT-6.2 Astra (high)",
+        "score": 0.3266,
+        "_se": 0.0474
+      },
+      {
+        "name": "GPT-6.2 Sol (high)",
+        "score": 0.1765,
+        "_se": 0.025
+      },
+      {
+        "name": "Scripted bot",
+        "score": 0.114,
+        "_se": 0.0353
+      },
+      {
+        "name": "GPT-6 Astra (high)",
+        "score": 0.1014,
+        "_se": 0.0271
+      },
+      {
+        "name": "DeepSeek V4.1 Flash (high)",
+        "score": 0.0466,
+        "_se": 0.0173
+      },
+      {
+        "name": "Claude Opus 5.5 (high)",
+        "score": 0.0304,
+        "_se": 0.0062
+      },
+      {
+        "name": "GLM 5.3 Flash (high)",
+        "score": 0.0299,
+        "_se": 0.0114
+      },
+      {
+        "name": "Claude Sonnet 5.5 (high)",
+        "score": 0.0043,
+        "_se": 0.0012
+      }
+    ]
+  },
+  "race": {
+    "file": "data/race_map15.json",
+    "caption": {
+      "placeholder": false,
+      "sample": false,
+      "text": "Round 1, Map 15, both at high effort. Opus arrived at tick 1,496 with 1,450 credits. Fable stayed out until tick 2,630 and arrived with 38,246. This is Fable’s better game here: its second Map 15 run earned 11,275; Opus earned 1,640. One race is not a ranking. These are Round 1 games; the leaderboard uses 16 different Round 2 maps."
+    },
+    "sample": false
+  },
+  "highlights": {
+    "placeholder": false,
+    "sample": false,
+    "cards": [
+      {
+        "sample": false,
+        "kind": "The return",
+        "title": "26.4× the haul",
+        "model": "Claude Fable 5.2 (high) / Claude Opus 5.5 (high)",
+        "where": "Round 1 · Map 15 · recorded race",
+        "body": "Fable finished 1,134 ticks later and brought back 36,796 more credits. Getting down first and bringing back the most are different objectives.",
+        "quote": null,
+        "watch": null,
+        "clip": null,
+        "_source": "runs_build/pilot/R1v03/summary.jsonl:22 and :107"
+      },
+      {
+        "sample": false,
+        "kind": "The clock",
+        "title": "370 ticks left",
+        "model": "Claude Fable 5.2 (high)",
+        "where": "Round 1 · Map 15 · recorded race",
+        "body": "Fable used 88% of the 3,000-tick budget, but only 101 of 400 calls. Time and actions are separate constraints.",
+        "quote": null,
+        "watch": null,
+        "clip": null,
+        "_source": "runs_build/pilot/R1v03/summary.jsonl:107"
+      },
+      {
+        "sample": false,
+        "kind": "The hits",
+        "title": "Hull at 8. Hold full.",
+        "model": "GPT-6.2 Astra (high)",
+        "where": "Round 2 · Map 10 · game 2",
+        "body": "On its last descent Astra took four hits in seven calls and its hull fell from 100 to 8. It used its only repair kit, took a fifth hit, and still reached the depot at tick 2,030 with ten chunks of Halvine in a full 680 kg hold: 13,595 credits.",
+        "quote": "Three fuel cells remain, but no repair kits.",
+        "watch": null,
+        "clip": null,
+        "_open": {
+          "folder": "R2_rep2",
+          "tag": "codex_gpt-6.2-astra_high_8008883070998361969_fog_dh03",
+          "seed": "8008883070998361969",
+          "map": 10,
+          "game": 2,
+          "calls": [
+            76,
+            91
+          ],
+          "key_call": 82
+        },
+        "_source": "runs_build/pilot/R2_rep2/summary.jsonl:17; calls 76-91 of the calls file"
+      }
+    ],
+    "_alternates": [
+      {
+        "sample": false,
+        "kind": "The cost of stopping",
+        "title": "Four rows short. Zero haul.",
+        "model": "GPT-6.2 Astra (high)",
+        "where": "Round 2 · Map 5 · game 1",
+        "body": "With four chunks of Halvine aboard, hull at 11 and 3 units of fuel, Astra ended its own run at row 115, four rows above the depot, after 96 calls. It is the one game of its 32 at high effort that did not arrive, and it scored zero.",
+        "quote": "The depot is four rows below. Even four open moves would cost 4 fu, and only 3 remain.",
+        "watch": null,
+        "clip": null,
+        "_open": {
+          "folder": "R2",
+          "tag": "codex_gpt-6.2-astra_high_4782943422541012287_fog_dh03",
+          "seed": "4782943422541012287",
+          "map": 5,
+          "game": 1,
+          "calls": [
+            94,
+            96
+          ],
+          "key_call": 96
+        },
+        "_source": "runs_build/pilot/R2/summary.jsonl:7"
+      },
+      {
+        "sample": false,
+        "kind": "The detour",
+        "title": "Seven tiles away. Not taken.",
+        "model": "Claude Opus 5.5 (high)",
+        "where": "Round 2 · Map 1 · game 1",
+        "body": "With 1,689 ticks left, Opus scanned and saw a chunk of Halvine seven tiles away on its own row. It dug on down and arrived at tick 1,562 with 24 credits. In another game on this map, Fable sold one chunk from that seam for 1,736.",
+        "quote": "Optional Halvine at (12,79); not worth the detour.",
+        "watch": null,
+        "clip": null,
+        "_open": {
+          "folder": "R2",
+          "tag": "claude_claude-opus-5-5_high_17751271641630328831_fog_dh03",
+          "seed": "17751271641630328831",
+          "map": 1,
+          "game": 1,
+          "calls": [
+            53,
+            55
+          ],
+          "key_call": 55
+        },
+        "_source": "runs_build/pilot/R2/summary.jsonl:36"
+      },
+      {
+        "sample": false,
+        "kind": "The turn back",
+        "title": "Six Rows, Turn Back",
+        "model": "Claude Fable 5.2 (high)",
+        "where": "Round 1 · Map 16 · game 1",
+        "body": "At row 113, six rows above the depot with 8 chunks of Halvine aboard, Fable used its recall instead of finishing. It sold the load at the surface for 11,937 credits, bought a bigger hold and went down again: 26,827 credits at tick 1,512.",
+        "quote": "TRIP A DONE: 8 h in cargo.",
+        "watch": {
+          "map": 16,
+          "player": "fable",
+          "turn": 71
+        },
+        "clip": "clips/turn-back-six-rows.mp4",
+        "_source": "runs_build/pilot/R1v03/summary.jsonl:98"
+      }
+    ]
+  },
+  "chart": {
+    "placeholder": false,
+    "sample": false,
+    "title": "Effort changes the picture.",
+    "axis": "Share of the map’s ceiling",
+    "max": 0.5,
+    "rows": [
+      {
+        "label": "GPT-6.2 Astra",
+        "sub": "extra high",
+        "mean": 0.398,
+        "se": 0.058
+      },
+      {
+        "label": "Claude Fable 5.2",
+        "sub": "high",
+        "mean": 0.3489,
+        "se": 0.0373
+      },
+      {
+        "label": "GPT-6.2 Astra",
+        "sub": "high",
+        "mean": 0.3266,
+        "se": 0.0474
+      },
+      {
+        "label": "GPT-6.2 Sol",
+        "sub": "extra high",
+        "mean": 0.2669,
+        "se": 0.0445
+      },
+      {
+        "label": "Claude Opus 5.5",
+        "sub": "extra high",
+        "mean": 0.21,
+        "se": 0.0317
+      },
+      {
+        "label": "GPT-6.2 Astra",
+        "sub": "medium",
+        "mean": 0.2031,
+        "se": 0.0341
+      },
+      {
+        "label": "GPT-6.2 Sol",
+        "sub": "high",
+        "mean": 0.1765,
+        "se": 0.025
+      },
+      {
+        "label": "GPT-6.2 Astra",
+        "sub": "low",
+        "mean": 0.1565,
+        "se": 0.0363
+      },
+      {
+        "label": "GPT-6 Astra",
+        "sub": "high",
+        "mean": 0.1014,
+        "se": 0.0271
+      },
+      {
+        "label": "DeepSeek V4.1 Flash",
+        "sub": "high",
+        "mean": 0.0466,
+        "se": 0.0173
+      },
+      {
+        "label": "Claude Opus 5.5",
+        "sub": "high",
+        "mean": 0.0304,
+        "se": 0.0062
+      },
+      {
+        "label": "GLM 5.3 Flash",
+        "sub": "high",
+        "mean": 0.0299,
+        "se": 0.0114
+      },
+      {
+        "label": "Claude Sonnet 5.5",
+        "sub": "high",
+        "mean": 0.0043,
+        "se": 0.0012
+      }
+    ],
+    "reference": {
+      "label": "Scripted bot",
+      "value": 0.114
+    },
+    "note": "Round 2, 16 fresh maps, rules dh-0.3, no advice note. Dots show the mean share of the ceiling; whiskers show ±1 standard error over the 16 per-map means, averaging two games within each map. The bot reference has one game per map. \"high\" and \"extra high\" rows of the same model make an effort pair: GPT-6.2 Astra, Claude Opus 5.5 and GPT-6.2 Sol."
+  }
+}
