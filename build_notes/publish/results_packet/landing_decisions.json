@@ -1,7 +1,7 @@
 {
   "headline": {
     "title": "The AIs clock out early.",
-    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Give the top three 1,000 extra ticks and they still won't go back for more: 0 of 376 answers."
+    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Give GPT-6.2 Astra, Claude Fable 5.2 and Claude Opus 5.5 1,000 extra ticks and they still won't go back for more: 0 of 376 answers."
   },
   "palette": {
     "anthropic": [
