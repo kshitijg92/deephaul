@@ -35429,9 +35429,9 @@
     "calls_over_1h": 0,
     "games_with_a_call_over_1h": 0,
     "median_output_tokens_per_game": 37314,
-    "usd_per_game": null,
-    "usd_per_1000_haul": null,
-    "usd_basis": null
+    "usd_per_game": 2.15,
+    "usd_per_1000_haul": 0.56,
+    "usd_basis": "list-price equivalent: logged tokens at the public per-token price (no cache-write charge on this path)"
    },
    {
     "id": "astra6_high",
@@ -35448,9 +35448,9 @@
     "calls_over_1h": 0,
     "games_with_a_call_over_1h": 0,
     "median_output_tokens_per_game": 14731,
-    "usd_per_game": null,
-    "usd_per_1000_haul": null,
-    "usd_basis": null
+    "usd_per_game": 8.61,
+    "usd_per_1000_haul": 3.86,
+    "usd_basis": "list-price equivalent: logged tokens at the public per-token price (no cache-write charge on this path)"
    },
    {
     "id": "deepseek_high",
@@ -35799,14 +35799,25 @@
      2.5,
      0.1,
      10.0
+    ],
+    "GPT-6.2 Sol": [
+     2.0,
+     2.0,
+     0.1,
+     10.0
+    ],
+    "GPT-6 Astra": [
+     10.0,
+     10.0,
+     1.0,
+     50.0
     ]
    },
    "cache_write_rule": "a one-hour cache write is priced at 2 times the input price; a five-minute write at 1.25 times (the second column)",
    "no_price": [
-    "GPT-6.2 Sol",
-    "GPT-6 Astra",
     "DeepSeek V4.1 Flash and GLM 5.3 Flash on Round 2 (no list price is recorded for these runs)"
-   ]
+   ],
+   "openai_source": "OpenAI's pricing page (developers.openai.com/api/docs/pricing), Standard tier, short context, read 2026-12-06: gpt-6.2-astra $8.00 / $0.40 cached / $40.00 (matches the table above), gpt-6.2-sol $2.00 / $0.10 / $10.00, gpt-6-astra $10.00 / $1.00 / $50.00 per million tokens. Codex has no cache-write charge, so the second column equals the input price."
   },
   "cost_basis": {
    "rule": "Every call's logged tokens are priced at the public per-token list price, and each cache write is priced by the type the log records for it: a one-hour write at 2 times the input price, a five-minute write at 1.25 times.",
