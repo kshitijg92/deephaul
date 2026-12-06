@@ -1,0 +1,81 @@
+{
+ "sample": false,
+ "placeholder": false,
+ "label": "12 destroyed rigs had entered the heat rows on a thin shield. The top five models never did (0 of 158 games).",
+ "note": "Over both games on each of the 16 Round 2 maps, counting games in which the rig reached the heat rows (78 to 81). There every dig damages a rig unless its shield is at tier 3 or more. Claude Fable 5.2, GPT-6.2 Astra, GPT-6 Astra, GPT-6.2 Sol and Claude Opus 5.5 never entered them on a thinner shield (0 of 158 games) and never lost a rig. Claude Sonnet 5.5, GLM 5.3 Flash and DeepSeek V4.1 Flash did so in 14 of 74 games; 12 of those 14 rigs were destroyed, about a third of their 36 lost rigs.",
+ "rows": [
+  {
+   "player": "Claude Fable 5.2 (high)",
+   "games": 32,
+   "games_reaching_gate": 32,
+   "entered_on_thin_shield": 0,
+   "entered_on_shield3_plus": 32,
+   "thin_shield_rigs_destroyed": 0,
+   "rigs_lost_total": 0
+  },
+  {
+   "player": "GPT-6.2 Astra (high)",
+   "games": 32,
+   "games_reaching_gate": 32,
+   "entered_on_thin_shield": 0,
+   "entered_on_shield3_plus": 32,
+   "thin_shield_rigs_destroyed": 0,
+   "rigs_lost_total": 0
+  },
+  {
+   "player": "Claude Opus 5.5 (high)",
+   "games": 32,
+   "games_reaching_gate": 32,
+   "entered_on_thin_shield": 0,
+   "entered_on_shield3_plus": 32,
+   "thin_shield_rigs_destroyed": 0,
+   "rigs_lost_total": 0
+  },
+  {
+   "player": "GPT-6.2 Sol (high)",
+   "games": 32,
+   "games_reaching_gate": 31,
+   "entered_on_thin_shield": 0,
+   "entered_on_shield3_plus": 31,
+   "thin_shield_rigs_destroyed": 0,
+   "rigs_lost_total": 0
+  },
+  {
+   "player": "GPT-6 Astra (high)",
+   "games": 32,
+   "games_reaching_gate": 31,
+   "entered_on_thin_shield": 0,
+   "entered_on_shield3_plus": 31,
+   "thin_shield_rigs_destroyed": 0,
+   "rigs_lost_total": 0
+  },
+  {
+   "player": "Claude Sonnet 5.5 (high)",
+   "games": 32,
+   "games_reaching_gate": 29,
+   "entered_on_thin_shield": 6,
+   "entered_on_shield3_plus": 23,
+   "thin_shield_rigs_destroyed": 5,
+   "rigs_lost_total": 16
+  },
+  {
+   "player": "DeepSeek V4.1 Flash (high)",
+   "games": 32,
+   "games_reaching_gate": 30,
+   "entered_on_thin_shield": 4,
+   "entered_on_shield3_plus": 26,
+   "thin_shield_rigs_destroyed": 4,
+   "rigs_lost_total": 6
+  },
+  {
+   "player": "GLM 5.3 Flash (high)",
+   "games": 32,
+   "games_reaching_gate": 15,
+   "entered_on_thin_shield": 4,
+   "entered_on_shield3_plus": 11,
+   "thin_shield_rigs_destroyed": 3,
+   "rigs_lost_total": 14
+  }
+ ],
+ "denominators": "158 and 74 are games that reached the heat rows (of 160 and 96 games played)."
+}
