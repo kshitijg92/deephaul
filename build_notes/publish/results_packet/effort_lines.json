@@ -1259,5 +1259,6 @@
   "Claude Opus 5.5, Claude Fable 5.2 and every other Round 1 model played one effort level only on Round 1 (high).",
   "Claude Fable 5.2, GPT-6 Astra, GLM 5.3 Flash and Claude Sonnet 5.5 played one effort level only on Round 2 (high).",
   "Advice-note arms are not effort levels and are left out."
- ]
+ ],
+ "round2_note": "Each point is the mean share over the 16 Round 2 maps; whiskers ±1 standard error. Claude Opus 5.5 went from 3.0% at high to 21.0% at xhigh, ahead on all 16 maps. DeepSeek V4.1 Flash gained clearly from low to high (ahead on 11 of 16 maps, 3 tied). GPT-6.2 Astra climbs at every step and high beats low on 14 of 16 maps, though no single step is clear on its own. GPT-6.2 Sol's gain from high to xhigh isn't clear (ahead on 11 of 16 maps). Opus low and DeepSeek low played one game per map."
 }

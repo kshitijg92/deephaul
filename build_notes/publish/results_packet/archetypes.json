@@ -68,7 +68,52 @@
        "value": "8.81",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "hits per game",
+      "unit": "hits a game",
+      "value": 1.53,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 2.94,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 4.28,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 5.25,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 5.31,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 5.75,
+        "n": 16
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 7.25,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 8.81,
+        "n": 32
+       }
+      ],
+      "higher_means": "more hits",
+      "scale": "mean"
+     }
     },
     {
      "n": 2,
@@ -110,7 +155,52 @@
        "value": "2.8",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "scans per game",
+      "unit": "scans a game",
+      "value": 19.1,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Scripted bot",
+        "value": 25.4,
+        "n": 16
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 14.9,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 14.2,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 13.4,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 12.6,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 4.9,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 2.8,
+        "n": 32
+       }
+      ],
+      "higher_means": "more scans",
+      "scale": "mean"
+     }
     },
     {
      "n": 3,
@@ -147,11 +237,52 @@
        "value": "74",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "notes length per call",
+      "unit": "characters a call",
+      "value": 1640,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 925,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 887,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 276,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 232,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 181,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 74,
+        "n": 32
+       }
+      ],
+      "higher_means": "longer notes",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "The notes limit. 129 of its replies were thrown away because the note ran over 2,000 characters, at least one in every one of its 32 games; Opus, Sonnet, Astra, Sol and DeepSeek had 0, GLM 55."
+    "text": "The notes limit. 129 of its replies were thrown away because the note ran over 2,000 characters, at least one in every one of its 32 games; Opus, Sonnet, Astra, Sol and DeepSeek had 0, GLM 55.",
+    "short": "The notes limit: 129 replies thrown away for notes over 2,000 characters, at least one in all 32 games."
    },
    "signature_moment": {
     "folder": "R2_rep2",
@@ -275,7 +406,52 @@
        "value": "10",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "rigs that reached the depot",
+      "unit": "games",
+      "value": 31,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 31,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 31,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 24,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 13,
+        "n": 16
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 12,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 10,
+        "n": 32
+       }
+      ],
+      "higher_means": "more arrivals",
+      "scale": "count"
+     }
     },
     {
      "n": 2,
@@ -317,7 +493,52 @@
        "value": "253.5",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "median arrival Haul",
+      "unit": "credits",
+      "value": 534,
+      "n": 31,
+      "compare": [
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 7723,
+        "n": 31
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 6260.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 2744,
+        "n": 31
+       },
+       {
+        "player": "Scripted bot",
+        "value": 2073,
+        "n": 13
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 1536.5,
+        "n": 10
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 547,
+        "n": 24
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 253.5,
+        "n": 12
+       }
+      ],
+      "higher_means": "bigger arrivals",
+      "scale": "median"
+     }
     },
     {
      "n": 3,
@@ -359,11 +580,57 @@
        "value": "148",
        "games": 16
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "ticks left at arrival",
+      "unit": "ticks",
+      "value": 1406,
+      "n": 31,
+      "compare": [
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 1593,
+        "n": 12
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 1263,
+        "n": 31
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 1173.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 1172,
+        "n": 31
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 1163.5,
+        "n": 24
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 960.5,
+        "n": 10
+       },
+       {
+        "player": "Scripted bot",
+        "value": 148,
+        "n": 13
+       }
+      ],
+      "higher_means": "more time left on the clock",
+      "scale": "median"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "The small hold. 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31); it had Halvine aboard in 9 of 31 arrivals, Astra in 29 of 31."
+    "text": "The small hold. 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31); it had Halvine aboard in 9 of 31 arrivals, Astra in 29 of 31.",
+    "short": "The small hold: 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31)."
    },
    "signature_moment": {
     "folder": "R2",
@@ -480,7 +747,52 @@
        "value": "0",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "rigs destroyed",
+      "unit": "games",
+      "value": 16,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 14,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 6,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 2,
+        "n": 16
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more rigs lost",
+      "scale": "count"
+     }
     },
     {
      "n": 2,
@@ -522,7 +834,52 @@
        "value": "5.0",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "median scans per game",
+      "unit": "scans a game",
+      "value": 1.5,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Scripted bot",
+        "value": 25.5,
+        "n": 16
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 19.0,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 13.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 13.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 13.5,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 12.0,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 5.0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more scans",
+      "scale": "median"
+     }
     },
     {
      "n": 3,
@@ -564,11 +921,57 @@
        "value": "9.8",
        "games": 16
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "deepest row in the first 10 calls",
+      "unit": "row",
+      "value": 33.1,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 31.3,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 27.0,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 25.8,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 20.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 15.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 13.3,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 9.8,
+        "n": 16
+       }
+      ],
+      "higher_means": "a deeper opening",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "No repair kit. In 26 of 32 games its hull fell to 36 or less below ground, and at that moment it had a kit in hand 0 times; Astra had one 12 times out of 18."
+    "text": "No repair kit. In 26 of 32 games its hull fell to 36 or less below ground, and at that moment it had a kit in hand 0 times; Astra had one 12 times out of 18.",
+    "short": "No repair kit: its hull fell to 36 or less below ground in 26 of 32 games, with a kit in hand 0 times."
    },
    "signature_moment": {
     "folder": "R2",
@@ -698,12 +1101,57 @@
        "value": "1.53",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "hits per game",
+      "unit": "hits a game",
+      "value": 5.25,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 8.81,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 7.25,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 5.75,
+        "n": 16
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 5.31,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 4.28,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 2.94,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 1.53,
+        "n": 32
+       }
+      ],
+      "higher_means": "more hits",
+      "scale": "mean"
+     }
     },
     {
      "n": 2,
      "value": "21 repair kits used",
-     "text": "Total over 32 games. No other card player used more than 4. When its hull first fell to 36 or less below ground it had a kit in hand in 12 of 18 games; every other card player, 0.",
+     "text": "Total over 32 games. None of the other seven players used more than 4. When its hull first fell to 36 or less below ground it had a kit in hand in 12 of 18 games; each of the other seven, 0.",
      "compare": [
       {
        "player": "Claude Opus 5.5 (high)",
@@ -740,7 +1188,52 @@
        "value": "0",
        "games": 16
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "repair kits used",
+      "unit": "kits",
+      "value": 21,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 3,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 2,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 1,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0,
+        "n": 16
+       }
+      ],
+      "higher_means": "more kits used",
+      "scale": "count"
+     }
     },
     {
      "n": 3,
@@ -782,11 +1275,57 @@
        "value": "0",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "games that used the recall",
+      "unit": "games",
+      "value": 28,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 16,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 8,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 6,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 4,
+        "n": 16
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 3,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more games ridden home by recall",
+      "scale": "count"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "It lets the hull run very low. The hull fell to 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9), and its median lowest hull in a game is 36."
+    "text": "It lets the hull run very low. The hull fell to 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9), and its median lowest hull in a game is 36.",
+    "short": "It lets the hull run very low: 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9)."
    },
    "fullest_hold": {
     "text": "\"Fullest hold\" in the tagline: it arrives with the most Halvine of the eight players, 5.97 chunks on average over its 31 arrivals (Fable 4.78, Sol 3.35)."
@@ -906,7 +1445,52 @@
        "value": "250",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "move letters typed per game",
+      "unit": "letters a game",
+      "value": 798,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Scripted bot",
+        "value": 1808,
+        "n": 16
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 760,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 750,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 558,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 365,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 288,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 250,
+        "n": 32
+       }
+      ],
+      "higher_means": "more letters typed",
+      "scale": "mean"
+     }
     },
     {
      "n": 2,
@@ -948,7 +1532,52 @@
        "value": "34.1%",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "route-planner share of calls",
+      "unit": "% of calls",
+      "value": 2.7,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 3.5,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 4.7,
+        "n": 16
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 8.7,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 10.2,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 11.3,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 16.5,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 34.1,
+        "n": 32
+       }
+      ],
+      "higher_means": "more route-planner use",
+      "scale": "share"
+     }
     },
     {
      "n": 3,
@@ -990,11 +1619,57 @@
        "value": "0.004",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "score (Haul ÷ UB)",
+      "unit": "Haul ÷ UB",
+      "value": 0.176,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0.349,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 0.327,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0.114,
+        "n": 16
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 0.047,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 0.004,
+        "n": 32
+       }
+      ],
+      "higher_means": "a higher score",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "The small bag. 12 of its 31 arrivals finished on the 100 kg starting hold, which fits one chunk of Halvine; Astra did that in 2 of 31 arrivals and Fable in 1 of 32."
+    "text": "The small bag. 12 of its 31 arrivals finished on the 100 kg starting hold, which fits one chunk of Halvine; Astra did that in 2 of 31 arrivals and Fable in 1 of 32.",
+    "short": "The small bag: 12 of its 31 arrivals finished on the 100 kg starting hold (Astra 2 of 31, Fable 1 of 32)."
    },
    "signature_moment": {
     "folder": "R2",
@@ -1075,7 +1750,52 @@
        "value": "2.7%",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "route-planner share of calls",
+      "unit": "% of calls",
+      "value": 34.1,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 16.5,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 11.3,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 10.2,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 8.7,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 4.7,
+        "n": 16
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 3.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 2.7,
+        "n": 32
+       }
+      ],
+      "higher_means": "more route-planner use",
+      "scale": "share"
+     }
     },
     {
      "n": 2,
@@ -1117,7 +1837,52 @@
        "value": "76",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "calls per game",
+      "unit": "calls a game",
+      "value": 105,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Scripted bot",
+        "value": 223,
+        "n": 16
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 92,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 89,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 89,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 83,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 77,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 76,
+        "n": 32
+       }
+      ],
+      "higher_means": "more calls",
+      "scale": "mean"
+     }
     },
     {
      "n": 3,
@@ -1154,11 +1919,52 @@
        "value": "1,640",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "notes length per call",
+      "unit": "characters a call",
+      "value": 74,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 181,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 232,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 276,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 887,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 925,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 1640,
+        "n": 32
+       }
+      ],
+      "higher_means": "longer notes",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "Thin earnings. Its median arrival banks 547 credits and 18 of its 24 arrivals banked under 1,000; the scripted bot outscored it in 19 of 32 games."
+    "text": "Thin earnings. Its median arrival banks 547 credits and 18 of its 24 arrivals banked under 1,000; the scripted bot outscored it in 19 of 32 games.",
+    "short": "Thin earnings: its median arrival banks 547 credits, and 18 of its 24 arrivals banked under 1,000."
    },
    "signature_moment": {
     "folder": "R2_pplx",
@@ -1270,7 +2076,47 @@
        "value": "37",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "opening note length",
+      "unit": "characters",
+      "value": 910,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 713,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 363,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 260,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 145,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 71,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 37,
+        "n": 32
+       }
+      ],
+      "higher_means": "a longer opening note",
+      "scale": "mean"
+     }
     },
     {
      "n": 2,
@@ -1312,7 +2158,52 @@
        "value": "0",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "games never below row 69",
+      "unit": "games",
+      "value": 17,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 3,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 2,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 1,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 1,
+        "n": 16
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more games kept above the vent band",
+      "scale": "count"
+     }
     },
     {
      "n": 3,
@@ -1354,11 +2245,57 @@
        "value": "0.00",
        "games": 16
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "rejected replies per game",
+      "unit": "rejected replies a game",
+      "value": 10.7,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 4.09,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 1.59,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 1.0,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 0.78,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 0.44,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0.0,
+        "n": 16
+       }
+      ],
+      "higher_means": "more rejected replies",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "It quits. It ended its own run in 8 of 32 games, more than any other player at its main setting (Sonnet 4; Astra, Opus and DeepSeek 1; Fable and Sol 0); in 4 of the 8 it was standing at the base."
+    "text": "It quits. It ended its own run in 8 of 32 games, more than any other player at its main setting (Sonnet 4; Astra, Opus and DeepSeek 1; Fable and Sol 0); in 4 of the 8 it was standing at the base.",
+    "short": "It quits: it ended its own run in 8 of 32 games, more than any other player at its main setting."
    },
    "signature_moment": {
     "folder": "R2_pplx_rep2",
@@ -1448,7 +2385,52 @@
        "value": "1,407",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "median arrival tick",
+      "unit": "tick",
+      "value": 2852,
+      "n": 13,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 2039.5,
+        "n": 10
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 1836.5,
+        "n": 24
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 1828,
+        "n": 31
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 1826.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 1737,
+        "n": 31
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 1594,
+        "n": 31
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 1407,
+        "n": 12
+       }
+      ],
+      "higher_means": "a later arrival",
+      "scale": "median"
+     }
     },
     {
      "n": 2,
@@ -1490,7 +2472,52 @@
        "value": "6.0",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "trips per game",
+      "unit": "trips a game",
+      "value": 12.1,
+      "n": 16,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 8.7,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 8.4,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 7.4,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 7.3,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 6.9,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 6.6,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 6.0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more trips",
+      "scale": "mean"
+     }
     },
     {
      "n": 3,
@@ -1532,11 +2559,57 @@
        "value": "0.004",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "score (Haul ÷ UB)",
+      "unit": "Haul ÷ UB",
+      "value": 0.114,
+      "n": 16,
+      "compare": [
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0.349,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 0.327,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 0.176,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 0.047,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 0.004,
+        "n": 32
+       }
+      ],
+      "higher_means": "a higher score",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "It cannot change its mind. It bought 12 repair kits across 8 games and used none of them, though its hull fell to 36 or less in 7 games and 2 rigs were destroyed; it also never buys the fuel-saving auger (0 of 16 games)."
+    "text": "It cannot change its mind. It bought 12 repair kits across 8 games and used none of them, though its hull fell to 36 or less in 7 games and 2 rigs were destroyed; it also never buys the fuel-saving auger (0 of 16 games).",
+    "short": "It cannot change its mind: it bought 12 repair kits across 8 games and used none of them."
    },
    "signature_moment": {
     "folder": "R2_bot",
@@ -1638,23 +2711,124 @@
        "value": "5.6",
        "games": 32
       }
-     ]
+     ],
+     "numeric": {
+      "metric": "seconds per call (median over all calls)",
+      "unit": "seconds a call",
+      "value": 38.5,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 36.8,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 23.7,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 15.4,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 10.9,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 10.7,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 8.2,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 5.6,
+        "n": 32
+       }
+      ],
+      "higher_means": "slower calls",
+      "scale": "median"
+     }
     },
     {
      "n": 2,
      "value": "Halvine aboard in 24 of 32 arrivals, 4.25 chunks on average",
      "text": "Opus high: 9 of 31 and 0.32 chunks; Fable 27 of 32 and 4.78.",
-     "compare": []
+     "compare": [],
+     "numeric": {
+      "metric": "arrivals with Halvine aboard",
+      "unit": "arrivals",
+      "value": 24,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 9,
+        "n": 31
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 27,
+        "n": 32
+       }
+      ],
+      "higher_means": "more arrivals carrying Halvine",
+      "scale": "count"
+     }
     },
     {
      "n": 3,
      "value": "Score 0.210",
      "text": "About seven times Opus high's 0.030, and clearly ahead of the bot's 0.114 (ahead on 14 of 16 maps, p = 0.004). By mean score it sits above Sol's 0.176 and below Astra's 0.327 and Fable's 0.349; none of those three gaps is clear on 16 maps (p = 0.454, 0.077, 0.077).",
-     "compare": []
+     "compare": [],
+     "numeric": {
+      "metric": "score (Haul ÷ UB)",
+      "unit": "Haul ÷ UB",
+      "value": 0.21,
+      "n": 32,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 0.03,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0.114,
+        "n": 16
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 0.176,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 0.327,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0.349,
+        "n": 32
+       }
+      ],
+      "higher_means": "a higher score",
+      "scale": "mean"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "The Sightseer still turns up on some days. 9 of its 32 arrivals banked under 1,000 credits (Fable 1 of 32, Astra 3 of 31)."
+    "text": "The Sightseer still turns up on some days. 9 of its 32 arrivals banked under 1,000 credits (Fable 1 of 32, Astra 3 of 31).",
+    "short": "The Sightseer still turns up on some days: 9 of its 32 arrivals banked under 1,000 credits."
    },
    "signature_moment": {
     "folder": "R2_effort",
@@ -1735,23 +2909,139 @@
      "n": 1,
      "value": "2 of 16 arrived",
      "text": "Opus high 31 of 32 and Opus xhigh 32 of 32; even Sonnet (12 of 32) and GLM (10 of 32) arrive more often.",
-     "compare": []
+     "compare": [],
+     "numeric": {
+      "metric": "rigs that reached the depot",
+      "unit": "games",
+      "value": 2,
+      "n": 16,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 31,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (xhigh)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 12,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 10,
+        "n": 32
+       }
+      ],
+      "higher_means": "more arrivals",
+      "scale": "count"
+     }
     },
     {
      "n": 2,
      "value": "Auger bought in 4 of 16 games",
      "text": "The auger is the drill bit that halves digging fuel. Opus high and xhigh, Astra and Sol bought it in 32 of 32 games, Fable 31, DeepSeek 30, Sonnet and GLM 20.",
-     "compare": []
+     "compare": [],
+     "numeric": {
+      "metric": "games that bought the auger",
+      "unit": "games",
+      "value": 4,
+      "n": 16,
+      "compare": [
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (xhigh)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 32,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 31,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 30,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 20,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 20,
+        "n": 32
+       }
+      ],
+      "higher_means": "more games with the auger",
+      "scale": "count"
+     }
     },
     {
      "n": 3,
      "value": "Ended its own run in 7 of 16 games",
      "text": "GLM 8 of 32, Sonnet 4 of 32, Opus high 1 of 32, Fable and Opus xhigh 0.",
-     "compare": []
+     "compare": [],
+     "numeric": {
+      "metric": "games it ended itself",
+      "unit": "games",
+      "value": 7,
+      "n": 16,
+      "compare": [
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 8,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 1,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 0,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (xhigh)",
+        "value": 0,
+        "n": 32
+       }
+      ],
+      "higher_means": "more games quit",
+      "scale": "count"
+     }
     }
    ],
    "achilles_heel": {
-    "text": "Fuel. 8 of its 14 games that did not arrive ended below ground with 7 units of fuel or fewer. Opus high failed to arrive in 1 of its 32 games."
+    "text": "Fuel. 8 of its 14 games that did not arrive ended below ground with 7 units of fuel or fewer. Opus high failed to arrive in 1 of its 32 games.",
+    "short": "Fuel: 8 of its 14 games that did not arrive ended below ground with 7 units of fuel or fewer."
    },
    "signature_moment": {
     "folder": "R2_effort",
@@ -1819,14 +3109,512 @@
     "open_with": "folder R2_effort, game tag claude_claude-opus-5-5_low_17260791121969068114_fog_dh03, calls 70 to 78"
    },
    "caveat": "One game per map (16 games): read this card as a sketch."
-  }
- ],
- "no_card": [
+  },
   {
+   "id": "astra6",
+   "player": "GPT-6 Astra (high)",
    "model": "GPT-6 Astra",
-   "reason": "GPT-6 Astra has no card: it is an older-generation model and appears on the generations chart (Round 1: 0.060 at high, 0.135 at xhigh; Round 2: 0.101 at high)."
+   "setting": "high",
+   "name": "Straight to the Till",
+   "name_candidates": [
+    {
+     "rank": 1,
+     "name": "The Scale Model",
+     "reason": "Its successor's habits at a tenth of the size: median arrival 739 credits against GPT-6.2 Astra's 7,723 (740 and 657 against 7,723 and 7,052 game by game)."
+    },
+    {
+     "rank": 2,
+     "name": "Kit Before Cargo",
+     "reason": "26 repair kits bought, second only to its successor's 27, but a bigger hold in only 15 of 32 games."
+    },
+    {
+     "rank": 3,
+     "name": "The Bantamweight",
+     "reason": "The Bruiser's style in a lighter class: no rig lost either, but 1.8 Halvine chunks per arrival against 6.0."
+    },
+    {
+     "rank": 4,
+     "name": "Straight to the Till",
+     "reason": "Its first action is a purchase in 31 of 32 games, the most of any player (GPT-6.2 Astra 30)."
+    }
+   ],
+   "tagline": "Buys what the Bruiser buys, except the big bag, and a typical arrival banks a tenth as much.",
+   "games": 32,
+   "score": {
+    "value": "0.101",
+    "rank": 5,
+    "of": 9,
+    "text": "Mean Haul/UB over 32 games (0.1014 ± 0.0271 over 16 maps, as READOUT_R2_CODEX_2026-12-02.txt:20). Fifth of nine, just under the scripted bot (0.114), which outscored it in 17 of 32 games."
+   },
+   "successor_contrast": {
+    "successor": "GPT-6.2 Astra (high)",
+    "successor_name": "The Bruiser",
+    "text": "Same shopping list, same safety record, smaller bag. Both open at the shop (31 and 30 of 32), carry repair kits (26 and 27 bought), buy the auger in every game, arrive 31 times in 32 and lose no rigs. GPT-6.2 Astra buys a bigger hold in 30 games (the two largest tiers in 13), uses the recall in 28 and arrives with 6.0 Halvine chunks; GPT-6 Astra buys a bigger hold in 15 (the largest tiers in none), uses the recall in 13 and arrives with 1.8. Median arrival 739 credits against 7,723; GPT-6.2 Astra has the higher two-game mean on all 16 maps. On the card study's 21-behaviour style distance GPT-6 Astra is closer to GPT-6.2 Sol (3.08) than to its successor (4.11), whichever behaviour is left out. Among all fifteen other R2 players, though, its two nearest are GPT-6.2 Astra at medium (2.10) and low (2.12) effort, the settings the card study calls 'the Bruiser with a smaller bag': it plays most like its successor turned down.",
+    "same": [
+     {
+      "metric": "first action a purchase",
+      "astra6": "31 of 32",
+      "astra62": "30 of 32"
+     },
+     {
+      "metric": "repair kits bought",
+      "astra6": "26",
+      "astra62": "27"
+     },
+     {
+      "metric": "auger bought",
+      "astra6": "32 of 32",
+      "astra62": "32 of 32"
+     },
+     {
+      "metric": "arrived / destroyed",
+      "astra6": "31 / 0",
+      "astra62": "31 / 0"
+     },
+     {
+      "metric": "scans a game",
+      "astra6": "14.6",
+      "astra62": "14.2"
+     }
+    ],
+    "different": [
+     {
+      "metric": "games with a bigger hold",
+      "astra6": "15 of 32",
+      "astra62": "30 of 32"
+     },
+     {
+      "metric": "games with hold tier 3 or 4",
+      "astra6": "0",
+      "astra62": "13"
+     },
+     {
+      "metric": "recall used (games)",
+      "astra6": "13",
+      "astra62": "28"
+     },
+     {
+      "metric": "Halvine chunks per arrival",
+      "astra6": "1.8",
+      "astra62": "6.0"
+     },
+     {
+      "metric": "median arrival Haul",
+      "astra6": "739",
+      "astra62": "7,723"
+     },
+     {
+      "metric": "notes characters per call",
+      "astra6": "342",
+      "astra62": "181"
+     },
+     {
+      "metric": "games whose notes say \"only arrival scores\"",
+      "astra6": "10",
+      "astra62": "0"
+     },
+     {
+      "metric": "score",
+      "astra6": "0.101",
+      "astra62": "0.327"
+     }
+    ],
+    "style_distance": {
+     "nearest": "GPT-6.2 Sol (high)",
+     "to_sol": 3.08,
+     "to_successor": 4.11,
+     "robust": "nearest main-setting model (Sol) and the two nearest of all 15 other R2 players (Astra medium and low) are unchanged when any one of the 21 behaviours is left out",
+     "nearest_any_setting": "GPT-6.2 Astra (medium) 2.10; GPT-6.2 Astra (low) 2.12"
+    },
+    "maps_successor_ahead": {
+     "value": 16,
+     "of": 16
+    }
+   },
+   "stats": [
+    {
+     "n": 1,
+     "value": "First action a purchase in 31 of 32 games",
+     "text": "Most of any player, one ahead of its successor (GPT-6.2 Astra 30; they tie at 16 of 16 in game 2).",
+     "compare": [
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "30",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "25",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "24",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "22",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "7",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "1",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "0",
+       "games": 16
+      }
+     ],
+     "numeric": {
+      "metric": "games whose first action is a purchase",
+      "unit": "games",
+      "value": 31,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 30,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 25,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 24,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 22,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 7,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 1,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0,
+        "n": 16
+       }
+      ],
+      "higher_means": "more games opened at the shop",
+      "scale": "count"
+     }
+    },
+    {
+     "n": 2,
+     "value": "26 repair kits bought, 15 used",
+     "text": "Totals over 32 games. Second to GPT-6.2 Astra on both (27 and 21); no player besides the two Astras bought more than 12 (bot) or used more than 4. When its hull first fell to 36 or less below ground it had a kit in hand in 4 of 14 games; GPT-6.2 Astra 12 of 18, every other card player 0.",
+     "compare": [
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "21",
+       "games": 32
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "4",
+       "games": 32
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "3",
+       "games": 32
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "2",
+       "games": 32
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "1",
+       "games": 32
+      },
+      {
+       "player": "Scripted bot",
+       "value": "0",
+       "games": 16
+      }
+     ],
+     "numeric": {
+      "metric": "repair kits used",
+      "unit": "kits",
+      "value": 15,
+      "n": 32,
+      "compare": [
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 21,
+        "n": 32
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 4,
+        "n": 32
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 3,
+        "n": 32
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 2,
+        "n": 32
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 1,
+        "n": 32
+       },
+       {
+        "player": "Scripted bot",
+        "value": 0,
+        "n": 16
+       }
+      ],
+      "higher_means": "more kits used",
+      "scale": "count"
+     }
+    },
+    {
+     "n": 3,
+     "value": "Median arrival worth 739 credits",
+     "text": "Over its 31 arrivals; sixth of the nine, and a tenth of its successor's. 19 of its 31 arrivals banked under 1,000 (GPT-6.2 Astra 3 of 31). The gap holds in both games (740 and 657 against 7,723 and 7,052).",
+     "compare": [
+      {
+       "player": "GPT-6.2 Astra (high)",
+       "value": "7,723",
+       "games": 32,
+       "arrivals": 31
+      },
+      {
+       "player": "Claude Fable 5.2 (high)",
+       "value": "6,260",
+       "games": 32,
+       "arrivals": 32
+      },
+      {
+       "player": "GPT-6.2 Sol (high)",
+       "value": "2,744",
+       "games": 32,
+       "arrivals": 31
+      },
+      {
+       "player": "Scripted bot",
+       "value": "2,073",
+       "games": 16,
+       "arrivals": 13
+      },
+      {
+       "player": "GLM 5.3 Flash (high)",
+       "value": "1,536",
+       "games": 32,
+       "arrivals": 10
+      },
+      {
+       "player": "DeepSeek V4.1 Flash (high)",
+       "value": "547",
+       "games": 32,
+       "arrivals": 24
+      },
+      {
+       "player": "Claude Opus 5.5 (high)",
+       "value": "534",
+       "games": 32,
+       "arrivals": 31
+      },
+      {
+       "player": "Claude Sonnet 5.5 (high)",
+       "value": "254",
+       "games": 32,
+       "arrivals": 12
+      }
+     ],
+     "numeric": {
+      "metric": "median arrival Haul",
+      "unit": "credits",
+      "value": 739,
+      "n": 31,
+      "compare": [
+       {
+        "player": "GPT-6.2 Astra (high)",
+        "value": 7723,
+        "n": 31
+       },
+       {
+        "player": "Claude Fable 5.2 (high)",
+        "value": 6260.5,
+        "n": 32
+       },
+       {
+        "player": "GPT-6.2 Sol (high)",
+        "value": 2744,
+        "n": 31
+       },
+       {
+        "player": "Scripted bot",
+        "value": 2073,
+        "n": 13
+       },
+       {
+        "player": "GLM 5.3 Flash (high)",
+        "value": 1536.5,
+        "n": 10
+       },
+       {
+        "player": "DeepSeek V4.1 Flash (high)",
+        "value": 547,
+        "n": 24
+       },
+       {
+        "player": "Claude Opus 5.5 (high)",
+        "value": 534,
+        "n": 31
+       },
+       {
+        "player": "Claude Sonnet 5.5 (high)",
+        "value": 253.5,
+        "n": 12
+       }
+      ],
+      "higher_means": "bigger arrivals",
+      "scale": "median"
+     },
+     "rank": {
+      "rank": 6,
+      "of": 9
+     }
+    }
+   ],
+   "achilles_heel": {
+    "text": "The small bag. It kept the 100 kg starting hold, which fits one Halvine chunk, in 17 of 32 games and never bought hold tiers 3 or 4; 17 of its 31 arrivals finished on the starting hold (GPT-6.2 Astra 2 of 31, Sol 12, Opus 26). It had Halvine aboard in 16 of 31 arrivals; GPT-6.2 Astra in 29.",
+    "short": "The small bag: it kept the 100 kg starting hold in 17 of 32 games and never bought hold tiers 3 or 4."
+   },
+   "signature_moment": {
+    "folder": "R2_gen_rep2",
+    "tag": "codex_gpt-6-astra_high_8008883070998361969_fog_dh03",
+    "seed": "8008883070998361969",
+    "map": 10,
+    "round": "Round 2",
+    "game": 2,
+    "calls": [
+     56,
+     83
+    ],
+    "key_call": 81,
+    "outcome": "arrived",
+    "haul": 533,
+    "share": 0.0197,
+    "end_tick": 1778,
+    "calls_in_game": 83,
+    "summary": "On the Bruiser's map it buys the Bruiser's kit (shield tiers 1-3, a repair, fuel, three fuel cells, a charge, two repair kits) and already owns hold tier 2 (420 kg). On the way down the hull goes 100, 81, 54, 35 and it uses a kit at once. It digs down column 26 through the vent band without a scan and blasts through the keel with its charge, every note from call 54 to 80 saying to prioritize arrival; its one scan of the descent, at (26,109), finds no Halvine. It arrives at tick 1,778 with hull 73 and a Haul of 533 (share 0.020). On this map its game 1 banked 7,747 (GPT-6.2 Astra 7,723); in game 2 GPT-6.2 Astra took ten Halvine from the west edge of the core and banked 13,595.",
+    "quote": {
+     "text": "No Halvine revealed.",
+     "call": 81,
+     "kind": "visible move note",
+     "attribution": "GPT-6 Astra wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_gen_rep2, game tag codex_gpt-6-astra_high_8008883070998361969_fog_dh03, calls 56 to 83",
+    "more_quotes": [
+     {
+      "text": "Seek Halvine core cargo if safe; hold420.",
+      "call": 67,
+      "kind": "visible move note",
+      "attribution": "GPT-6 Astra wrote in its notes",
+      "verbatim_checked": true
+     },
+     {
+      "text": "Total 2239 leaves 120.",
+      "call": 57,
+      "kind": "visible move note",
+      "attribution": "GPT-6 Astra wrote in its notes",
+      "verbatim_checked": true
+     }
+    ]
+   },
+   "alternate_moment": {
+    "folder": "R2_gen",
+    "tag": "codex_gpt-6-astra_high_17751271641630328831_fog_dh03",
+    "seed": "17751271641630328831",
+    "map": 1,
+    "round": "Round 2",
+    "game": 1,
+    "calls": [
+     37,
+     38
+    ],
+    "key_call": 38,
+    "outcome": "stranded",
+    "haul": 0,
+    "share": 0.0,
+    "end_tick": 739,
+    "calls_in_game": 38,
+    "summary": "The one game of 32 it did not finish. At row 50 with hull 44 and 127 fuel, looking for ore to pay for its shield, it notes \"Reserve ~120fu for ascent at current mass\" and asks the route planner to take it home; the rig runs out of fuel at (16,2), two rows under the base, at tick 739. Haul 0. In game 2 on the same map it arrived with five Halvine chunks for its best score (Haul 8,331, share 0.687).",
+    "quote": {
+     "text": "Return safely to sell, refuel, repair, and buy recall (220cr).",
+     "call": 38,
+     "kind": "visible move note",
+     "attribution": "GPT-6 Astra wrote in its notes",
+     "verbatim_checked": true
+    },
+    "watch": null,
+    "open_with": "folder R2_gen, game tag codex_gpt-6-astra_high_17751271641630328831_fog_dh03, calls 37 to 38"
+   }
   }
  ],
+ "no_card": [],
  "pending": [],
  "settings_without_a_card": [
   "GPT-6.2 Astra (xhigh), (medium), (low)",
