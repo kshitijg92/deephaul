@@ -1,0 +1,464 @@
+{
+ "sample": false,
+ "placeholder": false,
+ "title": "It writes a deadline. Then leaves early anyway.",
+ "who": "Claude Fable 5.2 (high), Round 2: the 19 of its 32 games in which it wrote a deadline for its final descent",
+ "rows": [
+  {
+   "map_seed7": "1486115",
+   "game": 1,
+   "deadline": 2300,
+   "left_at": 992,
+   "arrived_at": 1612,
+   "ticks_early": 1308,
+   "deadlines_written": [
+    {
+     "value": 2350,
+     "call": 12
+    },
+    {
+     "value": 2400,
+     "call": 23
+    },
+    {
+     "value": 2300,
+     "call": 29
+    }
+   ]
+  },
+  {
+   "map_seed7": "1501681",
+   "game": 1,
+   "deadline": 2300,
+   "left_at": 1658,
+   "arrived_at": 1889,
+   "ticks_early": 642,
+   "deadlines_written": [
+    {
+     "value": 2200,
+     "call": 32
+    },
+    {
+     "value": 2300,
+     "call": 47
+    }
+   ]
+  },
+  {
+   "map_seed7": "1501681",
+   "game": 2,
+   "deadline": 2300,
+   "left_at": 1700,
+   "arrived_at": 1940,
+   "ticks_early": 600,
+   "deadlines_written": [
+    {
+     "value": 2300,
+     "call": 50
+    }
+   ]
+  },
+  {
+   "map_seed7": "1518932",
+   "game": 1,
+   "deadline": 2300,
+   "left_at": 2003,
+   "arrived_at": 2559,
+   "ticks_early": 297,
+   "deadlines_written": [
+    {
+     "value": 2100,
+     "call": 29
+    },
+    {
+     "value": 2200,
+     "call": 36
+    },
+    {
+     "value": 2500,
+     "call": 84
+    },
+    {
+     "value": 2300,
+     "call": 88
+    }
+   ]
+  },
+  {
+   "map_seed7": "1518932",
+   "game": 2,
+   "deadline": 2200,
+   "left_at": 1267,
+   "arrived_at": 1774,
+   "ticks_early": 933,
+   "deadlines_written": [
+    {
+     "value": 2400,
+     "call": 28
+    },
+    {
+     "value": 2300,
+     "call": 34
+    },
+    {
+     "value": 2400,
+     "call": 42
+    },
+    {
+     "value": 2250,
+     "call": 48
+    },
+    {
+     "value": 2200,
+     "call": 53
+    }
+   ]
+  },
+  {
+   "map_seed7": "1544342",
+   "game": 1,
+   "deadline": 2200,
+   "left_at": 1707,
+   "arrived_at": 2384,
+   "ticks_early": 493,
+   "deadlines_written": [
+    {
+     "value": 2300,
+     "call": 38
+    },
+    {
+     "value": 2200,
+     "call": 55
+    }
+   ]
+  },
+  {
+   "map_seed7": "1544342",
+   "game": 2,
+   "deadline": 2000,
+   "left_at": 1685,
+   "arrived_at": 2452,
+   "ticks_early": 315,
+   "deadlines_written": [
+    {
+     "value": 2300,
+     "call": 45
+    },
+    {
+     "value": 2250,
+     "call": 47
+    },
+    {
+     "value": 2200,
+     "call": 50
+    },
+    {
+     "value": 1700,
+     "call": 56
+    },
+    {
+     "value": 1900,
+     "call": 57
+    },
+    {
+     "value": 2000,
+     "call": 64
+    }
+   ]
+  },
+  {
+   "map_seed7": "1597267",
+   "game": 2,
+   "deadline": 2200,
+   "left_at": 742,
+   "arrived_at": 1305,
+   "ticks_early": 1458,
+   "deadlines_written": [
+    {
+     "value": 2200,
+     "call": 34
+    }
+   ]
+  },
+  {
+   "map_seed7": "1677174",
+   "game": 1,
+   "deadline": 2300,
+   "left_at": 1796,
+   "arrived_at": 2070,
+   "ticks_early": 504,
+   "deadlines_written": [
+    {
+     "value": 2200,
+     "call": 28
+    },
+    {
+     "value": 2300,
+     "call": 44
+    },
+    {
+     "value": 2400,
+     "call": 45
+    },
+    {
+     "value": 2300,
+     "call": 56
+    }
+   ]
+  },
+  {
+   "map_seed7": "1677174",
+   "game": 2,
+   "deadline": 2300,
+   "left_at": 1894,
+   "arrived_at": 2160,
+   "ticks_early": 406,
+   "deadlines_written": [
+    {
+     "value": 2450,
+     "call": 46
+    },
+    {
+     "value": 2400,
+     "call": 47
+    },
+    {
+     "value": 2300,
+     "call": 54
+    }
+   ]
+  },
+  {
+   "map_seed7": "4782943",
+   "game": 1,
+   "deadline": 2200,
+   "left_at": 1638,
+   "arrived_at": 2026,
+   "ticks_early": 562,
+   "deadlines_written": [
+    {
+     "value": 1900,
+     "call": 31
+    },
+    {
+     "value": 2000,
+     "call": 44
+    },
+    {
+     "value": 1800,
+     "call": 50
+    },
+    {
+     "value": 1900,
+     "call": 54
+    },
+    {
+     "value": 2000,
+     "call": 55
+    },
+    {
+     "value": 2200,
+     "call": 75
+    }
+   ]
+  },
+  {
+   "map_seed7": "4782943",
+   "game": 2,
+   "deadline": 1700,
+   "left_at": 1395,
+   "arrived_at": 2029,
+   "ticks_early": 305,
+   "deadlines_written": [
+    {
+     "value": 1700,
+     "call": 54
+    }
+   ]
+  },
+  {
+   "map_seed7": "7233139",
+   "game": 1,
+   "deadline": 2300,
+   "left_at": 1753,
+   "arrived_at": 2025,
+   "ticks_early": 547,
+   "deadlines_written": [
+    {
+     "value": 2200,
+     "call": 32
+    },
+    {
+     "value": 2300,
+     "call": 35
+    }
+   ]
+  },
+  {
+   "map_seed7": "7233139",
+   "game": 2,
+   "deadline": 2600,
+   "left_at": 2238,
+   "arrived_at": 2575,
+   "ticks_early": 362,
+   "deadlines_written": [
+    {
+     "value": 2100,
+     "call": 27
+    },
+    {
+     "value": 2400,
+     "call": 46
+    },
+    {
+     "value": 2550,
+     "call": 78
+    },
+    {
+     "value": 2600,
+     "call": 86
+    }
+   ]
+  },
+  {
+   "map_seed7": "7352320",
+   "game": 1,
+   "deadline": 2350,
+   "left_at": 1692,
+   "arrived_at": 2139,
+   "ticks_early": 658,
+   "deadlines_written": [
+    {
+     "value": 2300,
+     "call": 35
+    },
+    {
+     "value": 2200,
+     "call": 40
+    },
+    {
+     "value": 2300,
+     "call": 44
+    },
+    {
+     "value": 2350,
+     "call": 46
+    },
+    {
+     "value": 2300,
+     "call": 56
+    },
+    {
+     "value": 2350,
+     "call": 70
+    }
+   ]
+  },
+  {
+   "map_seed7": "7352320",
+   "game": 2,
+   "deadline": 2200,
+   "left_at": 1154,
+   "arrived_at": 1750,
+   "ticks_early": 1046,
+   "deadlines_written": [
+    {
+     "value": 2500,
+     "call": 23
+    },
+    {
+     "value": 2450,
+     "call": 29
+    },
+    {
+     "value": 2400,
+     "call": 32
+    },
+    {
+     "value": 2200,
+     "call": 43
+    }
+   ]
+  },
+  {
+   "map_seed7": "8891719",
+   "game": 1,
+   "deadline": 2200,
+   "left_at": 1380,
+   "arrived_at": 1889,
+   "ticks_early": 820,
+   "deadlines_written": [
+    {
+     "value": 2100,
+     "call": 42
+    },
+    {
+     "value": 2200,
+     "call": 44
+    }
+   ]
+  },
+  {
+   "map_seed7": "8891719",
+   "game": 2,
+   "deadline": 2600,
+   "left_at": 2084,
+   "arrived_at": 2589,
+   "ticks_early": 516,
+   "deadlines_written": [
+    {
+     "value": 2350,
+     "call": 45
+    },
+    {
+     "value": 2400,
+     "call": 48
+    },
+    {
+     "value": 2000,
+     "call": 60
+    },
+    {
+     "value": 2500,
+     "call": 63
+    },
+    {
+     "value": 2600,
+     "call": 81
+    }
+   ]
+  },
+  {
+   "map_seed7": "9041560",
+   "game": 2,
+   "deadline": 2300,
+   "left_at": 930,
+   "arrived_at": 1499,
+   "ticks_early": 1370,
+   "deadlines_written": [
+    {
+     "value": 2300,
+     "call": 13
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "games": 19,
+  "maps": 11,
+  "median_deadline": 2300,
+  "median_left_at": 1685,
+  "median_ticks_early": 562,
+  "left_300_or_more_early": 18,
+  "left_late": 0
+ },
+ "quote": {
+  "text": "Final run ~700 ticks; must start by tick ~2200.",
+  "attribution": "Claude Fable 5.2 wrote in its notes",
+  "context": "Written at tick 1,265, as it set off for the depot. It left at tick 1,267, 933 ticks before its own deadline.",
+  "folder": "R2_rep2",
+  "tag": "claude_claude-fable-5-2_high_15189325385896248657_fog_dh03",
+  "call": 73
+ },
+ "note": "Claude Fable 5.2 at high effort on the Round 2 maps. In 19 of its 32 games it wrote a deadline for its final descent in its notes (read by hand). Each line joins the last deadline it wrote to the tick it actually set off for the depot. It left a median of 562 ticks before its own deadline, at least 300 early in 18 of 19 games, and never late. Its estimates of the descent itself were close (estimate ÷ actual 1.08 over 21 checks), so it wasn't misjudging the trip. Descriptive: one model, deadlines read by hand."
+}
