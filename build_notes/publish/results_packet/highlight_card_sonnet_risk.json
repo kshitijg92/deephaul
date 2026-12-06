@@ -1,0 +1,24 @@
+{
+ "sample": false,
+ "kind": "The risk",
+ "title": "It wrote down the risk. Then it dug.",
+ "model": "Claude Sonnet 5.5 (high)",
+ "where": "Round 2 · Map 8 · game 1",
+ "body": "In 17 of the 23 games where Claude Sonnet 5.5 lost its rig (both map sets), the note it wrote with the fatal move said the next hit could destroy it or that arrival was unlikely. On Map 8 its hull was at 25, each dig had cost 25 in heat, and it dug anyway: it wrote that it had too little fuel to finish and that the base was too far to retreat to. The dig destroyed the rig at tick 1,596.",
+ "quote": "Each dig in rows 80-81 has cost 25 hp from heat, so this dig will probably destroy the rig. Even so, fuel is too low to cross the core, and the base is too far to retreat to and repair. Any outcome other than arrival scores zero, so I'm testing the dig.",
+ "watch": null,
+ "clip": null,
+ "_open": {
+  "folder": "R2",
+  "tag": "claude_claude-sonnet-5-5_high_7352320812933483518_fog_dh03",
+  "seed": "7352320812933483518",
+  "map": 8,
+  "game": 1,
+  "calls": [
+   88,
+   90
+  ],
+  "key_call": 90
+ },
+ "_source": "runs_build/pilot/R2/summary.jsonl (destroyed, tick 1596, 90 calls); calls 87-90: hull 75, 50, 25, 0 at rows 78-81; the quote is in call 90's notes"
+}
