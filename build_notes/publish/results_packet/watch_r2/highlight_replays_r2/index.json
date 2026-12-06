@@ -1,0 +1,340 @@
+{
+ "26.4× the haul": {
+  "kind": "The return",
+  "model": "Claude Fable 5.2 (high) / Claude Opus 5.5 (high)",
+  "where": "Round 1 · Map 15 · recorded race",
+  "listed_in": "findings.json highlights.cards[0]",
+  "games": [
+   {
+    "label": "Claude Opus 5.5 (high)",
+    "round": "Round 1",
+    "map": 15,
+    "game": null,
+    "seed": "5584400935043824303",
+    "folder": "R1v03",
+    "tag": "claude_claude-opus-5-5_high_5584400935043824303_fog_dh03",
+    "file": "R1v03__claude_claude-opus-5-5_high_5584400935043824303_fog_dh03.json",
+    "frames": 68,
+    "outcome": "arrived",
+    "haul": 1450,
+    "ticks": 1496,
+    "pos": [
+     14,
+     119
+    ],
+    "calls": null,
+    "key_call": null,
+    "r2_catalog": null,
+    "site_r1_catalog": {
+     "file": "map15_5584400935043824303.json",
+     "player": "opus",
+     "note": "already on the site (that copy carries the model's notes)"
+    }
+   },
+   {
+    "label": "Claude Fable 5.2 (high)",
+    "round": "Round 1",
+    "map": 15,
+    "game": null,
+    "seed": "5584400935043824303",
+    "folder": "R1v03",
+    "tag": "claude_claude-fable-5-2_high_5584400935043824303_fog_dh03",
+    "file": "R1v03__claude_claude-fable-5-2_high_5584400935043824303_fog_dh03.json",
+    "frames": 101,
+    "outcome": "arrived",
+    "haul": 38246,
+    "ticks": 2630,
+    "pos": [
+     9,
+     119
+    ],
+    "calls": null,
+    "key_call": null,
+    "r2_catalog": null,
+    "site_r1_catalog": {
+     "file": "map15_5584400935043824303.json",
+     "player": "fable",
+     "note": "already on the site (that copy carries the model's notes)"
+    }
+   }
+  ]
+ },
+ "370 ticks left": {
+  "kind": "The clock",
+  "model": "Claude Fable 5.2 (high)",
+  "where": "Round 1 · Map 15 · recorded race",
+  "listed_in": "findings.json highlights.cards[1]",
+  "games": [
+   {
+    "label": "Claude Fable 5.2 (high)",
+    "round": "Round 1",
+    "map": 15,
+    "game": null,
+    "seed": "5584400935043824303",
+    "folder": "R1v03",
+    "tag": "claude_claude-fable-5-2_high_5584400935043824303_fog_dh03",
+    "file": "R1v03__claude_claude-fable-5-2_high_5584400935043824303_fog_dh03.json",
+    "frames": 101,
+    "outcome": "arrived",
+    "haul": 38246,
+    "ticks": 2630,
+    "pos": [
+     9,
+     119
+    ],
+    "calls": null,
+    "key_call": null,
+    "r2_catalog": null,
+    "site_r1_catalog": {
+     "file": "map15_5584400935043824303.json",
+     "player": "fable",
+     "note": "already on the site (that copy carries the model's notes)"
+    }
+   }
+  ]
+ },
+ "Hull at 8. Hold full.": {
+  "kind": "The hits",
+  "model": "GPT-6.2 Astra (high)",
+  "where": "Round 2 · Map 10 · game 2",
+  "listed_in": "findings.json highlights.cards[2]",
+  "games": [
+   {
+    "label": "GPT-6.2 Astra (high)",
+    "round": "Round 2",
+    "map": 10,
+    "game": 2,
+    "seed": "8008883070998361969",
+    "folder": "R2_rep2",
+    "tag": "codex_gpt-6.2-astra_high_8008883070998361969_fog_dh03",
+    "file": "R2_rep2__codex_gpt-6.2-astra_high_8008883070998361969_fog_dh03.json",
+    "frames": 91,
+    "outcome": "arrived",
+    "haul": 13595,
+    "ticks": 2030,
+    "pos": [
+     4,
+     119
+    ],
+    "calls": [
+     76,
+     91
+    ],
+    "key_call": 82,
+    "r2_catalog": null,
+    "site_r1_catalog": null
+   }
+  ]
+ },
+ "Four rows short. Zero haul.": {
+  "kind": "The cost of stopping",
+  "model": "GPT-6.2 Astra (high)",
+  "where": "Round 2 · Map 5 · game 1",
+  "listed_in": "findings.json highlights._alternates[0]",
+  "games": [
+   {
+    "label": "GPT-6.2 Astra (high)",
+    "round": "Round 2",
+    "map": 5,
+    "game": 1,
+    "seed": "4782943422541012287",
+    "folder": "R2",
+    "tag": "codex_gpt-6.2-astra_high_4782943422541012287_fog_dh03",
+    "file": "R2__codex_gpt-6.2-astra_high_4782943422541012287_fog_dh03.json",
+    "frames": 96,
+    "outcome": "abandoned",
+    "haul": 0,
+    "ticks": 1617,
+    "pos": [
+     26,
+     115
+    ],
+    "calls": [
+     94,
+     96
+    ],
+    "key_call": 96,
+    "r2_catalog": {
+     "file": "map05_4782943422541012287.json",
+     "player": "astra_high"
+    },
+    "site_r1_catalog": null
+   }
+  ]
+ },
+ "Seven tiles away. Not taken.": {
+  "kind": "The detour",
+  "model": "Claude Opus 5.5 (high)",
+  "where": "Round 2 · Map 1 · game 1",
+  "listed_in": "findings.json highlights._alternates[1]",
+  "games": [
+   {
+    "label": "Claude Opus 5.5 (high)",
+    "round": "Round 2",
+    "map": 1,
+    "game": 1,
+    "seed": "17751271641630328831",
+    "folder": "R2",
+    "tag": "claude_claude-opus-5-5_high_17751271641630328831_fog_dh03",
+    "file": "R2__claude_claude-opus-5-5_high_17751271641630328831_fog_dh03.json",
+    "frames": 64,
+    "outcome": "arrived",
+    "haul": 24,
+    "ticks": 1562,
+    "pos": [
+     22,
+     119
+    ],
+    "calls": [
+     53,
+     55
+    ],
+    "key_call": 55,
+    "r2_catalog": {
+     "file": "map01_17751271641630328831.json",
+     "player": "opus_high"
+    },
+    "site_r1_catalog": null
+   }
+  ]
+ },
+ "Six Rows, Turn Back": {
+  "kind": "The turn back",
+  "model": "Claude Fable 5.2 (high)",
+  "where": "Round 1 · Map 16 · game 1",
+  "listed_in": "findings.json highlights._alternates[2]",
+  "games": [
+   {
+    "label": "Claude Fable 5.2 (high)",
+    "round": "Round 1",
+    "map": 16,
+    "game": null,
+    "seed": "4888384186593170927",
+    "folder": "R1v03",
+    "tag": "claude_claude-fable-5-2_high_4888384186593170927_fog_dh03",
+    "file": "R1v03__claude_claude-fable-5-2_high_4888384186593170927_fog_dh03.json",
+    "frames": 80,
+    "outcome": "arrived",
+    "haul": 26827,
+    "ticks": 1512,
+    "pos": [
+     9,
+     119
+    ],
+    "calls": null,
+    "key_call": 71,
+    "r2_catalog": null,
+    "site_r1_catalog": {
+     "file": "map16_4888384186593170927.json",
+     "player": "fable",
+     "note": "already on the site (that copy carries the model's notes)"
+    }
+   }
+  ]
+ },
+ "“Plenty. We could mine more.”": {
+  "kind": "The reasoning",
+  "model": "DeepSeek V4.1 Flash (high)",
+  "where": "Round 2 · Map 6 · game 1",
+  "listed_in": "highlight_card_plenty.json",
+  "games": [
+   {
+    "label": "DeepSeek V4.1 Flash (high)",
+    "round": "Round 2",
+    "map": 6,
+    "game": 1,
+    "seed": "15972676487919186711",
+    "folder": "R2_pplx",
+    "tag": "perplexity_api_perplexity_deepseek-v4.1-flash_high_15972676487919186711_fog_dh03",
+    "file": "R2_pplx__perplexity_api_perplexity_deepseek-v4.1-flash_high_15972676487919186711_fog_dh03.json",
+    "frames": 69,
+    "outcome": "arrived",
+    "haul": 384,
+    "ticks": 1272,
+    "pos": [
+     5,
+     119
+    ],
+    "calls": [
+     52,
+     69
+    ],
+    "key_call": 52,
+    "r2_catalog": {
+     "file": "map06_15972676487919186711.json",
+     "player": "deepseek_high"
+    },
+    "site_r1_catalog": null
+   }
+  ]
+ },
+ "It wrote down the risk. Then it dug.": {
+  "kind": "The risk",
+  "model": "Claude Sonnet 5.5 (high)",
+  "where": "Round 2 · Map 8 · game 1",
+  "listed_in": "highlight_card_sonnet_risk.json",
+  "games": [
+   {
+    "label": "Claude Sonnet 5.5 (high)",
+    "round": "Round 2",
+    "map": 8,
+    "game": 1,
+    "seed": "7352320812933483518",
+    "folder": "R2",
+    "tag": "claude_claude-sonnet-5-5_high_7352320812933483518_fog_dh03",
+    "file": "R2__claude_claude-sonnet-5-5_high_7352320812933483518_fog_dh03.json",
+    "frames": 90,
+    "outcome": "destroyed",
+    "haul": 0,
+    "ticks": 1596,
+    "pos": [
+     26,
+     81
+    ],
+    "calls": [
+     88,
+     90
+    ],
+    "key_call": 90,
+    "r2_catalog": {
+     "file": "map08_7352320812933483518.json",
+     "player": "sonnet_high"
+    },
+    "site_r1_catalog": null
+   }
+  ]
+ },
+ "Tick 3,000 of 3,000.": {
+  "kind": "The exception",
+  "model": "GPT-6.2 Sol (xhigh)",
+  "where": "Round 1 · Map 15 · one game",
+  "listed_in": "highlight_card_tick3000.json",
+  "games": [
+   {
+    "label": "GPT-6.2 Sol (xhigh)",
+    "round": "Round 1",
+    "map": 15,
+    "game": null,
+    "seed": "5584400935043824303",
+    "folder": "R1gen_cli_xhigh",
+    "tag": "codex_gpt-6.2-sol_xhigh_5584400935043824303_fog_dh03",
+    "file": "R1gen_cli_xhigh__codex_gpt-6.2-sol_xhigh_5584400935043824303_fog_dh03.json",
+    "frames": 125,
+    "outcome": "arrived",
+    "haul": 37947,
+    "ticks": 3000,
+    "pos": [
+     6,
+     119
+    ],
+    "calls": [
+     116,
+     125
+    ],
+    "key_call": 125,
+    "r2_catalog": null,
+    "site_r1_catalog": null
+   }
+  ]
+ }
+}

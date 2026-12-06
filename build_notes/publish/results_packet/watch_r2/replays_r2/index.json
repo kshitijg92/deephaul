@@ -1,0 +1,866 @@
+[
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 1,
+  "seed": "17751271641630328831",
+  "file": "map01_17751271641630328831.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 321
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 8385
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 21
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 0
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "stranded",
+    "haul": 0
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 0
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 24
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 2,
+  "seed": "15443424196429485144",
+  "file": "map02_15443424196429485144.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 10288
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 10239
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 1925
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 1898
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 302
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 65
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 3,
+  "seed": "5454311876857534423",
+  "file": "map03_5454311876857534423.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 2496
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 11318
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 2593
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 6000
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 8690
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 674
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 534
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "arrived",
+    "haul": 966
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 267
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 4,
+  "seed": "9041560649891079429",
+  "file": "map04_9041560649891079429.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 6124
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 9518
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 6011
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 612
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 697
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 6861
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 1629
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 544
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 5,
+  "seed": "4782943422541012287",
+  "file": "map05_4782943422541012287.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 14208
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 1664
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 2019
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 292
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 1599
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 1680
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 6,
+  "seed": "15972676487919186711",
+  "file": "map06_15972676487919186711.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 9616
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 9494
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 1427
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 5365
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 7437
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 384
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 921
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "arrived",
+    "haul": 1781
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 7,
+  "seed": "8891719412309128653",
+  "file": "map07_8891719412309128653.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 7646
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 10155
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 424
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 3980
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 6463
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 2928
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 8,
+  "seed": "7352320812933483518",
+  "file": "map08_7352320812933483518.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 8265
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 8955
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 8931
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 866
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 136
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 275
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 41
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "arrived",
+    "haul": 91
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 9,
+  "seed": "7233139634367164729",
+  "file": "map09_7233139634367164729.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 5992
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 2424
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 2404
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 4631
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 2499
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 951
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 497
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "arrived",
+    "haul": 3212
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 10,
+  "seed": "8008883070998361969",
+  "file": "map10_8008883070998361969.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 10065
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 7723
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 7645
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 7747
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 579
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 11,
+  "seed": "16771744491433636126",
+  "file": "map11_16771744491433636126.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 8494
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 6478
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 4030
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "timeout",
+    "haul": 0
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 623
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 1321
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 2213
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 12,
+  "seed": "15189325385896248657",
+  "file": "map12_15189325385896248657.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 3018
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 1598
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 952
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 886
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 80
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 42
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 67
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 13,
+  "seed": "15016810029518003282",
+  "file": "map13_15016810029518003282.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 2795
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 2799
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 2744
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 651
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 299
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 129
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 516
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 46
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 14,
+  "seed": "8910554388913311990",
+  "file": "map14_8910554388913311990.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 6121
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 161
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 5150
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 6222
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 5427
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 199
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 21
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 127
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 15,
+  "seed": "14861155879153014133",
+  "file": "map15_14861155879153014133.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 4022
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 4055
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 3919
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 2073
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 448
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "stranded",
+    "haul": 0
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 820
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "destroyed",
+    "haul": 0
+   }
+  }
+ },
+ {
+  "round": "Round 2",
+  "game": 1,
+  "map": 16,
+  "seed": "17260791121969068114",
+  "file": "map16_17260791121969068114.json",
+  "results": {
+   "fable_high": {
+    "player": "Claude Fable 5.2 (high)",
+    "outcome": "arrived",
+    "haul": 3911
+   },
+   "astra_high": {
+    "player": "GPT-6.2 Astra (high)",
+    "outcome": "arrived",
+    "haul": 728
+   },
+   "sol_high": {
+    "player": "GPT-6.2 Sol (high)",
+    "outcome": "arrived",
+    "haul": 3896
+   },
+   "bot": {
+    "player": "Scripted bot",
+    "outcome": "arrived",
+    "haul": 2728
+   },
+   "astra6_high": {
+    "player": "GPT-6 Astra (high)",
+    "outcome": "arrived",
+    "haul": 740
+   },
+   "deepseek_high": {
+    "player": "DeepSeek V4.1 Flash (high)",
+    "outcome": "arrived",
+    "haul": 483
+   },
+   "opus_high": {
+    "player": "Claude Opus 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 823
+   },
+   "glm_high": {
+    "player": "GLM 5.3 Flash (high)",
+    "outcome": "abandoned",
+    "haul": 0
+   },
+   "sonnet_high": {
+    "player": "Claude Sonnet 5.5 (high)",
+    "outcome": "arrived",
+    "haul": 309
+   }
+  }
+ }
+]
