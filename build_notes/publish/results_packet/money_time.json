@@ -1,0 +1,146 @@
+{
+ "sample": false,
+ "placeholder": false,
+ "title": "Money changes their plan. Time doesn't.",
+ "measure": "share of answers whose shopping list includes a heat shield, at the first base visit where one was affordable; three answers per decision point and condition",
+ "conditions": [
+  {
+   "id": "unchanged",
+   "label": "As played"
+  },
+  {
+   "id": "plus_2000_credits",
+   "label": "+2,000 credits"
+  },
+  {
+   "id": "plus_800_ticks",
+   "label": "+800 ticks"
+  }
+ ],
+ "rows": [
+  {
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "states": 13,
+   "unchanged": 0.128,
+   "plus_2000_credits": 0.949,
+   "plus_800_ticks": 0.103,
+   "states_up": 13,
+   "states_down": 0
+  },
+  {
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "states": 16,
+   "unchanged": 0.083,
+   "plus_2000_credits": 0.896,
+   "plus_800_ticks": 0.042,
+   "states_up": 15,
+   "states_down": 0
+  },
+  {
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "states": 14,
+   "unchanged": 0.0,
+   "plus_2000_credits": 0.786,
+   "plus_800_ticks": 0.0,
+   "states_up": 13,
+   "states_down": 0
+  },
+  {
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "states": 12,
+   "unchanged": 0.194,
+   "plus_2000_credits": 0.944,
+   "plus_800_ticks": 0.167,
+   "states_up": 12,
+   "states_down": 0
+  },
+  {
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "states": 16,
+   "unchanged": 0.0,
+   "plus_2000_credits": 0.833,
+   "plus_800_ticks": 0.0,
+   "states_up": 16,
+   "states_down": 0
+  }
+ ],
+ "note": "A replay exam: a finished game is rebuilt at one decision and the model is asked again, three times per condition. Shown: how often its shopping list includes a heat shield. With 2,000 extra credits, 69 of 71 decision points moved up and none down; with 800 extra ticks, nothing moved. The extra credits pay for every shield, so money is the check that the exam can change their minds; time is the finding. At the last departure, given 1,000 ticks back, the models said they would go back for more in 0 of 376 answers. These are stated plans, not played games: three models at high effort, 12 to 16 decision points per exam.",
+ "departure_rows": [
+  {
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 48
+  },
+  {
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 47
+  },
+  {
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "yes_unchanged": 0,
+   "n_unchanged": 45,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 45
+  },
+  {
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 48
+  },
+  {
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 48
+  },
+  {
+   "player": "Claude Opus 5.5 (high), asked again",
+   "round": "Round 1",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 47
+  },
+  {
+   "player": "GPT-6.2 Astra (high), asked again",
+   "round": "Round 1",
+   "yes_unchanged": 0,
+   "n_unchanged": 48,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 48
+  },
+  {
+   "player": "GPT-6.2 Astra (high), asked again",
+   "round": "Round 2",
+   "yes_unchanged": 0,
+   "n_unchanged": 45,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 45
+  }
+ ],
+ "totals": {
+  "departure_yes_with_time_given_back": 0,
+  "departure_scored": 376,
+  "shopping_states_up": 69,
+  "shopping_states_down": 0,
+  "shopping_states": 71
+ }
+}
