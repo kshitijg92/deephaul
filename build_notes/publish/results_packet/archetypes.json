@@ -1827,12 +1827,7 @@
    "reason": "GPT-6 Astra has no card: it is an older-generation model and appears on the generations chart (Round 1: 0.060 at high, 0.135 at xhigh; Round 2: 0.101 at high)."
   }
  ],
- "pending": [
-  {
-   "status": "pending",
-   "reason": "not read yet; no card and no numbers"
-  }
- ],
+ "pending": [],
  "settings_without_a_card": [
   "GPT-6.2 Astra (xhigh), (medium), (low)",
   "GPT-6.2 Sol (xhigh)",

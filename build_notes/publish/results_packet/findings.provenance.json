@@ -581,12 +581,7 @@
    }
   }
  ],
- "pending": [
-  {
-   "status": "pending",
-   "reason": "not read yet; no numbers in this packet"
-  }
- ],
+ "pending": [],
  "blocks": {
   "leaderboard": "selected_rows + bot, Round 2, effort high, no advice note",
   "chart": "chart_rows: every Round 2 setting without an advice note; rows with one game per map are kept apart in findings.json (chart._rows_one_game_per_map)",
@@ -611,7 +606,7 @@
  "reading_rules": [
   "Only a fixed list of fields is decoded from the call logs (scripts/dhlib.py CALL_FIELDS): state, action, validity, the visible note, timing, token counts. Reasoning fields of closed models are never decoded.",
   "Reasoning text is read for DeepSeek V4.1 Flash and GLM 5.3 Flash only (open-weight), for the two quotes marked as reasoning in archetypes.json.",
-  "Folders and rows of masked models are skipped undecoded."
+  "Folders and rows of runs outside this packet are skipped undecoded."
  ],
  "sources": {
   "logs": [
@@ -2762,18 +2757,18 @@
   },
   {
    "file": "archetypes.json",
-   "sha256": "6b54a70d4b2a29e59b55813a433d2af98fae71dfd85baa165443b1cfd054f52d",
-   "bytes": 65614
+   "sha256": "be5a1eb1028de0bd148823cb1f88358e0cd1db339c61279dc185817e5a3b7c8d",
+   "bytes": 65506
   },
   {
    "file": "figures.json",
-   "sha256": "0c9a98f3ebf6fab1ecab1faa5ce02ca0908854a8c5867f0b8f0de324cdef7322",
-   "bytes": 922142
+   "sha256": "87b56154b9b0e4bd635b92ac6920771544befa8e8c50c7508d8ca8ec491ea79e",
+   "bytes": 920869
   },
   {
    "file": "findings.json",
-   "sha256": "7da8a23c471c496d4683040f65e7a9bfd658800433cf9d34516f473c82933ac1",
-   "bytes": 17363
+   "sha256": "bbaa071e9905c6c579cac120439aa0f11e2e21ef4d1023af3a34c1dcd5037272",
+   "bytes": 16924
   }
  ]
 }

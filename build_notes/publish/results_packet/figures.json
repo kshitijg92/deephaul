@@ -1211,12 +1211,7 @@
     "clear": false
    }
   ],
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "Mean share of the ceiling ± 1 standard error over the 16 per-map means (two games averaged within a map). Round 2, rules dh-0.3, effort high, no advice note. Rows are in order of mean score; with 16 maps the order alone is not a ranking."
  },
  "maps": {
@@ -16587,12 +16582,7 @@
     "summary_line": 85
    }
   ],
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "How each game ended. Only \"arrived\" scores; every other outcome scores 0. The number of games differs by row (32 or 16)."
  },
  "race": {
@@ -20400,12 +20390,7 @@
     "calls_per_game": 13.06
    }
   ],
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "Every call of every game, counted by what the reply did. Models have 32 games and the scripted bot 16, so compare calls per game. \"Route planner\" counts both previews and confirmed routes; a reply the game could not accept is counted as rejected and nowhere else."
  },
  "tradeoff": {
@@ -34054,12 +34039,7 @@
     725.2
    ]
   },
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "One record per game. Minutes are the sum of the call times of a game. Hauls on different maps are not comparable without the ceiling: use the share for that."
  },
  "effort_slopes": {
@@ -35868,12 +35848,7 @@
     "median_minutes_excluding_them": 8.3
    }
   ],
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "Time is the sum of call times and includes waiting on the provider. Some single calls took more than an hour; the column that leaves them out is the fairer one for the rows that have them. Cost is a list-price equivalent: the tokens a game used at public per-token prices, as a finding about the play. The GPT-6.2 Astra price is taken from third-party summaries and is not verified against the vendor's own price page."
  },
  "hints": {
@@ -37311,12 +37286,7 @@
     "test": "two-sided sign test over maps; bootstrap 95% interval of the mean difference"
    }
   },
-  "pending": [
-   {
-    "status": "pending",
-    "reason": "not read yet; no numbers"
-   }
-  ],
+  "pending": [],
   "note": "Round 2 has two open-weight models (DeepSeek V4.1 Flash and GLM 5.3 Flash, both at high). The Round 1 rows are one game per map on the development maps. MiniMax M3 played 4 of the 16 maps."
  },
  "kit_proposals": {

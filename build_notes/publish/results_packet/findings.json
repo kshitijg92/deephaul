@@ -51,7 +51,8 @@
         "score": 0.0043,
         "_se": 0.0012
       }
-    ]
+    ],
+    "note": "Each map has a ceiling: an upper bound on the credits any run could bank there. A game's share is what it banks at the depot divided by that ceiling; a game that doesn't reach the depot scores zero. For example, on map 2 the ceiling is 27,341 credits; Claude Fable 5.2 banked 10,288 there in its first game, a share of 0.38. Each bar is the mean over the 16 Round 2 maps, two games per map (one for the scripted bot)."
   },
   "race": {
     "file": "data/race_map15.json",
