@@ -1,0 +1,1263 @@
+{
+ "round2": [
+  {
+   "model": "GPT-6.2 Astra",
+   "lab": "OpenAI",
+   "path": "CLI (Codex)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.157,
+     "se": 0.036,
+     "maps": 16,
+     "games": 32,
+     "arrived": 27,
+     "clock_left_at_arrival": 0.441,
+     "basis": "two games per map, averaged within each map first",
+     "note": "One game (map 5454311876857534423, game 2) is scored 0 but its calls file belongs to a later unfinished re-run, so it cannot be checked. Without it 0.166 ± 0.038; with a replayed game in its place 0.169 ± 0.038. The order of the four levels is the same on all three bases."
+    },
+    {
+     "level": "medium",
+     "mean": 0.203,
+     "se": 0.034,
+     "maps": 16,
+     "games": 32,
+     "arrived": 29,
+     "clock_left_at_arrival": 0.435,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "high",
+     "mean": 0.327,
+     "se": 0.047,
+     "maps": 16,
+     "games": 32,
+     "arrived": 31,
+     "clock_left_at_arrival": 0.414,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.398,
+     "se": 0.058,
+     "maps": 16,
+     "games": 32,
+     "arrived": 29,
+     "clock_left_at_arrival": 0.332,
+     "basis": "two games per map, averaged within each map first"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "low",
+     "mean": 0.195,
+     "se": 0.048,
+     "maps": 16,
+     "games": 16,
+     "arrived": 13,
+     "clock_left_at_arrival": 0.405,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "medium",
+     "mean": 0.235,
+     "se": 0.054,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.43,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.273,
+     "se": 0.05,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.457,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.344,
+     "se": 0.064,
+     "maps": 16,
+     "games": 16,
+     "arrived": 14,
+     "clock_left_at_arrival": 0.343,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "low_versions": {
+    "as_scored": {
+     "mean": 0.157,
+     "se": 0.036,
+     "games": 32,
+     "arrived": 27
+    },
+    "without_unverifiable_game": {
+     "mean": 0.166,
+     "se": 0.038,
+     "games": 31,
+     "arrived": 27
+    },
+    "with_replayed_game": {
+     "mean": 0.169,
+     "se": 0.038,
+     "games": 32,
+     "arrived": 28
+    }
+   },
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 12,
+     "losses": 4,
+     "ties": 0,
+     "p": 0.0768,
+     "mean_diff": 0.149,
+     "ci95": [
+      -0.016,
+      0.306
+     ],
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 11,
+     "losses": 5,
+     "ties": 0,
+     "p": 0.2101,
+     "mean_diff": 0.072,
+     "ci95": [
+      -0.072,
+      0.206
+     ],
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 12,
+     "losses": 4,
+     "ties": 0,
+     "p": 0.0768,
+     "mean_diff": 0.241,
+     "ci95": [
+      0.119,
+      0.375
+     ],
+     "kind": "descriptive",
+     "clear": false,
+     "note": "two-game means; RESULTS.md:101 cites the same 12 of 16, p = 0.077"
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 11,
+     "losses": 5,
+     "ties": 0,
+     "p": 0.2101,
+     "mean_diff": 0.071,
+     "ci95": [
+      -0.011,
+      0.147
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 12,
+     "losses": 4,
+     "ties": 0,
+     "p": 0.0768,
+     "mean_diff": 0.123,
+     "ci95": [
+      0.03,
+      0.21
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 10,
+     "losses": 6,
+     "ties": 0,
+     "p": 0.4545,
+     "mean_diff": 0.047,
+     "ci95": [
+      -0.017,
+      0.113
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 14,
+     "losses": 2,
+     "ties": 0,
+     "p": 0.0042,
+     "mean_diff": 0.17,
+     "ci95": [
+      0.072,
+      0.276
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 13,
+     "losses": 3,
+     "ties": 0,
+     "p": 0.0213,
+     "mean_diff": 0.195,
+     "ci95": [
+      0.087,
+      0.303
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "pooled: Round 1 two-game means + Round 2 game 1, 32 maps",
+     "maps": 32,
+     "wins": 21,
+     "losses": 11,
+     "ties": 0,
+     "p": 0.11,
+     "mean_diff": 0.08,
+     "ci95": [
+      -0.003,
+      0.159
+     ],
+     "clear": false
+    }
+   ]
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "lab": "Anthropic",
+   "path": "CLI (Claude Code)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.001,
+     "se": 0.001,
+     "maps": 16,
+     "games": 16,
+     "arrived": 2,
+     "clock_left_at_arrival": 0.616,
+     "basis": "one game per map (game 1)",
+     "note": "low has one game per map only"
+    },
+    {
+     "level": "high",
+     "mean": 0.03,
+     "se": 0.006,
+     "maps": 16,
+     "games": 32,
+     "arrived": 31,
+     "clock_left_at_arrival": 0.45,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.21,
+     "se": 0.032,
+     "maps": 16,
+     "games": 32,
+     "arrived": 32,
+     "clock_left_at_arrival": 0.39,
+     "basis": "two games per map, averaged within each map first"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "low",
+     "mean": 0.001,
+     "se": 0.001,
+     "maps": 16,
+     "games": 16,
+     "arrived": 2,
+     "clock_left_at_arrival": 0.616,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.031,
+     "se": 0.008,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.442,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.191,
+     "se": 0.046,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.392,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 16,
+     "losses": 0,
+     "ties": 0,
+     "p": 3.1e-05,
+     "mean_diff": 0.19,
+     "ci95": [
+      0.109,
+      0.284
+     ],
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 15,
+     "losses": 1,
+     "ties": 0,
+     "p": 0.00052,
+     "mean_diff": 0.16,
+     "ci95": [
+      0.079,
+      0.256
+     ],
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 16,
+     "losses": 0,
+     "ties": 0,
+     "p": 3.1e-05,
+     "mean_diff": 0.18,
+     "ci95": [
+      0.126,
+      0.242
+     ],
+     "clear": true
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 15,
+     "losses": 1,
+     "ties": 0,
+     "p": 0.00052,
+     "mean_diff": 0.03,
+     "ci95": [
+      0.015,
+      0.046
+     ],
+     "kind": "descriptive",
+     "clear": true
+    }
+   ]
+  },
+  {
+   "model": "GPT-6.2 Sol",
+   "lab": "OpenAI",
+   "path": "CLI (Codex)",
+   "levels": [
+    {
+     "level": "high",
+     "mean": 0.176,
+     "se": 0.025,
+     "maps": 16,
+     "games": 32,
+     "arrived": 31,
+     "clock_left_at_arrival": 0.371,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.267,
+     "se": 0.044,
+     "maps": 16,
+     "games": 32,
+     "arrived": 32,
+     "clock_left_at_arrival": 0.349,
+     "basis": "two games per map, averaged within each map first"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "high",
+     "mean": 0.182,
+     "se": 0.044,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.35,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.302,
+     "se": 0.064,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.377,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 11,
+     "losses": 5,
+     "ties": 0,
+     "p": 0.2101,
+     "mean_diff": 0.09,
+     "ci95": [
+      0.012,
+      0.172
+     ],
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 12,
+     "losses": 4,
+     "ties": 0,
+     "p": 0.0768,
+     "mean_diff": 0.12,
+     "ci95": [
+      0.01,
+      0.255
+     ],
+     "kind": "descriptive",
+     "clear": false
+    }
+   ]
+  },
+  {
+   "model": "DeepSeek V4.1 Flash",
+   "lab": "DeepSeek",
+   "path": "API (Perplexity)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.004,
+     "se": 0.002,
+     "maps": 16,
+     "games": 16,
+     "arrived": 8,
+     "clock_left_at_arrival": 0.349,
+     "basis": "one game per map (game 1)",
+     "note": "low has one game per map only"
+    },
+    {
+     "level": "high",
+     "mean": 0.047,
+     "se": 0.017,
+     "maps": 16,
+     "games": 32,
+     "arrived": 24,
+     "clock_left_at_arrival": 0.363,
+     "basis": "two games per map, averaged within each map first"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "low",
+     "mean": 0.004,
+     "se": 0.002,
+     "maps": 16,
+     "games": 16,
+     "arrived": 8,
+     "clock_left_at_arrival": 0.349,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.033,
+     "se": 0.014,
+     "maps": 16,
+     "games": 16,
+     "arrived": 13,
+     "clock_left_at_arrival": 0.361,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 11,
+     "losses": 2,
+     "ties": 3,
+     "p": 0.0225,
+     "mean_diff": 0.029,
+     "ci95": [
+      0.009,
+      0.058
+     ],
+     "clear": true
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "high two-game mean against low game 1",
+     "maps": 16,
+     "wins": 13,
+     "losses": 1,
+     "ties": 2,
+     "p": 0.0018,
+     "mean_diff": 0.043,
+     "ci95": [
+      0.014,
+      0.079
+     ],
+     "kind": "descriptive",
+     "clear": true
+    }
+   ]
+  }
+ ],
+ "round1": [
+  {
+   "model": "GPT-6.2 Astra",
+   "lab": "OpenAI",
+   "path": "CLI (Codex)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.152,
+     "se": 0.03,
+     "maps": 16,
+     "games": 32,
+     "arrived": 28,
+     "clock_left_at_arrival": 0.449,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "medium",
+     "mean": 0.197,
+     "se": 0.022,
+     "maps": 16,
+     "games": 32,
+     "arrived": 26,
+     "clock_left_at_arrival": 0.449,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "high",
+     "mean": 0.322,
+     "se": 0.033,
+     "maps": 16,
+     "games": 32,
+     "arrived": 32,
+     "clock_left_at_arrival": 0.371,
+     "basis": "two games per map, averaged within each map first",
+     "note": "game 2 on maps 1-4 from R1cli_repeat, maps 5-16 from R1v03_rep2. SE is 0.0335 unrounded; committed tables print 0.033."
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.41,
+     "se": 0.051,
+     "maps": 16,
+     "games": 32,
+     "arrived": 30,
+     "clock_left_at_arrival": 0.305,
+     "basis": "two games per map, averaged within each map first"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "low",
+     "mean": 0.139,
+     "se": 0.031,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.442,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "medium",
+     "mean": 0.165,
+     "se": 0.03,
+     "maps": 16,
+     "games": 16,
+     "arrived": 12,
+     "clock_left_at_arrival": 0.446,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.329,
+     "se": 0.034,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.373,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.413,
+     "se": 0.058,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.299,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 14,
+     "losses": 2,
+     "ties": 0,
+     "p": 0.0042,
+     "mean_diff": 0.274,
+     "ci95": [
+      0.155,
+      0.387
+     ],
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 15,
+     "losses": 1,
+     "ties": 0,
+     "p": 0.00052,
+     "mean_diff": 0.258,
+     "ci95": [
+      0.172,
+      0.351
+     ],
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 10,
+     "losses": 6,
+     "ties": 0,
+     "p": 0.4545,
+     "mean_diff": 0.088,
+     "ci95": [
+      0.008,
+      0.168
+     ],
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 14,
+     "losses": 2,
+     "ties": 0,
+     "p": 0.0042,
+     "mean_diff": 0.125,
+     "ci95": [
+      0.064,
+      0.188
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 10,
+     "losses": 6,
+     "ties": 0,
+     "p": 0.4545,
+     "mean_diff": 0.045,
+     "ci95": [
+      -0.017,
+      0.108
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 12,
+     "losses": 4,
+     "ties": 0,
+     "p": 0.0768,
+     "mean_diff": 0.17,
+     "ci95": [
+      0.082,
+      0.264
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 14,
+     "losses": 2,
+     "ties": 0,
+     "p": 0.0042,
+     "mean_diff": 0.213,
+     "ci95": [
+      0.126,
+      0.304
+     ],
+     "kind": "descriptive",
+     "clear": true
+    }
+   ]
+  },
+  {
+   "model": "GPT-6 Luna",
+   "lab": "OpenAI",
+   "path": "API (OpenAI Responses)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.0,
+     "se": 0.0,
+     "maps": 16,
+     "games": 16,
+     "arrived": 0,
+     "clock_left_at_arrival": null,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "medium",
+     "mean": 0.001,
+     "se": 0.001,
+     "maps": 16,
+     "games": 16,
+     "arrived": 1,
+     "clock_left_at_arrival": 0.262,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.001,
+     "se": 0.001,
+     "maps": 16,
+     "games": 16,
+     "arrived": 1,
+     "clock_left_at_arrival": 0.411,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.0,
+     "se": 0.0,
+     "maps": 16,
+     "games": 16,
+     "arrived": 1,
+     "clock_left_at_arrival": 0.444,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 0,
+     "ties": 15,
+     "p": 1.0,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 0,
+     "ties": 15,
+     "p": 1.0,
+     "mean_diff": 0.001,
+     "ci95": [
+      0.0,
+      0.003
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 0,
+     "losses": 1,
+     "ties": 15,
+     "p": 1.0,
+     "mean_diff": -0.0,
+     "ci95": [
+      -0.001,
+      0.0
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 1,
+     "ties": 14,
+     "p": 1.0,
+     "mean_diff": -0.0,
+     "ci95": [
+      -0.002,
+      0.0
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 0,
+     "ties": 15,
+     "p": 1.0,
+     "mean_diff": 0.001,
+     "ci95": [
+      0.0,
+      0.002
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 1,
+     "ties": 14,
+     "p": 1.0,
+     "mean_diff": -0.001,
+     "ci95": [
+      -0.003,
+      0.0
+     ],
+     "kind": "descriptive",
+     "clear": false
+    }
+   ],
+   "note": "Floor effect: most games end stalled or destroyed at every level."
+  },
+  {
+   "model": "Claude Haiku 5.5",
+   "lab": "Anthropic",
+   "path": "API (Anthropic)",
+   "levels": [
+    {
+     "level": "low",
+     "mean": 0.0,
+     "se": 0.0,
+     "maps": 16,
+     "games": 16,
+     "arrived": 0,
+     "clock_left_at_arrival": null,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "medium",
+     "mean": 0.0,
+     "se": 0.0,
+     "maps": 16,
+     "games": 16,
+     "arrived": 1,
+     "clock_left_at_arrival": 0.618,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "high",
+     "mean": 0.023,
+     "se": 0.013,
+     "maps": 16,
+     "games": 16,
+     "arrived": 9,
+     "clock_left_at_arrival": 0.513,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.047,
+     "se": 0.025,
+     "maps": 16,
+     "games": 16,
+     "arrived": 4,
+     "clock_left_at_arrival": 0.552,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 4,
+     "losses": 0,
+     "ties": 12,
+     "p": 0.125,
+     "mean_diff": 0.047,
+     "ci95": [
+      0.002,
+      0.098
+     ],
+     "clear": false
+    },
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 1,
+     "losses": 0,
+     "ties": 15,
+     "p": 1.0,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.001
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 8,
+     "losses": 0,
+     "ties": 8,
+     "p": 0.0078,
+     "mean_diff": 0.023,
+     "ci95": [
+      0.006,
+      0.051
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 4,
+     "losses": 5,
+     "ties": 7,
+     "p": 1.0,
+     "mean_diff": 0.023,
+     "ci95": [
+      -0.029,
+      0.081
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 8,
+     "losses": 0,
+     "ties": 8,
+     "p": 0.0078,
+     "mean_diff": 0.023,
+     "ci95": [
+      0.006,
+      0.051
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 4,
+     "losses": 0,
+     "ties": 12,
+     "p": 0.125,
+     "mean_diff": 0.046,
+     "ci95": [
+      0.002,
+      0.098
+     ],
+     "kind": "descriptive",
+     "clear": false
+    }
+   ],
+   "note": "At xhigh 8 of 16 games ended on runs of invalid replies, mostly empty replies that had used the whole 64,000-token output budget; arrivals peak at high (9 of 16) and fall to 4 at xhigh."
+  },
+  {
+   "model": "GPT-6.2 Sol",
+   "lab": "OpenAI",
+   "path": "CLI (Codex)",
+   "levels": [
+    {
+     "level": "high",
+     "mean": 0.098,
+     "se": 0.02,
+     "maps": 16,
+     "games": 32,
+     "arrived": 30,
+     "clock_left_at_arrival": 0.431,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.234,
+     "se": 0.054,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.361,
+     "basis": "one game per map (game 1)",
+     "note": "xhigh has one game per map"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "high",
+     "mean": 0.089,
+     "se": 0.025,
+     "maps": 16,
+     "games": 16,
+     "arrived": 14,
+     "clock_left_at_arrival": 0.439,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.234,
+     "se": 0.054,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.361,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 15,
+     "losses": 1,
+     "ties": 0,
+     "p": 0.00052,
+     "mean_diff": 0.145,
+     "ci95": [
+      0.045,
+      0.262
+     ],
+     "kind": "descriptive",
+     "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "xhigh game 1 against high two-game mean (the readout's pairing)",
+     "maps": 16,
+     "wins": 14,
+     "losses": 2,
+     "ties": 0,
+     "p": 0.0042,
+     "mean_diff": 0.136,
+     "ci95": [
+      0.05,
+      0.239
+     ],
+     "kind": "descriptive",
+     "clear": true
+    }
+   ]
+  },
+  {
+   "model": "GPT-6 Astra",
+   "lab": "OpenAI",
+   "path": "CLI (Codex)",
+   "levels": [
+    {
+     "level": "high",
+     "mean": 0.06,
+     "se": 0.016,
+     "maps": 16,
+     "games": 32,
+     "arrived": 30,
+     "clock_left_at_arrival": 0.415,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.135,
+     "se": 0.027,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.447,
+     "basis": "one game per map (game 1)",
+     "note": "xhigh has one game per map"
+    }
+   ],
+   "levels_game1": [
+    {
+     "level": "high",
+     "mean": 0.06,
+     "se": 0.017,
+     "maps": 16,
+     "games": 16,
+     "arrived": 15,
+     "clock_left_at_arrival": 0.409,
+     "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.135,
+     "se": 0.027,
+     "maps": 16,
+     "games": 16,
+     "arrived": 16,
+     "clock_left_at_arrival": 0.447,
+     "basis": "one game per map (game 1)"
+    }
+   ],
+   "comparisons": [
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 11,
+     "losses": 5,
+     "ties": 0,
+     "p": 0.2101,
+     "mean_diff": 0.075,
+     "ci95": [
+      0.01,
+      0.138
+     ],
+     "kind": "descriptive",
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "xhigh game 1 against high two-game mean (the readout's pairing)",
+     "maps": 16,
+     "wins": 9,
+     "losses": 7,
+     "ties": 0,
+     "p": 0.8036,
+     "mean_diff": 0.075,
+     "ci95": [
+      0.007,
+      0.139
+     ],
+     "kind": "descriptive",
+     "clear": false
+    }
+   ]
+  }
+ ],
+ "comparisons_coverage": "Every pair of levels is listed for each model, except that for one-game-only low levels (Opus, DeepSeek on Round 2) only the pairs shown are possible.",
+ "not_included": [
+  "Claude Opus 5.5, Claude Fable 5.2 and every other Round 1 model played one effort level only on Round 1 (high).",
+  "Claude Fable 5.2, GPT-6 Astra, GLM 5.3 Flash and Claude Sonnet 5.5 played one effort level only on Round 2 (high).",
+  "Advice-note arms are not effort levels and are left out."
+ ]
+}
