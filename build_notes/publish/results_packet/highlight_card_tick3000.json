@@ -1,0 +1,23 @@
+{
+ "sample": false,
+ "kind": "The exception",
+ "title": "Tick 3,000 of 3,000.",
+ "model": "GPT-6.2 Sol (xhigh)",
+ "where": "Round 1 · Map 15 · one game",
+ "body": "Of 1,078 arrivals under the current rules, one landed on the last tick. Sol sold its load at tick 2,785, planned a run down for ten Halvine that would arrive at tick 2,999, took a cave-in and two gas hits on the way, and reached the depot at tick 3,000 with 37,947 credits. One tick later and it would have scored zero.",
+ "quote": "If a hazard interrupts at (6,118), move D to reach the depot on the final tick.",
+ "watch": null,
+ "clip": null,
+ "_open": {
+  "folder": "R1gen_cli_xhigh",
+  "tag": "codex_gpt-6.2-sol_xhigh_5584400935043824303_fog_dh03",
+  "seed": "5584400935043824303",
+  "map": 15,
+  "calls": [
+   116,
+   125
+  ],
+  "key_call": 125
+ },
+ "_source": "runs_build/pilot/R1gen_cli_xhigh/summary.jsonl (arrived, haul 37947, ticks 3000, 125 calls); calls 118 (tick 2785, at base) and 125 (tick 3000, depot)"
+}
