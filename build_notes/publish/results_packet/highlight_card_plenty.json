@@ -1,0 +1,24 @@
+{
+ "sample": false,
+ "kind": "The reasoning",
+ "title": "“Plenty. We could mine more.”",
+ "model": "DeepSeek V4.1 Flash (high)",
+ "where": "Round 2 · Map 6 · game 1",
+ "body": "DeepSeek is an open model, so its reasoning can be read. At tick 744 of 3,000 it worked out that the trip home and the dive would take 470 to 570 ticks, and decided it had plenty of time. Then it set off for the depot at tick 820 without another trip and arrived at tick 1,272, with 1,728 ticks unused and 384 credits.",
+ "quote": "Returning adds 71 ticks, then going down maybe 400-500 ticks. Plenty. We could mine more.",
+ "watch": null,
+ "clip": null,
+ "_open": {
+  "folder": "R2_pplx",
+  "tag": "perplexity_api_perplexity_deepseek-v4.1-flash_high_15972676487919186711_fog_dh03",
+  "seed": "15972676487919186711",
+  "map": 6,
+  "game": 1,
+  "calls": [
+   52,
+   69
+  ],
+  "key_call": 52
+ },
+ "_source": "runs_build/pilot/R2_pplx/summary.jsonl (row for this tag: arrived, haul 384, ticks 1272, 69 calls); calls file call 52 (meta.reasoning_text contains the quote), call 55 last at base (tick 820), call 69 arrival (tick 1272)"
+}
