@@ -1,0 +1,86 @@
+{
+  "headline": {
+    "title": "The AIs clock out early.",
+    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Give the top three 1,000 extra ticks and they still won't go back for more: 0 of 376 answers."
+  },
+  "palette": {
+    "anthropic": [
+      "#ae5528",
+      "#c3972a"
+    ],
+    "openai": [
+      "#30b4ad",
+      "#3a75af"
+    ],
+    "other_labs": {
+      "color": "#b57bdd",
+      "marker": "square"
+    },
+    "scripted_bot": {
+      "color": "#aaa59c",
+      "stroke": "dashed"
+    }
+  },
+  "leaderboard": {
+    "rows": "findings.json leaderboard.rows (nine, unchanged order, no rank numbers)",
+    "archetype_by_name": {
+      "Claude Fable 5.2 (high)": "The Surveyor",
+      "GPT-6.2 Astra (high)": "The Bruiser",
+      "GPT-6.2 Sol (high)": "The Plodder",
+      "Scripted bot": "The Metronome",
+      "GPT-6 Astra (high)": "older generation",
+      "DeepSeek V4.1 Flash (high)": "The Sat-Nav Commuter",
+      "Claude Opus 5.5 (high)": "The Sightseer",
+      "GLM 5.3 Flash (high)": "The Armchair Strategist",
+      "Claude Sonnet 5.5 (high)": "The Head-First Diver"
+    }
+  },
+  "effort_chart": {
+    "title": "Effort changes the picture.",
+    "subline": "Claude Opus 5.5 went from 0.030 at high to 0.210 at xhigh, ahead on all 16 maps. For GPT-6.2 Astra and Sol, more effort didn't clearly help.",
+    "add_row": {
+      "label": "Claude Opus 5.5",
+      "sub": "low",
+      "mean": 0.001,
+      "se": 0.001
+    },
+    "archetype_by_name": {
+      "Claude Opus 5.5 (xhigh)": "The Slow Cooker",
+      "Claude Opus 5.5 (low)": "Runs on Fumes"
+    }
+  },
+  "third_card": {
+    "replace_title": "Hull at 8. Hold full.",
+    "use_alternate_title": "Seven tiles away. Not taken.",
+    "kind": "The detour",
+    "model": "Claude Opus 5.5 (high)",
+    "where": "Round 2 · Map 1 · game 1",
+    "body": "Halvine is the jackpot ore: one chunk sells for up to 1,850 credits, where the next-best ore tops out at 480. With 1,689 ticks left, Opus scanned and saw a chunk seven tiles away on its own row. It dug on down and arrived with 24 credits in total. On the same map, Fable sold one chunk from that seam for 1,736.",
+    "quote": "Optional Halvine at (12,79); not worth the detour.",
+    "quote_attribution": "Claude Opus 5.5 wrote in its notes",
+    "show_quote": true,
+    "watch": null
+  },
+  "lower_charts": {
+    "remove_plate": "PROPOSED FIGURES",
+    "maps": {
+      "players": [
+        "Claude Fable 5.2 (high)",
+        "GPT-6.2 Astra (high)",
+        "Claude Opus 5.5 (high)"
+      ],
+      "runs": 48
+    },
+    "outcomes": {
+      "players": "all nine leaderboard players",
+      "runs": 144,
+      "data": "figures.json outcomes / kit_proposals (all nine)"
+    },
+    "actions": {
+      "players": "all nine leaderboard players",
+      "runs": 144,
+      "title": "More actions. Not always more haul.",
+      "data": "figures.json actions_figure"
+    }
+  }
+}
