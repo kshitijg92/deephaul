@@ -67,9 +67,29 @@
    "plus_800_ticks": 0.0,
    "states_up": 16,
    "states_down": 0
+  },
+  {
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "states": 16,
+   "unchanged": 0.146,
+   "plus_2000_credits": 0.917,
+   "plus_800_ticks": 0.125,
+   "states_up": 15,
+   "states_down": 0
+  },
+  {
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "states": 16,
+   "unchanged": 0.125,
+   "plus_2000_credits": 1.0,
+   "plus_800_ticks": 0.146,
+   "states_up": 15,
+   "states_down": 0
   }
  ],
- "note": "A replay exam: a finished game is rebuilt at one decision and the model is asked again, three times per condition. Shown: how often its shopping list includes a heat shield. With 2,000 extra credits, 69 of 71 decision points moved up and none down; with 800 extra ticks, nothing moved. The extra credits pay for every shield, so money is the check that the exam can change their minds; time is the finding. At the last departure, given 1,000 ticks back, the models said they would go back for more in 0 of 376 answers. These are stated plans, not played games: three models at high effort, 12 to 16 decision points per exam.",
+ "note": "A replay exam: a finished game is rebuilt at one decision and the model is asked again, three times per condition. Shown: how often its shopping list includes a heat shield. With 2,000 extra credits, 99 of 103 decision points moved up and none down; with 800 extra ticks, the share stayed where it was (no clear change in any of the seven exams). The extra credits pay for every shield, so money is the check that the exam can change their minds; time is the finding. At the last departure, given 1,000 ticks back, the models said they would go back for more in 0 of 465 answers. These are stated plans, not played games: five models at high effort, 12 to 16 decision points per exam.",
  "departure_rows": [
   {
    "player": "GPT-6.2 Astra (high)",
@@ -134,13 +154,29 @@
    "n_unchanged": 45,
    "yes_plus_1000_ticks": 0,
    "n_plus_1000_ticks": 45
+  },
+  {
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "yes_unchanged": 0,
+   "n_unchanged": 47,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 44
+  },
+  {
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "yes_unchanged": 0,
+   "n_unchanged": 45,
+   "yes_plus_1000_ticks": 0,
+   "n_plus_1000_ticks": 45
   }
  ],
  "totals": {
   "departure_yes_with_time_given_back": 0,
-  "departure_scored": 376,
-  "shopping_states_up": 69,
+  "departure_scored": 465,
+  "shopping_states_up": 99,
   "shopping_states_down": 0,
-  "shopping_states": 71
+  "shopping_states": 103
  }
 }
