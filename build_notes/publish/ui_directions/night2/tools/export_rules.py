@@ -10,7 +10,7 @@ from deephaul.core import constants as C
 P = C.DEFAULT
 rules = dict(
     version=A.RULES_VERSION, width=P.width, height=P.height, spawn=list(P.spawn), base_cols=list(P.base_x), depot_row=P.depot_row,
-    bands=[list(b) for b in P.bands], keel_rows=[list(k) for k in P.keel_rows], heat_bands=[list(h) for h in P.heat_bands],
+    bands=[list(b) for b in P.bands], keel_rows=[list(k) for k in P.keel_rows], keel_gaps=dict(count=C.KEEL_GAP_COUNT, width=C.KEEL_GAP_WIDTH), heat_bands=[list(h) for h in P.heat_bands],
     terrain_names=list(C.TERRAIN_NAMES),
     ore=dict(glyphs=list(C.ORE_GLYPHS), names=list(C.ORE_NAMES), mass=list(C.ORE_MASS), price=[list(p) for p in C.PRICE_RANGE]),
     lines=list(C.LINES), tier_value=dict(zip(C.LINES, [list(v) for v in P.tier_value])), tier_price=dict(zip(C.LINES, [list(v) for v in P.tier_price])),
