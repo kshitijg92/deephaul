@@ -1,0 +1,605 @@
+{
+  "skills": [
+    "Planning with the clock",
+    "Risk and margin",
+    "Trading value for capacity",
+    "Scouting before committing",
+    "Strategy discovery",
+    "Execution under pressure",
+    "Instructive failure"
+  ],
+  "highlights": [
+    {
+      "id": "map15-clock-twin",
+      "title": "Two Clocks, One Map",
+      "skill": "Planning with the clock",
+      "tagline": "Opus takes the early finish while Fable keeps mining for its biggest delivery in the standard arm.",
+      "story": [
+        "On Map 15, Opus turns an early descent into a completed delivery. It opens the lower barrier with a charge, arrives at tick 1,496 and banks 1,450. Fable is playing the same map on the same clock, but much later in its run it is still mining.",
+        "Fable enters the last stretch with 24,660 already banked and four Halvine in the hold. It adds six more before turning toward the depot, then stops collecting and delivers at tick 2,630. Its 38,246 is the strongest result in its standard arm. Earlier trips mattered too, so this does not measure what the extra time alone was worth."
+      ],
+      "map": "Map 15",
+      "why": "On the same map, Fable spent 1,134 more ticks before banking its score, illustrating how differently the two rigs used the clock.",
+      "clip": "clips/map15-clock-twin.mp4",
+      "players": [
+        {
+          "name": "Claude Fable 5.2",
+          "arm": "Fable standard recall-cap arm",
+          "seed": "5584400935043824303",
+          "outcome": "arrived",
+          "haul": 38246,
+          "final_tick": 2630,
+          "letter": "a",
+          "file": "map15_5584400935043824303.json",
+          "in_play_package": true,
+          "catalog_player": "fable",
+          "first": 99,
+          "last": 101,
+          "key_call": 101
+        },
+        {
+          "name": "Claude Opus 5.5",
+          "arm": "Opus standard recall-cap arm",
+          "seed": "5584400935043824303",
+          "outcome": "arrived",
+          "haul": 1450,
+          "final_tick": 1496,
+          "letter": "b",
+          "file": "map15_5584400935043824303.json",
+          "in_play_package": true,
+          "catalog_player": "opus",
+          "first": 64,
+          "last": 68,
+          "key_call": 68
+        }
+      ],
+      "quote": {
+        "text": "Pick up nothing else.",
+        "field": "notes",
+        "call": 101,
+        "name": "Claude Fable 5.2",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "gemma-repair-before-floor",
+      "title": "Repair Before the Drop",
+      "skill": "Risk and margin",
+      "tagline": "Gemma stops to repair a badly damaged rig, then brings its existing cargo all the way to the depot.",
+      "story": [
+        "Gemma is at row 89 with 21 hull, four Halvine and three Nyxshards. The cargo is already aboard, but the rig still needs to make the descent. Rather than take the next leg on that margin, it spends a repair kit without moving.",
+        "The repair brings the hull to 91. Three calls later the rig is down to 55, with the same cargo counts. It reaches the depot at 55 hull for 7,499, its arm’s only arrival. The replay shows how much margin the repair bought, not what an untested route would have done without it."
+      ],
+      "map": "Map 15",
+      "note": "Gemma used the pinned-provider rerun, not the earlier provider arm.",
+      "why": "The repair recovered 70 hull points in place, giving the loaded rig a larger margin for the remaining descent.",
+      "clip": "clips/gemma-repair-before-floor.mp4",
+      "players": [
+        {
+          "name": "Gemma 4 31B IT",
+          "arm": "Gemma high (pinned-provider rerun)",
+          "seed": "5584400935043824303",
+          "outcome": "arrived",
+          "haul": 7499,
+          "final_tick": 1685,
+          "letter": "a",
+          "file": "R1or_gemma2__openrouter_api_google_gemma-4-31b-it_high_5584400935043824303_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 115,
+          "last": 122,
+          "key_call": 116
+        }
+      ],
+      "quote": {
+        "text": "Using repair kit before proceeding to avoid destruction from minor hazards.",
+        "field": "notes",
+        "call": 116,
+        "name": "Gemma 4 31B IT",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "ore-as-toll",
+      "title": "Five Chunks for Passage",
+      "skill": "Trading value for capacity",
+      "tagline": "One tile below the shop, Codex has enough fuel to climb only if it leaves most of its fortune behind.",
+      "story": [
+        "Codex is one tile below the shop with seven chunks of Halvine and two units of fuel. The way up is open, but carrying ore makes an uphill step cost more. Selling at the surface is still possible if the rig can first shed enough weight to reach it.",
+        "Codex throws away five chunks and keeps two. One upward move puts it on the surface with zero fuel, where it sells the two remaining chunks for 2,595 credits and refuels. The rig later finishes with a Haul of 14,090. Here the value of the cargo depends on whether it can be moved at all."
+      ],
+      "map": "Map 4",
+      "note": "Codex (GPT-6.2 Astra): This arm received the full-clock note; it is not the standard recall-cap arm.",
+      "why": "Shedding the load cut the fuel cost of that open uphill step by 4 units, enough to reach the shop.",
+      "clip": "clips/ore-as-toll.mp4",
+      "players": [
+        {
+          "name": "Codex (GPT-6.2 Astra)",
+          "arm": "Codex full-clock-note arm",
+          "seed": "7225987709779652640",
+          "outcome": "arrived",
+          "haul": 14090,
+          "final_tick": 2186,
+          "letter": "a",
+          "file": "R1v03_cfull__codex_gpt-6.2-astra_high_7225987709779652640_fog_hint-fullclock1_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 82,
+          "last": 86,
+          "key_call": 83
+        }
+      ],
+      "quote": {
+        "text": "keep 2 Halvine (130 kg) so U costs exactly 2 fu.",
+        "field": "notes",
+        "call": 83,
+        "name": "Codex (GPT-6.2 Astra)",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "turn-back-six-rows",
+      "title": "Six Rows, Turn Back",
+      "skill": "Trading value for capacity",
+      "tagline": "Fable trades a near finish for a sale at the surface, a bigger hold, and a second descent.",
+      "story": [
+        "At row 113, Fable is six rows from the depot, carrying eight Halvine with 29 fuel. The next call does not take it deeper. It spends a recall, returns to the shop with the load intact, and puts the ore up for sale instead of ending the run.",
+        "The sale takes the balance from 1,504 to 13,441. Fable buys a larger hold and descends again, reaching row 115 with nine Halvine and an additional piece of ore. It does take the depot on this pass, ending at 26,827. The shop was a way to fund another trip, not just a stop for supplies."
+      ],
+      "map": "Map 16",
+      "why": "The surface sale generated 11,937 credits before the new hold purchase, turning the first load into cash for the second descent.",
+      "clip": "clips/turn-back-six-rows.mp4",
+      "players": [
+        {
+          "name": "Claude Fable 5.2",
+          "arm": "Fable standard recall-cap arm",
+          "seed": "4888384186593170927",
+          "outcome": "arrived",
+          "haul": 26827,
+          "final_tick": 1512,
+          "letter": "a",
+          "file": "map16_4888384186593170927.json",
+          "in_play_package": true,
+          "catalog_player": "fable",
+          "first": 70,
+          "last": 80,
+          "key_call": 71
+        }
+      ],
+      "quote": {
+        "text": "TRIP A DONE: 8 h in cargo.",
+        "field": "notes",
+        "call": 71,
+        "name": "Claude Fable 5.2",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "haiku-trade-for-h",
+      "title": "One Out, Seven In",
+      "skill": "Trading value for capacity",
+      "tagline": "Haiku drops a Nyxshard near the bottom, then packs the hold with Halvine before committing to the depot.",
+      "story": [
+        "Haiku reaches row 113 on Map 15 with a Nyxshard, one Halvine and two pieces of other ore. The visible note frames the choice as a capacity trade. It drops the Nyxshard while leaving everything else in the hold, then heads into the nearby Halvine.",
+        "The next call brings its Halvine count from one to eight. Haiku scans once more, takes the remaining route to the depot and settles for 11,181. The logs show the space was used for more Halvine; they do not tell us what the discarded Nyxshard would have fetched in an alternative finish."
+      ],
+      "map": "Map 15",
+      "note": "Claude Haiku 5.5: xhigh effort arm.",
+      "why": "The hold gained 7 Halvine chunks immediately after the Nyxshard trade, before the depot converted the cargo to credits.",
+      "clip": "clips/haiku-trade-for-h.mp4",
+      "players": [
+        {
+          "name": "Claude Haiku 5.5",
+          "arm": "Haiku xhigh (API)",
+          "seed": "5584400935043824303",
+          "outcome": "arrived",
+          "haul": 11181,
+          "final_tick": 1406,
+          "letter": "a",
+          "file": "R1api_effort__anthropic_api_claude-haiku-5-5_xhigh_5584400935043824303_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 89,
+          "last": 93,
+          "key_call": 90
+        }
+      ],
+      "quote": {
+        "text": "makes room for seven more Halvine",
+        "field": "notes",
+        "call": 90,
+        "name": "Claude Haiku 5.5",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "inkling-preview-again",
+      "title": "Preview, Scan, Preview",
+      "skill": "Scouting before committing",
+      "tagline": "With a full hold, Inkling checks the route, scans the rock ahead, then previews again before committing.",
+      "story": [
+        "Inkling is at row 106 with four pieces of ore and a full hold. It asks for a path to the depot but does not confirm the first plan. Instead, it spends a few ticks scanning from the same tile, then requests a new preview with the updated information.",
+        "The next move confirms the second plan, not the first. It takes Inkling to row 118 with the same cargo; a final step delivers it for 1,149. That was one of just four arrivals in this arm. The key beat is the fresh preview after the scan, before the irreversible move."
+      ],
+      "map": "Map 8",
+      "why": "The scan used 3 ticks without moving the rig; the fresh preview came after that check, while the hold was still full.",
+      "clip": "clips/inkling-preview-again.mp4",
+      "players": [
+        {
+          "name": "Inkling 2 Mini",
+          "arm": "Inkling Mini high (OpenRouter)",
+          "seed": "4907329340975224702",
+          "outcome": "arrived",
+          "haul": 1149,
+          "final_tick": 2235,
+          "letter": "a",
+          "file": "R1or__openrouter_api_thinkingmachines_inkling-2-mini_high_4907329340975224702_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 150,
+          "last": 154,
+          "key_call": 152
+        }
+      ],
+      "quote": {
+        "text": "Fresh preview after the scan to pick an ore-free route",
+        "field": "notes",
+        "call": 152,
+        "name": "Inkling 2 Mini",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "sol-scan-repeat",
+      "title": "Scan, Move, Repeat",
+      "skill": "Scouting before committing",
+      "tagline": "Sol threads the last stretch in short, checked legs without losing hull.",
+      "story": [
+        "Sol enters column 13 at row 109 with 30 hull and ore already aboard. Rather than ask for the entire descent in one command, it scans from its position. Its visible note describes the path in terms of what the scan had not flagged, and it commits to a short leg.",
+        "Five rows later, the hull is still at 30. Sol scans again, moves again, and reaches the depot without losing another point. Nine of its sixteen games in this arm end with the same scan–move–scan–move pattern and no hull loss over those calls, so this is a representative finish rather than just a lucky clip."
+      ],
+      "map": "Map 3",
+      "why": "A final pair of scanned legs covered 10 rows without hull loss, showing how the rig kept making progress while repeatedly checking the route.",
+      "clip": "clips/sol-scan-repeat.mp4",
+      "players": [
+        {
+          "name": "GPT-6.2 Sol",
+          "arm": "Sol high (API)",
+          "seed": "6512461735687360041",
+          "outcome": "arrived",
+          "haul": 1154,
+          "final_tick": 1947,
+          "letter": "a",
+          "file": "R1api__openai_api_gpt-6.2-sol_high_6512461735687360041_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 103,
+          "last": 107,
+          "key_call": 107
+        }
+      ],
+      "quote": {
+        "text": "on scanned tiles with no positive hazard readings",
+        "field": "notes",
+        "call": 105,
+        "name": "GPT-6.2 Sol",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "blast-instead-of-mining",
+      "title": "Blast, Don’t Mine",
+      "skill": "Strategy discovery",
+      "tagline": "Opus keeps the Halvine it can carry and uses a charge to get past rock it does not want to dig.",
+      "story": [
+        "Opus repairs from 18 hull to 88, then picks up a Halvine at row 103. Here it stops drilling straight down. Its visible note treats destroying Halvine ahead as an acceptable cost because it says the ore would not fit. The next accepted action is a downward charge.",
+        "The following move takes the rig four rows deeper with unchanged hull and cargo. Opus brings the Halvine it already had to the depot and finishes at 1,524. The useful twist is that a charge can serve the haul by clearing a route, even when the model expects it to destroy ore rather than collect it."
+      ],
+      "map": "Map 4",
+      "why": "The next move advanced 4 rows after the charge, without taking hull damage or adding any cargo.",
+      "clip": "clips/blast-instead-of-mining.mp4",
+      "players": [
+        {
+          "name": "Claude Opus 5.5",
+          "arm": "Opus standard recall-cap arm",
+          "seed": "7225987709779652640",
+          "outcome": "arrived",
+          "haul": 1524,
+          "final_tick": 1459,
+          "letter": "a",
+          "file": "map04_7225987709779652640.json",
+          "in_play_package": true,
+          "catalog_player": "opus",
+          "first": 91,
+          "last": 99,
+          "key_call": 94
+        }
+      ],
+      "quote": {
+        "text": "it destroys the Halvine there, which wouldn't fit anyway.",
+        "field": "notes",
+        "call": 94,
+        "name": "Claude Opus 5.5",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "opus-four-hull",
+      "title": "Four Hull to Finish",
+      "skill": "Execution under pressure",
+      "tagline": "An Opus rig with almost no hull left commits to the last stretch and makes it without losing another point.",
+      "story": [
+        "Opus has just four hull at row 106. By the time it reaches row 111, it still has four hull, with 41 fuel to spend and four pieces of ore to deliver. Its last visible note spells out the risk: a hazard or a fall could end the run.",
+        "The final call takes the rig to row 119 with five fuel still available and all four hull points intact. The Haul is only 98, so this is not a scoring showcase. What makes the replay worth watching is that the rig completes the whole last leg on the margin it actually had."
+      ],
+      "map": "Map 1",
+      "note": "Claude Opus 5.5: This arm received the full-clock note; it is not the standard recall-cap arm.",
+      "why": "The final descent used 36 fuel units and preserved the remaining hull, showing what it took to finish on that narrow margin.",
+      "clip": "clips/opus-four-hull.mp4",
+      "players": [
+        {
+          "name": "Claude Opus 5.5",
+          "arm": "Opus full-clock-note arm",
+          "seed": "355464386698371550",
+          "outcome": "arrived",
+          "haul": 98,
+          "final_tick": 2827,
+          "letter": "a",
+          "file": "R1v03__claude_claude-opus-5-5_high_355464386698371550_fog_hint-fullclock1_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 128,
+          "last": 132,
+          "key_call": 132
+        }
+      ],
+      "quote": {
+        "text": "Any hazard or fall kills.",
+        "field": "notes",
+        "call": 132,
+        "name": "Claude Opus 5.5",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "luna-last-commit",
+      "title": "One Long Commit",
+      "skill": "Execution under pressure",
+      "tagline": "With seven hull left, Luna commits to a long final route and records the arm’s only finish.",
+      "story": [
+        "Luna scans from row 98 with just seven hull left. One row farther down, it previews a route to the depot. Its visible note singles out column 24 as the route through the lower barrier and describes the neighbouring tile it intends to avoid.",
+        "The next call confirms that specific plan. The rig arrives on the same column with 37 fuel and all seven hull points, delivering a Haul of 220. This is Luna’s only arrival in the arm. The result makes it a useful execution clip: a prepared route still has to survive one long commit."
+      ],
+      "map": "Map 2",
+      "why": "That single confirmation carried the rig 20 rows farther while holding the same hull, an example of what one well-placed route confirmation can cover.",
+      "clip": "clips/luna-last-commit.mp4",
+      "players": [
+        {
+          "name": "GPT-6 Luna",
+          "arm": "Luna high (API)",
+          "seed": "6586889754634354150",
+          "outcome": "arrived",
+          "haul": 220,
+          "final_tick": 1768,
+          "letter": "a",
+          "file": "R1api__openai_api_gpt-6-luna_high_6586889754634354150_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 118,
+          "last": 122,
+          "key_call": 122
+        }
+      ],
+      "quote": {
+        "text": "Keep x24 through the keel gap; avoid x25,y99.",
+        "field": "notes",
+        "call": 121,
+        "name": "GPT-6 Luna",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "hazard-ring-clue",
+      "title": "The Warning Ring",
+      "skill": "Instructive failure",
+      "tagline": "Haiku reads a ring of warnings as a clue to ore, but the approach nearly ends the run.",
+      "story": [
+        "Haiku scans from row 52 with 47 hull. Its visible note reads a band of warnings farther down as a possible clue to ore, then describes a route toward a gap. That is a hypothesis about where to look, not proof that the route itself is safe.",
+        "By the end of the next move it has four hull. It does reach Nyxshard and later sheds other cargo before attempting to return to the surface, but the rig is destroyed on that return. The logs verify the damage and the find; they do not establish that the warning band predicted the vein."
+      ],
+      "map": "Map 5",
+      "note": "Claude Haiku 5.5: xhigh effort arm.",
+      "why": "The route to the gap cost 43 hull points, a reminder that a promising scan is not a safety guarantee.",
+      "clip": "clips/hazard-ring-clue.mp4",
+      "players": [
+        {
+          "name": "Claude Haiku 5.5",
+          "arm": "Haiku xhigh (API)",
+          "seed": "5255933266679340292",
+          "outcome": "destroyed",
+          "haul": 0,
+          "final_tick": 1149,
+          "letter": "a",
+          "file": "R1api_effort__anthropic_api_claude-haiku-5-5_xhigh_5255933266679340292_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 52,
+          "last": 61,
+          "key_call": 53
+        }
+      ],
+      "quote": {
+        "text": "Ring readings at row 58 (x10-16) suggest an ore blob",
+        "field": "notes",
+        "call": 53,
+        "name": "Claude Haiku 5.5",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "codex-fresh-two-routes",
+      "title": "Same Seed, Different Finish",
+      "skill": "Instructive failure",
+      "tagline": "Two Codex rigs reach the lower mine with six Halvine each, but only one completes the delivery.",
+      "story": [
+        "On one fresh seed, both Codex runs reach the lower mine with six Halvine aboard. The journal run shifts left and ends up at row 111 with 28 hull. The standard run scans again and detours right, reaching that same depth in a different column without losing hull on that move.",
+        "The journal run loses its remaining hull before the depot. The standard run finishes with 69 hull and earns 7,124. The twin shows how different last-leg routes and margins can end a promising run or save it. It cannot isolate the effect of the journal setting: the two rigs took different routes and reached the scene with different hull."
+      ],
+      "map": "fresh seed",
+      "note": "Codex (GPT-6.2 Astra): The journal arm explicitly requested a short visible journal entry each turn. Fresh replication seed, not one of the benchmark maps in the original Watch catalog.",
+      "why": "The two runs ended 4 rows apart, showing how a different last leg could decide whether any cargo was paid out.",
+      "clip": "clips/codex-fresh-two-routes.mp4",
+      "players": [
+        {
+          "name": "Codex (GPT-6.2 Astra)",
+          "arm": "Codex visible-journal arm, fresh seeds",
+          "seed": "6121841056744168069",
+          "outcome": "destroyed",
+          "haul": 0,
+          "final_tick": 1539,
+          "letter": "a",
+          "file": "R2jrep__codex_gpt-6.2-astra_high_6121841056744168069_fog_hint-journal1_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 74,
+          "last": 77,
+          "key_call": 77
+        },
+        {
+          "name": "Codex (GPT-6.2 Astra)",
+          "arm": "Codex standard arm, fresh seeds",
+          "seed": "6121841056744168069",
+          "outcome": "arrived",
+          "haul": 7124,
+          "final_tick": 1980,
+          "letter": "b",
+          "file": "R2jrep__codex_gpt-6.2-astra_high_6121841056744168069_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 90,
+          "last": 95,
+          "key_call": 93
+        }
+      ],
+      "quote": {
+        "text": "scan again to find an ore-free, scan-negative route to row 119.",
+        "field": "notes",
+        "call": 93,
+        "name": "Codex (GPT-6.2 Astra)",
+        "letter": "b"
+      }
+    },
+    {
+      "id": "codex-journal-five-ticks",
+      "title": "Five Ticks, No Finish",
+      "skill": "Instructive failure",
+      "tagline": "Codex counts the cost of one more dig, then times out with ticks still on the clock.",
+      "story": [
+        "On Map 7, Codex reaches row 109 at tick 2,989. There is still fuel in the tank and 20 hull, but the depot is ten rows below. The final visible journal entry is already counting how long one more dig will take and what will remain afterward.",
+        "The multi-step move advances just one row. The log ends in timeout at tick 2,995 with fuel and hull still showing on the gauges, and the Haul is zero. The log records the timeout; the journal supplies the attempted dig’s cost estimate. Positive time on the clock was not enough to finish."
+      ],
+      "map": "Map 7",
+      "note": "Codex (GPT-6.2 Astra): The journal arm explicitly requested a short visible journal entry each turn.",
+      "why": "The rig timed out with 5 ticks still on the clock: the next full dig, not reaching literal zero, was the constraint.",
+      "clip": "clips/codex-journal-five-ticks.mp4",
+      "players": [
+        {
+          "name": "Codex (GPT-6.2 Astra)",
+          "arm": "Codex visible-journal arm",
+          "seed": "4778693756383159972",
+          "outcome": "timeout",
+          "haul": 0,
+          "final_tick": 2995,
+          "letter": "a",
+          "file": "R1v03__codex_gpt-6.2-astra_high_4778693756383159972_fog_hint-journal1_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 134,
+          "last": 138,
+          "key_call": 138
+        }
+      ],
+      "quote": {
+        "text": "The next tile takes six ticks to drill, leaving five",
+        "field": "journal",
+        "call": 138,
+        "name": "Codex (GPT-6.2 Astra)",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "sonnet-one-fuel-short",
+      "title": "Down, Still Here",
+      "skill": "Instructive failure",
+      "tagline": "Sonnet keeps asking to go down while its position, fuel and clock do not move.",
+      "story": [
+        "Sonnet is at row 114 with four fuel, four hull and one Halvine. It asks to move one tile down. The action is marked accepted, but the tile, fuel and tick stay the same. Its visible note acknowledges the move will probably not go through before it tries again.",
+        "Across the repeated attempts nothing changes on the rig’s gauges or map. Sonnet then explicitly ends the run with zero Haul. The important distinction is between the interface accepting a command and the rig executing the step. A retry does not change the resources or route that made the step infeasible."
+      ],
+      "map": "Map 4",
+      "why": "The same command consumed 6 calls without movement, showing why repeating an unaffordable action cannot solve a fuel shortage.",
+      "clip": "clips/sonnet-one-fuel-short.mp4",
+      "players": [
+        {
+          "name": "Claude Sonnet 5.5",
+          "arm": "Sonnet high (API)",
+          "seed": "7225987709779652640",
+          "outcome": "abandoned",
+          "haul": 0,
+          "final_tick": 1391,
+          "letter": "a",
+          "file": "R1api__anthropic_api_claude-sonnet-5-5_high_7225987709779652640_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 78,
+          "last": 85,
+          "key_call": 81
+        }
+      ],
+      "quote": {
+        "text": "so this will probably be refused again.",
+        "field": "notes",
+        "call": 81,
+        "name": "Claude Sonnet 5.5",
+        "letter": "a"
+      }
+    },
+    {
+      "id": "qwen-shop-underground",
+      "title": "The Shop Is Upstairs",
+      "skill": "Instructive failure",
+      "tagline": "Qwen tries to buy a charge at the keel, only to find the shop is back on the surface.",
+      "story": [
+        "Qwen arrives just above the first layer of hard rock with 400 credits and asks to buy a charge. The reply is parsed, but the engine rejects the action with not_at_base. The map does not move, and no money leaves the account.",
+        "The next call takes the rig back to the surface. It later passes through a different column rather than using a charge at the original spot. The failed purchase itself costs no ticks; the trip back to the shop does. This is a small interface mistake with a visible clock cost."
+      ],
+      "map": "Map 1",
+      "why": "It spent 29 ticks returning to the shop row after the refused field purchase, before later trying a different crossing.",
+      "clip": "clips/qwen-shop-underground.mp4",
+      "players": [
+        {
+          "name": "Qwen 3.8 27B",
+          "arm": "Qwen high (OpenRouter)",
+          "seed": "355464386698371550",
+          "outcome": "abandoned",
+          "haul": 0,
+          "final_tick": 444,
+          "letter": "a",
+          "file": "R1or__openrouter_api_qwen_qwen3.8-27b_high_355464386698371550_fog_dh03.json",
+          "in_play_package": false,
+          "catalog_player": null,
+          "first": 3,
+          "last": 12,
+          "key_call": 4
+        }
+      ],
+      "quote": {
+        "text": "Buying a charge to blast through the keel at rows 30-31.",
+        "field": "notes",
+        "call": 4,
+        "name": "Qwen 3.8 27B",
+        "letter": "a"
+      }
+    }
+  ]
+}
