@@ -1,0 +1,1 @@
+Designer's note: in this run, notes are disabled. Any notes you write are discarded and never shown to you. At each step you see only the rules, the last 12 receipts and the current observation.

@@ -1,6 +1,7 @@
 """The two registered byte strings shared by all step-play adapters."""
 from pathlib import Path
 
+from deephaul.core import constants as _C
 from deephaul.core.canon import canon
 from deephaul.core.types import Config
 
@@ -12,8 +13,8 @@ PROBE_REQUEST = b"Return one JSON object with fuel_to_surface (fu), p_hazard (pr
 def build_prompt(template: bytes, rules: bytes, actions: bytes, notes: str, history,
                  obs: dict, config: Config, probe=None) -> tuple[bytes, bytes]:
     """Only public replies enter HISTORY. Substitution never reinterprets payload bytes."""
-    if len(notes) > 2000:
-        raise ValueError("notes exceed 2000 code points")
+    if len(notes) > _C.NOTES_MAX:   # NOTES_MAX is 2000 in every registered rules version (a memory arm raises it)
+        raise ValueError(f"notes exceed {_C.NOTES_MAX} code points")
     public = []
     for reply in history:
         if "rec" not in reply:

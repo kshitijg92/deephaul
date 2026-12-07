@@ -1,6 +1,7 @@
 """Physical route proposals on fully specified current maps. Safe to vendor in the FRP."""
 from copy import copy
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import product
 import json
@@ -43,6 +44,16 @@ class RigState:
 
 
 @dataclass(frozen=True, slots=True)
+class RigState03(RigState):
+    """dh-0.3: RigState plus the recall uses so far and the uses allowed per game.
+
+    A subclass, so that the frozen RigState ABI is unchanged; a plain RigState has no cap.
+    """
+    recalls_used: int = 0
+    recall_cap: int = 1
+
+
+@dataclass(frozen=True, slots=True)
 class TripPlan:
     actions: tuple[dict, ...]
     ends: Literal["base", "arrival"]
@@ -66,6 +77,11 @@ _OFFSETS = {"D": (0, 1), "L": (-1, 0), "R": (1, 0), "U": (0, -1)}
 _REFUEL_PER_CREDIT = 5
 _REPAIR_PER_HP = 2
 _ZERO = (0,) * 6
+
+
+@lru_cache(maxsize=None)
+def heat_rows(prof):
+    return np.array([heat_level(y, prof) for y in range(prof.height)])
 
 
 def _slot(values, index, value):
@@ -112,6 +128,7 @@ class _Walk:
         self.packing = 0
         self.capacity = MOVES_MAX if rs.action_set == "macro" else 1
         self.outcome = "running"
+        self.recalls = getattr(rs, "recalls_used", 0)
 
     def fork(self, *, new_trip=False):
         branch = copy(self)
@@ -132,13 +149,18 @@ class _Walk:
     def cap(self, line):
         return self.prof.tier_value[line][self.rig.tiers[line]]
 
+    def recall_spent(self):
+        """dh-0.3: the engine refuses recall use and purchase once the game's recall uses are spent."""
+        cap = getattr(self.rs, "recall_cap", None)
+        return cap is not None and self.recalls >= cap
+
     def target(self, direction):
         dx, dy = _OFFSETS[direction]
         return self.rig.x + dx, self.rig.y + dy
 
     def stranded(self):
         rig = self.rig
-        if self.at_base() or rig.items[0] or rig.items[3]:
+        if self.at_base() or rig.items[0] or (rig.items[3] and not self.recall_spent()):
             return False
         candidate = False
         for direction in _OFFSETS:
@@ -147,6 +169,8 @@ class _Walk:
                 continue
             t = int(self.terrain[y, x])
             if t == 9 or heat_level(y, self.prof) > rig.tiers[3] + 1:
+                continue
+            if self.ore[y, x] and heat_level(y, self.prof) > rig.tiers[3]:
                 continue
             candidate = True
             need = dig_fuel(self.hi[burn_slot(t)], t, rig.bit_active) if 2 <= t <= 8 else 1
@@ -203,6 +227,8 @@ class _Walk:
         if heat_level(y, self.prof) > r.tiers[3] + 1:
             return "heat_lock"
         ore = int(self.ore[y, x])
+        if ore and heat_level(y, self.prof) > r.tiers[3]:
+            return "heat_lock"
         if ore and cargo_mass(r.cargo) + ORE_MASS[ore - 1] > self.cap(2):
             return "hold_full"
         ticks, cost, need = self.costs(t, direction == "U")
@@ -277,6 +303,8 @@ class _Walk:
         change, ticks, sold, blast = {}, 1, self.sold, None
         if kind == "use":
             item = ITEMS.index(action["item"])
+            if item == 3 and self.recall_spent():
+                return False
             if not r.items[item]:
                 return False
             ticks = USE_TICKS[item]
@@ -312,6 +340,8 @@ class _Walk:
                 change.update(bits_owned=r.bits_owned | (1 << bit), bit_active=bit)
             elif sku in ITEMS:
                 item = ITEMS.index(sku)
+                if item == 3 and self.recall_spent():
+                    return False
                 if qty < 1 or qty + r.items[item] > self.prof.item_max[item]:
                     return False
                 change["items"] = _slot(r.items, item, qty + r.items[item])
@@ -359,6 +389,8 @@ class _Walk:
                 change["hull"] = min(self.cap(1), self.rig.hull + KIT_HP)
             self.rig = replace(self.rig, **change)
             self.sold = sold
+            if kind == "use" and item == 3 and isinstance(self.rs, RigState03):
+                self.recalls += 1
             if blast:
                 self.writable_maps()
                 self.terrain[blast], self.ore[blast], self.hazard[blast] = 1, 0, 0
@@ -439,7 +471,7 @@ def _path(w, goal, preference):
             if ny == prof.depot_row and goal != "depot":
                 continue
             tile, ore = int(w.terrain[ny, nx]), int(w.ore[ny, nx])
-            if tile == 0 or (tile == 9 and not r.items[2]):
+            if tile == 0 or (tile == 9 and not r.items[2]) or (ore and heat[ny] >= 1):
                 continue
             edge = costs[tile] + hazard_cost[int(w.hazard[ny, nx])]
             if preference % 8 in (2, 6) and r.items[2] and 2 <= tile <= 8 and not ore:
@@ -571,7 +603,9 @@ def _base_actions(w):
 
 
 def _targets(w, seed, preferred=()):
-    cells = [(int(x), int(y)) for y, x in np.argwhere(w.ore)]
+    # Ore in a heat row above the shield tier is sealed (refused by the engine).
+    levels, tier = heat_rows(w.prof), w.rig.tiers[3]
+    cells = [(int(x), int(y)) for y, x in np.argwhere(w.ore) if levels[y] <= tier]
     def key(pos):
         x, y = pos
         value = w.scn.price[int(w.ore[y, x]) - 1]

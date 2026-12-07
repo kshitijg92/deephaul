@@ -47,8 +47,8 @@
   "type": "return_to_base"
  },
  "rule3-return-low-hull": {
-  "confirm": true,
-  "type": "return_to_base"
+  "seq": "UUUUUUUULUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUURRRRRR",
+  "type": "moves"
  },
  "rule3-return-low-reserve-profitable-target": {
   "confirm": true,
@@ -88,7 +88,7 @@
   "confirm": true,
   "objective": "ticks",
   "type": "move_to",
-  "x": 14,
+  "x": 24,
   "y": 91
  },
  "rule5-descent-first-move": {
@@ -104,6 +104,10 @@
   "item": "charge",
   "type": "use"
  },
+ "rule5-descent-no-detour-without-kit": {
+  "seq": "D",
+  "type": "moves"
+ },
  "rule5-descent-scan": {
   "type": "scan"
  },
@@ -117,15 +121,19 @@
   "qty": 1,
   "type": "buy"
  },
+ "rule5-endgame-heat-tier": {
+  "item": "shield",
+  "type": "buy"
+ },
  "rule5-endgame-kits": {
   "item": "repair_kit",
-  "qty": 3,
+  "qty": 1,
   "type": "buy"
  },
  "rule5-endgame-latch-sells-financing": {
   "items": {
    "c": 2,
-   "h": 3
+   "t": 3
   },
   "type": "sell"
  },
@@ -182,7 +190,7 @@
   "type": "scan"
  },
  "rule8-target-move": {
-  "seq": "RRRDDDDDDDDRRRDRRRR",
+  "seq": "LLLLLLLLLLDDDD",
   "type": "moves"
  },
  "rule9-explore-dig": {

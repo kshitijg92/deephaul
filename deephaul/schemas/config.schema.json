@@ -4,7 +4,11 @@
   "type": "object",
   "properties": {
     "rules_version": {
-      "const": "dh-0.2.1"
+      "enum": [
+        "dh-0.2.1",
+        "dh-0.3",
+        "dh-0.3-loop"
+      ]
     },
     "profile": {
       "enum": [

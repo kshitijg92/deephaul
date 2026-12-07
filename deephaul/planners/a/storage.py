@@ -62,4 +62,4 @@ class StateStore:
         d.update(config=self.initial.config, world=self.initial.world, know=_slots(Knowledge, know),
                  ledger=_slots(Ledger, d["ledger"]), rig=_slots(Rig, d["rig"]),
                  plan=Plan(**d["plan"]) if d["plan"] is not None else None)
-        return _slots(GameState, d)
+        return _slots(type(self.initial), d)      # a dh-0.3 GameState03 keeps recalls_used

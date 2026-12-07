@@ -39,17 +39,24 @@ def _locked(y: int, state: GameState, prof: RulesProfile) -> bool:
     return C.heat_level(y, prof) - state.rig.tiers[3] >= 2
 
 
+def recall_spent(state: GameState) -> bool:
+    """dh-0.3: the game's recall uses are spent, so recall use and purchase are refused."""
+    cap = C.recall_cap(state.config.rules_version)
+    return cap is not None and state.recalls_used >= cap
+
+
 def stranded(state: GameState) -> bool:
     rig = state.rig
     prof = C.profile(state.config.profile)
-    if market.at_base(state, prof) or rig.items[0] or rig.items[3]:
+    if market.at_base(state, prof) or rig.items[0] or (rig.items[3] and not recall_spent(state)):
         return False
     candidate = False
     for dx, dy in C.DIRECTION_OFFSETS.values():
         x, y = rig.x + dx, rig.y + dy
         if 0 <= x < prof.width and 0 <= y < prof.height:
             tile = int(state.know.terrain_k[y, x])
-            if tile != 9 and not _locked(y, state, prof):
+            if (tile != 9 and not _locked(y, state, prof)
+                    and not (state.know.ore_k[y, x] and C.ore_sealed(y, rig.tiers[3], prof))):
                 candidate = True
                 if rig.fuel >= _known_fuel(state, tile):
                     return False
@@ -184,6 +191,8 @@ def _primitive_step(state: GameState, direction: Direction, knowledge: Knowledge
     if _locked(y, state, prof):
         return state, (), "heat_lock"
     ore_id = int(state.know.ore_k[y, x])
+    if ore_id and C.ore_sealed(y, rig.tiers[3], prof):
+        return state, (), "heat_lock"
     mass = C.cargo_mass(rig.cargo) if dy == -1 or ore_id else 0
     if ore_id and mass + C.ORE_MASS[ore_id - 1] > prof.tier_value[2][rig.tiers[2]]:
         return state, (), "hold_full"
@@ -289,6 +298,8 @@ def _use_effect(state: GameState, item: str, direction: Direction | None, prof: 
         x, y = prof.spawn
         state = _reveal(replace(state, rig=replace(rig, x=x, y=y),
                                 max_depth=max(state.max_depth, y)), knowledge)
+        if C.recall_cap(state.config.rules_version) is not None:
+            state = replace(state, recalls_used=state.recalls_used + 1)
     events.append(dict(e="use", item=item, dir=direction, gained=gained, wasted=wasted,
                        cleared=cleared, ore_destroyed=destroyed))
     return state
@@ -303,6 +314,9 @@ def nonmovement(state: GameState, action: Action, knowledge: KnowledgeOps, settl
     fuel = cost = 0
     purchase = None
     items = rig.items
+    if action.get("item") == "recall" and kind in ("buy", "use") and recall_spent(state):
+        # dh-0.3: checked first, so that the reason is named whether or not a recall is aboard or at base.
+        return state, (), "recall_limit"
     if kind == "buy":
         purchase, ticks, error = market.quote_purchase(state, action["item"], action.get("qty"), prof)
         if error:

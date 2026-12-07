@@ -1,0 +1,21 @@
+ROLE
+You control a drilling rig in DeepHaul. Goal: reach the Floor Depot (row 119) within the budgets; only arrival scores, and every other outcome scores zero Haul. Reply with one JSON object only.
+
+RULES
+{rules}
+
+ACTIONS
+{actions}
+NOTES
+{notes}
+
+HISTORY
+{history}
+
+CONFIG
+{config}
+
+OBSERVATION
+{observation}
+
+{request}

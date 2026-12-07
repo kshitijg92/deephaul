@@ -163,7 +163,7 @@ def test_step_estimate_and_lower_bounds_agree_with_plan_path(expert, seed, varia
 def test_probe_answers_are_pure_and_match_the_definitions(expert):
     """§6.5 line 1972 / B2-09."""
     H = expert_helpers()
-    state = b2_cases.make(depth=30, cargo=(2, 1, 0, 1, 0, 0))
+    state = b2_cases.make(depth=30, cargo=(0, 1, 2, 1, 0, 0))
     obs = enrich_observation(engine.observe(state), None)
     policy = expert.ExpertPolicy(expert.ExpertConfig.from_dict(config_by_name(expert, "acceptance")))
     policy.reset(episode_info(state.config))

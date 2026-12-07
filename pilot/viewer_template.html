@@ -1,0 +1,217 @@
+<title>DeepHaul Borehole Replays</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: borehole column (whole shaft) | close-up around the rig | the model's log. Stacks on phones. */
+:root {
+  --bg: #eef2f5; --panel: #ffffff; --ink: #14202b; --muted: #5b6b78; --line: #cdd6de; --accent: #c77a12;
+  --good: #2f7d4f; --warn: #b5651d; --bad: #b3261e;
+  --fog: #d5dde4; --open: #f7f9fb; --snow: #e8f0f7; --ice: #9cc3e0; --rock: #8f98a1; --slab: #646c75;
+  --vent: #d9773a; --core: #6d5a73; --rubble: #b7a99a; --keel: #2a2f36; --base: #7fb08a; --depot: #e0b341;
+  --o-h: #c2189b; --o-c: #2e7dd7; --o-t: #12a29a; --o-a: #e3a21a; --o-q: #7b4fd6; --o-n: #e04a2f;
+  --heat: rgba(217,90,40,0.12); --trail: rgba(199,122,18,0.55);
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1117; --panel: #131b23; --ink: #dfe7ee; --muted: #8b9aa7; --line: #24313d; --accent: #f0a63a;
+  --good: #5fbf85; --warn: #e39a4e; --bad: #f06a5f;
+  --fog: #1a232c; --open: #05080b; --snow: #c9d9e6; --ice: #5d93bd; --rock: #5f6973; --slab: #434b54;
+  --vent: #c8612b; --core: #5a4862; --rubble: #8a7d70; --keel: #9aa6b2; --base: #4f8a5e; --depot: #d4a62e;
+  --heat: rgba(240,110,50,0.16); --trail: rgba(240,166,58,0.6); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c1117; --panel: #131b23; --ink: #dfe7ee; --muted: #8b9aa7; --line: #24313d; --accent: #f0a63a;
+  --good: #5fbf85; --warn: #e39a4e; --bad: #f06a5f;
+  --fog: #1a232c; --open: #05080b; --snow: #c9d9e6; --ice: #5d93bd; --rock: #5f6973; --slab: #434b54;
+  --vent: #c8612b; --core: #5a4862; --rubble: #8a7d70; --keel: #9aa6b2; --base: #4f8a5e; --depot: #d4a62e;
+  --heat: rgba(240,110,50,0.16); --trail: rgba(240,166,58,0.6); color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; max-width: 1280px; margin: 0 auto; display: grid; gap: 16px; }
+header h1 { font-family: var(--f-display); font-weight: 700; font-size: 34px; letter-spacing: 0.02em; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; line-height: 1.5; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 1px 6px; margin-right: 8px; vertical-align: 2px; }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.picker label { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+select, button { font-family: var(--f-body); font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; } button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stage { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .stage { grid-template-columns: auto minmax(0, 1fr); } .log { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 6px; justify-items: start; }
+.col h2, .log h2 { font-family: var(--f-display); font-weight: 600; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+canvas { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--fog); image-rendering: pixelated; }
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px 14px; }
+.g { display: grid; gap: 2px; min-width: 0; }
+.g span { font-family: var(--f-display); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.g b { font-family: var(--f-mono); font-weight: 500; font-size: 17px; font-variant-numeric: tabular-nums; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); }
+.act { font-family: var(--f-mono); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-family: var(--f-mono); font-size: 12px; padding: 1px 7px; border-radius: 10px; border: 1px solid currentColor; }
+.chip.bad { color: var(--bad); } .chip.ok { color: var(--good); } .chip.warn { color: var(--warn); }
+.words { font-size: 14px; line-height: 1.55; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.words.muted { color: var(--muted); }
+.notes { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=range] { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+.count { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend { max-width: 448px; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+table { border-collapse: collapse; font-size: 13px; width: 100%; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th { font-family: var(--f-display); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-size: 13px; }
+td.num { text-align: right; font-family: var(--f-mono); }
+tr.sel td { background: var(--heat); }
+tr[data-k] { cursor: pointer; }
+.tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.chart { background: var(--panel); image-rendering: auto; width: 100%; height: auto; }
+.fkey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.fkey i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: 3px; }
+.fkey i.rs { border-color: var(--accent); } .fkey i.nk { border-color: var(--ink); } .fkey i.nd { border-top-style: dashed; border-color: var(--muted); }
+.fkey i.zk { height: 9px; border: 0; background: rgba(227,154,78,0.28); vertical-align: -1px; } .fkey i.zd { height: 9px; border: 0; background: rgba(240,106,95,0.32); vertical-align: -1px; }
+footer { color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 90ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>DeepHaul borehole replays</h1>
+    <p><span class="tag">exploratory pilot</span>Language models and the scripted bot drilling the same seeded shafts on the ice moon Kessrin. Each rig starts with 400 cr, must sell ore at the surface, buy upgrades and reach the Floor Depot at row 119 within 3,000 ticks. Haul is the credits after the depot sale. Nothing here is a scored result.</p>
+  </header>
+
+  <div class="tablebox"><table id="tbl"><thead><tr><th>Seed</th><th>Player</th><th>Outcome</th><th class="num">Haul</th><th class="num">Deepest row</th><th class="num">Calls</th><th class="num">Blocked</th><th class="num">Invalid</th></tr></thead><tbody></tbody></table></div>
+
+  <div class="picker">
+    <label for="ep">Episode</label><select id="ep"></select>
+    <label for="view">Map</label><select id="view"><option value="know">What the rig knows</option><option value="truth">The real map</option></select>
+  </div>
+
+  <div class="stage">
+    <div class="col"><h2>Whole shaft</h2><canvas id="over" width="96" height="360" aria-label="Whole-shaft map"></canvas></div>
+    <div class="col"><h2>Around the rig</h2><canvas id="near" width="448" height="560" aria-label="Close-up map around the rig"></canvas>
+      <div class="legend" id="legend"></div></div>
+    <div class="log">
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <button id="prev" type="button" aria-label="Previous call">◀</button>
+        <button id="next" type="button" aria-label="Next call">▶</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Call">
+        <span class="count" id="count"></span>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <div id="fuelbox"><h2>Fuel to get out</h2><canvas id="fuelc" class="chart" width="640" height="150" aria-label="Fuel carried against the fuel needed to reach the surface or the depot, call by call"></canvas>
+        <p class="fkey"><span><i class="rs"></i>fuel + fuel cells carried</span><span><i class="nk"></i>needed to reach safety with the hold</span><span><i class="nd"></i>needed after dumping the hold</span><span><i class="zk"></i>hold can't be brought out</span><span><i class="zd"></i>past the point of no return</span></p></div>
+      <div><h2>Action</h2><div class="act" id="act"></div></div>
+      <div><h2>What it said</h2><p class="words" id="words"></p></div>
+      <div><h2>Its notes</h2><p class="notes" id="notes"></p></div>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const EP = D.episodes;
+const ORE = ['h','c','t','a','q','n'], ORE_NAME = ['Halvine','Corrite','Tessaline','Aurelith','Quorzel','Nyxshard'];
+const TER = ['fog','open','snow','ice','rock','slab','vent','core','rubble','keel','base','depot'];
+const TER_NAME = ['unknown','open','snowpack','blue ice','silicate rock','slab','vent glass','core rock','rubble','keel rock','base','depot'];
+const HEAT = [[70,73],[74,77],[78,81]];
+let C = {};
+function readTokens(){ const s = getComputedStyle(document.documentElement); C = {}; for (const k of [...TER, 'heat','trail','accent','ink','bad']) C[k] = s.getPropertyValue('--'+k).trim(); ORE.forEach(o => C['o'+o] = s.getPropertyValue('--o-'+o).trim()); }
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTokens(); draw(); });
+new MutationObserver(() => { readTokens(); draw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+const sel = document.getElementById('ep'), view = document.getElementById('view'), scrub = document.getElementById('scrub');
+let e = null, k = 0, kt = null, ko = null, built = -1, timer = null;
+function blocked(f){ return (f.err && f.err !== 'bad_action') || (f.itr && !f.ex); }
+function label(ep){ return ep.player + ' · seed ' + ep.seed + (ep.province ? ' (' + ep.province + ')' : ''); }
+EP.forEach((ep, i) => { const o = document.createElement('option'); o.value = i; o.textContent = label(ep); sel.appendChild(o); });
+const tb = document.querySelector('#tbl tbody');
+EP.forEach((ep, i) => {
+  const tr = document.createElement('tr'); tr.dataset.k = i; tr.tabIndex = 0;
+  const refused = ep.frames.filter(blocked).length, invalid = ep.frames.filter(f => f.err === 'bad_action').length;
+  const deep = Math.max(0, ...ep.frames.map(f => f.y));
+  tr.innerHTML = `<td>${ep.seed}${ep.province ? ' · ' + ep.province : ''}</td><td>${ep.player}</td><td>${ep.outcome}</td><td class="num">${ep.haul.toLocaleString()}</td><td class="num">${deep}</td><td class="num">${ep.calls}</td><td class="num">${refused}</td><td class="num">${invalid}</td>`;
+  tr.addEventListener('click', () => { sel.value = i; load(i); });
+  tr.addEventListener('keydown', ev => { if (ev.key === 'Enter') { sel.value = i; load(i); } });
+  tb.appendChild(tr);
+});
+document.getElementById('legend').innerHTML = [3,4,5,6,7,9].map(t => `<span><i style="background:var(--${TER[t]})"></i>${TER_NAME[t]}</span>`).join('') +
+  ORE.map((o, j) => `<span><i style="background:var(--o-${o});border-radius:50%"></i>${ORE_NAME[j]}</span>`).join('');
+
+function load(i){ stop(); sel.value = i; e = EP[i]; k = 0; built = -1; scrub.max = e.frames.length; scrub.value = 0;
+  document.querySelectorAll('#tbl tr[data-k]').forEach(r => r.classList.toggle('sel', +r.dataset.k === +i)); draw(); }
+function knownAt(n){ // terrain/ore known after n calls (n = 0 is the start)
+  if (built > n || built < 0) { kt = Array.from({length: e.H}, () => new Int8Array(e.W)); ko = Array.from({length: e.H}, () => new Int8Array(e.W)); for (const [x,y,t,o] of e.init) { kt[y][x] = t; ko[y][x] = o; } built = 0; }
+  while (built < n) { for (const [x,y,t,o] of e.frames[built].rv) { kt[y][x] = t; ko[y][x] = o; } built++; }
+}
+function rigAt(n){ return n === 0 ? {x: 16, y: 0} : e.frames[n-1]; }
+function paint(cv, s, y0, rows, trail){
+  const g = cv.getContext('2d'), truth = view.value === 'truth';
+  cv.width = e.W * s; cv.height = rows * s; g.clearRect(0, 0, cv.width, cv.height);
+  for (let y = y0; y < y0 + rows && y < e.H; y++) for (let x = 0; x < e.W; x++) {
+    const t = truth ? e.truth.t[y][x] : kt[y][x], o = truth ? e.truth.o[y][x] : ko[y][x];
+    g.fillStyle = C[TER[t]] || C.fog; g.fillRect(x*s, (y-y0)*s, s, s);
+    if (o) { g.fillStyle = C['o'+ORE[o-1]]; g.beginPath(); g.arc(x*s + s/2, (y-y0)*s + s/2, Math.max(1, s*0.32), 0, 7); g.fill(); }
+    if (truth && e.truth.hz[y][x] && s >= 8) { g.strokeStyle = C.bad; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x*s+2,(y-y0)*s+2); g.lineTo(x*s+s-2,(y-y0)*s+s-2); g.moveTo(x*s+s-2,(y-y0)*s+2); g.lineTo(x*s+2,(y-y0)*s+s-2); g.stroke(); }
+  }
+  g.fillStyle = C.heat; for (const [a,b] of HEAT) { const top = Math.max(a, y0), bot = Math.min(b, y0 + rows - 1); if (top <= bot) g.fillRect(0, (top-y0)*s, cv.width, (bot-top+1)*s); }
+  if (trail) { g.strokeStyle = C.trail; g.lineWidth = Math.max(1, s*0.18); g.beginPath(); let first = true;
+    for (let j = Math.max(0, k-40); j <= k; j++) { const r = rigAt(j); const px = r.x*s + s/2, py = (r.y-y0)*s + s/2; if (first) g.moveTo(px, py); else g.lineTo(px, py); first = false; } g.stroke(); }
+  const r = rigAt(k); g.fillStyle = C.accent; g.strokeStyle = C.ink; g.lineWidth = 1;
+  g.beginPath(); g.rect(r.x*s + s*0.1, (r.y-y0)*s + s*0.1, s*0.8, s*0.8); g.fill(); g.stroke();
+}
+function gauge(name, val, frac){ return `<div class="g"><span>${name}</span><b>${val}</b>${frac == null ? '' : `<div class="bar"><i style="width:${Math.max(0, Math.min(100, frac*100))}%"></i></div>`}</div>`; }
+function draw(){
+  if (!e) return; knownAt(k);
+  const over = document.getElementById('over'), near = document.getElementById('near');
+  paint(over, 3, 0, e.H, false);
+  const rows = 40, r = rigAt(k), y0 = Math.max(0, Math.min(e.H - rows, r.y - 14));
+  paint(near, 14, y0, rows, true);
+  const og = over.getContext('2d'); og.strokeStyle = C.accent; og.lineWidth = 1; og.strokeRect(0.5, y0*3 + 0.5, over.width - 1, rows*3 - 1);
+  const f = k === 0 ? null : e.frames[k-1];
+  document.getElementById('count').textContent = `call ${k} / ${e.frames.length}`;
+  const cargo = f ? f.cg.map((c, j) => c ? c + ORE[j] : '').filter(Boolean).join(' ') || 'empty' : 'empty';
+  const tiers = f ? f.tr : [0,0,0,0,0];
+  document.getElementById('gauges').innerHTML =
+    gauge('Tick', (f ? f.t : 0) + ' / 3000', (f ? f.t : 0) / 3000) + gauge('Row', (f ? f.y : 0) + ' / 119', (f ? f.y : 0) / 119) +
+    gauge('Fuel', f ? f.f : 300, null) + gauge('Hull', f ? f.h : 100, null) + gauge('Credits', (f ? f.cr : 400).toLocaleString(), null) +
+    gauge('Cargo', cargo, null) + gauge('Tank·Hull·Hold', `T${tiers[0]} H${tiers[1]} C${tiers[2]}`, null) + gauge('Shield·Scan', `S${tiers[3]} R${tiers[4]}`, null);
+  const act = document.getElementById('act');
+  if (!f) act.innerHTML = '<span class="chip warn">start</span>';
+  else act.innerHTML = `<span>${f.a.replace(/</g,'&lt;')}</span>` + (f.err ? `<span class="chip ${f.err === 'bad_action' ? 'bad' : 'warn'}">${f.err === 'bad_action' ? 'invalid reply' : 'refused: ' + f.err}</span>` : f.itr ? `<span class="chip warn">${f.ex ? 'stopped after ' + f.ex + ': ' : 'blocked: '}${f.itr}</span>` : '<span class="chip ok">ok</span>') + (f.out !== 'running' ? `<span class="chip ${f.out === 'arrived' ? 'ok' : 'bad'}">${f.out}</span>` : '');
+  const w = document.getElementById('words'); w.textContent = f ? (f.w || (e.kind === 'bot' ? 'This player is a program; it does not explain its moves.' : '(no words outside the JSON)')) : 'Press Play or drag the slider.'; w.classList.toggle('muted', !(f && f.w));
+  document.getElementById('notes').textContent = f ? (f.n || '(no notes)') : '';
+  scrub.value = k; fuelChart();
+}
+function fuelChart(){
+  const box = document.getElementById('fuelbox'), has = e.frames.some(f => f.rs != null);
+  box.style.display = has ? '' : 'none'; if (!has) return;
+  const cv = document.getElementById('fuelc'), g = cv.getContext('2d'), W = cv.width, H = cv.height, n = e.frames.length, pad = 4;
+  g.clearRect(0, 0, W, H);
+  const vals = e.frames.flatMap(f => [f.rs, f.nk, f.nd]).filter(v => v != null);
+  const top = Math.max(100, Math.min(1000, Math.max(...vals))) * 1.08;
+  const X = j => pad + (W - 2*pad) * (j - 0.5) / n, Y = v => H - pad - (H - 2*pad) * Math.min(v, top) / top, bw = Math.max(1, (W - 2*pad) / n);
+  e.frames.forEach((f, j) => { if (f.rs == null || f.esc) return;
+    if (f.nd != null && f.nd > f.rs) { g.fillStyle = 'rgba(240,106,95,0.32)'; g.fillRect(X(j+1) - bw/2, pad, bw, H - 2*pad); }
+    else if (f.nk != null && f.nk > f.rs) { g.fillStyle = 'rgba(227,154,78,0.28)'; g.fillRect(X(j+1) - bw/2, pad, bw, H - 2*pad); } });
+  const line = (key, color, width, dash) => { g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); let on = false;
+    e.frames.forEach((f, j) => { const v = f[key]; if (v == null) { on = false; return; } if (on) g.lineTo(X(j+1), Y(v)); else g.moveTo(X(j+1), Y(v)); on = true; }); g.stroke(); g.setLineDash([]); };
+  const s = getComputedStyle(document.documentElement);
+  line('nd', s.getPropertyValue('--muted').trim(), 1.5, [5, 4]); line('nk', C.ink, 1.5, []); line('rs', C.accent, 2.5, []);
+  if (k > 0) { g.strokeStyle = C.ink; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(X(k), pad); g.lineTo(X(k), H - pad); g.stroke(); g.globalAlpha = 1; }
+}
+function stop(){ if (timer) { clearInterval(timer); timer = null; } document.getElementById('play').textContent = 'Play'; }
+document.getElementById('play').addEventListener('click', () => { if (timer) return stop(); if (k >= e.frames.length) k = 0;
+  document.getElementById('play').textContent = 'Pause'; timer = setInterval(() => { if (k >= e.frames.length) return stop(); k++; draw(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 160); });
+document.getElementById('prev').addEventListener('click', () => { stop(); k = Math.max(0, k-1); draw(); });
+document.getElementById('next').addEventListener('click', () => { stop(); k = Math.min(e.frames.length, k+1); draw(); });
+scrub.addEventListener('input', () => { stop(); k = +scrub.value; draw(); });
+sel.addEventListener('change', () => load(+sel.value)); view.addEventListener('change', draw);
+document.getElementById('foot').textContent = D.footer || '';
+load(D.start || 0);
+</script>

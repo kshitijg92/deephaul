@@ -147,6 +147,12 @@
    "rules_line": 28
   },
   {
+   "name": "VEIN_SPEC",
+   "kind": "public",
+   "rules_name": "VEIN_SPEC",
+   "rules_line": 43
+  },
+  {
    "name": "armour",
    "kind": "public",
    "rules_name": "armour",
@@ -569,6 +575,84 @@
    "value": 4096,
    "kind": "implementation",
    "issue": "B2-03"
+  },
+  {
+   "name": "DIVE_EXTRA_HITS",
+   "value": 1,
+   "kind": "implementation",
+   "issue": "EX2-03"
+  },
+  {
+   "name": "DIVE_SPARE_WEALTH",
+   "value": 10,
+   "kind": "implementation",
+   "issue": "EX2-03"
+  },
+  {
+   "name": "DIVE_AVOID_PERMILLE",
+   "value": 100,
+   "kind": "implementation",
+   "issue": "EX2-10"
+  },
+  {
+   "name": "DIVE_PROSPECT_STEPS",
+   "value": 2,
+   "kind": "implementation",
+   "issue": "EX3-06"
+  },
+  {
+   "name": "DIVE_DETOUR_RADIUS",
+   "value": 6,
+   "kind": "implementation",
+   "issue": "EX3-03"
+  },
+  {
+   "name": "DIVE_DETOUR_MAX",
+   "value": 6,
+   "kind": "implementation",
+   "issue": "EX3-03"
+  },
+  {
+   "name": "LEAN_BLOB_MAX",
+   "value": 7,
+   "kind": "implementation",
+   "issue": "EX5-04"
+  },
+  {
+   "name": "LEAN_KNOWN_PCT",
+   "value": 50,
+   "kind": "implementation",
+   "issue": "EX5-04"
+  },
+  {
+   "name": "LEAN_ORE_PERMILLE",
+   "value": 100,
+   "kind": "implementation",
+   "issue": "EX5-04"
+  },
+  {
+   "name": "SCAN_DISC_NUM",
+   "value": 7,
+   "kind": "implementation",
+   "issue": "EX6-02"
+  },
+  {
+   "name": "SCAN_DISC_DEN",
+   "value": 22,
+   "kind": "implementation",
+   "issue": "EX6-02"
+  },
+  {
+   "name": "HOLD_FREIGHT_TIER",
+   "value": 2,
+   "kind": "implementation",
+   "issue": "EX6-09"
+  },
+  {
+   "name": "STOCK_DIVISOR",
+   "value": 2,
+   "kind": "implementation",
+   "issue": "EX6-09"
   }
  ],
  "fitted": {

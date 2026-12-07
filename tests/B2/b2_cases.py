@@ -128,17 +128,17 @@ def cases():
     def _():
         s = make(depth=48)
         return (make(depth=48, cargo=(0, 0, 0, 4, 0, 0), place_ore=((s.rig.x + 1, s.rig.y, NYX),)), _none,
-                _type("return_to_base"))
+                _type("moves", "return_to_base"))
 
     @case("rule3-return-low-reserve-profitable-target")  # §6.5 policy fixture (c)
     def _():
         s = make(depth=50)
         return (make(depth=50, fuel=60, place_ore=((s.rig.x + 1, s.rig.y, NYX),)), _none,
-                _type("return_to_base"))
+                _type("moves", "return_to_base"))
 
     @case("rule3-return-low-hull")
     def _():
-        return make(depth=40, hull=40), _none, _type("return_to_base")
+        return make(depth=40, hull=40), _none, _type("moves", "return_to_base")  # EX3-01: at one hit from destruction the return walks open tiles
 
     @case("rule3-elective-recall-used")
     def _():
@@ -176,7 +176,7 @@ def cases():
 
     @case("rule5-endgame-latch-sells-financing")
     def _():
-        return (make(tick=2700, credits=200, cargo=(3, 2, 0, 0, 0, 0)), _none,
+        return (make(tick=2700, credits=200, cargo=(0, 2, 3, 0, 0, 0)), _none,
                 lambda a: a["type"] == "sell" and "items" in a)
 
     @case("rule5-endgame-shield")
@@ -185,15 +185,21 @@ def cases():
 
     @case("rule5-endgame-cells")
     def _():
-        return make(tick=2700, credits=3000, tiers=(0, 0, 0, 2, 0)), _none, _buy("fuel_cell")
+        return make(tick=2700, credits=3000, tiers=(0, 0, 0, 3, 0)), _none, _buy("fuel_cell")
+
+    @case("rule5-endgame-heat-tier")
+    def _():
+        # EX2-02: with the gate owned, the tier that removes the leg's heat is bought before
+        # cells and kits when it costs no more than the kits the heat would consume.
+        return make(tick=2700, credits=3000, tiers=(0, 0, 0, 2, 0)), _none, _buy("shield")
 
     @case("rule5-endgame-kits")
     def _():
-        return make(tick=2700, credits=3000, tiers=(0, 0, 0, 2, 0), items=(3, 0, 0, 0)), _none, _buy("repair_kit")
+        return make(tick=2700, credits=3000, tiers=(0, 0, 0, 3, 0), items=(3, 0, 0, 0)), _none, _buy("repair_kit")
 
     @case("rule5-endgame-charge-fog")
     def _():
-        return (make(variant="fog", tick=2700, credits=3000, tiers=(0, 0, 0, 2, 0), items=(3, 3, 0, 0)), _none,
+        return (make(variant="fog", tick=2700, credits=3000, tiers=(0, 0, 0, 3, 0), items=(3, 3, 0, 0)), _none,
                 _buy("charge"))
 
     @case("rule5-endgame-switch-bit")
@@ -203,7 +209,7 @@ def cases():
 
     @case("rule5-descent-first-move")
     def _():
-        return (make(tick=2700, credits=3000, tiers=(4, 0, 0, 2, 0), items=(3, 3, 0, 0), fuel=1100), _none,
+        return (make(tick=2700, credits=3000, tiers=(4, 0, 0, 3, 0), items=(3, 3, 0, 0), fuel=1100), _none,
                 _type("moves"))
 
     @case("rule5-descent-heat-kit")
@@ -220,9 +226,21 @@ def cases():
     def _():
         s = make(depth=90)
         x, y = s.rig.x + 2, s.rig.y + 1
-        return (make(depth=90, tiers=(0, 0, 0, 2, 0), tick=2400, fuel=600, place_ore=((x, y, NYX),)),
+        # EX2-08: a detour needs a kit aboard (or hull above the dive's hit budget) and must
+        # leave the k1/k2 fuel reserve on the rest of the dive.
+        # EX3-03: below the vent the candidates also include core vein ore farther off, so the
+        # detour taken is the most profitable one, not necessarily the placed tile.
+        return (make(depth=90, tiers=(4, 0, 0, 2, 0), items=(0, 1, 0, 0), tick=2400, fuel=1100, place_ore=((x, y, NYX),)),
                 _set(endgame="descend", left_base=True),
-                lambda a: a == {"type": "move_to", "x": x, "y": y, "confirm": True, "objective": "ticks"})
+                lambda a: a["type"] == "move_to" and a["confirm"] is True and a["objective"] == "ticks")
+
+    @case("rule5-descent-no-detour-without-kit", config="acceptance-scan-off")
+    def _():
+        # EX2-08: no kit and no more hull than three estimated hits: the ore is left.
+        s = make(depth=90)
+        x, y = s.rig.x + 2, s.rig.y + 1
+        return (make(depth=90, tiers=(0, 0, 0, 2, 0), tick=2400, fuel=600, place_ore=((x, y, NYX),)),
+                _set(endgame="descend", left_base=True), _type("moves"))
 
     @case("rule5-descent-keel-charge", config="acceptance-scan-off")
     def _():
@@ -263,7 +281,7 @@ def cases():
 
     @case("rule9-no-target-away-returns")
     def _():
-        return make(depth=20, ore_above=120), _none, _type("return_to_base")
+        return make(depth=20, ore_above=120), _none, _type("moves", "return_to_base")
 
     @case("e017-full-hold-gaps-blocked-sells")
     def _():
@@ -370,7 +388,7 @@ def cases():
     def _():
         # The deadline fired underground; on arrival ENDGAME starts before ordinary base service,
         # even though the inequality no longer holds at the base (tick 1000).
-        return (make(tick=1000, credits=3000, cargo=(2, 1, 0, 0, 0, 0)),
+        return (make(tick=1000, credits=3000, cargo=(0, 1, 2, 0, 0, 0)),
                 _set(deadline_intent=True, left_base=True), _buy("shield"))
 
     @case("rule2-cell-would-overflow-not-used")
@@ -378,6 +396,6 @@ def cases():
         # 240 kg of Nyxshard: the return needs more than the 250 fu aboard, but a 150 fu cell
         # would overflow the 300 fu tank by 100 (> half a cell), so rule 2 keeps it.
         return (make(depth=60, fuel=250, items=(1, 0, 0, 0), cargo=(0, 0, 0, 0, 0, 6), tiers=(0, 0, 3, 0, 0)),
-                _none, _type("return_to_base"))
+                _none, _type("moves", "return_to_base"))
 
     return out

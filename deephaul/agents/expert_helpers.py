@@ -78,6 +78,20 @@ RING_SHELF = 1                     # ring class of a shelf vein cluster (200 per
 RING_LODE = 2                      # ring class of a lode vein cluster (400 permille prior)
 LOGIT_PLACEHOLDER = 0.5            # finite stand-in where the prior is 0 or 1 (result unused)
 ROUTER_CACHE_LIMIT = 4096          # plan_path memo entries before the memo is cleared
+# Arrival-safety constants (redesign decision 4, round 2; EXPERT_FIX2.md)
+DIVE_EXTRA_HITS = 1                # EX2-03: hazard hits budgeted on the dive beyond rule 5.4's two
+DIVE_SPARE_WEALTH = 10             # EX2-03, EX3-10: the n-th spare kit or cell needs n * 10 * its price in credits
+DIVE_AVOID_PERMILLE = 100          # EX2-10: dive routes treat tiles at or above this hazard estimate as flagged
+LEAN_BLOB_MAX = 7                  # EX5-04: largest lode blob of a vent province (public VEIN_SPEC_VENT)
+LEAN_KNOWN_PCT = 50                # EX5-04: share of the lode band that must be known before it is judged
+LEAN_ORE_PERMILLE = 100            # EX5-04: ore tiles ever seen per thousand known lode tiles, below which the lode is lean
+DIVE_PROSPECT_STEPS = 2            # EX3-06: sideways prospecting moves per core vein band
+DIVE_DETOUR_RADIUS = 6             # EX3-03: Chebyshev radius of the detour search below the vent band
+DIVE_DETOUR_MAX = 6                # EX3-03: nearest detour tiles priced per call below the vent band
+SCAN_DISC_NUM = 7                  # EX6-02: a scan disc of radius r holds about 22/7 * r * r tiles
+SCAN_DISC_DEN = 22
+HOLD_FREIGHT_TIER = 2              # EX6-04, EX6-09: hold tiers up to this one are the working hold, bought together
+STOCK_DIVISOR = 2                  # EX6-09: the share of the known ore's sale value counted toward the dive bill
 # ---- END EXPERT CONSTANTS ----
 
 RECALL_USE_TICKS = RECALL_BUY_USE_TICKS - BUY_TICKS   # 20 v for a carried recall
@@ -272,6 +286,32 @@ def find_clusters(kv: KnowledgeView, geo: Geometry) -> list[Cluster]:
         clusters.append(Cluster(key, kind, tuple(tiles), ring))
     clusters.sort(key=lambda c: c.key)
     return clusters
+
+
+def largest_cluster(ore: np.ndarray, first_row: int, last_row: int) -> int:
+    """Tiles in the largest four-connected single-ore cluster of `ore` whose top row lies in
+    first_row..last_row (EX6-04)."""
+    height, width = ore.shape
+    seen = np.zeros(ore.shape, dtype=bool)
+    best = 0
+    for y, x in zip(*np.nonzero(ore)):
+        y, x = int(y), int(x)
+        if seen[y, x]:
+            continue
+        kind, stack, size, top = int(ore[y, x]), [(x, y)], 0, y
+        seen[y, x] = True
+        while stack:
+            cx, cy = stack.pop()
+            size += 1
+            top = min(top, cy)
+            for dx, dy in DIRS.values():
+                nx, ny = cx + dx, cy + dy
+                if 0 <= nx < width and 0 <= ny < height and not seen[ny, nx] and ore[ny, nx] == kind:
+                    seen[ny, nx] = True
+                    stack.append((nx, ny))
+        if first_row <= top <= last_row:
+            best = max(best, size)
+    return best
 
 
 def ring_class_map(kv: KnowledgeView, clusters: list[Cluster]) -> np.ndarray:
@@ -628,6 +668,7 @@ class TripContext:
     ret_rig: dict | None            # rig -> spawn fuel preview (the actual return)
     recall_ok: bool                 # a recall is carried, or affordable at the base
     bounds: dict = field(default_factory=dict)
+    seam_recall_ok: bool = False    # EX5-02: a recall is carried, or can be bought leaving a full tank's price
 
     def lower_bounds(self) -> dict:
         """Per-tile lower bounds on outbound and return ticks and fuel (pruning only)."""
@@ -690,14 +731,24 @@ def _dug_cells(state: dict) -> tuple[tuple[int, int], ...]:
     return tuple(sorted(state["dug"], key=lambda c: (c[1], c[0])))
 
 
+def seam_cluster(geo: Geometry, cluster: Cluster) -> bool:
+    """The cluster lies in a heat row (sealed ore, EX5-01)."""
+    return any(heat_level(y, geo.prof) for _, y in cluster.tiles)
+
+
+def sealed_cluster(geo: Geometry, cluster: Cluster, shield: int) -> bool:
+    """The shield cannot cut this cluster: it has ore in a row hotter than the shield tier."""
+    return any(heat_level(y, geo.prof) > shield for _, y in cluster.tiles)
+
+
 def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = None) -> Trip | None:
     """The §6.5 trip estimate for one cluster on a public copy (None if no candidate)."""
     kv, rig, geo = ctx.kv, ctx.kv.rig, ctx.geo
     terrain, ore_k = kv.know.terrain_k, kv.know.ore_k
     mass0 = cargo_mass(rig.cargo)
     m = ORE_MASS[cluster.ore - 1]
-    if mass0 + m > ctx.cap:
-        return None
+    if mass0 + m > ctx.cap or sealed_cluster(geo, cluster, rig.tiers[SHIELD]):
+        return None         # EX5-01: plan_path does not know the seal; a sealed cluster is no target
     start = (rig.x, rig.y)
     root = root_mods(kv)
 
@@ -780,11 +831,18 @@ def trip_estimate(ctx: TripContext, cluster: Cluster, *, max_legs: int | None = 
         ret_fuel_hi = 0
         walk_fuel = walk_ticks = None
         ticks += RECALL_BUY_USE_TICKS
-    else:
-        if not fuel_ok(ctx.fuel - fuel_hi, ctx.k1, ret["est_fuel"]["hi"], ctx.k2):
-            if legs and max_legs is None:
-                return trip_estimate(ctx, cluster, max_legs=0)
+    elif not fuel_ok(ctx.fuel - fuel_hi, ctx.k1, ret["est_fuel"]["hi"], ctx.k2):
+        if legs and max_legs is None:
+            return trip_estimate(ctx, cluster, max_legs=0)
+        if not (ctx.seam_recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= fuel_hi):
             return None
+        # EX5-02: a sealed seam whose walk home the fuel reserve cannot cover is still
+        # reached on a recall: the outbound fuel is aboard and the recall brings the rig home.
+        recall_only = True
+        ret_fuel_hi = 0
+        walk_fuel = walk_ticks = None
+        ticks += RECALL_BUY_USE_TICKS
+    else:
         ret_fuel_hi = ret["est_fuel"]["hi"]
         walk_fuel, walk_ticks = ret["est_fuel"]["mid"], ret["est_ticks"]["hi"]
         # Return exposure on tiles still solid after the collection.
@@ -817,7 +875,7 @@ def optimistic_value(ctx: TripContext, cluster: Cluster) -> float | None:
     mass0 = cargo_mass(rig.cargo)
     m = ORE_MASS[cluster.ore - 1]
     n_max = min(len(cluster.tiles), (ctx.cap - mass0) // m)
-    if n_max <= 0:
+    if n_max <= 0 or sealed_cluster(ctx.geo, cluster, rig.tiers[SHIELD]):
         return None
     b = ctx.lower_bounds()
     def least(name):
@@ -832,7 +890,9 @@ def optimistic_value(ctx: TripContext, cluster: Cluster) -> float | None:
             return None
         ret_t, ret_f = RECALL_BUY_USE_TICKS, 0
     elif ctx.ret_rig is not None and not fuel_ok(ctx.fuel - out_f, ctx.k1, ret_f, ctx.k2):
-        return None
+        if not (ctx.seam_recall_ok and seam_cluster(ctx.geo, cluster) and ctx.fuel >= out_f):
+            return None
+        ret_t, ret_f = RECALL_BUY_USE_TICKS, 0      # EX5-02
     leg_t = min(int(b["entry_ticks"][y, x]) for x, y in cluster.tiles)
     leg_f = min(int(b["entry_fuel"][y, x]) for x, y in cluster.tiles)
     best = 0.0
@@ -876,6 +936,7 @@ class LastLeg:
     credits: int                    # unpaid shield tier prices
     route_ticks: int
     by_bit: tuple                   # ((bit, ticks), ...) for every owned bit with a route
+    costs: tuple = ()               # ((bit, ticks, upper fuel, upper heat), ...) for the same bits (EX6-15)
 
 
 def last_leg(kv: KnowledgeView, digest: bytes, geo: Geometry, router: Router, shaft_x: int,
@@ -901,7 +962,8 @@ def last_leg(kv: KnowledgeView, digest: bytes, geo: Geometry, router: Router, sh
         return None
     ticks, b, est = min(options, key=lambda o: (o[0], o[1]))
     return LastLeg(ticks, est["est_fuel"]["hi"], est["est_heat_dmg"]["hi"], b, credits,
-                   est["est_ticks"]["hi"], tuple((o[1], o[0]) for o in options))
+                   est["est_ticks"]["hi"], tuple((o[1], o[0]) for o in options),
+                   tuple((bit, t, e["est_fuel"]["hi"], e["est_heat_dmg"]["hi"]) for t, bit, e in options))
 
 
 # ----------------------------------------------------------------------------------

@@ -173,6 +173,13 @@ def trip_ops(s: Sim, policy: Policy) -> list[dict]:
             elif sku in BIT and not s.owned >> BIT[sku] & 1 and s.prof.bit_price[BIT[sku]] >= 0:
                 if not do({"type": "buy", "item": sku}):
                     break
+    if (s.budget - s.tick) * 100 >= 35 * s.budget and any(
+            lvl and any(s.o[y * s.w:(y + 1) * s.w]) for y, lvl in enumerate(s.lvl)):
+        # Ore inside a heat band (vent province): after the policy's own upgrades, buy the shield up to
+        # the hottest row's level, so the sealed ore is workable on ordinary trips.
+        top = min(max(s.lvl), len(s.prof.tier_value[SHIELD]) - 1)
+        while s.tiers[SHIELD] < top and do({"type": "buy", "item": "shield"}):
+            pass
     if policy.recall and not s.items[RECALL] and s.prof.item_max[RECALL]:
         do({"type": "buy", "item": "recall"})
     if s.fuel * 10 < s.value(TANK) * 7:
@@ -495,12 +502,12 @@ def expansions(ctx: Ctx, lab: Label, policy: Policy, rng, k: int, retains=None) 
             calls_left = s.cap - s.calls - est[1]
             if s.running() and calls_left > 2:
                 for sites in trip_proposals(ctx, s, policy, reserve + 4, k, rng):
-                    ret = "recall" if s.items[RECALL] else "foot"
+                    ret = "recall" if s.items[RECALL] and not s.recall_spent() else "foot"
                     add(trips, ([["base", ops]] if ops else []) + [["trip", to_xy(ctx, sites), ret, policy.pref]])
     else:
         for lam in policy.lams:
             add(finals, [["final", to_xy(ctx, final_sites(ctx, sim, lam, policy.final_pref)), policy.final_pref]])
-        ret = "recall" if sim.items[RECALL] else "foot"
+        ret = "recall" if sim.items[RECALL] and not sim.recall_spent() else "foot"
         add(trips, [["trip", [], ret, policy.pref]])
         for sites in trip_proposals(ctx, sim, policy, reserve + 4, k, rng):
             add(trips, [["trip", to_xy(ctx, sites), ret, policy.pref]])

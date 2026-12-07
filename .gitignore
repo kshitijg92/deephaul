@@ -19,3 +19,4 @@ docs/harness_spike/raw/codex_promptinput_control.json
 .secrets/
 .venv_api/
 .venv_charts/
+.venv_lp/

@@ -201,6 +201,7 @@ def plan_path(kv: KnowledgeView, target: tuple[int, int], objective: Objective =
     ])
     terrain = kv.know.terrain_k
     leads = np.take_along_axis(row_leads, terrain, axis=1)
+    leads[(np.where(terrain != 0, kv.know.ore_k, 0) > 0) & (np.array(heat)[:, None] > 0)] = 0
     if avoid_flagged:
         leads += 50_000 * ((kv.know.hz_pos > 0) & (leads > 0))
     pickup_mass = np.array(_ORE_MASS)[np.where(terrain != 0, kv.know.ore_k, 0)]

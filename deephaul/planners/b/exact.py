@@ -40,6 +40,8 @@ def state_key(state, world_digest: bytes) -> bytes:
     for arr in (k.terrain_k, k.ore_k, k.hz_pos, k.hz_tot):
         _array(h, arr)
     plan = None if state.plan is None else [state.plan.plan_id, state.plan.seq, state.plan.tick, state.plan.know_rev]
+    if hasattr(state, "recalls_used"):       # dh-0.3 GameState03 only, so dh-0.2.1 keys are unchanged
+        h.update(canon(["recalls_used", state.recalls_used]))
     h.update(canon([
         [c.rules_version, c.profile, c.variant, c.mode, c.tick_budget, c.call_cap, c.obs_format,
          c.view_radius, c.action_set],

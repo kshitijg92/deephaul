@@ -3,6 +3,11 @@ from dataclasses import replace
 from .types import BITS, ITEMS, LINES, ORE_GLYPHS, TERRAIN_GLYPHS, RulesProfile
 
 RULES_VERSION = "dh-0.2.1"
+# dh-0.3: named rejection reasons, a goal sentence, and at most
+# one recall use per game. dh-0.3-loop (coordinator, same day): dh-0.3's harness with the recall
+# rule of dh-0.2.1 (no cap), for the loop-legal arm. dh-0.2.1 stays the default and is frozen as v0.
+RULES_VERSIONS = ("dh-0.2.1", "dh-0.3", "dh-0.3-loop")
+RECALL_USES_MAX = {"dh-0.3": 1}
 BIT_TICKS = ((2, 3, 4, 6, 5, 5), (1, 1, 5, 7, 6, 6),
              (3, 4, 2, 3, 2, 2), (3, 4, 5, 6, 6, 6))
 BIT_FUEL_PCT = ((100, 100, 100, 100, 100, 100), (100, 75, 125, 150, 150, 150),
@@ -11,18 +16,18 @@ ARMOUR_PCT = (100, 90, 80, 70, 60)
 FALL_DMG = 8
 FALL_MAX = 3
 RUBBLE_MAX = 2
-ORE_MASS = (15, 20, 12, 25, 18, 40)
-PRICE_RANGE = ((5, 20), (10, 40), (12, 72), (30, 180), (20, 140), (80, 480))
+ORE_MASS = (65, 20, 12, 25, 18, 40)
+PRICE_RANGE = ((350, 1850), (10, 40), (12, 72), (30, 180), (20, 140), (80, 480))
 BURN_RANGE = ((1, 3), (2, 4), (3, 6), (5, 9), (4, 14), (4, 14))
 GAS_DMG_RANGE = (15, 45)
 CAVE_DMG_RANGE = (10, 30)
 MULT_RANGE = (40, 200)
 HEAT_RATE_RANGE = (4, 9)
-SCAN_TICKS = 6
+SCAN_TICKS = 3
 SCAN_FUEL = 4
 PASSIVE_R = (2, 3, 3, 4, 5)
-SCAN_R = (5, 7, 9, 11, 13)
-FN_PERMILLE = (450, 300, 180, 80, 30)
+SCAN_R = (7, 9, 11, 13, 15)
+FN_PERMILLE = (50, 30, 20, 10, 5)
 FP_PERMILLE = (20, 12, 6, 3, 1)
 ASSAY_BUCKETS = (1, 2, 4, 8, 10**6)
 CELL_FU = 150
@@ -73,16 +78,27 @@ POCKET_ATTEMPTS = 20
 # (band name, inclusive rows, count, inclusive size, ordered (ore id,weight),
 #  minimum tile-to-spine distance, minimum centre-to-spawn-column offset)
 VEIN_SPEC = (
-    ("crust",(3,16),3,(5,8),((1,500),(2,500)),3,3),
+    ("crust",(3,16),3,(5,8),((3,500),(2,500)),3,3),
     ("shelf",(18,45),3,(10,16),((2,500),(3,500)),4,5),
-    ("lode",(46,69),6,(14,28),((4,350),(5,300),(3,250),(6,100)),6,3))
+    ("lode",(46,69),6,(14,28),((4,350),(5,300),(3,250),(6,100)),6,3),
+    ("upper core",(84,95),1,(10,18),((1,700),(6,300)),4,0),
+    ("lower core",(102,115),1,(14,22),((1,1000),),5,0))
+# Vent province (dh-0.3 R2c): drawn per seed on its own stream. The lode is lean, the core
+# prospects are absent and two seams sit inside the level-3 heat rows.
+PROVINCE_VENT_PERMILLE = 220
+VEIN_SPEC_VENT = VEIN_SPEC[:2] + (
+    ("lode",(46,69),6,(4,7),((4,350),(5,300),(3,250),(6,100)),6,3),
+    ("vent seam",(78,81),1,(3,5),((1,1000),),3,0))
+LODE_ORE_MIN, ORE_COUNT_RANGE = 60, (150, 340)
+LODE_ORE_MIN_VENT, ORE_COUNT_RANGE_VENT = 12, (80, 340)
 VEIN_FILL_PERMILLE = 800
 VEIN_CENTRE_ATTEMPTS = 50
 LODE_CENTRE_SEP = 6
 LODE_MIN_TYPES = 3
 LODE_TYPE_ATTEMPTS = 20
 SCATTER_PERMILLE = (30,30,20,0,25)
-SCATTER_MIX = (((1,700),(2,300)), ((1,300),(2,450),(3,250)),
+SCATTER_PERMILLE_VENT = (30,30,20,0,0)
+SCATTER_MIX = (((3,700),(2,300)), ((3,300),(2,450),(3,250)),
                ((2,300),(3,400),(4,200),(5,100)), (),
                ((3,400),(4,300),(5,200),(6,100)))
 HAZARD_MIN_ROW = 4
@@ -98,17 +114,17 @@ POCKET_SPAWN_COLS, POCKET_SPAWN_LAST_ROW = (15, 17), 6
 SCATTER_FIRST_ROW = 3
 GAS_PPM_BASE, GAS_PPM_DEPTH = 1800, 10200
 CAVE_PPM_BASE, CAVE_PPM_DEPTH = 1500, 8500
-RING_BASE, RING_MAX, SHELF_RING_DIVISOR = 400, 600, 2
+RING_BASE, RING_MAX, SHELF_RING_DIVISOR = 500, 600, 2
 
 DEFAULT = RulesProfile(
     "default", 32, 120, (16, 0), (12, 19), 119,
     (("crust", 1, 17), ("shelf", 18, 45), ("lode", 46, 69), ("vent", 70, 81), ("core", 82, 118)),
     ((2, 3), (2, 3, 4), (3, 4, 5), (6,), (5, 7)),
     ((30, 31), (57,), (98, 99)), ((70, 73, 1), (74, 77, 2), (78, 81, 3)),
-    ((300, 390, 540, 780, 1100), (100, 130, 170, 225, 300), (100, 140, 230, 360, 560),
+    ((300, 390, 540, 780, 1100), (100, 130, 170, 225, 300), (100, 140, 420, 550, 680),
      (0, 1, 2, 3, 4), (0, 1, 2, 3, 4)),
-    ((0, 160, 200, 280, 580), (0, 120, 160, 220, 340), (0, 600, 240, 330, 650),
-     (0, 350, 800, 180, 220), (0, 260, 160, 180, 280)),
+    ((0, 160, 200, 280, 580), (0, 120, 160, 220, 340), (0, 360, 240, 330, 650),
+     (0, 350, 700, 180, 220), (0, 260, 160, 180, 280)),
     (0, 165, 390, 210), (110, 160, 200, 220), (3, 3, 3, 1), 300, 100, 400,
     ((3000, 400), (2400, 150)),
 )
@@ -211,6 +227,11 @@ def heat_level(y: int, prof: RulesProfile) -> int:
     return next((level for lo, hi, level in prof.heat_bands if lo <= y <= hi), 0)
 
 
+def ore_sealed(y: int, shield_tier: int, prof: RulesProfile) -> bool:
+    """Ore in a heat row is fused in. It is cut free only at a shield tier of at least the row's level."""
+    return heat_level(y, prof) > shield_tier
+
+
 def armour(raw: int, hull_tier: int) -> int:
     return (raw * ARMOUR_PCT[hull_tier] + 99) // 100
 
@@ -250,3 +271,8 @@ def unit_price(price: int, sold: int) -> int:
 
 def mandatory_shield_tier(prof: RulesProfile) -> int:
     return max(0, max((level for _, _, level in prof.heat_bands), default=0) - 1)
+
+
+def recall_cap(rules_version: str) -> int | None:
+    """Recall uses allowed per game under a rules version; None means unlimited (dh-0.2.1)."""
+    return RECALL_USES_MAX.get(rules_version)

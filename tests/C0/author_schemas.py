@@ -85,7 +85,7 @@ action = [
 ]
 write("action", one(*action))
 write("envelope", obj({"action": ref("action"), "notes": {**S, "maxLength": 2000}}, ("notes",)))
-write("config", obj(dict(rules_version=lit(C.RULES_VERSION), profile=PROFILE, mode=MODE,
+write("config", obj(dict(rules_version=enum(C.RULES_VERSIONS), profile=PROFILE, mode=MODE,
                          variant=VARIANT, tick_budget=P, call_cap=integer(1, 65535),
                          obs_format=enum(get_args(T.ObsFormat)), view_radius=N,
                          action_set=enum(get_args(T.ActionSet)))))

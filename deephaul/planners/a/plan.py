@@ -15,7 +15,8 @@ import zlib
 import numpy as np
 
 from deephaul.core import engine
-from deephaul.core.constants import ASSAY_BUCKETS, BURN_RANGE, SCAN_R, assay_interval, burn_slot, profile
+from deephaul.core.constants import (ASSAY_BUCKETS, BURN_RANGE, SCAN_R, assay_interval, burn_slot, profile,
+                                     recall_cap)
 from deephaul.core.hashing import canon, state_record
 from deephaul.core.state import GameState
 from deephaul.core.types import Config, Incumbent, PlanResult
@@ -54,9 +55,12 @@ def _scenario(state):
     r, c = state.world.rules, state.config
     scn = kernel.Scenario(c.profile, state.terrain, state.ore, state.hazard, r.price, r.burn,
                           r.gas_dmg, r.cave_dmg, r.heat_rate)
-    rs = kernel.RigState(state.rig, state.tick, state.calls, c.tick_budget, c.call_cap,
-                         c.action_set, state.sold_surface, state.know.burn_hi)
-    return scn, rs
+    rig = (state.rig, state.tick, state.calls, c.tick_budget, c.call_cap, c.action_set,
+           state.sold_surface, state.know.burn_hi)
+    cap = recall_cap(c.rules_version)
+    if cap is not None:      # dh-0.3: the walk model respects the one recall use per game
+        return scn, kernel.RigState03(*rig, state.recalls_used, cap)
+    return scn, kernel.RigState(*rig)
 
 
 def _useful_assay(state):

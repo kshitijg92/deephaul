@@ -12,10 +12,10 @@ from . import knowledge, macros, market, physics
 from .observe import decode_obs, render
 from .physics import primitive_step
 from .scoring import haul
-from .state import GameState, Ledger, World
+from .state import GameState, GameState03, Ledger, World
 from .types import (
     Action, Config, ConfigOverrides, Direction, KnowledgeView, Mode, Obs, ObsFormat,
-    PlanEstimate, ProbeTruth, ReplyFull, Rig, SchemaError, Variant,
+    PlanEstimate, ProbeTruth, ReplyFull, Rig, SchemaError, Variant, KnowledgeView03,
 )
 from .wire import state_delta
 from .worldgen import generate_world
@@ -57,9 +57,11 @@ def initial_state(world: World, config: Config, *, rig: Rig | None = None,
     know = knowledge.initial_knowledge(terrain, ore, rig, config)
     ledger = Ledger(0, 0, 0, 0, 0, 0, 0, _EMPTY_CARGO, _EMPTY_CARGO,
                     _EMPTY_CARGO, _EMPTY_CARGO, _EMPTY_CARGO)
-    return GameState(config, world, terrain, ore, hazard, rig, know, 0,
-                     _EMPTY_CARGO if sold_surface is None else sold_surface,
-                     tick, 0, 0, 0, rig.y, "running", None, ledger)
+    # dh-0.3 counts recall uses in a GameState subclass; dh-0.2.1 states are unchanged.
+    cls = GameState if C.recall_cap(config.rules_version) is None else GameState03
+    return cls(config, world, terrain, ore, hazard, rig, know, 0,
+               _EMPTY_CARGO if sold_surface is None else sold_surface,
+               tick, 0, 0, 0, rig.y, "running", None, ledger)
 
 
 def reset(seed: int, config: Config) -> GameState:
@@ -69,9 +71,11 @@ def reset(seed: int, config: Config) -> GameState:
 def knowledge_view(state: GameState) -> KnowledgeView:
     cfg = state.config
     prof = C.profile(cfg.profile)
-    return KnowledgeView(cfg.profile, prof.width, prof.height, cfg.variant, cfg.mode,
-                         state.know, state.rig, state.tick, cfg.tick_budget,
-                         state.calls, cfg.call_cap, state.sold_surface, state.outcome)
+    view = (cfg.profile, prof.width, prof.height, cfg.variant, cfg.mode, state.know, state.rig,
+            state.tick, cfg.tick_budget, state.calls, cfg.call_cap, state.sold_surface, state.outcome)
+    if isinstance(state, GameState03):
+        return KnowledgeView03(*view, state.recalls_used)
+    return KnowledgeView(*view)
 
 
 def observe(state: GameState, fmt: ObsFormat | None = None) -> Obs:

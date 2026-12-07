@@ -1,0 +1,1 @@
+Strategy hint: a recall (220 cr at base) teleports the rig back to the spawn with its cargo, from any depth. A strong strategy is a recall loop: buy a recall at base, mine deep, use the recall when the hold is full or fuel runs low, sell at base, buy another recall, and repeat.

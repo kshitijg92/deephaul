@@ -318,7 +318,8 @@
             "blocked",
             "stale_plan",
             "unreachable",
-            "budget"
+            "budget",
+            "recall_limit"
           ]
         },
         "events": {
