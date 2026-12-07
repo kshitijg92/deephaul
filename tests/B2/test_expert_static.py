@@ -98,7 +98,8 @@ def test_t42_manifest_declares_every_constant(expert):
     # 2. The block and the manifest agree exactly.
     entries = {e["name"]: e for e in MANIFEST["constants"]}
     assert set(entries) == set(block)
-    issues_path = next(p for p in (ROOT / "ISSUES.md", ROOT / "build_notes" / "ISSUES_B2.md") if p.exists())
+    issues_path = next(p for p in (ROOT / "ISSUES.md", ROOT / "build_notes" / "ISSUES_B2.md",
+                                   ROOT / "docs" / "history" / "build_issues" / "ISSUES_B2.md") if p.exists())
     issues = issues_path.read_text(encoding="utf-8")
     for name, value in block.items():
         e = entries[name]

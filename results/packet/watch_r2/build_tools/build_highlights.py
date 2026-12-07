@@ -1,8 +1,8 @@
 """Step 3: replays for the highlight-card games.
 
 Cards read (titles and pointers only; a card's body and quote are never copied):
-  results_packet/findings.json           highlights.cards (3) and highlights._alternates (3)
-  results_packet/highlight_card_*.json   (3)
+  results/packet/findings.json           highlights.cards (3) and highlights._alternates (3)
+  results/packet/highlight_card_*.json   (3)
 A card names its game by `_open` {folder, tag, seed, map, game, calls, key_call}; cards without `_open` name summary
 rows in `_source` ("runs_build/pilot/<folder>/summary.jsonl:<line> [and :<line>]").
 

@@ -367,7 +367,7 @@ def test_reason_reaches_history_and_observation():
 
 
 def test_dh03_assets_match_their_builder():
-    spec = importlib.util.spec_from_file_location("build_rules_dh03", ROOT / "tools_dev/dh03/build_rules.py")
+    spec = importlib.util.spec_from_file_location("build_rules_dh03", ROOT / "scripts/dh03/build_rules.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     assert (ROOT / "pilot/RULES_dh03.md").read_text() == builder.rules()

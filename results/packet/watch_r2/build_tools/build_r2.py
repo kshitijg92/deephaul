@@ -1,6 +1,6 @@
 """Step 2: the Round 2 catalog.  Game 1 of every leaderboard player on each of the 16 Round 2 maps (144 games).
 
-Source list: results_packet/figures.json -> outcomes.games, rows with game == 1 (folder, tag, seed, map, label, id,
+Source list: results/packet/figures.json -> outcomes.games, rows with game == 1 (folder, tag, seed, map, label, id,
 summary_line).  Output, in the format of site/replays/ (one .dhz per map, all players of that map inside):
   watch_r2/replays_r2/mapNN_<seed>.dhz   gzip(level 9, mtime 0) of {"seed","map","games":{<id>:{player,frames,haul,
                                       outcome,ticks,calls}}}; frames = i, action, valid, error, tick, pos, fuel,

@@ -5,15 +5,11 @@ __pycache__/
 .hypothesis/
 codex.log
 # large intermediate data
-docs/reviews/astra_econ/trip_sweep.json
-docs/reviews/astra_econ/payback_decomposition.json
 runs/
 runs_build/
-docs/harness_spike/raw/x_leak_iso.meta.json
-docs/harness_spike/raw/summary.json
-docs/harness_spike/raw/pi/user_iso.json
-docs/harness_spike/raw/codex_promptinput_iso1.json
-docs/harness_spike/raw/codex_promptinput_control.json
+# notes folders that left the repo; their local-only files, such as the harness-spike raw
+docs/harness_spike/
+docs/reviews/astra_econ/
 .claude/
 # API keys for the API backends (local only, never committed)
 .secrets/

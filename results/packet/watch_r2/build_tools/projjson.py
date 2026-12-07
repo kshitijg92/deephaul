@@ -3,6 +3,7 @@
 Every other value (hidden reasoning, raw replies, prompts, advice ...) is skipped
 lexically: its bytes are stepped over by a tokenizer and are never decoded into a
 Python string, never stored, never printed.  Adapted from the repo's own
+results/site_data/export_site_data.py (projected_json), plus a
 keys-only walker used to audit which fields a log has without reading them.
 """
 import json

@@ -1,6 +1,6 @@
 """UB_transport (SPEC §6.4) on the R2c engine of this tree, optionally with a recall cap, certified in exact arithmetic.
 
-  .venv_lp/bin/python tools_dev/dh03/upper_bound_lp.py SEED [SEED ...] [--cap 1] [--json]
+  .venv_lp/bin/python scripts/dh03/upper_bound_lp.py SEED [SEED ...] [--cap 1] [--json]
 
 **The LP.** For each final hold tier h, the rig is given hold h from the start and its cumulative price is
 subtracted once. Variables:

@@ -1,6 +1,7 @@
 from dataclasses import replace
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 import shlex
 
@@ -14,7 +15,11 @@ from deephaul.harness.budget import digest
 from deephaul.harness.prompts import build_prompt, TEMPLATES
 from deephaul.harness.step_loop import action_submission
 
-SPIKE = Path("docs/harness_spike")
+# The harness-spike records (REPORT.md, raw/): the tests that
+# read them skip when its REPORT.md is absent (a leftover raw/ folder of local-only files does not count); set
+# DH_HARNESS_SPIKE to run them.
+SPIKE = Path(os.environ.get("DH_HARNESS_SPIKE") or "docs/harness_spike")
+needs_spike = pytest.mark.skipif(not (SPIKE / "REPORT.md").is_file(), reason="needs the harness-spike records (DH_HARNESS_SPIKE)")
 TEMPLATE = (TEMPLATES / "step.txt").read_bytes()
 
 
@@ -60,6 +65,7 @@ def test_counted_parser_preserves_raw(case):
         ("old" if expected["notes"] is None else expected["notes"]).encode())
 
 
+@needs_spike
 @pytest.mark.parametrize("vendor,effort", [("claude", "high"), ("codex", "max")])
 def test_argv_against_report_and_disposable_layout(tmp_path, vendor, effort, monkeypatch):
     """Parse the two published shell *descriptions* as text. Never start either CLI."""
@@ -98,6 +104,8 @@ def test_argv_against_report_and_disposable_layout(tmp_path, vendor, effort, mon
 def captured(request):
     vendor = request.param
     name = "c_e2e_split_v2" if vendor == "claude" else "x_e2e_split_v2"
+    if not (SPIKE / "REPORT.md").is_file():
+        pytest.skip("needs the harness-spike records (DH_HARNESS_SPIKE)")
     p = SPIKE / "raw" / name
     stdout = p.with_suffix(".stdout").read_bytes()
     cap = cli.Capture(stdout, p.with_suffix(".stderr").read_bytes(), 0, 150)
@@ -175,6 +183,7 @@ def test_exact_baseline_and_common_timeout():
     assert cli.timeout_seconds([499, 500]) > 998
 
 
+@needs_spike
 def test_static_canary_render_exact_tools_and_messages():
     data = (SPIKE/"raw/pi/freshauth_iso.json").read_bytes()
     frame = json.loads(data)

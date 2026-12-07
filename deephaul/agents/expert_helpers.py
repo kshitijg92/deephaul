@@ -78,7 +78,7 @@ RING_SHELF = 1                     # ring class of a shelf vein cluster (200 per
 RING_LODE = 2                      # ring class of a lode vein cluster (400 permille prior)
 LOGIT_PLACEHOLDER = 0.5            # finite stand-in where the prior is 0 or 1 (result unused)
 ROUTER_CACHE_LIMIT = 4096          # plan_path memo entries before the memo is cleared
-# Arrival-safety constants (redesign decision 4, round 2; EXPERT_FIX2.md)
+# Arrival-safety constants (redesign decision 4, round 2; docs/history/expert/EXPERT_FIX2.md)
 DIVE_EXTRA_HITS = 1                # EX2-03: hazard hits budgeted on the dive beyond rule 5.4's two
 DIVE_SPARE_WEALTH = 10             # EX2-03, EX3-10: the n-th spare kit or cell needs n * 10 * its price in credits
 DIVE_AVOID_PERMILLE = 100          # EX2-10: dive routes treat tiles at or above this hazard estimate as flagged

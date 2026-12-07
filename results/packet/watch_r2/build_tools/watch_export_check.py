@@ -1,5 +1,6 @@
 """Compatibility check: feed the new replays to the Watch page's own exporter.
 
+Imports site_brass/watch/tools/export_replays.py (design archive; path in DH_WATCH_EXPORTER), points
 its ROOT at watch_r2/scratch/watch_export so nothing is written outside watch_r2/, and calls its export() on every game:
   catalog mode     export(..., supplement=False)  -- what its main() does for site/replays/*.dhz
   supplement mode  export(..., supplement=True)   -- what its main() does for site/highlight_replays/*.json
@@ -17,11 +18,15 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
-# The Watch exporter of the brass trial; it moves to the design archive with the site split. DH_WATCH_EXPORTER names it.
+# The Watch exporter of the brass trial is in the design archive (PLAN decision 15 names the folder); DH_WATCH_EXPORTER
+# names another copy.
+SRC = Path(__import__("os").environ.get("DH_WATCH_EXPORTER") or Path.home() / "deephaul_archive/ui_directions/site_brass/watch/tools/export_replays.py")
 TMP = WORK / "scratch/watch_export"
 
 
 def main():
+    if not SRC.is_file():
+        sys.exit(f"Watch exporter not found: {SRC} (set DH_WATCH_EXPORTER to export_replays.py)")
     spec = importlib.util.spec_from_file_location("export_replays", SRC)
     X = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(X)                       # top level only imports the site engine; main() is not run

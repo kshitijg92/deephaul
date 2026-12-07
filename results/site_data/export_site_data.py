@@ -24,7 +24,7 @@ ROOT = Path(os.environ.get('DH_EXPORT_ROOT', '/work'))   # repo runs: DH_EXPORT_
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file())
 PILOT = Path(os.environ.get('DH_RUNS') or REPO / 'runs_build' / 'pilot')
 CODE = REPO / 'pilot'
-NOTES = Path   # the frozen v1 notes the export reads
+NOTES = Path(os.environ.get('DH_V1_NOTES') or REPO / 'experiments')   # the frozen v1 notes it reads (r2/), now in experiments/
 SITE = Path(os.environ.get('DH_SITE', 'DH_SITE-is-not-set'))   # the old game site layout (engine/, replays/)
 
 # Cohorts/game numbers: game_matrix.py:23-29; repeat precedence:

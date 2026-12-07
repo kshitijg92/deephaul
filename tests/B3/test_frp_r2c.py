@@ -2,7 +2,7 @@
 province-aware proposals under seam, core-vein and lode-band evidence.
 
 The evidence tests print the proposal acceptance rate and the chance that a rebuild's 8 geometry
-attempts all fail; those rates are reported in FRP_R2C.md, not bounded here.
+attempts all fail; those rates are reported in docs/history/FRP_R2C.md, not bounded here.
 Run: pytest -s tests/B3/test_frp_r2c.py"""
 from dataclasses import replace
 
