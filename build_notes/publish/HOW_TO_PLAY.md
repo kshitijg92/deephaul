@@ -76,7 +76,9 @@ Each ore tile holds one chunk. Prices are fixed for the whole game but hidden. Y
 
   So **shield 2** gets you through, taking some damage, and **shield 3** gets you through safely. Ore inside hot rows can only be dug with a shield at least as high as that row's heat.
 
-## The base (the Wellhead, top centre, row 0)
+## The base (wellhead)
+
+The base sits at the top centre of the map, on row 0.
 
 | Service | Cost |
 |---|---|
