@@ -3,7 +3,7 @@
 #   bash tools/run_all.sh
 # -B: never write __pycache__ into the read-only repo / deploy folder that the engine is imported from.
 set -euo pipefail
-PY=.venv/bin/python
+PY=${DH_PYTHON:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/.venv/bin/python}
 cd "$(dirname "$0")/.."
 mkdir -p checks scratch
 echo "== 1. prove the pipeline on the deployed Round 1 files";  $PY -B tools/prove_r1.py            | tail -1

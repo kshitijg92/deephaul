@@ -35,8 +35,10 @@ sys.path.insert(0, str(HERE))
 import projjson  # noqa: E402
 
 WORK = HERE.parent
-WT = Path("deephaul_wt/dh03")
-PILOT = Path("runs_build/pilot")
+import os  # noqa: E402
+WT = next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file())  # the repo root
+PILOT = Path(os.environ.get("DH_RUNS") or WT / "runs_build" / "pilot")
+PACKET = HERE.parents[1]  # the results packet folder that holds watch_r2/
 sys.path.insert(0, str(WT))
 from deephaul.core import engine  # noqa: E402
 from deephaul.schemas.validate import validate_action  # noqa: E402

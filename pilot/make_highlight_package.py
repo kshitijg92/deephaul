@@ -16,7 +16,9 @@ sys.path.insert(0, str(HERE.parent)); sys.path.insert(0, str(HERE))
 from deephaul.core import engine  # noqa: E402
 import make_play_package as MP  # noqa: E402  (PATTERNS, check)
 
-D = Path("runs_build/pilot")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+D = RUNS_DIR
 IN_SITE = {("R1v03", "codex", "gpt-6.2-astra", None), ("R1v03", "claude", "claude-opus-5-5", None),
            ("R1v03", "claude", "claude-fable-5-2", None), ("R1exp_v03", "expert", None, None)}
 REDACT = re.compile(r"\breq_[A-Za-z0-9]{8,}")

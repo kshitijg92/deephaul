@@ -26,9 +26,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import projjson  # noqa: E402
 
-WT = Path("deephaul_wt/dh03")
-PILOT = Path("runs_build/pilot")
-SITE = Path("deephaul_deploy/site")
+import os  # noqa: E402
+WT = next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file())  # the repo root
+PILOT = Path(os.environ.get("DH_RUNS") or WT / "runs_build" / "pilot")
+# The old game site layout (engine/, replays/, highlight_replays/, highlights.json): a scripts/export_site.py output
+# folder, or the retired old game site folder. Only the tools that read it need DH_SITE.
+SITE = Path(os.environ["DH_SITE"]) if os.environ.get("DH_SITE") else Path("DH_SITE-is-not-set")
+PACKET = HERE.parents[1]  # the results packet folder that holds watch_r2/
 RULES_VERSION = "dh-0.3"
 
 # ---- what may be decoded from a calls.jsonl row ------------------------------------------------------------------

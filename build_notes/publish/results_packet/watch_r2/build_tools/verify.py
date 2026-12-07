@@ -25,9 +25,13 @@ sys.path.insert(0, str(HERE))
 import projjson  # noqa: E402
 
 WORK = HERE.parent
-SITE = Path("deephaul_deploy/site")
-PILOT = Path("runs_build/pilot")
-PACKET = Path
+import os  # noqa: E402
+if not os.environ.get("DH_SITE"):
+    sys.exit("set DH_SITE to a folder laid out like the old game site (engine/ with play_adapter.py): "
+             "a scripts/export_site.py output folder")
+SITE = Path(os.environ["DH_SITE"])
+PILOT = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")
+PACKET = HERE.parents[1]  # the results packet folder that holds watch_r2/
 sys.path.insert(0, str(SITE / "engine"))
 import play_adapter as A  # noqa: E402   (the shipped engine; byte-identical to the worktree's deephaul/core)
 

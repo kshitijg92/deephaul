@@ -11,7 +11,9 @@ from replay_export import export  # noqa: E402
 from deephaul.core import constants as C  # noqa: E402
 from deephaul.core.rng import draw, stream  # noqa: E402
 
-MARGIN = Path("runs_build/pilot/margin")   # margin.py outputs, one JSON per episode tag
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+MARGIN = RUNS_DIR / "margin"   # margin.py outputs, one JSON per episode tag
 NAMES = {"gpt-6.2-astra": "GPT-6.2 Astra (Codex)", "fable52_high_a": "Bot written by Claude Fable 5.2",
          "codex_astra_a": "Bot written by GPT-6.2 Astra (Codex)", "acceptance": "Scripted bot (scan on)", "acceptance-scan-off": "Scripted bot (scan off)",
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5",

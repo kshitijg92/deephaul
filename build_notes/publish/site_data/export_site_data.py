@@ -21,9 +21,11 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(os.environ.get('DH_EXPORT_ROOT', '/work'))   # repo runs: DH_EXPORT_ROOT=<dir>
-PILOT = Path('runs_build/pilot')
-CODE = Path('deephaul_wt/dh03/pilot')
-SITE = Path('deephaul_deploy/site')
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file())
+PILOT = Path(os.environ.get('DH_RUNS') or REPO / 'runs_build' / 'pilot')
+CODE = REPO / 'pilot'
+NOTES = Path   # the frozen v1 notes the export reads
+SITE = Path(os.environ.get('DH_SITE', 'DH_SITE-is-not-set'))   # the old game site layout (engine/, replays/)
 
 # Cohorts/game numbers: game_matrix.py:23-29; repeat precedence:
 # two_game_table.py:16-24 and make_chart_data.py:89-111.

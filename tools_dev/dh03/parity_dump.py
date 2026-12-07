@@ -39,7 +39,9 @@ from deephaul.core.wire import enrich_observation, public_reply  # noqa: E402
 from deephaul.harness.prompts import build_prompt  # noqa: E402
 assert Path(engine.__file__).resolve().is_relative_to(TREE)
 
-RUNS = Path("runs_build/pilot")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+RUNS = RUNS_DIR
 FIELDS = ("tick", "pos", "fuel", "hull", "credits", "cargo", "tiers", "outcome", "error", "ok")
 TAG = re.compile(r"^(?P<base>.+?)_(?P<seed>\d+)_(?P<variant>fog|full)(?:_hint-(?P<hint>[\w-]+))?(?:_reason)?$")
 

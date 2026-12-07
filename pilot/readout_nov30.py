@@ -8,7 +8,9 @@ from statistics import mean, median
 sys.path.insert(0, str(Path(__file__).parent))
 import arm_table as A
 
-D = Path("runs_build/pilot")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+D = RUNS_DIR
 R1 = list(A.V.SEEDS)
 R2 = [int(x) for x in (D / "R2/seeds.txt").read_text().split()]
 

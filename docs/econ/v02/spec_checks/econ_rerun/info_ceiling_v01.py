@@ -24,7 +24,7 @@ from math import ceil
 
 import numpy as np
 
-sys.path.insert(0, "docs/econ")
+sys.path.insert(0, str(next(p for p in __import__("pathlib").Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "docs" / "econ"))
 import econ_check as ec  # noqa: E402
 from v0_constants import (CONSUMABLES, FUEL_CELL_FU, HEAT_RATE, KIT_HP, SCANNER, TERRAIN,  # noqa: E402
                           UPGRADES, assay_interval, dig_ticks, gas_ppm, cave_ppm)

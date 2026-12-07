@@ -17,7 +17,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
-SRC = Path
+# The Watch exporter of the brass trial; it moves to the design archive with the site split. DH_WATCH_EXPORTER names it.
 TMP = WORK / "scratch/watch_export"
 
 

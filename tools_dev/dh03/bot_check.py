@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PY = sys.executable
 OUT = Path(sys.argv[1])
 SEEDS = [int(s) for s in sys.argv[2:]]
-R1EXP = Path("runs_build/pilot/R1exp")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+R1EXP = RUNS_DIR / "R1exp"
 KEYS = ("action", "tick", "pos", "fuel", "hull", "credits", "cargo", "tiers", "outcome", "error", "ok",
         "sys_bytes", "user_bytes")
 

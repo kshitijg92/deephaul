@@ -24,7 +24,9 @@ from deephaul.core import engine  # noqa: E402
 import deephaul.schemas.validate as V  # noqa: E402
 import arm_table as A  # noqa: E402
 
-D = Path("runs_build/pilot")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+D = RUNS_DIR
 PLAYERS = [("codex", "R1v03", "codex", "gpt-6.2-astra", "GPT-6.2 Astra (Codex CLI), effort high"),
            ("opus", "R1v03", "claude", "claude-opus-5-5", "Claude Opus 5.5 (Claude Code CLI), effort high"),
            ("fable", "R1v03", "claude", "claude-fable-5-2", "Claude Fable 5.2 (Claude Code CLI), effort high")]

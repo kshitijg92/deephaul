@@ -11,7 +11,9 @@ import arm_table as A
 import two_game_table as T
 import probe_table as PT
 
-D = Path("runs_build/pilot")
+import os  # noqa: E402
+RUNS_DIR = Path(os.environ.get("DH_RUNS") or next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file()) / "runs_build" / "pilot")  # game logs
+D = RUNS_DIR
 CODEX, OPUS, FABLE = "gpt-6.2-astra", "claude-opus-5-5", "claude-fable-5-2"
 
 

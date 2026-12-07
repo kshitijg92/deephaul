@@ -3,7 +3,7 @@ Run: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python night2/tools/export_rules.py   (
 import hashlib, json, sys
 from pathlib import Path
 sys.dont_write_bytecode = True
-ENGINE = Path('deephaul_deploy/site/engine')
+ENGINE = Path(__import__('os').environ.get('DH_SITE', 'DH_SITE-is-not-set')) / 'engine'  # the old game site's engine bundle
 sys.path.insert(0, str(ENGINE))
 import play_adapter as A
 from deephaul.core import constants as C
