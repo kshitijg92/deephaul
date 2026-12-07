@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "e4d5ad417220081950514a924dbf18bb0274cae8dc86ff4e54e1db097d52a0d6",
+  "rules_sha256": "065973202c90511ab1fa0d6aec3387c1fe97c8a09d6f78390a14f78d769cf346",
   "rules_manifest": {
     "ACTION_OPCODES": 52,
     "ARMOUR_PCT": 23,
@@ -131,7 +131,7 @@
     "unit_price": 30
   },
   "kernel": {
-    "source_sha256": "848bd2ce496145dfcbd39e9c0e4203b69b106da5f271df67425433b33e946fa3",
+    "source_sha256": "824c9c1b900d9a6515783b9968827056df7a0a2caf3ff21b0806bd6f4415a578",
     "facts": "Movement, settlement, equipment, damage and consumable constants resolve in rules_manifest. Route preferences, target quotas and ranking constants are P1 proposal search parameters."
   },
   "terrain_surrogate": {
@@ -165,5 +165,146 @@
     "screen": "The site, fixture and equipment screen coefficients rank proposals. Q is terminal Haul with failed completions worth zero.",
     "hard_limits": "SPEC 4.6 and 6.6 govern per-call, episode, reserve, option and sample limits. Sizes and constants used to bound search are not environmental priors.",
     "reserve": "Route admission uses public upper burn and lift, the cheapest universally visible gap survey, actual sale counters, and incremental mandatory and heat-protective shielding. Route, risk, and equipment screening weights are search preferences."
+  },
+  "province": {
+    "rules_line": 57,
+    "facts": "Each map draws a hidden province, vent with vent_permille per thousand, otherwise dense. Dense maps use RULES VEIN_SPEC and SCATTER_PERMILLE. Vent maps use vent_spec (crust and shelf as dense, lode size replaced, no core veins, one all-Halvine vent seam) and vent_scatter_permille (no core scatter). Every number is read from the RULES.md text.",
+    "vent_permille": 220,
+    "vent_spec": [
+      [
+        "crust",
+        [
+          3,
+          16
+        ],
+        3,
+        [
+          5,
+          8
+        ],
+        [
+          [
+            3,
+            500
+          ],
+          [
+            2,
+            500
+          ]
+        ],
+        3,
+        3
+      ],
+      [
+        "shelf",
+        [
+          18,
+          45
+        ],
+        3,
+        [
+          10,
+          16
+        ],
+        [
+          [
+            2,
+            500
+          ],
+          [
+            3,
+            500
+          ]
+        ],
+        4,
+        5
+      ],
+      [
+        "lode",
+        [
+          46,
+          69
+        ],
+        6,
+        [
+          4,
+          7
+        ],
+        [
+          [
+            4,
+            350
+          ],
+          [
+            5,
+            300
+          ],
+          [
+            3,
+            250
+          ],
+          [
+            6,
+            100
+          ]
+        ],
+        6,
+        3
+      ],
+      [
+        "vent seam",
+        [
+          78,
+          81
+        ],
+        1,
+        [
+          3,
+          5
+        ],
+        [
+          [
+            1,
+            1000
+          ]
+        ],
+        0,
+        0
+      ]
+    ],
+    "vent_scatter_permille": [
+      30,
+      30,
+      20,
+      0,
+      0
+    ],
+    "ore_count": {
+      "dense": [
+        150,
+        340
+      ],
+      "vent": [
+        80,
+        340
+      ]
+    },
+    "lode_ore_min": {
+      "dense": 60,
+      "vent": 12
+    },
+    "not_published": {
+      "vent_seam_spine_distance": 0,
+      "vent_seam_centre_offset": 0,
+      "note": "RULES.md gives no minimum spine distance or centre column offset for the vent seam. 0 means no constraint beyond the general vein placement rules (least informative). The seam is appended after the lode; its rows do not interact with earlier blobs."
+    },
+    "rings": "RULES rings lode blobs (lode rate) and shelf blobs (half rate) only. Core veins and the vent seam get no ring, although the generator rings them at the lode rate (unpublished; not used).",
+    "validation": "The ore-count and lode-ore predicates are not modelled. On dev seeds 17,000,000-17,000,399 the generator rejected 0 attempts for any reason.",
+    "reproduction": "tests/B3/regen_public_prior.py"
+  },
+  "sealed_ore": {
+    "rules_line": 57,
+    "rule": "Ore at row y is sealed when heat_level(y) > shield tier; entering it is refused with heat_lock.",
+    "uses": "frp_model.Model.move, Model.stranded, safe_prefix and every rollout cost grid treat known sealed ore as impassable; the vendored trip_kernel applies the same rule."
   }
 }

@@ -7,7 +7,7 @@ import numpy as np
 
 from dh_api import public_rules as R
 from frp_model import OFFSETS
-from frp_sampler import Sampler, geometry_sweep
+from frp_sampler import SPECS, Sampler, VENT_PRIOR, geometry_sweep
 from trip_kernel import Scenario
 
 
@@ -143,6 +143,23 @@ class Belief:
         self.ess = 0.
         self.sampler = None
 
+    @property
+    def vent_probability(self):
+        """Particle estimate of P(vent province) (the prior before any particle exists).
+
+        With 24 particles it collapses to 0 or 1 after each resample, so it only steers the
+        province proposal (clipped and importance-corrected); see province_hint.
+        """
+        if not self.particles:
+            return VENT_PRIOR
+        return float(np.dot(self.weights,[q.geometry.vent for q in self.particles]))
+
+    @property
+    def province_hint(self):
+        """P(vent) for the public heuristics: exact once observed ore forces the province, else the prior."""
+        forced = getattr(self.sampler,"forced",None)
+        return VENT_PRIOR if forced is None else float(forced)
+
     def multiplier(self,rng):
         lo,hi = R.MULT_RANGE
         return tuple(map(int,rng.integers(lo,hi+1,2)))
@@ -169,6 +186,9 @@ class Belief:
                 good.append(replace(q,evidence=like))
         if fresh or self.sampler is None:
             self.sampler = Sampler(d.original.copy(),d.ore.copy(),self.profile,self.config["terrain_beta"])
+        if good:
+            # Propose provinces near the surviving particles' mixture (importance-corrected).
+            self.sampler.q_vent = float(np.dot(normalise(w),[q.geometry.vent for q in good]))
         if not good or fresh and len(good)<k:
             self.rebuilds += 1
             proposed,logs = [],[]
@@ -285,6 +305,10 @@ class DiagnosticBelief:
             return grid
         self.original = RevealedMap(terrain,layer(source["ores"],lambda g:R.ORE_GLYPHS.index(g)+1),
                                     layer(source["veins"],int),layer(oracle["hazards"],{"gas":1,"unstable":2}.__getitem__))
+        # Truth-injected only: the injected blob count names the province (dense 14, vent 13).
+        self.vent_probability = float(self.original.veins.max()==sum(row[2] for row in SPECS[1])
+                                      and self.profile.name=="default")
+        self.province_hint = self.vent_probability
         self.exact = {}
         if "rules" in oracle:
             rules = oracle["rules"]

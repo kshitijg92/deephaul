@@ -45,7 +45,7 @@ def test_tiny_multiplier_posterior_exact(frp):
     likelihood,expected = [],[]
     for g,c in product(range(40,201,10),repeat=2):
         pg,pc = frp.belief.probabilities(terrain,ore,ring,(g,c))
-        rr = min(600,400*(g+c)//200)
+        rr = r.ring_permille(g,c)  # RING_BASE is 500 since 24518ae; was hard-coded as 400
         raw = (1-r.gas_ppm(4,g,7)/1e6-r.cave_ppm(4,c,7)/1e6)*(rr//2/1000*.4)
         expected.append(raw*(rr/1000*.55+(1-rr/1000)*.02))
         assert pg[4,3]==pg[4,4]==0
