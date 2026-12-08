@@ -64,6 +64,7 @@ FORBIDDEN = ['"notes', '"journal', '"reason', '"thinking', '"raw"', '"meta"', '"
 PATTERNS = [rb"/home/", rb"C:\\\\Users", rb"C:/Users", rb"/tmp/claude", rb"sk-ant",
             rb"sk-proj", rb"sk-or-", rb"DH_[A-Z]+_API", rb"API_KEY", rb"Bearer ", rb"\.secrets", rb"api\.env",
             rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}", rb"req_[A-Za-z0-9]{8,}"]   # make_play_package.py PATTERNS
+PATTERNS += [p.strip().encode() for p in os.environ.get("DH_LEAK_PATTERNS", "").split(",") if p.strip()]
 SPLIT = re.compile(r"[\n\r.;!?]+")
 CFG = engine.make_config(variant="fog", rules_version="dh-0.3")
 

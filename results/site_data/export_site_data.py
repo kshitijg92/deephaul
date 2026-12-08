@@ -20,17 +20,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
 
-ROOT = Path(os.environ.get('DH_EXPORT_ROOT', '/work'))   # repo runs: DH_EXPORT_ROOT=<dir>
+ROOT = Path(os.environ.get('DH_EXPORT_ROOT') or Path.cwd())   # --out must be under this folder
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "deephaul" / "__init__.py").is_file())
 PILOT = Path(os.environ.get('DH_RUNS') or REPO / 'runs_build' / 'pilot')
 CODE = REPO / 'pilot'
-NOTES = Path(os.environ.get('DH_V1_NOTES') or REPO / 'experiments')   # the frozen v1 notes it reads (r2/), now in experiments/
-SITE = Path(os.environ.get('DH_SITE', 'DH_SITE-is-not-set'))   # the old game site layout (engine/, replays/)
+R2DIR = REPO / 'results' / 'round2'   # Round 2 upper bounds and the bot cross-check
+SITE = Path(os.environ.get('DH_SITE', 'DH_SITE-is-not-set'))   # optional: the game site's replays/index.json and highlights.json
 
-# Cohorts/game numbers: game_matrix.py:23-29; repeat precedence:
+# Repeat precedence:
 # two_game_table.py:16-24 and make_chart_data.py:89-111.
-# Gemma's new-budget rerun is the published game-1 arm (make_chart_data.py:100),
-# whereas game_matrix.py:26 labels it game 2. Preserve both as distinct arms.
+# Gemma's new-budget rerun is the published game-1 arm (make_chart_data.py:100).
+# Preserve both Gemma runs as distinct arms.
 FOLDERS = {
     'R1v03': ('R1', 1), 'R1v03_effort': ('R1', 1),
     'R1gen_cli': ('R1', 1), 'R1gen_cli_xhigh': ('R1', 1),
@@ -44,8 +44,8 @@ FOLDERS = {
     'R2_rep2': ('R2', 2), 'R2_effort_rep2': ('R2', 2),
     'R2_gen_rep2': ('R2', 2), 'R2_bot': ('R2', 1),
     **{'R2_' + h: ('R2', 1) for h in ('clock1', 'hold1', 'fullclock1')},
-    **{'R2_' + h + '_rep2': ('R2', 2) for h in ('clock1', 'hold1', 'fullclock1')},   # 2026-12-03: hint arms' second games
-    'R1pplx': ('R1', 1), 'R2_pplx': ('R2', 1), 'R2_pplx_rep2': ('R2', 2),   # 2026-12-03: Perplexity arms
+    **{'R2_' + h + '_rep2': ('R2', 2) for h in ('clock1', 'hold1', 'fullclock1')},   # hint arms' second games
+    'R1pplx': ('R1', 1), 'R2_pplx': ('R2', 1), 'R2_pplx_rep2': ('R2', 2),   # Perplexity arms
     **{'R1adv_' + a: ('R1', 1) for a in ('A_sol62', 'A_terra61', 'A_sol56', 'S_sol62')},
 }
 PATH_NAMES = {'codex': 'Codex CLI', 'claude': 'Claude CLI',
@@ -229,7 +229,7 @@ def build():
     ub = assignment(arm_code, 'UB')  # arm_table.py:23-27: R1 keys keep priority
     for prefix, value in json.loads(inputs.read(CODE / 'ub_r2.json')).items():
         ub.setdefault(prefix, value)
-    r2ub = json.loads(inputs.read(NOTES / 'r2/ub_market.json'))
+    r2ub = json.loads(inputs.read(R2DIR / 'ub_market.json'))
     assert all(ub[k] == v for k, v in r2ub.items()), 'R2 UB sources disagree'
     prices = assignment(arm_code, 'PRICE')
     seeds = {'R1': assignment(inputs.read(CODE / 'v1_table.py'), 'SEEDS'),
@@ -237,9 +237,8 @@ def build():
     assert all(len(v) == len(set(v)) == 16 for v in seeds.values())
     assert not set(seeds['R1']) & set(seeds['R2'])
     assert len({str(s)[:7] for ss in seeds.values() for s in ss}) == 32
-    for name in ('readout_nov30.py', 'make_chart_data.py', 'two_game_table.py', 'jrep_table.py', 'game_matrix.py'):
+    for name in ('readout_nov30.py', 'make_chart_data.py', 'two_game_table.py'):
         inputs.read(CODE / name)
-    inputs.read(NOTES / 'r2/R2_NOTES.md')
     inputs.read(Path(__file__).resolve())
     maps = {rnd: [{'map': i + 1, 'seed': str(s), 'ub_market': ub[str(s)[:7]]}
                   for i, s in enumerate(ss)] for rnd, ss in seeds.items()}
@@ -260,7 +259,7 @@ def build():
             elif r.get('variant') != 'fog':
                 reason = 'variant'
             elif sub not in FOLDERS:
-                reason = 'outside_registered_cohorts'
+                reason = 'outside_table_folders'
             elif r['seed'] not in seeds[FOLDERS[sub][0]]:
                 reason = 'seed_outside_round'
             elif str(r['outcome']).startswith('quota'):
@@ -320,8 +319,8 @@ def build():
                     events.append({'i': e['i'], 'input_tokens': u.get('input_tokens') or 0,
                                    'output_tokens': u.get('output_tokens') or 0})
             g['advisor'] = {'asks': r.get('advisor_asks', 0), 'events': events}
-        if sub == 'R2_effort_rep2' and r['model'] == 'gpt-6.2-astra' and r.get('think') in ('low', 'xhigh'):   # medium (Dec 3) was unthrottled
-            g['note'] = 'Descriptive only: played under Astra throttle (game_matrix.py:95-97).'
+        if sub == 'R2_effort_rep2' and r['model'] == 'gpt-6.2-astra' and r.get('think') in ('low', 'xhigh'):
+            g['note'] = 'Descriptive only: played under Astra throttle.'
         groups[key].append(g)
         accepted += 1
 
@@ -364,7 +363,7 @@ def build():
                                                       for s in seeds[rnd]] for num in sorted(info['expected_games'])}})
 
     # The separately supplied CSV is an independent bot cross-check, not extra games.
-    csv_rows = list(csv.DictReader(io.StringIO(inputs.read(NOTES / 'r2/bot_results.csv'))))
+    csv_rows = list(csv.DictReader(io.StringIO(inputs.read(R2DIR / 'bot_results.csv'))))
     b = {g['seed']: g for g in bots['R2']['games']}
     assert len(csv_rows) == len(b) == 16
     for r in csv_rows:
@@ -374,9 +373,10 @@ def build():
         assert r['outcome'] == g['outcome']
         assert float(r['haul_over_ub']) == g['haul_over_ub']
 
-    # Keep the site's existing replay API metadata intact; no replay body is read.
-    replay_maps = json.loads(inputs.read(SITE / 'replays/index.json'))
-    highlights = json.loads(inputs.read(SITE / 'highlights.json'))
+    # Keep the site's existing replay API metadata intact; no replay body is read. Without DH_SITE: no replay links.
+    has_site = (SITE / 'replays/index.json').is_file()
+    replay_maps = json.loads(inputs.read(SITE / 'replays/index.json')) if has_site else []
+    highlights = json.loads(inputs.read(SITE / 'highlights.json')) if has_site else []
     player_models = {'codex': 'gpt-6.2-astra', 'opus': 'claude-opus-5-5',
                      'fable': 'claude-fable-5-2', 'bot': bots['R1']['model']}
     for m in replay_maps:
@@ -402,7 +402,7 @@ def build():
                       'excluded_rows': excluded,
                       'definitions': {
                           'seeds': 'Decimal strings; map numbers are cohort-specific, starting at 1.',
-                          'selection': 'dh-0.3, fog, cohort, non-quota; last row per folder/setup/seed then backend-failure exclusion.',
+                          'selection': 'dh-0.3, fog, table folder, non-quota; last row per folder/setup/seed then backend-failure exclusion.',
                           'exploratory': 'Retained, as in the readout code.',
                           'backend_failure': 'invalid_streak with >=5 empty/API Error invalid replies; refusal and budget stops do not qualify.',
                           'normalization': 'Each raw haul / UB_market for its seven-digit seed prefix, without rounding or clamping.',
@@ -420,7 +420,7 @@ def main():
     args = parser.parse_args()
     dest = args.out.resolve()
     if not dest.is_relative_to(ROOT):
-        parser.error('Output must be under /work')
+        parser.error(f'Output must be under {ROOT} (DH_EXPORT_ROOT)')
     data = build()
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix('.tmp')

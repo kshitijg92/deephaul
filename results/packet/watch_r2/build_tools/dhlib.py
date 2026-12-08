@@ -8,7 +8,7 @@ How the existing site catalog was made:
                                    == gzip.compress(data, compresslevel=9, mtime=0)
 
 This module re-implements those steps with two deliberate differences:
-  * the call log is read through a lexical projection (tools/projjson.py): only the keys in FRAME_KEYS are decoded.
+  * the call log is read through a lexical projection (build_tools/projjson.py): only the keys in FRAME_KEYS are decoded.
     raw, reason, meta.* (reasoning/thinking/usage), journal and notes_written are stepped over, never decoded.
     `notes` is decoded only in legacy mode (the Round 1 byte-identity proof) and by the leak check.
   * in the default (public) mode a frame has no `notes` key at all.

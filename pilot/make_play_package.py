@@ -1,5 +1,4 @@
-"""
-files; nothing secret, no personal details, no git history).
+"""Build the upload package for the playable browser game (nothing secret, no personal details, no git history).
 
 usage: make_play_package.py STAGING_DIR OUT.zip
   1. Replays 64 R1 games (Codex c_cap, Opus o_cap, Fable f_cap, the scripted bot; rules dh-0.3, fog) through the engine
@@ -111,6 +110,8 @@ if __name__ == "__main__":
 PATTERNS = [rb"/home/", rb"C:\\\\Users", rb"C:/Users", rb"/tmp/claude", rb"sk-ant",
             rb"sk-proj", rb"sk-or-", rb"DH_[A-Z]+_API", rb"API_KEY", rb"Bearer ", rb"\.secrets", rb"api\.env",
             rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"]
+# Extra patterns (regular expressions, comma-separated), for example a name, without writing them into the repository.
+PATTERNS += [p.strip().encode() for p in os.environ.get("DH_LEAK_PATTERNS", "").split(",") if p.strip()]
 
 
 def check(row, st, log):

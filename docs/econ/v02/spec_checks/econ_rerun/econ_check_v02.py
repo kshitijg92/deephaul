@@ -47,9 +47,10 @@ def mechanics():
     check('Capacity upgrades add no resources',d.fuel==300 and d.hp==100,f'fuel={d.fuel}, hp={d.hp}; caps={d.v("tank")}/{d.v("hull")}')
     check('No resale or salvage',RESALE_PCT==0,'all equipment and unused items excluded from terminal proceeds')
     check('Shield4 gas halving precedes armour',damage(45,4,gas=True,shield_tier=4)==14,'ceil(ceil(45/2) × .60) = 14 hp')
-    manifest=json.loads(Path('SOURCE_MANIFEST.json').read_text())
-    good=all(hashlib.sha256(Path(n).read_bytes()).hexdigest()==v['sha256'] and hashlib.sha256(Path(v['source']).read_bytes()).hexdigest()==v['sha256'] for n,v in manifest.items())
-    check('Originals unchanged and frozen copies identical',good,f'{len(manifest)} SHA-256 comparisons')
+    if Path('SOURCE_MANIFEST.json').exists():   # the frozen-copy manifest is optional
+        manifest=json.loads(Path('SOURCE_MANIFEST.json').read_text())
+        good=all(hashlib.sha256(Path(n).read_bytes()).hexdigest()==v['sha256'] and hashlib.sha256(Path(v['source']).read_bytes()).hexdigest()==v['sha256'] for n,v in manifest.items())
+        check('Originals unchanged and frozen copies identical',good,f'{len(manifest)} SHA-256 comparisons')
     # Mathematical invariants apply independently of the heuristic chooser.
     check('(a) Pure dive cannot afford the gate kit',START_CREDITS<GATE_KIT,f'{START_CREDITS} < {GATE_KIT} cr')
     lock0=min(y for y,L in HEAT_LEVEL.items() if L>=2)
