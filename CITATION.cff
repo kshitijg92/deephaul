@@ -9,7 +9,9 @@ identifiers:
     value: "https://huggingface.co/datasets/kshgupta1/deephaul-logs"
     description: "The game-log dataset (CC BY 4.0)"
 authors:
-  - name: "kshitijg92"
+  - given-names: "Kshitij"
+    family-names: "Gupta"
+    alias: "kshitijg92"
 license: MIT
 keywords:
   - benchmark

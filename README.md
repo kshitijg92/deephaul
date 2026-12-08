@@ -30,6 +30,11 @@ mean of Haul divided by an upper bound for the map (`UB_market`, which ignores t
 not reachable). Each map has equal weight; ± is one standard error over maps. The setup names the model, its
 reasoning effort, how it was reached, and the hint file from `pilot/hints/` if one was added to the rules.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/charts/readme_leaderboard_dark.png">
+  <img alt="Round 2 leaderboard: mean Haul / UB_market with one standard error for each of the 19 setups, from 0.566 (GPT-6.2 Astra, high, fullclock1 hint) down to 0.001 (Claude Opus 5.5, low). The table below has the same numbers." src="results/charts/charts/readme_leaderboard_light.png" width="900">
+</picture>
+
 | # | Setup | Maps | Games | Arrived | Haul / UB_market | Mean Haul |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | GPT-6.2 Astra · high · Codex CLI · fullclock1 | 16 | 32 | 31 | 0.566 ± 0.037 | 13,506 |

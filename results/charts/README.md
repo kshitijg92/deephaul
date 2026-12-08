@@ -6,6 +6,9 @@ Build the SVGs, 1600 × 900 PNGs and value register from this folder with
 MPLCONFIGDIR=./.mpl python make_charts.py
 ```
 
+The Round 2 leaderboard chart in the top-level README is drawn from `../published_table.json` by
+`make_readme_chart.py` (light and dark versions, named `readme_leaderboard_*`).
+
 ## Captions
 
 - **leaderboard** — Fable and Codex earn about a third of the per-map upper bound in game one, ahead of the scripted bot and Opus.
