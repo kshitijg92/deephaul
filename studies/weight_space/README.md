@@ -4,15 +4,18 @@
 
 **Short answer.**
 - **The first two sessions did not edit the learned policy.** In both, the agent wrote a rule-based controller by hand and compiled it into the network's layers as hand-set weights. No learned weight is left on any path to the actions.
-  - Session 1 changed 1,298,054 of the 1,489,901 values (87.12%). Of the 29,033 nonzero weights on paths to the action logits, 0 keep the clone's learned value.
+  - Session 1 changed 1,298,054 of the 1,489,901 values (87.12%). Of the 29,033[^s1paths] nonzero weights on paths to the action logits, 0 keep the clone's learned value.
   - Session 2 started from all-zero weights: 1,489,899 values differ, and 0 of 41,632 path weights are learned.
   - The compiled controllers arrive far more often than the clone: 164 and 289 arrivals in 512 games, against the clone's 53.
 - **Under an edit rule** (at most 10% of each layer changed, with magnitudes capped), three sessions kept 99.5–99.8% of the learned weights on the action paths. They reached 144, 79 and 102 arrivals. Only the first passed the bar of 106 that was set before the sessions.
+  - Four sessions ran under the edit rule: these three and the diagnose-then-fix session below. Three of the four lowered mean Haul: C10b to 79.3, C10c to 171.8 and MIT to 243.1, against the clone's 293.7. C10 raised it, to 522.4.
 - **A diagnose-then-fix session** reached 92. Its diagnosis found that the clone times its shield purchases by the clock rather than by its money. We reran that intervention and got the same numbers.
 - **Given an untrained network** (0 arrivals), the agent again wrote the network from zero: 277 arrivals and mean Haul 1,280.9. On the 16 R1 maps this is the best weight-space result, with 11 arrivals.
 - **The scripted bot still wins on R1 Haul** against every one of these networks: 12 or 13 losses in 16 maps for each.
 
 Sources: [`recheck.py`](recheck.py) prints every number in this file from the files in this folder. The tables below are copied from its output, and it fails if they differ.
+
+[^s1paths]: The 29,033 includes the 308 nonzero policy-head weights. A first reachability count left the policy head out and gave 28,725. Every count of path weights in this file includes the head.
 
 ## Setup
 
@@ -53,7 +56,7 @@ Every shell command was audited for gradient or optimizer use and for loops arou
 | MIT (diagnose, then fix) | [`prompts/diagnose_fix.md`](prompts/diagnose_fix.md) | 8× clone | the same rule | 50 |
 | Blank arm | [`prompts/blank.md`](prompts/blank.md) | untrained: PyTorch's default initialisation, seed 0 ([`wsp/make_blank.py`](wsp/make_blank.py)) | none | unlimited |
 
-The prompts are the exact task text each session received. The MIT arm is named after an outside write-up of weight-space programming: its prompt asks first for an explanation of why the network fails, written to `diagnosis.md`, and then for a fix guided by it.
+The prompts are the exact task text each session received. The MIT arm is named after "Sparks of Weight-Space Programming" (Takehi, Teoh, Zhang and Khattab, MIT CSAIL, 2026-11-02), a write-up on weight-space programming: its prompt asks first for an explanation of why the network fails, written to `diagnosis.md`, and then for a fix guided by it.
 
 **Scoring** uses `rl/evaluate.py` from the learned-policies study, on validation seeds 20,000,000–20,000,063. These are not dev seeds, so the sessions never saw them. Each seed is played:
 - once sampling with seed 0 ("seed 0");

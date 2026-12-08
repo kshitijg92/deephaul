@@ -184,6 +184,8 @@ def main():
     out(f"Session 1 policy head: {int((pi1 != clone['pi.weight']).sum()):,} of {pi1.size:,} weights changed, "
         f"{int((pi1 == 0).sum()):,} zero ({(pi1 == 0).mean():.1%}), {int((pi1 != 0).sum())} nonzero; "
         f"value head unchanged: {all(np.array_equal(nets['wsp1'][t], clone[t]) for t in ('v.weight', 'v.bias'))}.")
+    out(f"Session 1 path weights without the policy head's {int((pi1 != 0).sum())} nonzero weights (a count that leaves "
+        f"the head out): {info['wsp1']['nz'] - int((pi1 != 0).sum()):,}.")
     for k in ("wsp1", "wsp2", "blank"):
         p, r = info[k]["path"], info[k]["raw"]
         out(f"{NAMES[k]}: trunk units feeding the logits {len(p['trunk.0'])}; raw inputs read: crop-map channels "
