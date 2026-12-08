@@ -1,0 +1,93 @@
+{"t": "12:07:55", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 7.9}
+{"t": "12:08:30", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [10, 64]}, "wall_s": 35.3}
+{"t": "12:10:25", "op": "probe", "req": {"op": "probe", "seed": "21000003", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.2}
+{"t": "12:10:27", "op": "probe", "req": {"op": "probe", "seed": "21000000", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.8}
+{"t": "12:10:30", "op": "probe", "req": {"op": "probe", "seed": "21000002", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 3.1}
+{"t": "12:21:14", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.2}
+{"t": "12:21:15", "op": "probe", "req": {"op": "probe", "seed": "21000011", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 0.7}
+{"t": "12:21:17", "op": "probe", "req": {"op": "probe", "seed": "21000010", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 2.0}
+{"t": "12:21:18", "op": "probe", "req": {"op": "probe", "seed": "21000012", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 1.2}
+{"t": "12:25:22", "op": "probe", "req": {"op": "probe", "seed": "21000014", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.6}
+{"t": "12:25:25", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 2.9}
+{"t": "12:25:28", "op": "probe", "req": {"op": "probe", "seed": "21000010", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.2}
+{"t": "12:25:32", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 4.5}
+{"t": "12:25:35", "op": "probe", "req": {"op": "probe", "seed": "21000016", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 3.0}
+{"t": "12:25:40", "op": "probe", "req": {"op": "probe", "seed": "21000015", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.8}
+{"t": "12:32:17", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.2}
+{"t": "12:32:20", "op": "probe", "req": {"op": "probe", "seed": "21000015", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.4}
+{"t": "12:32:21", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.4}
+{"t": "12:32:24", "op": "probe", "req": {"op": "probe", "seed": "21000010", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.5}
+{"t": "12:32:38", "op": "eval", "req": {"op": "eval", "seeds": "21000020-21000051", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [10, 32]}, "wall_s": 14.6}
+{"t": "12:34:14", "op": "probe", "req": {"op": "probe", "seed": "21000041", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.6}
+{"t": "12:34:16", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 2.0}
+{"t": "12:34:17", "op": "probe", "req": {"op": "probe", "seed": "21000049", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.5}
+{"t": "12:34:21", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.4}
+{"t": "12:39:39", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 3.5}
+{"t": "12:39:41", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 2.5}
+{"t": "12:39:43", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.7}
+{"t": "12:39:47", "op": "probe", "req": {"op": "probe", "seed": "21000041", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 4.5}
+{"t": "12:39:49", "op": "probe", "req": {"op": "probe", "seed": "21000049", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 1.8}
+{"t": "12:39:53", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.6}
+{"t": "12:47:07", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 5.0}
+{"t": "12:47:10", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.8}
+{"t": "12:47:14", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.0}
+{"t": "12:47:30", "op": "eval", "req": {"op": "eval", "seeds": "21000052-21000083", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [0, 32]}, "wall_s": 15.3}
+{"t": "12:47:34", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.6}
+{"t": "12:47:39", "op": "probe", "req": {"op": "probe", "seed": "21000041", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.5}
+{"t": "12:47:44", "op": "probe", "req": {"op": "probe", "seed": "21000049", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 4.7}
+{"t": "12:49:55", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.3}
+{"t": "12:49:59", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.5}
+{"t": "12:50:02", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.4}
+{"t": "12:50:07", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.6}
+{"t": "12:53:00", "op": "probe", "req": {"op": "probe", "seed": "21000080", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.4}
+{"t": "12:53:02", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 2.3}
+{"t": "12:53:04", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.0}
+{"t": "12:53:08", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.4}
+{"t": "12:53:09", "op": "probe", "req": {"op": "probe", "seed": "21000081", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 1.1}
+{"t": "12:53:10", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 0.9}
+{"t": "12:57:10", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.7}
+{"t": "12:57:28", "op": "eval", "req": {"op": "eval", "seeds": "21000084-21000115", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [2, 32]}, "wall_s": 17.7}
+{"t": "12:57:33", "op": "probe", "req": {"op": "probe", "seed": "21000080", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 5.2}
+{"t": "12:57:36", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 2.2}
+{"t": "12:57:37", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 1.6}
+{"t": "12:59:44", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 3.5}
+{"t": "12:59:47", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 2.3}
+{"t": "13:00:03", "op": "eval", "req": {"op": "eval", "seeds": "21000116-21000147", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [7, 32]}, "wall_s": 16.7}
+{"t": "13:00:06", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 2.3}
+{"t": "13:00:10", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.6}
+{"t": "13:00:13", "op": "probe", "req": {"op": "probe", "seed": "21000080", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 3.2}
+{"t": "13:04:24", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.9}
+{"t": "13:04:26", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.1}
+{"t": "13:04:27", "op": "probe", "req": {"op": "probe", "seed": "21000080", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 0.9}
+{"t": "13:04:29", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 2.6}
+{"t": "13:04:30", "op": "probe", "req": {"op": "probe", "seed": "21000020", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 1.2}
+{"t": "13:04:33", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.0}
+{"t": "13:09:34", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 6.4}
+{"t": "13:09:39", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 5.8}
+{"t": "13:09:46", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 6.1}
+{"t": "13:10:08", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [5, 64]}, "wall_s": 22.8}
+{"t": "13:13:14", "op": "probe", "req": {"op": "probe", "seed": "21000015", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 4.1}
+{"t": "13:13:20", "op": "probe", "req": {"op": "probe", "seed": "21000023", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 6.2}
+{"t": "13:13:27", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 6.9}
+{"t": "13:13:59", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [8, 64]}, "wall_s": 31.9}
+{"t": "13:19:06", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [2, 64]}, "wall_s": 32.3}
+{"t": "13:19:10", "op": "probe", "req": {"op": "probe", "seed": "21000000", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 4.1}
+{"t": "13:19:17", "op": "probe", "req": {"op": "probe", "seed": "21000005", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 6.5}
+{"t": "13:19:22", "op": "probe", "req": {"op": "probe", "seed": "21000015", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 5.1}
+{"t": "13:24:18", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [23, 64]}, "wall_s": 19.9}
+{"t": "13:24:21", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stranded"}, "wall_s": 3.4}
+{"t": "13:24:55", "op": "eval", "req": {"op": "eval", "seeds": "21000400-21000527", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [48, 128]}, "wall_s": 33.4}
+{"t": "13:24:56", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 1.3}
+{"t": "13:24:59", "op": "probe", "req": {"op": "probe", "seed": "21000042", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.5}
+{"t": "13:25:01", "op": "probe", "req": {"op": "probe", "seed": "21000014", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.0}
+{"t": "13:25:04", "op": "probe", "req": {"op": "probe", "seed": "21000006", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 2.5}
+{"t": "13:28:14", "op": "probe", "req": {"op": "probe", "seed": "21000017", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "destroyed"}, "wall_s": 2.2}
+{"t": "13:28:16", "op": "probe", "req": {"op": "probe", "seed": "21000013", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "arrived"}, "wall_s": 2.2}
+{"t": "13:28:17", "op": "probe", "req": {"op": "probe", "seed": "21000006", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 1.3}
+{"t": "13:28:50", "op": "eval", "req": {"op": "eval", "seeds": "21000600-21000727", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [56, 128]}, "wall_s": 32.9}
+{"t": "13:29:08", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [27, 64]}, "wall_s": 18.2}
+{"t": "13:31:33", "op": "probe", "req": {"op": "probe", "seed": "21000006", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "stuck"}, "wall_s": 3.1}
+{"t": "13:32:08", "op": "eval", "req": {"op": "eval", "seeds": "21000800-21000927", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [45, 128]}, "wall_s": 34.7}
+{"t": "13:32:12", "op": "probe", "req": {"op": "probe", "seed": "21000042", "sample_seed": 0, "greedy": false, "dump": true}, "result": {"outcome": "timeout"}, "wall_s": 4.5}
+{"t": "13:32:34", "op": "eval", "req": {"op": "eval", "seeds": "21000000-21000063", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [28, 64]}, "wall_s": 21.5}
+{"t": "13:33:19", "op": "eval", "req": {"op": "eval", "seeds": "21000200-21000327", "samples": 1, "greedy": false}, "result": {"sampled_seed0": [50, 128]}, "wall_s": 37.0}

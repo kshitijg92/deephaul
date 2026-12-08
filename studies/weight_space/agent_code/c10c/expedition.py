@@ -1,0 +1,116 @@
+"""Condition the learned farming policy on an affordable descent loadout."""
+import os
+from pathlib import Path
+import numpy as np
+from inspect_net import collect
+from check_budget import check
+
+o=dict(np.load('original.npz'))
+w={k:v.copy() for k,v in o.items()}
+parts=[]
+for seed in [2,4,5]:
+    p='baseline_probes/probe_210000%02d.npz'%seed
+    z=np.load(p)
+    ix=np.unique(np.r_[np.arange(0,len(z['act']),12),np.where(z['act']>3)[0]])
+    parts.append(collect('original.npz',p,ix))
+a,b,c,g,t,l=[np.concatenate(v) for v in zip(*parts)]
+def quiet(v,n):
+    return np.argsort(v.mean(0)+.05*v.max(0),kind='stable')[:n]
+def hadamard(n):
+    a=np.ones((1,1))
+    while len(a)<n: a=np.block([[a,a],[a,-a]])
+    return a
+
+# Encode the selected scalars independently of the learned MLP.
+H=hadamard(16)
+fields=[{25:1},{35:1},{36:1},{40:1},{41:1},{42:1},{43:1,44:1},{7:1},
+        {4:1},{58:1},{59:1},{11:1},{120:1},{1:1},{122:1}]
+i0=quiet(a,16)
+k=1.65
+const=14.4
+w0=w['scal.0.weight']
+w0[i0]=0
+ones=[50,*range(30,35),*range(45,50),*range(54,58),*range(169,180,2),
+      *range(130,133),*range(157,163)]
+sc=np.load('baseline_probes/probe_21000005.npz')['scal'][0]
+offset=const/(1+sc[ones].sum())
+w0[np.ix_(i0,ones)]=offset
+w['scal.0.bias'][i0]=offset
+for j,f in enumerate(fields,1):
+    for i,v in f.items(): w0[i0,i]+=H[:,j]*k*v
+old=np.setdiff1d(np.arange(256),i0)
+# Use familiar equipment flags for the learned movement branch.
+for i,j in [(53,52),(57,56),(41,40),(42,40),(43,42),(44,42)]: w0[old,i]=o['scal.0.weight'][old,j]
+# Features indexed by sign-code column, in native scalar units.
+features={
+    'one':(285,1,{}), 'tank0':(33,0,{1:1}), 'small':(17,0,{2:1,3:1}),
+    's0':(34,0,{4:1}), 's1':(34,0,{5:1}), 's2':(34,0,{6:1}), 'go':(34,0,{7:1}),
+    'damage':(32,1,{8:-1}), 'spent':(32,1,{9:-1}), 'cells':(34,0,{10:1}),
+    'kits':(34,0,{11:1}), 'load':(32,-.70,{12:1}), 'danger':(34,.38,{13:-1}),
+    'deep':(16,-1.38,{14:1,7:1}), 'unknown':(34,0,{15:1})
+}
+i1=quiet(b,len(features))
+w1=w['scal.2.weight']; w1[:,i0]=0
+b1=w['scal.2.bias']
+rem=a@w1.T+b1
+for i,(name,(amp,z,d)) in zip(i1,features.items()):
+    residual=rem[:,i].mean()
+    if name in ['one','go','damage','spent','danger']:
+        w1[i]=0;b1[i]=0;residual=0
+    vec=np.full(16,(amp*z-residual)/(16*const))
+    for j,v in d.items():vec+=H[:,j]*amp*v/(16*k)
+    w1[i,i0]=vec
+it=quiet(t,16)
+wt=w['trunk.0.weight']
+wt[:,384+i1]=0;wt[it]=0
+w['trunk.0.bias'][it]=0
+wt[np.ix_(it,384+i1)]=H[:,:len(features)]
+pi=w['pi.weight'];pi[:,it]=0
+def add(action,number=0,**terms):
+    coeff=[number/285]+[terms.get(name,0)/f[0] for name,f in list(features.items())[1:]]
+    pi[action,it]+=H[:,:len(coeff)]@coeff/16
+
+# Follow the learned early purchases for the tank and hold. The auger
+# replaces the learned punch purchase at the same stage of the expedition.
+# Both have one purchase per game, and each equips the purchased bit.
+pi[13]=pi[12]
+w['pi.bias'][13]=w['pi.bias'][12]
+add(13,2.5,go=63,s2=55)
+add(12,-55)
+add(6,-48,tank0=50,go=32)
+add(8,-52,small=54)
+for act in [10,11,17,27,28,29,30]: add(act,-45)
+add(7,-40,go=45)
+add(16,-46,go=67)
+# A sales trip can fund a shield before the imitation policy's end-game
+# buying threshold. Build the working capacity first.
+add(9,46,tank0=-38,small=-27,go=-19,s2=22)
+# Up to two cells and a repair kit before launch. Buy the second cell
+# and the kit first at shield 2, before progressing to shield 3.
+add(14,56,s0=-54,s2=42,go=46,cells=-131)
+add(15,66,s0=-57,s2=33,go=39,kits=-169)
+# Continuously full tanks are cheap to maintain after selling, and the
+# fuel purchase takes precedence over an expensive repair.
+add(5,100)
+add(18,3,spent=115)
+add(19,10,damage=12)
+# Replace the item-use rows with threshold policies in fuel and HP space.
+for act in [20,21]:
+    pi[act]=0;w['pi.bias'][act]=0
+add(20,-87,spent=112,go=20)
+add(21,-49,damage=118)
+# Home reserve pressure only becomes strong near the admission boundary.
+# Leave routine hauling to the learned navigation policy.
+add(31,-8,danger=141,unknown=-25,go=-146)
+add(1,go=3.5,deep=19)
+add(0,go=-2)
+add(4,go=-2)
+add(22,go=-45)
+
+def save():
+    ok,lines,_=check(o,w)
+    if not ok: raise ValueError('\n'.join(lines))
+    np.savez('submission/writing.npz',**w)
+    os.replace('submission/writing.npz','submission/weights.npz')
+
+if __name__=='__main__': save()

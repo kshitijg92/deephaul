@@ -1,0 +1,8 @@
+label,model,model_id,effort,access,budget_min,session_minutes,started,prompt,start_weights,edit_rule,forward_pass_budget,scored_on,shell_commands,gradient_or_optimizer_flags,search_loop_flags,search_loop_flags_checked_false
+wsp1,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,85.9,2026-11-24 12:07,prompts/edit.md,trained 8x clone,no,none,GPU,211,0,0,0
+wsp2,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,87.3,2026-11-24 13:38,prompts/edit.md,trained 8x clone,no,none,GPU,198,0,0,0
+c10,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,85.9,2026-11-24 15:13,prompts/edit_rule.md,trained 8x clone,layer10,none,GPU,182,0,0,0
+mit,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,86.0,2026-11-24 16:45,prompts/diagnose_fix.md,trained 8x clone,layer10,50,GPU,173,0,7,7
+c10b,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,82.4,2026-11-24 19:00,prompts/edit_rule.md,trained 8x clone,layer10,none,GPU,198,0,0,0
+c10c,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,86.4,2026-11-25 09:55,prompts/edit_rule.md,trained 8x clone,layer10,none,GPU,210,0,0,0
+blank,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI (codex exec),90,90.9,2026-12-02 16:04,prompts/blank.md,untrained (default init seed 0),no,none,CPU,222,0,8,8
