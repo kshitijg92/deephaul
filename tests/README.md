@@ -2,7 +2,8 @@
 
 Run `pytest` from a git checkout (some server tests read the current commit). A few tests start local server
 processes and sandboxes (bubblewrap). The full suite takes 15 to 25 minutes. On a fresh install it ends with no
-failures and no errors: 1,885 passed, 20 skipped, 432 expected failures.
+failures and no errors: 1,888 passed, 20 skipped, 432 expected failures. `tests/studies/` runs each study's
+recheck script (`studies/*/recheck.py`), which recomputes the study's README numbers from its data.
 
 - **394 expected failures are tests of the earlier dh-0.2.1 rules.** They pin values of those rules (rule
   constants, golden files, recorded fixtures, hashes), and the engine implements dh-0.3. They are listed in

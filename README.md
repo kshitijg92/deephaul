@@ -33,6 +33,12 @@ The repository also includes:
 - **Clairvoyant planners and the score's bound.** Two search planners that see the whole map, written separately so
   they check each other ([`deephaul/planners/`](deephaul/planners)), and
   [`pilot/compute_ub.py`](pilot/compute_ub.py), which computes the per-map bound the score is divided by.
+- **Models writing bots.** Seven models wrote 27 bots, each in one offline session, scored on Round 2 like any other
+  player: 8 beat the scripted bot, and both DeepSeek V4.1 Flash bots scored 0 ([`studies/bot_writing/`](studies/bot_writing)).
+- **Learned policies.** Reinforcement learning and imitation of the scripted bot, and a policy trained by an AI coding
+  agent on its own, tested on 512 fresh maps ([`studies/learned_policies/`](studies/learned_policies)).
+- **Weight-space programming.** An AI agent edits a trained network's weights by hand; in its first two sessions it
+  compiled a hand-written controller into the weights instead ([`studies/weight_space/`](studies/weight_space)).
 
 ## Results
 
@@ -151,6 +157,7 @@ and what cannot be reproduced.
 | `results/` | The leaderboard, the published table, the results packet, the charts, the Round 2 seeds and commitment |
 | `scripts/` | Rules-release tools, the website export, the packet check, the Ollama stub |
 | `spec_checks/` | Checks of the specification's numbers |
+| `studies/` | Studies beyond the leaderboard: models writing bots, learned policies, weight-space programming |
 | `tests/` | Tests by module |
 
 ## Tests
@@ -159,7 +166,7 @@ and what cannot be reproduced.
 pytest
 ```
 
-Run it from a git checkout; it takes 15 to 25 minutes, and some tests need bubblewrap. A fresh install gives 1,885
+Run it from a git checkout; it takes 15 to 25 minutes, and some tests need bubblewrap. A fresh install gives 1,888
 passed, 20 skipped, 432 expected failures and no failures; 394 of the expected failures pin the earlier dh-0.2.1
 rules. [`tests/README.md`](tests/README.md) explains every skip and expected failure.
 
