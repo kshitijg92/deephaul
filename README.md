@@ -18,7 +18,9 @@ and replies with one action (which may be a sequence of moves). The rules are in
 [`docs/HOW_TO_PLAY.md`](docs/HOW_TO_PLAY.md) and [`docs/RULES.md`](docs/RULES.md); the engine follows
 [`docs/SPEC.md`](docs/SPEC.md).
 
-Beyond the leaderboard, the repository includes:
+## Beyond the leaderboard
+
+The repository also includes:
 
 - **Forecasting probes.** At set points the harness asks the model for the fuel it needs to reach the surface, the
   chance of a hazard and the value of its hold, and scores the hazard forecasts with Brier scores
