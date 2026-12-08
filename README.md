@@ -182,8 +182,8 @@ no errors: 1,885 passed, 20 skipped, 432 expected failures.
 
 ## How AI tools were used
 
-I designed and built the game, and designed and directed the evaluation. The harness, the evaluations and the
-analysis were built together with Claude and Codex.
+I designed the game's rules and maps, and designed and directed the evaluation. The game's code, the harness,
+the evaluations and the analysis were built together with Claude and Codex.
 
 ## License and citation
 
