@@ -3,7 +3,7 @@ import hashlib
 import re
 from pathlib import Path
 
-base = Path(__file__).resolve().parents[1]
+base = Path(__file__).resolve().parent
 seeds = [int(s) for s in (base / "seeds.txt").read_text().splitlines()]
 salt = (base / "salt.txt").read_text().strip()
 assert len(seeds) == len(set(seeds)) == len({str(s)[:7] for s in seeds}) == 16

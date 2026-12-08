@@ -4,12 +4,15 @@ measures, plus the paired sign test between two arms).
 usage: arm_table.py PILOTDIR LABEL=SUBDIR:BACKEND:MODEL:THINK[:HINT] [...] [--sign LABEL_A,LABEL_B] [--bot]
   HINT: the hint stem (for example fullclock1); omitted = no hint.
   One game per seed: the last summary row for (backend, model, think), fog, no hint, rules dh-0.3, quota stops left out.
+  Backend failures are left out and listed: the game ended on 10
   consecutive invalid calls (outcome invalid_streak) with 5 or more empty or "API Error" replies; in API arms an empty
+  reply whose stop reason is max_tokens, length or refusal is the model's own and does not count. "budget stops" and
+  "refusals" are reported per arm.
   "lost/game" counts calls whose request failed in transport (the provider returned an error; the model never answered),
   which the runner scores as empty replies; it is shown so that provider trouble outside that rule stays visible.
   $/game: the cost the API reported per call (meta.usd) when present; otherwise, for the Codex CLI, the API-equivalent
-  cost at list price.
-  """
+  cost at list price (PRICE below).
+  --sign A,B: two-sided sign test on Haul over seeds both arms have; ties dropped."""
 import json, sys
 from collections import Counter
 from math import comb, sqrt
@@ -19,7 +22,7 @@ import v1_table as V
 
 UB = {"1446832": 38706, "3341847": 35285, "3554643": 4205, "4778693": 14094, "4888384": 48943, "4907329": 33362,
       "5255933": 21503, "5327315": 16133, "5365399": 44856, "5441413": 6982, "5584400": 46933, "6512461": 19677,
-      "6586889": 23763, "7225987": 30824, "7232494": 7306, "9052160": 7060}   # UB_market
+      "6586889": 23763, "7225987": 30824, "7232494": 7306, "9052160": 7060}   # UB_market (pilot/compute_ub.py r1 recomputes these)
 for _prefix, _bound in json.loads(Path(__file__).with_name("ub_r2.json").read_text()).items():
     UB.setdefault(_prefix, _bound)
 # $ per million at list price: (uncached input, cache write, cache read, output)
@@ -142,9 +145,9 @@ def main():
         print(f"\nSIGN TEST {pair[0]} vs {pair[1]} on Haul: {n} paired seeds; {pair[0]} wins {wa}, {pair[1]} wins {wb}, "
               f"ties {ties}; two-sided p = {p:.3f}")
         spec = {lab: (model, think) for lab, sub, backend, model, think, hint in specs}
-        if spec[pair[0]][0] == spec[pair[1]][0]:
+        if spec[pair[0]][0] == spec[pair[1]][0]:   # same model, two efforts
             lab = ("more effort, better play" if wa > wb else "less effort, better play") if p < 0.05 else "no clear effect of effort"
-            print
+            print(f"   effort label ({pair[0]} = {spec[pair[0]][1]}, {pair[1]} = {spec[pair[1]][1]}): \"{lab}\"")
     if bot and (d / "R1exp_v03" / "summary.jsonl").exists():
         B = [json.loads(l) for l in open(d / "R1exp_v03" / "summary.jsonl") if l.strip()]
         B = [r for r in B if r["backend"] == "expert" and r.get("variant") == "fog" and r["seed"] in V.SEEDS]
