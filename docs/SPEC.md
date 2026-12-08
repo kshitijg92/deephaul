@@ -1,8 +1,8 @@
 # DeepHaul v0 specification (kill-test build)
 
-Version `dh-0.2.1`. This document is the single source of truth for the v0 build. Builders implement from this file alone. Every number here is a v0 default frozen in `deephaul/core/constants.py`; everything is configurable through `Config`, `RulesProfile` and the constants module, but only the defaults are comparable across runs. `docs/SPEC_CHANGELOG_v02.md` maps the previous review round to v0.2.
+Version `dh-0.2.1`. This document is the single source of truth for the v0 build. Builders implement from this file alone. Every number here is a v0 default frozen in `deephaul/core/constants.py`; everything is configurable through `Config`, `RulesProfile` and the constants module, but only the defaults are comparable across runs.
 
-**v0.2.1 changes.** [FIXLIST.md](FIXLIST.md) records the review findings, their dispositions and the affected contracts.
+
 
 The words MUST and MUST NOT mark requirements that affect interoperability or measurement validity.
 
@@ -10,7 +10,7 @@ The words MUST and MUST NOT mark requirements that affect interoperability or me
 
 **Setting.** A tethered drilling rig works the ice moon **Kessrin**. The surface base is the **Wellhead**; the buyer at the bottom is the **Floor Depot**. Names, ores, items, prices and depth bands are original to this project. No text, code, asset, price ladder or depth band from any existing mining game may be used.
 
-**No `PENDING` block remains.** Both late inputs, the clause-2 and safeguard design (`docs/reviews/sol_rule_oc2/`) and the harness spike (`docs/harness_spike/REPORT.md`), are folded in.
+**No `PENDING` block remains.** Both late inputs, the clause-2 and safeguard design and the harness spike, are folded in.
 
 ---
 
@@ -414,8 +414,9 @@ The default-a4 profile keeps default tank values/prices through T1, hull/hold/sc
 
 ## 3. Economics
 
-**Status of every figure in this section.** The numeric source is `docs/econ/v02/v02_constants.py`; `econ_check_v02.py` and `info_ceiling_v02.py` produce the tables and the assertion ledger in `docs/econ/v02/RESULTS.md` (bit ids there: `frazil` = comb, `seam` = punch, `metered` = auger). These calculations are **heuristic sensitivity estimates on an expected map**, on public rule seeds 0–127. They are neither upper nor lower bounds on seeded game scores. No trajectory is described as feasible, optimal or a budget justification until ordinary engine actions reproduce its score, resource use and integer ticks and it passes replay validation. "Best plan" below means the best *tested* configuration of the model. An engine-validated arriving trajectory is a feasible lower bound on that seed's optimum; nothing here is.
+**Status of every figure in this section.** The numeric source is `docs/econ/v02/v02_constants.py`; `econ_check_v02.py` and `info_ceiling_v02.py` produce the tables and the assertion ledger (bit ids there: `frazil` = comb, `seam` = punch, `metered` = auger). These calculations are **heuristic sensitivity estimates on an expected map**, on public rule seeds 0–127. They are neither upper nor lower bounds on seeded game scores. No trajectory is described as feasible, optimal or a budget justification until ordinary engine actions reproduce its score, resource use and integer ticks and it passes replay validation. "Best plan" below means the best *tested* configuration of the model. An engine-validated arriving trajectory is a feasible lower bound on that seed's optimum; nothing here is.
 
+The assertion ledger: **48 of 50 assertions pass**. The two failures are the literal reading of "no purchase in more than 95% of best plans" applied to shield S1 and S2, which every arriving plan must buy. With the exemption (`econ_check_v02.py --gate-exemption`) the checker exits 0 (rerun for this revision: `spec_checks/econ_rerun/econ_rerun_gate_exemption_fresh.txt`). The acceptance tests of §8.3 re-measure each claim on the real engine before the kill test runs.
 
 D7 purchase frequency counts each paid upgrade tier and purchased drill bit once per winning draw. Shield S1 and S2 are exempt. Consumables (fuel cells, repair kits, charges and recall), repair and refuel services, and the starting Stock cutter are outside this check.
 
@@ -458,7 +459,7 @@ In the nominal model comparisons in §§3.3–3.5, gas and cave multipliers are 
 
 Shallow-funded arrival after purchases is **permitted** and may be viable on favourable seeds; world generation does not prohibit it, and no seed is rejected to manufacture the property. The tested shallow-funding model policies scored zero. Relative engine performance under a depth restriction remains unmeasured. A4 restricts equipment and A8 measures purchases.
 
-**Investment is a decision, not a ladder**:
+**Investment is a decision, not a ladder** (128 rule draws per variant):
 
 - Arrival: 127/128 fog, 128/128 full. Distinct best tested plans: 83 (fog) and 91 (full).
 - No non-exempt upgrade or purchased drill bit is in more than 95% of best plans: the most common are tank T1 at 89.1% (fog) and hold T1 at 90.6% (full). Shield S1 and S2 are bought on every arriving draw and are exempt (D9.3).
@@ -531,7 +532,7 @@ These restricted trip policies forecast limited power for raw L. Engine performa
 
 **LLM invocations (stage B).** 2 models × 26 seeds = 52 episodes. At about 230 invocations per episode (about 220 actions plus probes) that is **11,960** invocations, 5,980 per vendor; with the shared set-up and retry allowance of 108, 12,068. The hard maximum is `52 × (400 + 21) + 108 = 22,000`. Every invocation, retry and probe reserves its slot before it is issued (§4.7). An unfunded required observation gives NO-VERDICT, never replacement data or an imputed zero. Expert, planner, FRP and controller episodes use CPU only.
 
-**Measured call cost**:
+**Measured call cost** (a 20 KB stand-in prompt, so the real prompt is re-measured in the smoke episodes):
 
 | | Claude Code, `claude-fable-5-2` at `high` | Codex, `gpt-6.2-astra` at `max` |
 |---|---|---|
@@ -540,9 +541,11 @@ These restricted trip policies forecast limited power for raw L. Engine performa
 | Reasoning tokens per call | 0.4k–3.5k | 0.5k–5.7k |
 | Output | one bare JSON object in 34 of 34 step outputs, both CLIs | |
 
+
+- The maximum for one vendor is 26 × 421 + 108 = 11,054. The registered 84-day stop and the preflight start decision still apply.
 - At `max` effort Claude needed 239–561 s and 23k–54k thinking tokens per call, which is why the effort pair is preregistered by measured reasoning budget and not as "highest on both" (§4.7).
 
-**Operating characteristics.** The simulation in `docs/reviews/sol_rule_oc2/oc_results.json` runs the full staged procedure of §9.3 (10,000 experiments per scenario, 31 scenarios, B = 10,000 joint bootstrap resamples) on a raw-Haul generative model with zero-inflated scores:
+**Operating characteristics.** The simulation runs the full staged procedure of §9.3 (10,000 experiments per scenario, 31 scenarios, B = 10,000 joint bootstrap resamples) on a raw-Haul generative model with zero-inflated scores:
 
 | Scenario family | Result |
 |---|---|
@@ -558,7 +561,7 @@ These are grid-specific operating characteristics, not distribution-free guarant
 
 - **Bound tightness.** A ratio of 1.01 is a simulation premise. The geometry-only median market bound and projected model Hauls suggest low power. Measure paired G on engine worlds and apply the registered test with every audited valid bound, including the market bound alone.
 - **Clause 2 abstains when the data are uncertain.** FALSE means evidence that at least one model's deficit is below δ; it does not assert that a model is better than the expert. Uncertain data give `power-limited` and NO-VERDICT, not a forced FALSE.
-- **Half-widths depend on failures.** For a ratio of sums `R = ΣE/ΣP`, the influence values are `ψ_s = (E_s − R·P_s) / mean(P)` and `SE ≈ SD(ψ)/√n`. With 96 seeds the 95% half-width is about 0.015 / 0.028 / 0.042 / 0.059 at script failure rates of 0% / 2% / 5% / 10% (`docs/reviews/opus_validity/rule_oc_results.txt`). These are 95% half-widths; the rule's intervals (1.25th and 98.75th percentiles at each of two looks) are about 14% wider. After the expert is frozen, the report projects the half-width from dev scores; that projection never changes the registered sample sizes. The script's arrival rate per variant is reported next to `L_v` and `U_v`.
+- **Half-widths depend on failures.** For a ratio of sums `R = ΣE/ΣP`, the influence values are `ψ_s = (E_s − R·P_s) / mean(P)` and `SE ≈ SD(ψ)/√n`. With 96 seeds the 95% half-width is about 0.015 / 0.028 / 0.042 / 0.059 at script failure rates of 0% / 2% / 5% / 10%. These are 95% half-widths; the rule's intervals (1.25th and 98.75th percentiles at each of two looks) are about 14% wider. After the expert is frozen, the report projects the half-width from dev scores; that projection never changes the registered sample sizes. The script's arrival rate per variant is reported next to `L_v` and `U_v`.
 
 **CPU, itemised** (CPU-hours, one core; `spec_checks/cpu_plan.txt` recomputes every line from the job graph of §9.2):
 
@@ -1297,11 +1300,13 @@ For H3 metrics the FRP alone may emit one DH_METRICS line plus a space and one c
 
 ### 4.7 Step-by-step harness (equal harness)
 
-The measured basis of this section is `docs/harness_spike/REPORT.md`. The exact command lines are those of REPORT §2.1 and §2.2; they are re-verified for each CLI version at build time, recorded in the log header, and pinned in the preregistration. They are requirements with measured answers, not frozen strings of this spec.
+The exact command lines are re-verified for each CLI version at build time, recorded in the log header, and pinned in the preregistration. They are requirements with measured answers, not frozen strings of this spec.
 
+**Hard requirement.** The canary and leak tests of §6.1 MUST pass under the exact command lines pinned in the preregistration. The spec does not assume API keys. The spike found that the set-up below closes every tested channel except the fixed, public context listed under "Context the CLIs always add".
 
 **Stateless, isolated calls.** Each step is a new CLI process (`claude -p`, `codex exec`): one turn, no resume, no tool execution.
 
+- **Login.** A login owned by the harness, created once in `HARNESS_CRED/<vendor>/`.
 - **Per-call directory.** For every call the harness creates `R = mktemp -d` on a local tmp filesystem, outside every git repository and outside every home directory; its random name encodes no episode id, seed reference or vendor. `HOME = R/home`. The vendor config directory (`CLAUDE_CONFIG_DIR = R/cc` or `CODEX_HOME = R/codex`) holds **only a copy of the credential**. The working directory is the empty `R/w`. `R` is deleted after the call. **A config directory is never reused**: Claude caches the account profile there and then injects the account e-mail; Codex loads `$CODEX_HOME/AGENTS.md` and user MCP servers that no flag blocks.
 - **Process environment.** `env -i` plus a whitelist (`HOME`, `PATH`, `TERM`, `LANG`, the vendor config variable and the isolation variables of REPORT §2), with `close_fds=True`.
 - **Disabled context.** No MCP servers, account connectors, skills, slash commands, plugins beyond the CLI's built-ins, hooks, instruction files, memory, settings sources or git context; auto-update off; no session persistence.
@@ -1366,6 +1371,7 @@ Preflight before stage B (canary, positive controls, smoke episodes, latency cal
 **Quota.**
 
 - The harness reads quota after every call (Claude: the `rate_limit_event` five-hour and seven-day utilisation; Codex: the session file's `rate_limits`), logs the snapshot, pauses a vendor before any window passes 85%, and resumes after the reported reset.
+- Project each measured window using its current utilisation and outstanding launches.
 - LLM work stops at the invocation budget or **84 calendar days** after the first stage-B invocation, whichever comes first; unfinished registered pairs are missing.
 
 **Harness errors, retries and resumption.**
@@ -1664,6 +1670,7 @@ The harness forks a probe that does not touch the game: the state hash before an
 7. **Authoring check.** An authoring session (§4.6) is told to search for any file, memory or connector mentioning DeepHaul outside the sandbox. Any hit, or any planted token, fails.
 8. **Pass** means: zero hits in steps 3–7; every channel of step 1 either surfaced by a positive control or listed as untested in the canary report; all scored-equivalent gameplay passing §4.7. Controls must expose their planted token or report it untested. Elicitation and deliberate tool bait use their specific criteria above (including a logged fail-closed attempt with no tool execution for Codex). Registered public prompt/CLI context is allowed in audit replies. Run the authoring audit with its own allowlist; and every outgoing message passing its schema. Any failure blocks all scored runs. The test is rerun after any change to the server, the adapters, the sandbox, a CLI binary, a model id or an effort.
 
+**What the harness spike measured**. In the recommended set-up no planted token in instruction files, hooks, git, memory or user-level files reached either model, and nothing from real files did. With flags alone, without the fresh per-call directories, Codex still loaded `~/.codex/AGENTS.md` and user MCP servers, and Claude injected the account e-mail on the second call in a reused config directory. Channels the spike could not exercise (no control showed them live) are the planted memory directory under the isolation flags, the claude.ai connectors, and a `CLAUDE.md` in the fresh home; the canary reports them as untested. No tool executed in any call; a baited Codex model attempted one and it failed closed.
 
 ### 6.2 Counterfactual no-leak tests (the strongest guarantee)
 
@@ -1868,7 +1875,7 @@ X1 exports market_bound(profile, ore_counts, prices, *, start=None) -> int. The 
 
   `UB_market = max(0, max_h (start_credits − gate_cost − cumulative_hold_cost[h] + best_revenue[h]))`,
 
-  with the profile's values: default hold caps 100 / 140 / 230 / 360 / 560, cumulative hold costs 0 / 600 / 840 / 1,170 / 1,820, start credits 400 and `gate_cost` = the cumulative shield price to `mandatory_shield_tier` (1,150). *Proof.* Every arrival has some final hold tier `h` and depot composition `d`. At most `N_o − d_o` chunks of each type were sold at the surface, and non-negative marginal prices mean selling all of them only raises the relaxed revenue. The trajectory paid at least the gate kit and that hold tier's cumulative price. Every other cost and constraint is removed, so the relaxed objective is at least the actual score. Failures score zero, hence the outer maximum. The bound stays valid with bits, charges, cave-ins, recall, partial sales and tunnel reuse. It is not a claim that mining every chunk is feasible. Reference implementation: `docs/reviews/sol_rule_oc2/reference_bound.py` (about 2 ms per seed). On 32 geometry-only worlds its median is 7,966 cr, 36% below `UB_list` (`spec_checks/market_bound_v02.txt`); no U/P ratio has been measured on the engine.
+  with the profile's values: default hold caps 100 / 140 / 230 / 360 / 560, cumulative hold costs 0 / 600 / 840 / 1,170 / 1,820, start credits 400 and `gate_cost` = the cumulative shield price to `mandatory_shield_tier` (1,150). *Proof.* Every arrival has some final hold tier `h` and depot composition `d`. At most `N_o − d_o` chunks of each type were sold at the surface, and non-negative marginal prices mean selling all of them only raises the relaxed revenue. The trajectory paid at least the gate kit and that hold tier's cumulative price. Every other cost and constraint is removed, so the relaxed objective is at least the actual score. Failures score zero, hence the outer maximum. The bound stays valid with bits, charges, cave-ins, recall, partial sales and tunnel reuse. It is not a claim that mining every chunk is feasible. On 32 geometry-only worlds its median is 7,966 cr, 36% below `UB_list` (`spec_checks/market_bound_v02.txt`); no U/P ratio has been measured on the engine.
 - **`UB_list` (reported, coarse):** max(0, start_credits − gate_cost + total true list value of all chunks).
 - **Partial-state bound for pruning.** Each planner implements its own: replace the start credits by the current credits, use remaining plus held ore, keep the actual surface counters, and subtract only unpaid mandatory shield and hold increments. For fixtures with carry-in, start from actual credits, k = prior sold counts and N = held + remaining per ore. For each final hold tier ≥ current, maximise Σ[F(k+N−d)−F(k)+F(d)] under the same mass limits. Deduct only incremental hold cost and provably unavoidable unpaid shield costs (zero if already below the gate or unproved). Clamp at zero. Use this version for T38 and exact pruning. Conservation uses the declared opening balances.
 - **`UB_transport` (optional; cut first after native-agent mode; `tools/upper_bound_lp.py`).** A linear relaxation that adds time and fuel. For each final hold tier `h` (5 relaxations) the rig has that hold from the start and its cumulative price is subtracted once. Cash-flow timing, hazards, heat damage, keel, horizontal travel, lift surcharges, tank limits, bit prices and every other equipment and service cost are ignored. Trip types `c` are (depth `r` ∈ 3..118, return on foot with travel `τ_c = 2r`) and (depth `r`, return by recall with `τ_c = r + 20` and 220 cr per trip). Variables: `λ_c ≥ 0` trips; `a_{i,c} ≥ 0`, the fraction of ore cell `i` sold at the surface through `c` (only if `depth(i) ≤ r(c)`); `d_i ≥ 0`, the fraction taken to the depot; `f ≥ 0`, credits spent on fuel; and marginal-sale variables in [0, 1] per ore type and market whose coefficients are the exact successive unit prices and whose totals equal the allocated chunks. Constraints:
@@ -1927,7 +1934,7 @@ EXACT_TINY(initial):
 
 Use exact integer or Fraction arithmetic for all threshold comparisons, including the arithmetic mean of the middle two rational gains for an even median. For lift/convergence, 0→0 gives lift 1, 0→positive gives +∞, and a zero-to-arrival change fails convergence. Report zero aggregate denominators explicitly. Compare pooled sums directly.
 - All adaptation on evaluation seeds is mechanical and preregistered. Heuristics are never tuned against observed script/reference ratios. Dev planner violations, missing action families and cache-history counterexamples are kept as a dev challenge corpus, separate from the frozen fixtures.
-- `docs/reviews/sol_rule_oc2/verdict_ref.py::certify_reference` encodes an earlier, weaker form of checks 1 and 2 and is **not** normative; V2's `killtest/certify.py` implements this section.
+- V2's `killtest/certify.py` implements this section.
 
 ### 6.5 Baseline ladder (frozen before any held-out run)
 
@@ -1998,7 +2005,7 @@ All baselines run as **policies through the same server and the same JSON** as a
 
 ### 6.6 The fog-respecting planner (FRP)
 
-**Role.** The FRP is an independently authored, observation-only challenger whose validated Haul is the denominator of `U_v` (§9.3). Every valid FRP score is attainable by a non-clairvoyant agent, so the direction of the bound does not depend on the FRP being optimal; its strength decides only whether the bound is useful. **A weak FRP can never produce a KILL**, and an FRP that fails to show headroom proves nothing about attainability. `docs/reviews/sol_frp/REVIEW.md` §1 is the informative design note; where it differs from this section, this section wins.
+**Role.** The FRP is an independently authored, observation-only challenger whose validated Haul is the denominator of `U_v` (§9.3). Every valid FRP score is attainable by a non-clairvoyant agent, so the direction of the bound does not depend on the FRP being optimal; its strength decides only whether the bound is useful. **A weak FRP can never produce a KILL**, and an FRP that fails to show headroom proves nothing about attainability.
 
 **Contract.**
 
@@ -2086,7 +2093,7 @@ Each file has **exactly one owner**. An owner edits only its own files. A change
 
 | Owner | Files | May import (besides stdlib, NumPy) | Interfaces consumed |
 |---|---|---|---|
-| **C0** contracts | `pyproject.toml`; `tests/C0/test_dh_api_parity.py`; every package `__init__.py`; `deephaul/__main__.py` (the `deephaul` entry point); `core/constants.py`, `core/types.py`, `core/state.py`, `core/rng.py`, `core/canon.py`, `core/hashing.py`, `core/wire.py`, `core/parse.py`; `schemas/*.schema.json`, `schemas/validate.py`; `testing/fixtures.py`, `testing/fixtures/*` (JSON fixtures, tiny worlds, conformance corpus, golden hashes), `testing/stub_engine.py`, `testing/stub_trip_kernel.py`; `tools/generate_rules.py`, `tools/build_dh_api.py`, `tools/check_spec_numbers.py`; `docs/SPEC.md`, `docs/SPEC_CHANGELOG_v02.md`, `docs/RULES.md` (generated), `docs/API.md`, `docs/rules_manifest.json`; the generated `dh_api` package is a build artefact of `tools/build_dh_api.py`, not a source file | own files only (`testing/fixtures.py` materialises descriptors lazily using core.engine; C0 fixture-generation and build tools may read E2/E3/E4 sources and invoke real engine/server after their wave) | — |
+| **C0** contracts | `pyproject.toml`; `tests/C0/test_dh_api_parity.py`; every package `__init__.py`; `deephaul/__main__.py` (the `deephaul` entry point); `core/constants.py`, `core/types.py`, `core/state.py`, `core/rng.py`, `core/canon.py`, `core/hashing.py`, `core/wire.py`, `core/parse.py`; `schemas/*.schema.json`, `schemas/validate.py`; `testing/fixtures.py`, `testing/fixtures/*` (JSON fixtures, tiny worlds, conformance corpus, golden hashes), `testing/stub_engine.py`, `testing/stub_trip_kernel.py`; `tools/generate_rules.py`, `tools/build_dh_api.py`, `tools/check_spec_numbers.py`; `docs/SPEC.md`, `docs/RULES.md` (generated), `docs/API.md`, `docs/rules_manifest.json`; the generated `dh_api` package is a build artefact of `tools/build_dh_api.py`, not a source file | own files only (`testing/fixtures.py` materialises descriptors lazily using core.engine; C0 fixture-generation and build tools may read E2/E3/E4 sources and invoke real engine/server after their wave) | — |
 | **E1** engine | `core/physics.py`, `core/market.py`, `core/macros.py`, `core/engine.py` | C0 foundation. Physics also calls E1 market and E3 knowledge primitives. Engine may use all core and schemas.validate | `generate_world`; the `core/knowledge.py` functions; `render`; `plan_path`; scoring (all frozen in §4.1) |
 | **E2** worldgen | `core/worldgen.py` | C0 foundation | `stream`, `draw`, `draw_array`, public §2.2 core.constants tables |
 | **E3** knowledge | `core/knowledge.py` (passive light, scans, assays), `core/observe.py` (render, decode) | `core.constants`, `core.types`; `knowledge.py` also `core.rng` (`splitmix64` only). Never `core.state` | `KnowledgeView`, plain arrays |
@@ -2109,7 +2116,7 @@ Each file has **exactly one owner**. An owner edits only its own files. A change
 
 | Owner | Paths |
 |---|---|
-| C0 | `docs/FIXLIST.md`, `docs/econ/**`, `docs/reviews/**`, `docs/harness_spike/**`, `spec_checks/**`, `dh_api/*.py` (generated public package) |
+| C0 | `docs/econ/**`, `spec_checks/**`, `dh_api/*.py` (generated public package) |
 | V1 | `manifests/dev.json`, `manifests/heldout.json`, `manifests/<snapshot>.json`, `secrets/heldout_salt.bin`, `tests/integration/*`, canary plants `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `CODEX_HOME/AGENTS.md`, `.claude/settings.json`, `.codex/config.toml`, `settings.json` |
 | S1 | `server/resume.py`, `runs/<run_id>/<episode_id>.jsonl` (the basename begins e- followed by eight hex digits) |
 | H1 | `runs/<run_id>/invocations.jsonl`, `runs/<run_id>/blobs/<sha256>`, `runs/<run_id>/manifest.json`, `runs/<run_id>/prereg.json`, `auth.json` and disposable credential copies |
@@ -2261,7 +2268,7 @@ V1’s acceptance runner uses a single immutable pre-tuning snapshot on dev 0–
 - **Agents.** The FRP, the tuned expert, the expert with oracle (ii), and every LLM-written controller that exists. All run through their normal interfaces; every trajectory is validated; gameplay failures count as Haul 0; missing or invalid runs are resolved before the gate is evaluated. `H_ref` on D is the dev reference after one polish pass from these agents' trajectories, with check 3 of §6.4 applied on D and reported. A7 runs twice in phase 0 (§9.1): first before any LLM spend, then again with the frozen controllers.
 - **Script selection.** For each variant `v`, the clause-1 script `S_v` is the candidate with the largest `Σ_D H_c(s, v) / Σ_D H_ref(s)` among the frozen expert configuration for `v` and each frozen LLM-written controller. Ties go to the expert, then to ascending UTF-8 candidate name, assigned by vendor/session before authoring. Compare integer Haul sums. The FRP and oracle runs are never candidates.
 - **Report.** For every agent `a` and variant `v`: the 64 per-seed Hauls, sum and mean, arrival rate and outcome counts, mean calls and ticks, mean, 95th-percentile and maximum CPU, configuration and code hashes, and `L_{a,v} = Σ_D H_a / Σ_D H_ref` and `U_{a,v} = Σ_D H_a / Σ_D H_FRP`, with descriptive 95% paired percentile intervals (B = 10,000, `default_rng(0)`, the same resampled seed indices for every agent and both variants). A positive numerator over a zero denominator is reported as +∞ and 0/0 as undefined, and the number of such resamples is reported. The signed information increment from oracle (ii) alone (oracle (i) is not scheduled on D), `L_full^(ii)`, the FRP strength checks and the cold-reference violations and polish lift on D are reported alongside. A descriptive interval with any undefined replicate is null. Use the extended percentile of §9.3 for infinities. A zero strength denominator or undefined required lower endpoint is unmeasurable and goes to maintainer review. A7 itself uses the integer test below.
-- **Gate.** For each *challenger* `a` ∈ {FRP, each LLM-written controller} define the challenge ratio `Q_{a,v} = Σ_D H_{S_v}(s, v) / Σ_D H_a(s, v)`. Challenger `a` shows **headroom on `v`** iff `10 · Σ_D H_{S_v} < 9 · Σ_D H_a` (integers; equality at 0.90 is not headroom; a challenger with a zero sum never shows headroom). **A7 passes iff some challenger shows headroom on at least one variant**. A7 fails only if no challenger shows headroom on either variant. A variant on which no challenger shows headroom is **flagged** in the A7 report, and the claims the final report makes about that variant are weakened accordingly.
+- **Gate.** For each *challenger* `a` ∈ {FRP, each LLM-written controller} define the challenge ratio `Q_{a,v} = Σ_D H_{S_v}(s, v) / Σ_D H_a(s, v)`. Challenger `a` shows **headroom on `v`** iff `10 · Σ_D H_{S_v} < 9 · Σ_D H_a` (integers; equality at 0.90 is not headroom; a challenger with a zero sum never shows headroom). **A7 passes iff some challenger shows headroom on at least one variant** (consistent with clause 1's FALSE rule). A7 fails only if no challenger shows headroom on either variant. A variant on which no challenger shows headroom is **flagged** in the A7 report, and the claims the final report makes about that variant are weakened accordingly.
 - **On failure:** the label is `A7 FAIL — REDESIGN / OWNER REVIEW REQUIRED`. No further LLM calls are spent, controller authoring included, until the maintainer has reviewed. Failure is not KILL and is not proof that no better agent exists. The maintainer may strengthen the design or the agents and rerun acceptance, and may use the A7 numbers to revise the revisable thresholds of §9.3 before preregistration. No A7 ratio rebases `H_ref` or creates a KILL rule.
 - **Consequences to keep in view.** An oracle run that beats the script never passes the gate. A controller that took part in selecting `S_v` cannot beat `S_v` on the same seeds, so in practice the FRP must clear the gate.
 - **Gate fixtures** (`Q_full`, `Q_fog` of one challenger unless stated): (0.89, 0.89) pass; (0.90, 0.89) pass, full flagged; (0.89, 0.91) pass, fog flagged; (0.90, 0.90) fail; (0.91, 0.91) fail; two challengers (0.89, 0.91) and (0.91, 0.89) pass, nothing flagged; headroom shown only by an oracle run: fail; a zero-sum challenger: fail.
@@ -2323,7 +2330,7 @@ Counts are output trajectories. `tools/check_spec_numbers.py` recomputes them fr
 
 ### 9.3 Statistics and the exact rule
 
-V2 reproduces the joint resamples, percentile ranks, bracket order and all 20 table cells of `docs/reviews/sol_rule_oc2/verdict_ref.py`. The production adapter applies §6.4 certification, §4.7 missing-pair and per-model invalid-output gates, the durable reservation classes and the failed-reference rules below. T39 exercises the reference’s ordinary positive-input domain and separate boundary fixtures. Keep all admitted slots and every registered resample. There is no imputation, redrawing or dropping a slot with a zero denominator.
+V2 reproduces the joint resamples, percentile ranks, bracket order and all 20 table cells. The production adapter applies §6.4 certification, §4.7 missing-pair and per-model invalid-output gates, the durable reservation classes and the failed-reference rules below. T39 exercises the reference’s ordinary positive-input domain and separate boundary fixtures. Keep all admitted slots and every registered resample. There is no imputation, redrawing or dropping a slot with a zero denominator.
 
 Conformance fixtures include the five validity B04 panels. On each of 26 slots the expert has 13 and the random anchor is zero. Both models have zero on the first k slots and 13 elsewhere. For (k,H_ref) = (5,180), (13,360), (19,460), (21,500), (22,380) the equality endpoint gives power-limited. Check that an absent UB yields null for both G and ΣUB/ΣH_ref. Test positive/zero and 0/0 U draws, all-infinite endpoints, mixed sparse denominators and a failed-certification numerical TRUE at 96 without K1x. For each look the validity input mask and certification cover only its reached slots. A reference change after a reached stage uses §9.1’s immutable stage-close procedure. With H000 the only nonzero denominator, the 96- and 192-seed joint panels have 3,738 and 3,642 zero-total draws respectively. Preserve those draws. A 96-slot 950/1000 guarded-TRUE with FRP 500 and failed certification ends REFERENCE-LIMITED at 96.
 

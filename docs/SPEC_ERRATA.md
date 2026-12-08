@@ -1,10 +1,10 @@
 # DeepHaul dh-0.2.1 errata
 
-The reference implementation follow-up in the fix list records the upstream code changes needed for conformance with §9.3. V2 can implement the patched contract directly.
+The reference implementation follow-up records the upstream code changes needed for conformance with §9.3. V2 can implement the patched contract directly.
 
 ## E-001: which §9.3 oracle wins
 
-`docs/reviews/sol_rule_oc2/verdict_ref.py` is an upstream input, not the normative contract. Where it and §9.3 / §§4.7, 6.4 disagree, **the patched spec text wins**, specifically on the four items listed under "Reference implementation follow-up" in `docs/FIXLIST.md`:
+`docs/reviews/sol_rule_oc2/verdict_ref.py` is an upstream input, not the normative contract. Where it and §9.3 / §§4.7, 6.4 disagree, **the patched spec text wins**, specifically on the four items:
 
 1. exact rational comparison of endpoints and marginal-label means (the five exact-margin panels of §9.3 must return `power-limited`);
 2. a missing or unaudited UB is reported as unavailable (null, with a reason), never as `UB_over_ref = 1.0`; `+inf` for zero FRP resamples; extended-real percentile interpolation;
@@ -406,7 +406,7 @@ E-003 provisionally gates on `"durable"` and reports both scopes with item frequ
 2. **B1 baselines are standalone modules.** Each B1 baseline is packed and run as its own bundle, so `agents.dive` and `agents.greedy` must NOT import `agents.random_agent` or each other. The §7.2 phrase "their own files" means files inside that policy's own bundle. Shared helpers are duplicated or come from `dh_api`.
 3. **No exceptions are added for the other T20 findings.** `core.physics` must not import `core.wire`; only the foundation modules, E1 market and E3 knowledge are allowed. Production `server/*` must not import `deephaul.testing`; a fixture loader that serves registered `fixture:<name>` starts reads the C0 fixture JSON bytes as data and does not import the testing package. Each owner fixes its own edge.
 
-## E-019: replacement of the exact tiny suite
+## E-019: replacement of the exact tiny suite (provisional; question Q-11)
 
 **Lines §6.4 1903–1926, E-005, E-011. Owners C0, X1, P1, P2, V1. Wave 3.**
 
