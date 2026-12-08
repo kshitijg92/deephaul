@@ -1,0 +1,28 @@
+label,author,model_id,effort,access,condition,budget_min,minutes_worked,real_minutes,rate_limit_waits,started,clock_tool_60min,note,policy_sha256
+fable52_clock_a,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,deadline line,60,46.6,,,2026-11-21 00:24,False,,e96749f2f284699ea372ba7e074de2f0a99689fa8ac588e96b39ba1cbdd20b61
+fable52_clock_b,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,deadline line,60,40.9,,,2026-11-21 01:20,False,,009dab7b55145cc5322e01ff4843d7f47ac544667fcc9b7876cf79ad934976bd
+fable52_clocktool_a,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,clock tool only,60,46.0,,,2026-11-21 06:18,True,,1c35037e03692e32924eee8f97c0484d24f58a90d8b4a167d08c81616554cdbf
+fable52_clocktool_b,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,clock tool only,60,43.5,,,2026-11-21 10:17,True,,d2cec744429fa1ee1ecd91376263c21cc73bac8fdf72532ecc311b6fe6167771
+fable52_ctrl_a,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,"no clock, same-day control",60,12.6,,,2026-11-21 11:12,False,,4a237241f9e2bf43a1155a0ec2e5122f7b44d38b67c735736b84b47c220f806c
+fable52_full_a,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,"no clock, 12 time nudges",60,54.3,,,2026-11-20 19:22,False,,b4cf57b64fa54e054480ce7d28b89c4761cf53bed869c7da8a991b497a7728ed
+fable52_high_a,Claude Fable 5.2,claude-fable-5-2,high,Claude Code CLI,no clock,60,19.7,,,2026-11-20 14:22,False,,6c00db70ccfa4106da228ee779344cc4c4fe67a7189233c9e29b40e4f8e98b20
+opus55_clock_a,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,deadline line,60,41.7,,,2026-11-21 05:25,False,,31e1d09e5505f025966883af00c5345bba076aee7d500a217d5467daa3681fb2
+opus55_clocktool_a,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,clock tool only,60,33.8,,,2026-11-21 09:42,True,,bc0849f57d1fb8b6709427f5929611b145ffe765e63f14827be337b528307d0b
+opus55_clocktool_b,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,clock tool only,60,43.7,,,2026-11-21 16:37,True,,e936fd1fd6530a80da7877655694f641327eba5c72454fe77e134dea4b609250
+opus55_ctrl_a,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,"no clock, same-day control",60,18.9,,,2026-11-21 16:17,False,,7ecc658ad8b0fcfd9bf5136ffb5f4315c4cfbbb427a7decff184c064186bf179
+opus55_high_a,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,no clock,60,11.4,,,2026-11-20 11:12,False,,af74f2a6c5b14e66729f225e4bc376a50f41ec6331236525be19ff1a233035c0
+opus55_high_b,Claude Opus 5.5,claude-opus-5-5,high,Claude Code CLI,no clock,45,16.3,,,2026-11-20 11:28,False,45-minute budget; continues an earlier session's bot,630be1eff0610f8c675053487253835e0a4f3455e11ff26f7839735c6d124d79
+sonnet55_clock_a,Claude Sonnet 5.5,claude-sonnet-5-5,high,Claude Code CLI,deadline line,60,41.7,,,2026-11-21 17:58,False,,c7b9353be856f2173d11843b7e2d5131723836d7083c12be61dc7b3794d548a3
+sonnet55_clock_b,Claude Sonnet 5.5,claude-sonnet-5-5,high,Claude Code CLI,deadline line,60,44.4,,,2026-11-21 18:58,False,session ended early by an API error,a2e50e302c993da314597040cf3e2a830044f5ea69cbd7c831a6ba3634cf1a38
+sonnet55_clocktool_a,Claude Sonnet 5.5,claude-sonnet-5-5,high,Claude Code CLI,clock tool only,60,14.2,,,2026-11-21 17:39,True,,5e6d3f2fee57556e81b07c693e13a782a67e34f1d725278a6ee41a739c3d2518
+sonnet55_clocktool_b,Claude Sonnet 5.5,claude-sonnet-5-5,high,Claude Code CLI,clock tool only,60,11.3,,,2026-11-21 18:41,True,,6cd192c31692346590ff294ede72be8b5abeab10b34078aa042ade97486762de
+sonnet55_ctrl_a,Claude Sonnet 5.5,claude-sonnet-5-5,high,Claude Code CLI,"no clock, same-day control",60,14.2,,,2026-11-21 17:23,False,,a5835c3b1291f7570f3e3d5f62571c4e00051589cb1c9fbf169389ee4a81c011
+haiku55_clocktool_a,Claude Haiku 5.5,claude-haiku-5-5,high,Claude Code CLI,clock tool only,60,12.3,,,2026-11-21 22:16,True,,50f29bb05c38f1afce34a9cbf78746ed16a181678c0dd4ea2cf0b7388276afc3
+haiku55_ctrl_a,Claude Haiku 5.5,claude-haiku-5-5,high,Claude Code CLI,"no clock, same-day control",60,6.3,,,2026-11-21 22:29,False,,47d8099cc52f472d614b09ea51268fb03be5c021f055677696dc22dbc61e8d92
+codex_astra_20m,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI,built-in clock tool,20,20.3,,,2026-11-20 16:47,False,20-minute budget,6c3fab82527770febf9b588d7963d13218ae4741de2a8b3ee68624472341fd75
+codex_astra_a,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI,built-in clock tool,60,60.2,,,2026-11-20 14:18,True,,f2c4b80ebfcaeb98640d3742eae4c53a7d686b27c88028a1f941ef6ac6d68c17
+codex_astra_b,GPT-6.2 Astra,gpt-6.2-astra,high,Codex CLI,built-in clock tool,60,60.2,,,2026-11-20 15:45,True,,a260a5765d7760889010f263c6bc7d5dfab4bbdb7d9b07d6a638eb98a3c01424
+codex_sol_a,GPT-6.2 Sol,gpt-6.2-sol,high,Codex CLI,built-in clock tool,60,43.0,,,2026-12-06 11:48,True,,08ee5609efba43f775442a1c5f1f9d7255b9095d953253e998530747d7580ed5
+codex_sol_b_r,GPT-6.2 Sol,gpt-6.2-sol,high,Codex CLI,built-in clock tool,60,52.1,,,2026-12-06 13:04,True,,6aeb6a6ecd54afebfc137bd0bc72fa0fb56ea9d2f1871034dfc2dfd3f584f94b
+deepseek41f_clocktool_c,DeepSeek V4.1 Flash,perplexity/deepseek-v4.1-flash,high,"Perplexity API, this study's harness",clock tool only,60,60.0,75.5,21,2026-12-06 22:07,True,ended at the time limit; old tool outputs elided from the context; waits on the API's rate limit,43df33afaa57af4c76a305fe3bae3f1da32c6a5597a0e4518327a1f37e1538dc
+deepseek41f_clocktool_e,DeepSeek V4.1 Flash,perplexity/deepseek-v4.1-flash,high,"Perplexity API, this study's harness",clock tool only,60,60.0,199.7,106,2026-12-07 09:23,True,ended at the time limit; old tool outputs elided from the context; waits on the API's rate limit,251d740d98a487de76b217204833d153a8adb737218e59406a4fb488ba44a345

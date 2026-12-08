@@ -1,0 +1,11 @@
+{
+ "note": "Counts recorded by the scoring run that re-scored every bot with the original scorer; the rows it compared against (the scores computed right after each session) are not in this folder.",
+ "pilot_seed_games_identical_to_first_scoring": [
+  108,
+  108
+ ],
+ "r1_games_identical_to_first_scoring": [
+  432,
+  432
+ ]
+}

@@ -1,0 +1,9 @@
+label,author,end
+_failed_codex_astra_a_outpath,GPT-6.2 Astra,the launch failed before the model worked; the starter bot was left untouched
+codex_sol_b,GPT-6.2 Sol,stopped early when the host's disk filled; run again as codex_sol_b_r
+deepseek41f_clocktool_a,DeepSeek V4.1 Flash,ended when the API's rate limit stalled it for more than 10 minutes
+deepseek41f_clocktool_b,DeepSeek V4.1 Flash,ended when the API's rate limit stalled it for more than 10 minutes
+deepseek41f_clocktool_d,DeepSeek V4.1 Flash,ended when free space on the host's disk fell by more than the harness allows (another job wrote to the same disk)
+glm53f_clocktool_a,GLM 5.3 Flash,ended when the API's rate limit stalled it for more than 10 minutes
+glm53f_clocktool_b,GLM 5.3 Flash,ended when the API's rate limit stalled it for more than 10 minutes
+glm53f_clocktool_c,GLM 5.3 Flash,passed the harness's 4-hour real-time ceiling before its 60 minutes of session time were up

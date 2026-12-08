@@ -1,0 +1,2 @@
+
+This is a continuation. In an earlier session you wrote the bot that is now in submission/. Your summary of that session is in PREVIOUS.md. Start from that bot and raise its evaluation score: fix its biggest losses first (rigs that never arrive score 0), then raise earnings. Use the full time: measure on many dev seeds (for example 9500-9599 in batches), change one thing at a time, and keep a change only if the dev results improve.
