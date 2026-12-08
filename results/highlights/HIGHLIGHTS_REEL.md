@@ -2,7 +2,7 @@
 
 15 scenes organised by the skills the game tests.
 State values are after the cited call. The quotes are from visible notes or journal entries.
-A and B identify the replays below. See the method note for cohort definitions and Haul/UB.
+A and B identify the replays below.
 
 ## Planning with the clock
 

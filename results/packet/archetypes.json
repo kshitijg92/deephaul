@@ -3144,7 +3144,7 @@
     "value": "0.101",
     "rank": 5,
     "of": 9,
-    "text": "Mean Haul/UB over 32 games (0.1014 ± 0.0271 over 16 maps, as READOUT_R2_CODEX_2026-12-02.txt:20). Fifth of nine, just under the scripted bot (0.114), which outscored it in 17 of 32 games."
+    "text": "Mean Haul/UB over 32 games (0.1014 ± 0.0271 over 16 maps). Fifth of nine, just under the scripted bot (0.114), which outscored it in 17 of 32 games."
    },
    "successor_contrast": {
     "successor": "GPT-6.2 Astra (high)",

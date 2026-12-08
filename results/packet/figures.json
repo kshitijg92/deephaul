@@ -13,7 +13,8 @@
    "what": "leaderboard: effort high, no advice note",
    "n_games": 272,
    "n_settings": 9,
-   "games_per_map": "two for every model; one for the scripted bot"
+   "games_per_map": "two for every model; one for the scripted bot",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "rows": [
    {
@@ -1225,7 +1226,8 @@
    "what": "leaderboard cohort, every game",
    "n_games": 272,
    "n_settings": 9,
-   "games_per_map": "two for every model; one for the scripted bot"
+   "games_per_map": "two for every model; one for the scripted bot",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "maps": [
    {
@@ -9870,7 +9872,8 @@
    "what": "every Round 2 setting",
    "n_games": 592,
    "n_settings": 21,
-   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)"
+   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "categories": [
    {
@@ -18623,6 +18626,7 @@
    "n_games": 272,
    "n_settings": 9,
    "games_per_map": "two for every model; one for the scripted bot",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)",
    "call_definition": "one row of <tag>.calls.jsonl = one reply. A valid reply is counted under its action type; a reply the engine rejected (for example not valid JSON, an empty reply, notes over 2,000 characters, a move string with a letter other than U, D, L, R) is counted under \"rejected\" and nowhere else."
   },
   "models": [
@@ -20404,7 +20408,8 @@
    "what": "every Round 2 game, one record per game",
    "n_games": 592,
    "n_settings": 21,
-   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)"
+   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "rows": [
    {
@@ -34047,6 +34052,7 @@
   "placeholder": false,
   "cohort": {
    "rules": "dh-0.3",
+   "what": "rows: every effort pair that has a reading and all 16 maps on both sides; Round 1 pairs are labelled Round 1",
    "map_sets": [
     "Round 2: 16 fresh confirmation maps (seeds in runs_build/pilot/R2/seeds.txt)",
     "Round 1: 16 development maps (seeds in pilot/v1_table.py:21-24); same dh-0.3 rules"
@@ -34471,6 +34477,7 @@
     "model": "GPT-6 Astra",
     "round": "Round 1",
     "basis": "one xhigh game per map against the two-game mean at high",
+    "reading": "descriptive: no clear difference",
     "from": {
      "setting": "high",
      "sub": "high",
@@ -34504,6 +34511,7 @@
     "model": "GPT-6.2 Sol",
     "round": "Round 1",
     "basis": "one xhigh game per map against the two-game mean at high",
+    "reading": "descriptive: xhigh ahead",
     "from": {
      "setting": "high",
      "sub": "high",
@@ -34539,6 +34547,7 @@
     "model": "GPT-6.2 Astra",
     "round": "Round 2",
     "basis": "two-game means",
+    "reading": "descriptive; the reading is R2-E1 on game 1",
     "from": {
      "setting": "low",
      "sub": "low",
@@ -34572,6 +34581,7 @@
     "model": "GPT-6.2 Astra",
     "round": "Round 2",
     "basis": "two-game means",
+    "reading": "descriptive; the reading is R2-E2 on game 1",
     "from": {
      "setting": "high",
      "sub": "high",
@@ -34914,7 +34924,8 @@
     }
    },
    "note": "GPT-6.2 Astra (low), game 2, map 3 is scored 0, but its calls file was overwritten by a later unfinished rerun, so the game behind the zero cannot be checked. The replay is a new game, not a recovery of the lost one. two_game = [mean, SE]."
-  }
+  },
+  "note": "Effort pairs of the same model. A reading is \"ahead\" only where the sign test over the 16 maps is below 0.05; \"no clear effect\" is the wording, not a claim of no effect. On Round 2 the Claude Opus 5.5 pairs and the DeepSeek pair are clear; the GPT-6.2 Astra and GPT-6.2 Sol pairs are not."
  },
  "generations": {
   "sample": false,
@@ -35369,7 +35380,8 @@
    "what": "every Round 2 setting, all games",
    "n_games": 592,
    "n_settings": 21,
-   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)"
+   "games_per_map": "two, except one for the scripted bot, Claude Opus 5.5 (low), DeepSeek V4.1 Flash (low), DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "rows": [
    {
@@ -35873,7 +35885,8 @@
    "what": "advice-note arms against the same model without a note",
    "n_games": 224,
    "n_settings": 8,
-   "games_per_map": "two, except one for DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)"
+   "games_per_map": "two, except one for DeepSeek V4.1 Flash (high, both notes), GLM 5.3 Flash (high, both notes)",
+   "selection": "last summary row per map, variant fog, rules_version dh-0.3, not cut short; backend failures left out (pilot/readout_r2_codex.py:22-37)"
   },
   "rows": [
    {

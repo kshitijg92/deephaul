@@ -1,4 +1,5 @@
 {
+ "note": "Computed by pilot/make_chart_data.py from the raw logs with the readout code. Haul/UB = Haul divided by the per-seed market upper bound; se = standard error over seeds; clock_left = (3000 - arrival tick)/3000 over arrived games.",
  "leaderboard_game1": {
   "Codex (GPT-6.2 Astra)": {
    "n": 16,

@@ -385,6 +385,12 @@ def write_readme():
               "C uses the specified neutral grey, M uses violet, T uses green and I uses magenta. "
               "Each point also carries its condition letter and shape. The full-palette check flags the mandated grey "
               "because its chroma is below the categorical floor. The three additional colours pass together in both modes.", ""]
+    if not Path("validate_palette.js").exists():
+        # The palette checker is not part of this repository: keep the recorded check output.
+        old = Path("README.md").read_text()
+        head = "\n".join(lines[:lines.index("## Replay condition colours")]) + "\n"
+        Path("README.md").write_text(head + old[old.index("## Replay condition colours"):])
+        return
     for mode in THEMES:
         setup(mode)
         lines += [f"### {mode.capitalize()}","","Full condition set","",

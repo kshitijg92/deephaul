@@ -3,6 +3,7 @@
 Cards read (titles and pointers only; a card's body and quote are never copied):
   results/packet/findings.json           highlights.cards (3) and highlights._alternates (3)
   results/packet/highlight_card_*.json   (3)
+  results/packet/landing_decisions.json  third_card: which alternate in place of which card
 A card names its game by `_open` {folder, tag, seed, map, game, calls, key_call}; cards without `_open` name summary
 rows in `_source` ("runs_build/pilot/<folder>/summary.jsonl:<line> [and :<line>]").
 
@@ -87,10 +88,7 @@ def main():
     site_keys = {"gpt-6.2-astra": "codex", "claude-opus-5-5": "opus", "claude-fable-5-2": "fable"}
     third = json.loads((args.packet / "landing_decisions.json").read_text()).get("third_card", {})
 
-    index = {"_about": "Keyed by card title. Each game: where its replay file is, the call range and key call the card "
-                       "names (key_call = the Watch page's turn number), and the replayed result. No card body, quote, "
-                       "note or reasoning text is copied here. Replay files: same fields as site/highlight_replays/*.json "
-                       "minus notes and journal."}
+    index = {}   # keyed by card title: each game's replay file, call range, key call and replayed result
     done, built = {}, []
     for source, card in cards_of(args.packet):
         title = card["title"]

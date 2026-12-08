@@ -37,6 +37,8 @@ def two(g1, g2s, backend, model, think, hint=None):
 
 
 def exam(path):
+    if not Path(path).is_file():
+        return None   # no replay-exam records in DH_RUNS (the dataset has them in logs/replay_exam/)
     R = [json.loads(l) for l in open(path) if l.strip()]
     out = {}
     for s, conds in (("S1", ("C", "M", "T")), ("S2", ("C", "I"))):
