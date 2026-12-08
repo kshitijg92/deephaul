@@ -118,4 +118,4 @@ Buying a bigger tank or hull doesn't fill it, so refuel or repair afterwards.
 - **Your score is what you arrive with.** A full, valuable hold on the final trip down is the usual way to score big.
 - **Watch the clock.** Arriving early with room to spare leaves points on the table, and arriving late scores nothing.
 
-These are simplified rules for people. The AI players got the full technical rulebook, which is on the Rules page. The game itself is the same.
+These are simplified rules for people. The AI players got the full technical rulebook. The game itself is the same.

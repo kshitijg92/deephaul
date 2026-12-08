@@ -1,7 +1,7 @@
 {
   "headline": {
-    "title": "The AIs clock out early.",
-    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Give five of them 1,000 extra ticks and they still won't go back for more: 0 of 465 answers.",
+    "title": "The AIs clock out early",
+    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Even with 1,000 extra ticks, none of the five we asked would go back for more (0 of 465 answers).",
     "subline_note": "The five: GPT-6.2 Astra, Claude Fable 5.2, GPT-6.2 Sol, GPT-6 Astra and Claude Opus 5.5, at high effort. In a replay exam each finished game is rebuilt at its last departure from base and the model is asked, with 1,000 ticks given back, whether it will return to base once more before its final trip; 0 of 465 scored answers said yes."
   },
   "palette": {

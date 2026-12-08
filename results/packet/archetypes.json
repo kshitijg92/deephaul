@@ -25,7 +25,7 @@
    "model": "Claude Fable 5.2",
    "setting": "high",
    "name": "The Surveyor",
-   "tagline": "Scans first, writes everything down, and has not lost a rig in 32 games.",
+   "tagline": "Scans first, writes everything down, and has not lost a single rig in 32 games.",
    "games": 32,
    "stats": [
     {
@@ -704,7 +704,7 @@
    "model": "Claude Sonnet 5.5",
    "setting": "high",
    "name": "The Head-First Diver",
-   "tagline": "Down to row thirty-three within ten calls, usually without looking.",
+   "tagline": "Goes down to row thirty-three within ten calls, usually without looking.",
    "games": 32,
    "stats": [
     {
@@ -796,7 +796,7 @@
     },
     {
      "n": 2,
-     "value": "Median 1.5 scans a game; no scan at all in 8 of 32 games",
+     "value": "Median 1.5 scans a game",
      "text": "Median scans elsewhere run from 5 (GLM) to 19 (Fable); the bot 25.5.",
      "compare": [
       {
@@ -883,7 +883,7 @@
     },
     {
      "n": 3,
-     "value": "Row 33.1 reached within its first 10 calls",
+     "value": "Row 33.1 within 10 calls",
      "text": "Mean over 32 games. The deepest opening of the eight players.",
      "compare": [
       {
@@ -971,7 +971,7 @@
    ],
    "achilles_heel": {
     "text": "No repair kit. In 26 of 32 games its hull fell to 36 or less below ground, and at that moment it had a kit in hand 0 times; Astra had one 12 times out of 18.",
-    "short": "No repair kit: its hull fell to 36 or less below ground in 26 of 32 games, with a kit in hand 0 times."
+    "short": "No repair kit: in 26 of 32 games its hull dropped to 36/100 or less underground, with a kit in hand 0 times."
    },
    "signature_moment": {
     "folder": "R2",
@@ -1325,7 +1325,7 @@
    ],
    "achilles_heel": {
     "text": "It lets the hull run very low. The hull fell to 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9), and its median lowest hull in a game is 36.",
-    "short": "It lets the hull run very low: 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9)."
+    "short": "It runs with a damaged hull. In 18 of its 32 games the health of the hull fell to 36/100 or less."
    },
    "fullest_hold": {
     "text": "\"Fullest hold\" in the tagline: it arrives with the most Halvine of the eight players, 5.97 chunks on average over its 31 arrivals (Fable 4.78, Sol 3.35)."
@@ -1407,7 +1407,7 @@
    "stats": [
     {
      "n": 1,
-     "value": "798 move letters typed a game",
+     "value": "798 move letters a game",
      "text": "Mean over 32 games. Most of any model; only the bot types more (1,808, 16 games).",
      "compare": [
       {
@@ -1494,7 +1494,7 @@
     },
     {
      "n": 2,
-     "value": "Route planner in 2.7% of its calls",
+     "value": "Route planner in 2.7% of calls",
      "text": "Least of the eight players.",
      "compare": [
       {
@@ -1581,7 +1581,7 @@
     },
     {
      "n": 3,
-     "value": "31 of 32 arrived, 0 destroyed, score 0.176",
+     "value": "31 of 32 arrived, 0 destroyed",
      "text": "Third of the eight by mean score. Map by map it is clearly behind Fable (0.349) and Astra (0.327); its lead over the bot's 0.114 is not clear (ahead on 11 of 16 maps, p = 0.210).",
      "compare": [
       {
@@ -1712,7 +1712,7 @@
    "stats": [
     {
      "n": 1,
-     "value": "Route planner in 34.1% of its calls",
+     "value": "Route planner in 34.1% of calls",
      "text": "Previews and confirmed routes together. About twice the share of the next player.",
      "compare": [
       {
@@ -1799,7 +1799,7 @@
     },
     {
      "n": 2,
-     "value": "105 calls and 8.4 trips a game",
+     "value": "105 calls, 8.4 trips a game",
      "text": "Means over 32 games. Most calls of any model; on trips only GLM (8.7) and the bot (12.1, 16 games) make more.",
      "compare": [
       {
@@ -1886,7 +1886,7 @@
     },
     {
      "n": 3,
-     "value": "74 characters of notes per call, 6,725 output tokens per call",
+     "value": "74 characters of notes per call",
      "text": "Shortest notes of any model; output tokens per call second only to GLM's 12,904. Output tokens include reasoning tokens.",
      "compare": [
       {
@@ -2043,7 +2043,7 @@
    "stats": [
     {
      "n": 1,
-     "value": "Opening note of 910 characters",
+     "value": "910-character opening note",
      "text": "Mean over 32 games. Longest opening of anyone.",
      "compare": [
       {
@@ -2120,7 +2120,7 @@
     },
     {
      "n": 2,
-     "value": "Never below row 69 in 17 of 32 games",
+     "value": "Never below row 69 in 17 games",
      "text": "Row 69 is the bottom of the lode band, the last row above the vent band.",
      "compare": [
       {
@@ -2347,7 +2347,7 @@
    "stats": [
     {
      "n": 1,
-     "value": "Median arrival at tick 2,852 of 3,000",
+     "value": "Median arrival at tick 2,852",
      "text": "Over its 13 arrivals in 16 games. 12 of the 13 had under 300 ticks left; the seven models' median arrival ticks run from 1,407 (Sonnet) to 2,039.5 (GLM).",
      "compare": [
       {
@@ -2434,7 +2434,7 @@
     },
     {
      "n": 2,
-     "value": "12.1 trips, 223 calls and 14.6 refuels a game",
+     "value": "12.1 trips and 223 calls a game",
      "text": "Means over 16 games. The seven models make 6.0 to 8.7 trips in 76 to 105 calls.",
      "compare": [
       {
@@ -3138,7 +3138,7 @@
      "reason": "Its first action is a purchase in 31 of 32 games, the most of any player (GPT-6.2 Astra 30)."
     }
    ],
-   "tagline": "Buys what the Bruiser buys, except the big bag, and a typical arrival banks a tenth as much.",
+   "tagline": "Goes straight to the shop at the start of almost every game.",
    "games": 32,
    "score": {
     "value": "0.101",
@@ -3234,7 +3234,7 @@
    "stats": [
     {
      "n": 1,
-     "value": "First action a purchase in 31 of 32 games",
+     "value": "Buys first in 31 of 32 games",
      "text": "Most of any player, one ahead of its successor (GPT-6.2 Astra 30; they tie at 16 of 16 in game 2).",
      "compare": [
       {
@@ -3428,7 +3428,7 @@
     },
     {
      "n": 3,
-     "value": "Median arrival worth 739 credits",
+     "value": "Median arrival: 739 credits",
      "text": "Over its 31 arrivals; sixth of the nine, and a tenth of its successor's. 19 of its 31 arrivals banked under 1,000 (GPT-6.2 Astra 3 of 31). The gap holds in both games (740 and 657 against 7,723 and 7,052).",
      "compare": [
       {

@@ -1,7 +1,7 @@
 {
  "sample": false,
  "placeholder": false,
- "title": "One paragraph of advice. 73% more haul.",
+ "title": "One paragraph of advice, 73% more haul",
  "who": "GPT-6.2 Astra (high), 16 Round 2 maps, two games per map (32 games per bar)",
  "bars": [
   {
@@ -24,7 +24,9 @@
    "games": 32,
    "arrived": 32,
    "maps": 16,
-   "median_ticks_used": 1806
+   "median_ticks_used": 1806,
+   "note_text": "Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. The hold's capacity on the final descent caps what the depot can buy. Strong runs arrive with a large, full hold: the hold can be upgraded at base up to 680 kg (see the hold tiers in the rules). Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.",
+   "note_source": "pilot/hints/hold1.txt"
   },
   {
    "arm": "clock",
@@ -35,7 +37,9 @@
    "games": 32,
    "arrived": 31,
    "maps": 16,
-   "median_ticks_used": 2356
+   "median_ticks_used": 2356,
+   "note_text": "Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. Arriving ends the run, so ticks left at arrival are mining time given up. Strong runs use most of the 3,000 ticks: allocate time to mining and the final descent. Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.",
+   "note_source": "pilot/hints/clock1.txt"
   },
   {
    "arm": "both",
@@ -46,14 +50,16 @@
    "games": 32,
    "arrived": 31,
    "maps": 16,
-   "median_ticks_used": 2522
+   "median_ticks_used": 2522,
+   "note_text": "Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. Arriving ends the run, so ticks left at arrival are mining time given up, and the hold's capacity on the final descent caps what the depot can buy. Strong runs use most of the 3,000 ticks and arrive with a large, full hold: the hold can be upgraded at base up to 680 kg (see the hold tiers in the rules). Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.",
+   "note_source": "pilot/hints/fullclock1.txt"
   }
  ],
  "quote": {
   "text": "Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. Arriving ends the run, so ticks left at arrival are mining time given up. Strong runs use most of the 3,000 ticks: allocate time to mining and the final descent. Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.",
   "label": "The 70-word clock note, as added to the prompt"
  },
- "note": "GPT-6.2 Astra at high effort on the 16 Round 2 maps, two games per map. Only the note in its prompt changes. With both notes (101 words) it scored higher on 14 of 16 maps, and it reached the depot as often (31 of 32 games with and without the notes). On the Round 1 maps the same note lifted Claude Opus 5.5 (2.9% to 15.1%, ahead on 13 of 16 maps); Astra's gain there wasn't clear (ahead on 11 of 16), and it didn't clearly help DeepSeek V4.1 Flash or GLM 5.3 Flash. The notes were written after we had seen Round 1, so these runs are not on the leaderboard.",
+ "note": "Only the note in its prompt changes. With both notes (101 words) it scored higher on 14 of 16 maps, and it reached the depot as often (31 of 32 games with and without the notes). On the Round 1 maps the same note lifted Claude Opus 5.5 (2.9% to 15.1%, ahead on 13 of 16 maps); Astra's gain there wasn't clear (ahead on 11 of 16), and it didn't clearly help DeepSeek V4.1 Flash or GLM 5.3 Flash. The notes were written after we had seen Round 1, so these runs are not on the leaderboard.",
  "tests": [
   {
    "what": "both notes vs none, score",

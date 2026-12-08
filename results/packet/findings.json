@@ -3,7 +3,7 @@
     "placeholder": false,
     "sample": false,
     "kicker": "Round 2 · high effort",
-    "heading": "Who brings more back?",
+    "heading": "Who brings back the biggest haul?",
     "score_label": "Mean share",
     "rows": [
       {
@@ -186,7 +186,7 @@
   "chart": {
     "placeholder": false,
     "sample": false,
-    "title": "Effort changes the picture.",
+    "title": "Effort changes the picture",
     "axis": "Share of the map’s ceiling",
     "max": 0.5,
     "rows": [

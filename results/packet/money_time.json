@@ -1,7 +1,7 @@
 {
  "sample": false,
  "placeholder": false,
- "title": "Money changes their plan. Time doesn't.",
+ "title": "Money changes their plan, time doesn't",
  "measure": "share of answers whose shopping list includes a heat shield, at the first base visit where one was affordable; three answers per decision point and condition",
  "conditions": [
   {
@@ -89,7 +89,7 @@
    "states_down": 0
   }
  ],
- "note": "A replay exam: a finished game is rebuilt at one decision and the model is asked again, three times per condition. Shown: how often its shopping list includes a heat shield. With 2,000 extra credits, 99 of 103 decision points moved up and none down; with 800 extra ticks, the share stayed where it was (no clear change in any of the seven exams). The extra credits pay for every shield, so money is the check that the exam can change their minds; time is the finding. At the last departure, given 1,000 ticks back, the models said they would go back for more in 0 of 465 answers. These are stated plans, not played games: five models at high effort, 12 to 16 decision points per exam.",
+ "note": "We rebuild a finished game at the first base visit where a heat shield was affordable and ask the model three times what it would buy. Then we ask again with 2,000 extra credits, and again with 800 extra ticks. Extra credits raised the share of answers with a shield at 99 of 103 decision points and lowered it at none, so the exam can change a model's mind. Extra ticks made no clear change in any of the seven exams. Given 1,000 ticks back at the last departure, they said they would go back for more in 0 of 465 answers. These are stated plans from five models at high effort, 12 to 16 decision points per exam, not played games.",
  "departure_rows": [
   {
    "player": "GPT-6.2 Astra (high)",
