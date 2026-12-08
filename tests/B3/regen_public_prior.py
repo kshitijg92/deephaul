@@ -8,6 +8,7 @@ The prior was hand-written by the B3 builder; no script produced it. Its derived
 - terrain_surrogate.beta: the fit of tests/B3/fit_terrain.py (dev 0-63). _strata and BAND_MIX are
   unchanged since that fit, so it is kept frozen and not refitted here;
 - province and sealed_ore (R2c): read from the RULES.md paragraph "Provinces and sealed ore" and
+  the published VEIN_SPEC / SCATTER_PERMILLE only (the FRP uses only
   what RULES.md publishes). Facts the generator uses but RULES.md does not state are printed as
   differences and not used. dh_api does not export these names (they are not in
   docs/rules_manifest.json), so the FRP reads them from this file at run time.

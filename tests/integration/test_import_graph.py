@@ -304,7 +304,7 @@ OWNER_EDGES = {
     "tests/S1/test_real_recovery.py": ("harness.budget", "harness.cli_adapters", "harness.prompts",
                                       "harness.run", "harness.step_loop"),
     "tests/S1/test_real_stdio.py": ("harness.budget", "harness.run"),
-    # orchestrator 2026-11-18: wave-3 tests merged after V1 branched (T10 needs the engine; H3 real-server smoke)
+    # wave-3 tests merged after V1 branched (T10 needs the engine; H3 real-server smoke)
     "tests/H2/test_calibration_probes.py": ("core.engine",),
     "tests/H3/test_real_server.py": ("core.engine", "tools.replay"),
     "tests/P2/p2_cold.py": ("tools.replay", "tools.upper_bound"),

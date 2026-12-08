@@ -37,7 +37,7 @@ for lab, d in (("Opus low, game 1", low1), ("Opus high, game 1", hi1), ("Opus xh
     print(f"  {'':40s} median calls {median(x['calls'] for x in g):.0f}, "
           f"median output tokens per game {median(x['tout'] for x in g):,.0f}")
 
-print("=== readings (labels need p < 0.05; at least 12 paired seeds)")
+print("=== Readings (labels need p < 0.05; at least 12 paired seeds)")
 C.reading("R2-O1 Opus xhigh vs low (game 1)", xh1, low1, C.EFF)
 C.reading("R2-O2 Opus xhigh vs high (game 1)", xh1, hi1, C.XH)
 both = set(k for k, v in hi2.items() if len(v) == 2) & set(k for k, v in as2.items() if len(v) == 2)
@@ -45,5 +45,5 @@ print(f"  R2-C2 seeds with two games in both arms: {len(both)}")
 C.reading("R2-C2 Astra high vs Opus high (two-game means)", {s: as2[s] for s in both}, {s: hi2[s] for s in both},
           ("Astra ahead", "Opus ahead", "no clear difference"))
 
-print("=== Descriptive (not as a test)")
+print("=== Descriptive")
 C.reading("Opus high vs low (game 1)", hi1, low1, C.EFF)   # high first, so the EFF labels read the right way

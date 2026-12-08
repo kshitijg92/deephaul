@@ -1,9 +1,9 @@
-"""
-descriptive R2 effort curve. Row selection, per-seed means and the sign test are copied from readout_nov30.py:17-73 (the
-readout code); per-game metrics come from arm_table.game. Rules applied:
+"""Codex R2 readouts: R2-E1, R2-E2, pooled xhigh vs high (R1 + R2), R2-G, R2-SX, plus the
+descriptive R2 effort curve. Row selection, per-seed means and the sign test are copied from readout_nov30.py:17-73;
+per-game metrics come from arm_table.game. Rules applied:
 - R2-E1, R2-E2 on game 1.
 - R2-G, R2-SX on two-game means where both arms have two games.
-- Pooled: R1 two-game means and R2 game 1.
+- Pooled: R1 two-game means (xhigh: R1v03_effort + _rep2; high: R1v03 + R1v03_rep2/R1cli_repeat) and R2 game 1.
 - Labels need p < 0.05 (two-sided sign test); a reading needs at least 12 paired seeds.
 usage: readout_r2_codex.py"""
 import json, math, random, sys
@@ -109,7 +109,7 @@ reading("R2-E2 xhigh vs high", xh1, hi1, XH)
 print("=== Pooled, secondary: xhigh vs high, R1 two-game means + R2 game 1")
 r1x = per_seed(rows("R1v03_effort", AS, "xhigh", seeds=R1s, backend="codex"), rows("R1v03_effort_rep2", AS, "xhigh", seeds=R1s, backend="codex"))
 rep = rows("R1cli_repeat", AS, seeds=R1s, backend="codex"); r2nd = rows("R1v03_rep2", AS, seeds=R1s, backend="codex")
-overlap = sorted(set(rep) & set(r2nd)); second = {**r2nd, **rep}
+overlap = sorted(set(rep) & set(r2nd)); second = {**r2nd, **rep}   # seeds 0-3 from R1cli_repeat, 4-15 from R1v03_rep2
 r1h = per_seed(rows("R1v03", AS, seeds=R1s, backend="codex"), second)
 print(f"  R1 high second games: {len(rep)} from R1cli_repeat, {len(r2nd)} from R1v03_rep2, overlap {len(overlap)} (R1cli_repeat wins)")
 level("R1 xhigh, two-game", r1x); level("R1 high, two-game", r1h)
@@ -131,6 +131,6 @@ level("gpt-6.2-sol xhigh, two-game", sx); level("gpt-6.2-sol high, two-game", sh
 both = [s for s in R2 if len(sx.get(s, [])) == 2 and len(sh.get(s, [])) == 2]; print(f"  seeds with two games in both arms: {len(both)}")
 reading("R2-SX sol xhigh vs high", {s: sx[s] for s in both}, {s: sh[s] for s in both}, XH)
 
-print("=== Descriptive only: gpt-6.2-astra game 2 at low and xhigh (played after the throttling; not in any test)")
+print("=== Descriptive only: gpt-6.2-astra game 2 at low and xhigh (not in any test)")
 level("low, game 2", per_seed(rows("R2_effort_rep2", AS, "low", seeds=R2s, backend="codex")))
 level("xhigh, game 2", per_seed(rows("R2_effort_rep2", AS, "xhigh", seeds=R2s, backend="codex")))

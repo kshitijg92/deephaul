@@ -47,8 +47,7 @@ def bot():
 
 
 def calls(sub, backend, model, games, think="high"):
-    """Per-call stats over the selected games' call logs. The effort is in the filename: before 2026-12-04 00:45 the glob
-    used * there, so DeepSeek's R2 call stats mixed its low-effort games into high (descriptive only; no reading used them)."""
+    """Per-call stats over the selected games' call logs. The effort is in the filename."""
     out = dict(n=0, tout=[], treason=[], dt=[], waited=0, invalid=0, rchars=[])
     for s in games:
         pat = str(D / sub / f"{backend}_{model.replace('/', '_')}_{think}_{s}_fog_dh03.calls.jsonl")
@@ -109,7 +108,7 @@ print("=== R1, game 1")
 describe("DeepSeek V4.1 Flash, Perplexity", ds1, "R1pplx", PB, DS)
 describe("DeepSeek V4.1 Flash, OpenRouter DeepInfra fp8", or1, "R1or", OB, DS_OR)
 describe("GLM 5.3 Flash, Perplexity", gl1, "R1pplx", PB, GL)
-print("=== readings")
+print("=== Readings")
 if (not want and complete(ds1, or1)) or "S" in want:
     C.reading("PX-S serving: Perplexity vs DeepInfra (DeepSeek, R1 g1)", ds1, or1, LAB["S"])
 if (not want and complete(ds1, gl1)) or "G" in want:

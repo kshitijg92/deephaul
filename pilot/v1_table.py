@@ -7,10 +7,11 @@ usage: v1_table.py PILOTDIR [--test]
   v0 references on the same 16 R1 seeds (dh-0.2.1): R1step Codex / Opus / Fable high, and the Fable reason arm
   (R1reason, 7 seeds).
   --test maps the v1 arms onto finished data to check the arithmetic: c_cap -> v0 Codex, c_loop -> Codex with the
-  intent note (R1intent), o_cap -> v0 Opus, f_cap -> v0 Fable. Its labels mean nothing. Cross-checks against
-  intent_table.py: L_loop = +8,997 (Codex intent vs Opus), H = -6,332 (Codex intent vs Codex v0).
+  intent note (R1intent), o_cap -> v0 Opus, f_cap -> v0 Fable. Its labels mean nothing. Cross-checks:
+  L_loop = +8,997 (Codex intent vs Opus), H = -6,332 (Codex intent vs Codex v0).
 An arm prints only once all 16 seeds have a finished row; a reading prints only once every arm it needs has.
 Rows with a quota stop are ignored. A 10-invalid ending with 5 or more empty or "API Error: ..." replies (the CLI's own
+error text) is a backend failure: flagged
 RERUN and left out.
 """
 import json, sys

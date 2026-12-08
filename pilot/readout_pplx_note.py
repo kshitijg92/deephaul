@@ -63,7 +63,7 @@ for name, model, rn, rb in ARMS:
     print(f"  invalid moves: with the note {sum(x['invalid'] for x in g)} in {sum(x['calls'] for x in g)} calls; "
           f"without {sum(x['invalid'] for x in gb)} in {sum(x['calls'] for x in gb)}")
     print(f"  note effect on the level: {m_note - m_base:+.3f} (Astra's, two games: +0.240)")
-    print(f"--- readings, {name} (labels need p < 0.05 and at least 12 maps)")
+    print(f"--- Readings, {name} (labels need p < 0.05 and at least 12 maps)")
     C.reading(f"PX-{rn} {name} with the note vs without", nd, two(base),
               (f"the note helps {name}", f"the note hurts {name}", f"no clear effect of the note on {name}"))
     C.reading(f"PX-{rb} {name} with the note vs the bot", nd, bt,

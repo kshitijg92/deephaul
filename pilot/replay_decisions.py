@@ -1,4 +1,4 @@
-"""Rebuild the exact prompts of a logged game.
+"""Rebuild the exact prompts of a logged game (decision-replay exam).
 
 The engine is deterministic: replaying a game from engine.reset(seed) with each logged call's action rebuilds every
 prompt the model saw. The logged notes and the logged named reason of a rejected reply are used as recorded (the raw

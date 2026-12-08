@@ -6,7 +6,7 @@ usage: probe_table.py PILOTDIR LABEL=SPEC:BACKEND:MODEL:THINK[:HINT] [...] [--ef
   Games are selected as arm_table.py (last non-quota row per seed; backend failures left out).
 Per arm: games used and excluded (no well-formed hazard answer), malformed rate, hazard base rate, mean Brier of the
 model, of the rules baseline and of a constant-0 forecast (over well-formed hazard probes), the per-game sign test of
-d = Brier_baseline - Brier_model (label, P1 wording), fuel and hold-value median relative errors (descriptive)
+d = Brier_baseline - Brier_model (P1 wording), fuel and hold-value median relative errors (descriptive)
 and a Brier recomputation check. --effort A,B: per seed, mean model Brier over all well-formed probes of the seed's
 game(s); two-sided sign test, lower wins (P2 labels)."""
 import json, sys

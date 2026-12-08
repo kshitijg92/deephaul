@@ -1,5 +1,5 @@
-"""Readouts for R2, the advisor arms, the ladder second games and xhigh (GENERATIONS
-readout code). Rows: dh-0.3, fog, not quota-stopped, not a backend failure; the last row per seed counts.
+"""Readouts for R2, the advisor arms, the ladder second games and xhigh,
+and G2's Kendall tau (gpt-5.5 final at 10/16). Per-game metrics come from arm_table.game. Rows: dh-0.3, fog, not quota-stopped, not a backend failure; the last row per seed counts.
 usage: readout_nov30.py"""
 import json, math, random, sys
 from pathlib import Path
@@ -173,7 +173,7 @@ g1 = [("gpt-5", "R1gen_api", "openai_api"), ("gpt-5.5", "R1gen_api", "openai_api
 vals = []
 for m, sub, b in g1:
     g = rows(sub, m, seeds=S1, backend=b); vals.append(mean(x["norm"] for x in g.values())); print(f"  G2 {m:14s} game 1: {len(g)} games, {vals[-1]:.3f}")
-print(f"  G2 Kendall tau (line, game 1 vs release order): {kendall(list(range(len(g1))), vals):+.2f}")
+print(f"  G2 Kendall tau (game 1 vs release order): {kendall(list(range(len(g1))), vals):+.2f}")
 
 print("=== xhigh vs high (R1, game 1 at xhigh vs the high two-game mean)")
 for m in ("gpt-6-astra", "gpt-6.2-sol"):

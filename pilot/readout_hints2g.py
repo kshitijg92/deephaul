@@ -1,4 +1,4 @@
-"""
+"""Secondary readings F1-2g, F2-2g, F3-2g: each F arm's two-game mean
 (game 1 in R2_<hint>, game 2 in R2_<hint>_rep2) against arm A's two-game mean (Astra high, R2 + R2_rep2), the same
 formulas and sign tests as F1-F3 in readout_nov30.py (whose helpers this imports unchanged). Labels need p < 0.05.
 Also descriptive: each arm's two-game Haul / UB, arrivals, clock left at arrival, and the game-1 vs game-2 levels.
@@ -39,7 +39,7 @@ for k in cells:
     N.level(f"{k} two-game (Haul/UB)", cells[k])
     print(f"  {'':34s} median ticks at termination {median(ticks[k].values()):.0f}")
 
-print("=== secondary readings (labels need p < 0.05)")
+print("=== Secondary readings (labels need p < 0.05)")
 common = set.intersection(*[set(v) for v in cells.values()])
 f1 = {s: ((cells["hold"][s] + cells["both"][s]) - (cells["none"][s] + cells["clock"][s])) / 2 for s in common}
 f2 = {s: ((ticks["clock"][s] + ticks["both"][s]) - (ticks["none"][s] + ticks["hold"][s])) / 2 for s in common}
@@ -73,4 +73,4 @@ for k in ("clock", "hold", "both"):
     x1, x2 = g[h]
     s = sorted(set(x1) & set(x2))
     r = N.sign({q: x2[q]["norm"] for q in s}, {q: x1[q]["norm"] for q in s})
-    print("  " + N.fmt(f"{k}: game 2 vs game 1 (Haul/UB, not a reading)", r))
+    print("  " + N.fmt(f"{k}: game 2 vs game 1 (Haul/UB)", r))

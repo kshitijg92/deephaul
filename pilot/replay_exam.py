@@ -9,7 +9,7 @@ unchanged prompt.
   S2 final departure: the last call that starts at base in an arrived game. Planning question: will you return to
             base at least once more before the final trip to the depot. Conditions: C unchanged, I tick - 1,000 (at
             least 100). Outcome: true.
-  Control: N the model's notes block emptied, clock unchanged;
+  Control (only with --conds): N the model's notes block emptied, clock unchanged;
             NI notes emptied and tick - 1,000. Everything else in the prompt is byte-identical to C (HISTORY holds game
             receipts only, never the model's notes).
 Per state: 3 re-asks of each condition, interleaved (C,M,T or C,I, repeated; with --conds, in that order). Empty, "API Error" and errored replies are
@@ -17,7 +17,7 @@ retried (up to 2 times) and never scored; a quota stop ends the run.
 
 usage: replay_exam.py run PILOTDIR/SUBDIR MODEL RULES OUT.jsonl [--reps 3] [--max-states N] [--strata S1,S2]
                               [--think high] [--hint STEM] [--conds C,I,N,NI]
-  --think picks the games played at that effort and re-asks at the same effort (default high, as );
+  --think picks the games played at that effort and re-asks at the same effort (default high);
   --hint picks the games played with that hint (default none); the rebuilt prompts include it (replay_decisions).
        replay_exam.py table OUT.jsonl"""
 import argparse
@@ -204,8 +204,8 @@ def table(path):
                       f"{I['rc']:.3f}, changed {I['ri']:.3f}; mean effect {I['E']:+.3f}; states up {I['up']}, down {I['down']}; "
                       f"sign test p {I['p']:.4f}")
                 lab = "plans with the clock" if sig(I) else "ignores the remaining time" if I["E"] <= 0.1 else "partial"
-            print(f"      unscored replies {unscored} of {len(X)}; READING (): {lab}")
-            if s == "S2" and any(r["cond"] == "N" for r in X):   # extension 3 control (2x2)
+            print(f"      unscored replies {unscored} of {len(X)}; READING: {lab}")
+            if s == "S2" and any(r["cond"] == "N" for r in X):   # control (2x2)
                 NI_N, N_C = effects(X, tags, "NI", base="N"), effects(X, tags, "N", base="C")
                 for name, e in (("notes removed: 1,000 ticks given back (NI vs N)", NI_N),
                                 ("notes removed vs kept, clock unchanged (N vs C)", N_C)):
@@ -215,7 +215,7 @@ def table(path):
                       else "with the notes removed, still ignores the remaining time" if NI_N["E"] <= 0.1 else "partial")
                 c2 = ("removing the notes raises return answers" if sig(N_C)
                       else "removing the notes does not raise return answers" if N_C["E"] <= 0.1 else "partial")
-                print(f"      READING X3-A (): {c1}\n      READING X3-B (): {c2}")
+                print(f"      READING X3-A: {c1}\n      READING X3-B: {c2}")
 
 
 if __name__ == "__main__":
@@ -224,9 +224,11 @@ if __name__ == "__main__":
     ap.add_argument("rules", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--reps", type=int, default=3); ap.add_argument("--max-states", type=int, default=0)
     ap.add_argument("--strata", default="S1,S2"); ap.add_argument("--think", default="high"); ap.add_argument("--hint", default=None); ap.add_argument("--seeds", type=int, nargs="*")
-    ap.add_argument("--conds", default=None, help="S2 control (extension 3): e.g. C,I,N,NI; default: the conditions")
+    ap.add_argument("--conds", default=None, help="S2 control: e.g. C,I,N,NI")
     a = ap.parse_args()
     if a.cmd == "run":
         run(a)
-    else:
+    elif a.cmd == "table" and a.dir:
         table(a.dir)
+    else:
+        sys.exit(__doc__[__doc__.index("usage:"):])

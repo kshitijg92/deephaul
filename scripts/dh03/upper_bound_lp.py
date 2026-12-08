@@ -25,8 +25,7 @@ Constraints:
 - hold caps and prices, shields, item prices and budgets come from the profile and config;
 - `upper_bound._resources` gives the start credits minus the mandatory shield gate.
 
-**Why every arriving trajectory maps to a feasible LP point with an objective at least its Haul** (checked on R2c,
-2026-11-23):
+**Why every arriving trajectory maps to a feasible LP point with an objective at least its Haul** (checked on R2c):
 - every row of vertical movement, including each fallen row, costs at least 1 tick, and recall costs its use ticks;
 - ore is collected only by digging its tile, which costs at least t_min ticks (one of them already the move) and at
   least fuel_min. Charges destroy ore, they do not collect it;

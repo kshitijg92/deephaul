@@ -255,6 +255,7 @@ def test_phrases_are_fixed_and_listed_in_the_rules():
     for code, cause in CAUSES.items():
         assert f'"{cause}"' in rules, code
         assert PHRASES[code] == cause + SUFFIX
+    # The notes phrase is the reason arm's phrase word for word.
     assert PHRASES["notes_long"] == "notes exceed 2000 Unicode code points; the whole reply was ignored"
 
 
@@ -317,6 +318,7 @@ def test_dh021_prompt_assets_unchanged():
     tmpl, rules = rp.prompt_assets(V021)
     assert tmpl == (ROOT / "deephaul/harness/templates/step.txt").read_bytes() == rp.TMPL
     assert rules == (ROOT / "pilot/RULES_pilot.md").read_bytes() == rp.RULES
+    # rules_sha as the pilot logged it (summary.jsonl, R1 arms) and the template.
     assert sha256(rules).hexdigest()[:16] == "065973202c90511a"
     assert sha256(tmpl).hexdigest()[:16] == "3aada78207bb5a9b"
 

@@ -42,12 +42,12 @@ for lab, d in (("Opus xhigh, game 1", C.per_seed(xg1)), ("Opus xhigh, game 2", C
     print(f"  {'':40s} invalid moves {sum(x['invalid'] for x in g)} in {sum(x['calls'] for x in g)} calls; "
           f"median output tokens per game {median(x['tout'] for x in g):,.0f}; median minutes per game {median(x['wall'] for x in g) / 60:.0f}")
 
-print("=== reading (label needs p < 0.05; at least 12 maps with two games in both arms)")
+print("=== Reading (label needs p < 0.05; at least 12 maps with two games in both arms)")
 both = set(two(xh2)) & set(two(hi2))
 print(f"  maps with two games in both arms: {len(both)}")
 C.reading("R2-O2-2g Opus xhigh vs high (two-game means)", {s: xh2[s] for s in both}, {s: hi2[s] for s in both}, C.XH)
 
-print("=== Descriptive (not as tests)")
+print("=== Descriptive")
 g12 = set(xg1) & set(xg2)
 C.reading("Opus xhigh game 2 vs game 1", {s: [xg2[s]] for s in g12}, {s: [xg1[s]] for s in g12},
           ("game 2 higher", "game 1 higher", "no clear difference"))

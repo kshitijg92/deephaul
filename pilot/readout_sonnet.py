@@ -42,7 +42,6 @@ def two(d):
     return {s: v for s, v in d.items() if len(v) == 2}
 
 
-
 def describe(lab, sub, games):
     g = list(games.values())
     if not g:
@@ -73,19 +72,19 @@ b = bot()
 print(f"  {'the bot':40s} maps {len(b):2d}  Haul/UB {sum(v[0]['norm'] for v in b.values()) / len(b):.3f}")
 print(f"  maps: Sonnet game 1 {len(sn1)}, game 2 {len(sn2)}; Opus with two games {len(two(op2))}; Fable with two games {len(two(fb2))}")
 
-print("=== readings, Sonnet game 1 (labels need p < 0.05 and at least 12 maps)")
+print("=== Readings, Sonnet game 1 (labels need p < 0.05 and at least 12 maps)")
 if len(sn1) == 16:
     readings("", C.per_seed(sn1))
 else:
     print(f"  not read: Sonnet game 1 has {len(sn1)} of 16 maps")
 
-print("=== readings, Sonnet two-game mean (-2g)")
+print("=== Readings, Sonnet two-game mean (-2g)")
 if len(sn1) == 16 and len(sn2) == 16:
     readings("-2g", C.per_seed(sn1, sn2))
 else:
     print(f"  not read yet: Sonnet game 2 has {len(sn2)} of 16 maps")
 
-print("=== Descriptive (not as tests)")
+print("=== Descriptive")
 describe("Sonnet game 1", "R2", sn1)
 if sn2:
     describe("Sonnet game 2 so far", "R2_rep2", sn2)

@@ -4,7 +4,7 @@ from .types import BITS, ITEMS, LINES, ORE_GLYPHS, TERRAIN_GLYPHS, RulesProfile
 
 RULES_VERSION = "dh-0.2.1"
 # dh-0.3: named rejection reasons, a goal sentence, and at most
-# one recall use per game. dh-0.3-loop (coordinator, same day): dh-0.3's harness with the recall
+# one recall use per game. dh-0.3-loop: dh-0.3's harness with the recall
 # rule of dh-0.2.1 (no cap), for the loop-legal arm. dh-0.2.1 stays the default and is frozen as v0.
 RULES_VERSIONS = ("dh-0.2.1", "dh-0.3", "dh-0.3-loop")
 RECALL_USES_MAX = {"dh-0.3": 1}

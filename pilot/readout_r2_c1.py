@@ -1,6 +1,6 @@
 """R2-C1, Astra against Fable: two-game means if both arms are complete, otherwise game 1.
 Sign test with a 95% bootstrap interval; "Astra ahead" = p < 0.05 and more wins, "Fable ahead" = p < 0.05 and more losses,
-pool into one arm.
+otherwise "no clear difference". Helpers from readout_r2_codex.py (imported unchanged).
 usage: readout_r2_c1.py"""
 import io, sys
 from contextlib import redirect_stdout
