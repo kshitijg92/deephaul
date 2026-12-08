@@ -149,14 +149,15 @@ def main():
         ky = {(r["label"], r["seed"]): r for r in y}
         keys = set(kx) & set(ky)
         n = sum(all(kx[k].get(f) == ky[k].get(f) for f in ("outcome", "haul", "ticks", "calls")) for k in keys)
-        return n, len(kx)
+        bots = {lab for lab, _ in kx}
+        return n, len(kx), f"{len(bots - {'starter'})} bots and the starter" if "starter" in bots else f"{len(bots)} bots"
 
     rep = same_rows(load("b_r2.jsonl"), load("b_r2_rep2.jsonl"))
     nat = same_rows(load("b_r2.jsonl"), load("b_r2_native.jsonl"))
     brg = same_rows(load("a_r1.jsonl"), load("bridge_r1.jsonl"))
-    lines.append(f"Round 2 played a second time, identical games: {rep[0]} of {rep[1]}")
-    lines.append(f"Round 2 with the other adapter (dh-0.3 wire format and library), identical games: {nat[0]} of {nat[1]}")
-    lines.append(f"R1 on the dh-0.3 engine with rules dh-0.2.1 against the original scorer, identical games: {brg[0]} of {brg[1]}")
+    lines.append(f"Round 2 played a second time, identical games: {rep[0]} of {rep[1]} ({rep[2]})")
+    lines.append(f"Round 2 with the other adapter (dh-0.3 wire format and library), identical games: {nat[0]} of {nat[1]} ({nat[2]})")
+    lines.append(f"R1 on the dh-0.3 engine with rules dh-0.2.1 against the original scorer, identical games: {brg[0]} of {brg[1]} ({brg[2]})")
     stalled = [r for rs in b.values() for r in rs if r["stall_at"] is not None and r["label"] != "starter"]
     lines.append(f"Bot games the stall rule would have ended: {len(stalled)}; of those, arrived when left to run: "
                  f"{sum(r['outcome'] == 'arrived' for r in stalled)}")

@@ -42,14 +42,18 @@ whatever is then in `submission/` is the bot.
 - **The CLI sandboxes** (launchers in [`harness/cli/`](harness/cli)) had network access, which the CLIs need; the task
   forbids using it. The CLI is killed 10 minutes after the budget.
 - **The API harness** for DeepSeek has no network in the sandbox. Each command has 120 seconds, and old tool outputs
-  are elided from the context above 60,000 prompt tokens. Its session clock stops while the API makes the harness wait
-  on its rate limit: in the two scored sessions, 60 minutes of session time took 75.5 and 199.7 real minutes, with 21
-  and 106 such waits ([`data/sessions.csv`](data/sessions.csv)).
+  are elided from the context above 60,000 prompt tokens. The budget is in session time, which stands still while the
+  API makes the harness wait on its rate limit. Its clock tool showed session time, while `date` showed real time. In
+  the two scored sessions, 60 minutes of session time took 75.5 and 199.7 real minutes, with 21 and 106 such waits
+  ([`data/sessions.csv`](data/sessions.csv)).
 - **Sessions that are not scored** are listed in [`data/unscored_sessions.csv`](data/unscored_sessions.csv). A session
   that ended early for a reason outside the model was not scored and was run once more: `codex_sol_b` stopped when the
   host's disk filled and was run again as `codex_sol_b_r`. Of the DeepSeek sessions, `_a` and `_b` ended when the API's
   rate limit stalled them for more than 10 minutes, and `_d` when the host's disk filled; `_c` and `_e` ran to the time
   limit and are scored.
+- **One scored session ended early.** `sonnet55_clock_b` stopped at 44.4 of its 60 minutes on an external API error
+  (the `note` column of [`data/sessions.csv`](data/sessions.csv)). It was not run again, and its bot is scored as it
+  stood.
 - **GLM 5.3 Flash was not completed.** Three sessions were started in the same harness. Two ended on the API's rate
   limit, and the third passed the harness's 4-hour real-time ceiling before its 60 minutes of session time were up. No
   GLM bot is scored.
@@ -59,8 +63,13 @@ runs all the modes for a list of sessions.
 
 - **Round 2 (the main score).** Rules dh-0.3, the 16 Round 2 maps, fog, one game per map. The score is Haul ÷
   UB_market, mean ± one standard error over the 16 maps, the scale of the leaderboard. A game that does not reach the
-  depot scores 0. The bots are deterministic: a second run gives the same 448 of 448 games, so one game per map is the
-  bot's score.
+  depot scores 0. A second run gives the same 448 of 448 games (27 bots and the starter), so one game per map is the
+  bot's score. Not every bot is deterministic, though:
+  - `opus55_ctrl_a` calls `random.choice` without a seed ([`bots/opus55_ctrl_a/policy.py`](bots/opus55_ctrl_a/policy.py),
+    line 244). Its scored games repeat.
+  - In the `b_oldapi` mode, without the adapter, its games varied from run to run in calls and ticks, with the same
+    outcome and Haul.
+  - Only one run of that mode is included here, so the variation cannot be rechecked.
 - **R1 under dh-0.2.1.** The 16 Round 1 maps under the rules the bots were written for, scored by the original bot
   scorer [`pilot/eval_controller.py`](../../pilot/eval_controller.py). It is shown as mean Haul.
 - **How a bot runs.** Each bot runs in the harness's `PolicySandbox`: its own process, no network, no files beyond its
@@ -70,7 +79,7 @@ runs all the modes for a list of sessions.
   (`rules_version` must be `dh-0.2.1`), and the bot library rejects the new status field `recalls_used`. For the
   scores, the adapter (`--adapter legacy`) shows each bot `rules_version` dh-0.2.1 and removes `recalls_used` from
   every observation. No bot or library file is changed, and the engine still plays dh-0.3. A second adapter, with the
-  dh-0.3 wire format and dh-0.3's library, gives the same 448 of 448 games.
+  dh-0.3 wire format and dh-0.3's library, gives the same 448 of 448 games (27 bots and the starter).
 - **What the bots were not told.** dh-0.3 allows one recall per game. The bots were written for rules with no such
   limit and never saw it. A refused recall purchase takes no tick but uses one of the 400 calls.
 - **The stall rule.** The leaderboard's game runner ([`pilot/run_pilot.py`](../../pilot/run_pilot.py)) ends a game
@@ -183,8 +192,9 @@ python studies/bot_writing/score/play_bot.py studies/bot_writing/bots/codex_sol_
 | `score/` | The scorer |
 
 The scripts are published as they ran, with machine paths replaced by the repository root and comments cut down. The
-Claude launcher `run_author_full.sh` loses two lines that were specific to the machine's CLI login and did not touch
-the session. The harnesses expect
+Claude launcher `run_author_full.sh` loses two lines. Before each time nudge, they read the rate-limit level that the
+CLI reported in its session log, and stopped the nudges at 97% or more, which ended the session. They never
+triggered: no session's run log records that stop. The harnesses expect
 the layout of the worktree they ran in (`pilot/author/`, the dh-0.2.1 `docs/RULES.md`); they document how the
 sessions were run and are not set up to run from this folder. The API harness's own test suite and mock server are not
 included.
@@ -200,7 +210,7 @@ included.
 - **The bots were written for dh-0.2.1.** The Round 2 score answers "how does this bot do on today's benchmark", not
   "how good a bot can this model write for today's rules". The recall limit weighs most on the bots that relied on
   repeated recalls.
-- **A bot's score is one deterministic game per map**; a model's live score is a two-game mean per map. Both use the
+- **A bot's score is one game per map**, which a second run repeats; a model's live score is a two-game mean per map. Both use the
   same 16 maps and the same UB.
 - **What cannot be rechecked from here.** The sessions themselves: a new session would write a different bot. The
   session transcripts of the closed models (Claude, GPT) are not published, and no hidden reasoning was read for this
