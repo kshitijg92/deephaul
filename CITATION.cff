@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use DeepHaul, its results or its game logs, please cite it as below."
+title: "DeepHaul: a mining game with hidden information as a planning benchmark for language models"
+type: software
+version: "0.3.0"
+repository-code: "https://github.com/kshitijg92/deephaul"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/datasets/kshgupta1/deephaul-logs"
+    description: "The game-log dataset (CC BY 4.0)"
+authors:
+  - name: "kshitijg92"
+license: MIT
+keywords:
+  - benchmark
+  - language models
+  - planning
+  - game

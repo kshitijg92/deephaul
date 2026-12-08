@@ -4,12 +4,14 @@ The published results and the code that builds them from the game logs.
 
 | path | what it is |
 |---|---|
-| `packet/` | the results packet: `RESULTS.md`, `CHECKS.md`, `PACKET_SUMMARY.md` and the JSON figures behind them (`figures.json`, `findings.json` with its provenance, archetypes, effort lines, release chart, highlight cards) |
-| `packet/beliefs/` | the beliefs study: findings, figures and examples |
+| `LEADERBOARD.md` | the leaderboard, Round 2 and Round 1 (written by `pilot/rescore.py`) |
+| `published_table.json` | every value of the leaderboard, per setup and per map; `pilot/rescore.py` recomputes it from the game logs |
+| `round2/` | the Round 2 seeds, salt and hash commitment with the check script, the maps' upper bounds (`pilot/compute_ub.py` recomputes them) and the scripted bot's results |
+| `packet/` | the results packet: the JSON figures (`figures.json`, `findings.json` with its provenance, archetypes, effort lines, release chart, highlight cards) |
 | `packet/watch_r2/` | the round 2 replays for the website (`replays_r2/`, `highlight_replays_r2/`) and the tools that build and check them (`build_tools/`; `verify.py` rebuilds them byte for byte) |
 | `charts/` | the eight figures (`make_charts.py`), their data and the register of source values (`NUMBERS.md`) |
-| `highlights/` | the highlight reel, its method and its verification (`verify_highlights.py`); `site_highlights.json` is the site's highlight list in the format the first site used (made outside the repo from `highlights.json`, kept here so the export can provide it) |
-| `site_data/` | `export_site_data.py`, which builds the shared data file of the website from the game logs, its test and the editorial figures |
+| `highlights/` | the highlight reel; `site_highlights.json` is the site's highlight list in the format the first site used (made outside the repo from `highlights.json`, kept here so the export can provide it) |
+| `site_data/` | `export_site_data.py`, which builds the shared data file of the website from the game logs |
 
 The build tools read the game logs from `DH_RUNS` (default `runs_build/pilot/`, not in the repo) and, where they
 compare with the website, the export folder in `DH_SITE`.

@@ -4,9 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deephaul"
-version = "0.2.1"
+version = "0.3.0"
 requires-python = ">=3.12"
 dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest", "hypothesis", "setuptools>=61"]
+charts = ["matplotlib"]
+lp = ["scipy"]
+bench = ["openai", "anthropic"]
 
 [project.scripts]
 deephaul = "deephaul.__main__:main"

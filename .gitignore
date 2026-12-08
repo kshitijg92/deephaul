@@ -1,4 +1,7 @@
 .venv/
+out/
+*.egg-info/
+results/charts/.mpl/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -7,9 +10,6 @@ codex.log
 # large intermediate data
 runs/
 runs_build/
-# notes folders that left the repo; their local-only files, such as the harness-spike raw
-docs/harness_spike/
-docs/reviews/astra_econ/
 .claude/
 # API keys for the API backends (local only, never committed)
 .secrets/
