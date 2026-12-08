@@ -18,19 +18,29 @@
   {
    "from": "2026-11-28 14:33 PST (about)",
    "to": "2026-11-28 18:00 PST (about)",
+   "hours": 3.45,
    "what": "the agent was stopped; its training jobs kept running"
   },
   {
-   "when": "once more, later in the window (times not recorded here)",
-   "what": "the agent was stopped; its training jobs kept running"
+   "from": "2026-11-29 05:40 PST (about)",
+   "to": "2026-11-29 19:16 PST (about)",
+   "hours": 13.6,
+   "what": "the agent was stopped and no training ran (resource log: at most 0.12 GiB of memory and 2% GPU); the sandbox restarted at the end of this stop"
   }
  ],
+ "pauses_total_hours": 25.6,
  "sandbox_restarts": [
   {
    "at": "2026-11-28 08:40 PST",
    "planned": false,
    "announced_in_advance": false,
    "what": "early restart after the session failure; running processes stopped"
+  },
+  {
+   "at": "2026-11-29 19:15 PST (about)",
+   "planned": false,
+   "announced_in_advance": false,
+   "what": "unannounced restart at the end of the Nov 29 stop; no old processes survived"
   },
   {
    "at": "2026-11-29 20:27 PST",

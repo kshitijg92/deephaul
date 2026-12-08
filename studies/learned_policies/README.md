@@ -204,8 +204,8 @@ FT2 was not played on R1, because its best.pt is the 4× clone. None of these nu
 - **Software:** Python with torch 2.15 (CUDA) and numpy. Downloads were not allowed.
 - **Time:** from 2026-11-27 20:27 to 2026-11-30 05:00 PST, a 56.55-hour window.
   - **The agent's active time was not measured.**
-  - **The session had pauses.** It sat idle about 8.5 hours after a session failure, from about 00:09 to 08:40 on Nov 28. Later the agent was stopped from about 14:33 to 18:00 on Nov 28, and once more before the deadline. Its training jobs kept running through those stops.
-  - **The sandbox restarted twice, stopping running processes.** The first restart came early, at 08:40 on Nov 28, after the failure. The second was planned, at 20:27 on Nov 29, and the agent was told about it in advance.
+  - **The session had pauses, about 25.6 of the 56.55 hours in all.** It sat idle about 8.5 hours after a session failure, from about 00:09 to 08:40 on Nov 28. It was stopped from about 14:33 to 18:00 on Nov 28, while its training jobs kept running. It was stopped again from about 05:40 to 19:16 on Nov 29, about 13.6 hours, with no training running (the agent's resource log shows at most 0.12 GiB of memory and 2% GPU in that span).
+  - **The sandbox restarted three times, stopping running processes:** at 08:40 on Nov 28, after the failure, and at about 19:15 on Nov 29, both unannounced; and at 20:27 on Nov 29, a planned restart the agent was told about in advance.
 
 It was given:
 - a copy of the engine, including the scripted bot and the planners;
