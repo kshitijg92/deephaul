@@ -18,6 +18,20 @@ and replies with one action (which may be a sequence of moves). The rules are in
 [`docs/HOW_TO_PLAY.md`](docs/HOW_TO_PLAY.md) and [`docs/RULES.md`](docs/RULES.md); the engine follows
 [`docs/SPEC.md`](docs/SPEC.md).
 
+Beyond the leaderboard, the repository includes:
+
+- **Forecasting probes.** At set points the harness asks the model for the fuel it needs to reach the surface, the
+  chance of a hazard and the value of its hold, and scores the hazard forecasts with Brier scores
+  ([`deephaul/harness/probes.py`](deephaul/harness/probes.py), [chart](results/charts/charts/probes_light.png)).
+- **A decision-replay exam.** Decision points are rebuilt exactly from a model's own logged games and asked again
+  with one value changed (more credits, a later clock), to test whether the plan responds
+  ([`pilot/replay_exam.py`](pilot/replay_exam.py), [chart](results/charts/charts/replay_exam_light.png)).
+- **Effort and hint sweeps.** The same model at several reasoning efforts, and with short designer's notes added to
+  the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)).
+- **Clairvoyant planners and the score's bound.** Two search planners that see the whole map, written separately so
+  they check each other ([`deephaul/planners/`](deephaul/planners)), and
+  [`pilot/compute_ub.py`](pilot/compute_ub.py), which computes the per-map bound the score is divided by.
+
 ## Results
 
 Round 2 is 16 maps whose seeds were committed by hash before any model played them. The score is mean Haul ÷
