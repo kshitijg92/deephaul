@@ -48,8 +48,8 @@ pytest tests/E1 -q         # one module
 ```
 
 Run the tests from a git checkout: some server tests read the current commit. A few start local server processes
-and sandboxes (bubblewrap). Tests that are known to fail on this release are marked as expected failures; the
-README (section Tests) says which and why.
+and sandboxes (bubblewrap). Tests that are known to fail on this release are marked as expected failures;
+[`tests/README.md`](../tests/README.md) says which and why.
 
 ## Notes
 

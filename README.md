@@ -3,34 +3,27 @@
 Website: [deephaul.kshitijg92.com](https://deephaul.kshitijg92.com)
 
 DeepHaul is a turn-based mining game with hidden information, built as a planning benchmark for language models.
-A rig drills down from the surface of an ice moon, mines ore, sells it, buys upgrades, and has to reach the Floor
-Depot at the bottom of the map before its time, fuel or hull runs out.
+A rig drills down through an ice moon, mines and sells ore, buys upgrades, and must reach the Floor Depot at the
+bottom before its time, fuel or hull runs out.
 
-What makes it a planning test:
+- **Hidden map.** 32 × 120 tiles; a tile is seen only when the rig is close or scans it. Gas pockets and cave-ins
+  hide in the rock, and scan readings are sometimes wrong.
+- **Tight budgets.** 3,000 ticks, 400 actions, fuel, hull, cargo space and credits. Climbing with cargo costs extra.
+- **Arrive or score zero.** A game's score, its **Haul**, is the credits held on arrival plus what the depot pays for
+  the cargo.
+- **Deterministic per seed.** Players can be compared on the same map, and a logged game replays exactly.
 
-- **The map is hidden.** It is 32 tiles wide and 120 deep, and a tile is known only after the rig gets close or
-  scans it. Gas pockets and cave-ins hide inside rock; a scan gives readings about them that are sometimes wrong.
-- **Everything is budgeted.** 3,000 ticks of time, 400 actions, fuel, hull, a cargo hold, credits. Going up with
-  cargo costs extra.
-- **Not arriving scores zero.** The score of a game, its **Haul**, is the credits held on arrival plus what the depot
-  pays for the cargo. A player that mines too long gets nothing.
-- **The game is deterministic given the seed**, so two players can be compared on the same map, and a logged game
-  can be replayed exactly.
-
-A model plays through a text interface: on every call it sees the rules, the current observation, the results of its
-last actions and its own notes, and answers with one action (which may be a sequence of moves). The rules are in
-[`docs/HOW_TO_PLAY.md`](docs/HOW_TO_PLAY.md) and [`docs/RULES.md`](docs/RULES.md); the engine was built from
+On every call a model sees the rules, the current observation, the results of its last actions and its own notes,
+and replies with one action (which may be a sequence of moves). The rules are in
+[`docs/HOW_TO_PLAY.md`](docs/HOW_TO_PLAY.md) and [`docs/RULES.md`](docs/RULES.md); the engine follows
 [`docs/SPEC.md`](docs/SPEC.md).
-
-This repository holds the engine, the model harness, the baselines (a scripted bot, search planners), the tests, the
-published results, and the scripts that compute the results from the game logs.
 
 ## Results
 
-Round 2 is 16 maps whose seeds were fixed and committed to by hash before any model played them. The number is the
-mean of Haul divided by an upper bound for the map (`UB_market`, which ignores time, fuel and transport, so 1.0 is
-not reachable). Each map has equal weight; ± is one standard error over maps. The setup names the model, its
-reasoning effort, how it was reached, and the hint file from `pilot/hints/` if one was added to the rules.
+Round 2 is 16 maps whose seeds were committed by hash before any model played them. The score is mean Haul ÷
+`UB_market`, a per-map upper bound that ignores time, fuel and transport (so 1.0 is not reachable). Maps weigh
+equally; ± is one standard error. A setup is the model, its reasoning effort, how it was reached, and the hint file
+from `pilot/hints/`, if any.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/charts/readme_leaderboard_dark.png">
@@ -59,18 +52,15 @@ reasoning effort, how it was reached, and the hint file from `pilot/hints/` if o
 | 18 | perplexity/deepseek-v4.1-flash · low · Perplexity API | 16 | 16 | 8 | 0.004 ± 0.002 | 110 |
 | 19 | Claude Opus 5.5 · low · Claude CLI | 16 | 16 | 2 | 0.001 ± 0.001 | 60 |
 
-The same table with Round 1 is in [`results/LEADERBOARD.md`](results/LEADERBOARD.md); every value behind it is in
-[`results/published_table.json`](results/published_table.json). The figures and the other published numbers are in
-[`results/`](results/README.md). Keep in mind:
-
-- A row is one setup, not one model: the access path, the effort setting and the hint all change the result.
-- Sixteen maps is a small sample, and the games of a setup were not all played on the same day.
-- The table alone does not say which gaps between rows are reliable.
+A row is a setup, not a model: access path, effort and hint all change the result. Sixteen maps is a small sample, a
+setup's games were not all played on the same day, and the table does not show which gaps are reliable. Round 1 is in
+[`results/LEADERBOARD.md`](results/LEADERBOARD.md), every value in
+[`results/published_table.json`](results/published_table.json), and the figures and other numbers in
+[`results/`](results/README.md).
 
 ## Install
 
-Python 3.12 or newer, on Linux. Full instructions, including what to do when `venv` is missing, are in
-[`docs/INSTALL.md`](docs/INSTALL.md).
+Python 3.12 or newer, on Linux ([`docs/INSTALL.md`](docs/INSTALL.md) has the details).
 
 ```
 git clone https://github.com/kshitijg92/deephaul && cd deephaul
@@ -78,22 +68,19 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
 ```
 
-## Play a game with the scripted bot
+## Play a game
 
 ```
 python pilot/run_pilot.py expert acceptance 5454311876857534423 fog out/demo --rules dh-0.3
 ```
 
-This plays one full game of the built-in scripted bot (`expert`, configuration `acceptance`) on Round 2 map 3, with
-the map hidden (`fog`; `full` shows the whole map) under the published rules (`dh-0.3`). It takes about ten seconds and
-prints the game's summary row, which is the same on every machine: it arrives with a Haul of 6000 after 2730 ticks
-and 258 calls. The folder `out/demo` gets the summary row (`summary.jsonl`) and the call-by-call log
-(`*.calls.jsonl`). The 16 Round 2 seeds are in [`results/round2/seeds.txt`](results/round2/seeds.txt), and the bot's
-result on each of them is in `results/round2/bot_results.csv`.
+The scripted bot (`expert`, configuration `acceptance`) plays Round 2 map 3 with the map hidden (`fog`; `full`
+shows it) under the published rules. In about ten seconds it arrives with a Haul of 6000 after 2730 ticks and 258
+calls, the same on every machine, and writes the summary row (`summary.jsonl`) and the call log (`*.calls.jsonl`)
+to `out/demo`. The Round 2 seeds are in [`results/round2/seeds.txt`](results/round2/seeds.txt), and the bot's result
+on each is in `results/round2/bot_results.csv`.
 
-## Run a model through the harness
-
-The same command plays a model. The first argument picks the backend, the second the model:
+## Run a model
 
 ```
 python pilot/run_pilot.py BACKEND MODEL SEED fog OUTDIR --rules dh-0.3 [--think EFFORT] [--hint pilot/hints/clock1.txt]
@@ -106,8 +93,11 @@ python pilot/run_pilot.py BACKEND MODEL SEED fog OUTDIR --rules dh-0.3 [--think 
 | `claude`, `codex` | a model through the Claude Code or Codex command-line tool | the tool installed and logged in; each call runs it in an empty folder with a copy of the login and every tool disabled |
 | `anthropic_api`, `openai_api`, `openrouter_api`, `perplexity_api` | a model through the vendor API | `pip install -e ".[bench]"` and a key (below) |
 
-**Offline check, no model and no keys.** `scripts/ollama_stub.py` answers like an Ollama server with a short fixed
-sequence of replies, so the whole harness (prompt, reply parsing, engine, logs) runs without a model:
+Always pass `--rules dh-0.3`, as the published games did; the default, `dh-0.2.1`, is the pilot's prompt on the
+current engine. Model replies are not deterministic, so a new game will not repeat a logged one.
+
+**Offline check, no model or keys.** `scripts/ollama_stub.py` stands in for an Ollama server, so the whole harness
+runs. Its game ends after six fixed calls with `abandoned` in the summary row.
 
 ```
 python scripts/ollama_stub.py &                          # listens on 127.0.0.1:11435
@@ -116,34 +106,24 @@ OLLAMA_URL=http://127.0.0.1:11435/api/chat \
 kill %1
 ```
 
-The stub's game ends after six calls: three moves, a purchase and an item use that the game rejects (the rig is not
-at the base and holds no recall), then `end_run`, so the summary row says `abandoned`. The summary row and the call
-log are written as for a real model.
-
-**API keys.** The API backends read their keys from a file, never from the standard variable names: by default
-`.secrets/api.env` in the checkout, or the file named by `DH_API_KEYS`. The file holds lines such as
-`DH_OPENAI_API_KEY=...` (also `DH_ANTHROPIC_API_KEY`, `DH_OPENROUTER_API_KEY`, `DH_PERPLEXITY_API_KEY`). Every
-call's estimated cost is appended to a ledger; `DH_API_CAP_<PROVIDER>` (in dollars) stops a game when the ledger
-reaches it.
-
-The published games used `--rules dh-0.3` and `fog`, with `--think` set to the effort shown in the table. Always
-pass `--rules dh-0.3`: without it, `run_pilot.py` uses `dh-0.2.1`, the pilot's prompt on the current engine (not the
-engine at tag `dh-0.2.1`). Model replies are not deterministic, so a new game will not repeat a logged one.
+**API keys** are read from `.secrets/api.env`, or the file named by `DH_API_KEYS`, never from the standard
+variables: lines such as `DH_OPENAI_API_KEY=...` (also `DH_ANTHROPIC_API_KEY`, `DH_OPENROUTER_API_KEY`,
+`DH_PERPLEXITY_API_KEY`). Each call's estimated cost goes to a ledger, and `DH_API_CAP_<PROVIDER>` (in dollars)
+stops a game when the ledger reaches it.
 
 ## Reproduce the published numbers
 
-The call-by-call logs of the games behind the results are in the dataset
-[`kshgupta1/deephaul-logs`](https://huggingface.co/datasets/kshgupta1/deephaul-logs) on Hugging Face (CC BY 4.0).
-With a copy of the dataset in `DATA`:
+The game logs are the dataset [`kshgupta1/deephaul-logs`](https://huggingface.co/datasets/kshgupta1/deephaul-logs)
+on Hugging Face (CC BY 4.0). With a copy in `DATA`:
 
 ```
 python pilot/rescore.py --data DATA          # recomputes the leaderboard and compares every value
 ```
 
 It ends with `MATCH: 70 model setups and 2 bot rows, 1563 games; every value is identical to
-results/published_table.json`. [`docs/REPRODUCE.md`](docs/REPRODUCE.md) covers the rest: the score's denominator,
-the results packet, the charts, the readout scripts, replays, and the Round 2 seed check
-(`python results/round2/verify_commitment.py`), with what each one reproduces and what it cannot.
+results/published_table.json`. [`docs/REPRODUCE.md`](docs/REPRODUCE.md) covers the rest (the score's denominator, the
+results packet, charts, readouts, replays and the Round 2 seed check, `python results/round2/verify_commitment.py`),
+and what cannot be reproduced.
 
 ## What is where
 
@@ -163,22 +143,9 @@ the results packet, the charts, the readout scripts, replays, and the Round 2 se
 pytest
 ```
 
-The full suite takes 15 to 25 minutes. Run it from a git checkout (some server tests read the current commit); a
-few tests start local server processes and sandboxes (bubblewrap). On a fresh install it ends with no failures and
-no errors: 1,885 passed, 20 skipped, 432 expected failures.
-
-- **394 expected failures are tests of the earlier dh-0.2.1 rules.** They pin values of those rules (rule
-  constants, golden files, recorded fixtures, hashes), and the engine implements dh-0.3. They are listed in
-  [`tests/legacy_dh021.txt`](tests/legacy_dh021.txt) (393 tests, plus `tests/P2/test_p2_check1.py`, which fails
-  at import and is reported as one item) and marked by [`tests/conftest.py`](tests/conftest.py). They still run.
-  At the tag `dh-0.2.1` they pass, except
-  `tests/B2/test_expert_static.py::test_t42_manifest_declares_every_constant`, which there also needs the B2 issue
-  log; that log is not in this repository.
-- **38 expected failures** are marked in `tests/integration/test_import_graph.py` itself: imports between modules
-  that the import contract does not declare.
-- **20 skips:** 17 tests need the harness-spike records, which are not in this repository (point
-  `DH_HARNESS_SPIKE` at them); one parameter set is empty; and two long runs start only on request:
-  `pytest -m b2_sweep` (the scripted bot's 192-episode server sweep) and `pytest -m slow` (1,000 mutated game logs).
+Run it from a git checkout; it takes 15 to 25 minutes, and some tests need bubblewrap. A fresh install gives 1,885
+passed, 20 skipped, 432 expected failures and no failures; 394 of the expected failures pin the earlier dh-0.2.1
+rules. [`tests/README.md`](tests/README.md) explains every skip and expected failure.
 
 ## How AI tools were used
 
