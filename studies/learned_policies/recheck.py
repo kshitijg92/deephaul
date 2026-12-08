@@ -25,9 +25,6 @@ from pathlib import Path  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = HERE / "data"
-WEIGHTS_PUBLISHED = "4534884bb1c313fce2a75763fbbfff2abd779bc571bdace1dd3b52ae4d5ffa54"
-WEIGHTS_EDITED = ((13753, 13), (16962, 4), (4716808, 4))   # (offset, length): the note word, the entry's two CRC fields
-WEIGHTS_MASKED = "cdb4bb046a85812c6a721228077fb693f95505540406d14e0db71bcbdb1b96f5"
 sys.path.insert(0, str(HERE))
 
 VAL = [  # key, label, file
@@ -172,6 +169,19 @@ def main():
         out(f"| {label} | {X[k]} | {mean(e['haul'] for e in x):,.1f} | {sum(e['tiers'][3] >= 2 for e in x)} / "
             f"{sum(e['max_row'] >= 81 for e in x)} | {arrived(mode(E, 'primary'))} / {arrived(mode(E, 'greedy'))} |")
     out()
+    bar8, bar_dapg, low_dapg = 2 * X["bc_4x"], 2 * X["bc_8x"], X["bc_8x"] // 2
+    out(f"Bars for an improvement, fixed before the runs: the 8× clone improves on the 4× clone if X >= {bar8} "
+        f"(twice its {X['bc_4x']}); BC-anchored PPO improves on the 8× clone if X >= {bar_dapg} (twice its {X['bc_8x']}) "
+        f"and degrades it if X <= {low_dapg}.")
+    short = bar8 - X["bc_8x"]
+    out(f"8× clone: X {X['bc_8x']}, {X['bc_8x'] / X['bc_4x']:.2f}× the 4× clone; the bar of {bar8} is "
+        + ("reached." if short <= 0 else f"not reached ({short} short)."))
+    labels = {k: label for k, label, _ in VAL}
+    for k in ("dapg_bc1", "dapg_bc4", "dapg_bc1lin"):
+        r = X[k] / X["bc_8x"]
+        verdict = "improves" if X[k] >= bar_dapg else "degrades" if X[k] <= low_dapg else "neither bar reached"
+        out(f"{labels[k]}: X {X[k]}, {r:.2f}× (about {r:.1f}×) the 8× clone: {verdict}.")
+    out()
     for k, f, ref in (("ft", "ft/load_check_val.jsonl", "bc_s1"), ("ft2", "ft2/load_check_val.jsonl", "bc_4x")):
         lc = {e["seed"]: e for e in mode(rows(DATA / f), "primary")}
         rf = {e["seed"]: e for e in mode(val[ref], "primary")}
@@ -200,6 +210,18 @@ def main():
         out(f"| {label} | {T[-1]['global_step']:,} | {len(V)} | {sum(v['arrivals'] for v in V)} | "
             f"{V[0]['mean_max_row']:.1f} → {best['mean_max_row']:.1f} (update {best['update']}) → {V[-1]['mean_max_row']:.1f} | "
             f"{e:,} | {arr} | {V[-1]['mean_earned']:,.0f} |")
+    out()
+    out("Engine refusals of mask-allowed actions in training (the logs' cumulative 'rejected' and 'allowed_steps'); the runs' "
+        "bug threshold, fixed before them, is more than 0.1% refused:")
+    for run, label in (("potential_cap1", "Potential reward"), ("explore_econ_cap1", "Income reward")):
+        T = train_rows(DATA / "ppo_scratch" / f"{run}_train.jsonl")
+        n_rej = lambda t: sum((t.get("rejected") or {}).values())   # noqa: E731
+        last, before = T[-1], T[-331]   # the last 330 updates: after update before["update"] up to last["update"]
+        lr, la = n_rej(last) - n_rej(before), last["allowed_steps"] - before["allowed_steps"]
+        reasons = sorted(last.get("rejected") or {})
+        out(f"{label}: all of training {n_rej(last):,} of {last['allowed_steps']:,} ({100 * n_rej(last) / last['allowed_steps']:.4f}%); "
+            f"last {last['update'] - before['update']} updates {lr:,} of {la:,} ({100 * lr / la:.4f}%, "
+            f"{'over' if lr / la > 0.001 else 'under'} the threshold); refusal reasons in all of training: {', '.join(reasons) or 'none'}.")
     out()
 
     # ------------------------------------------------------------ fine-tuning dynamics
@@ -272,6 +294,16 @@ def main():
             f"{arrived(mode(E, 'primary') + extras(E))} | {sum(x > 0 for x in d)} / {sum(x == 0 for x in d)} / {sum(x < 0 for x in d)}, {mean(d):+,.1f} |")
     out(f"| Scripted bot (dh-0.2.1, no recall limit) | {arrived(bot.values())} | {mean(r['haul'] for r in bot.values()):,.1f} | – | – | – |")
     out()
+    r1 = {k: {e["seed"]: e for e in mode(rows(DATA / f), "primary")} for k, _, f in R1}
+    clone = r1["bc_8x"]
+    for k, label, _ in R1:
+        if not k.startswith("dapg"):
+            continue
+        d = [r1[k][s]["haul"] - clone[s]["haul"] for s in seeds]
+        out(f"R1, seed 0, {label} against the 8× clone: {sum(x > 0 for x in d)} wins, {sum(x == 0 for x in d)} ties, "
+            f"{sum(x < 0 for x in d)} losses; arrived {arrived(r1[k].values())} against {arrived(clone.values())}; mean Haul "
+            f"{mean(e['haul'] for e in r1[k].values()):,.1f} against {mean(e['haul'] for e in clone.values()):,.1f} ({mean(d):+,.1f}).")
+    out()
 
     # ------------------------------------------------------------ RLX
     rx = DATA / "rlx"
@@ -330,17 +362,11 @@ def main():
     meta = json.loads((HERE / "rlx" / "submission" / "metadata.json").read_text())
     tested = json.loads((rx / "test_submission.jsonl.timing.json").read_text())["checkpoint_sha256"]
     check("metadata.json names the weights.pt that was tested", meta["weights_sha256"] == tested)
-    # The published weights.pt differs from the tested one in one word of a note string in its pickled metadata
-    # (same length) and in the two CRC fields of that zip entry. Zeroing those bytes gives the same hash for both.
-    wb = bytearray((HERE / "rlx" / "submission" / "weights.pt").read_bytes())
-    check("weights.pt is the published file", hashlib.sha256(wb).hexdigest() == WEIGHTS_PUBLISHED)
-    for pos, n in WEIGHTS_EDITED:
-        wb[pos:pos + n] = bytes(n)
-    check("weights.pt equals the tested file except the edited note word and CRCs",
-          hashlib.sha256(wb).hexdigest() == WEIGHTS_MASKED)
+    wsha = hashlib.sha256((HERE / "rlx" / "submission" / "weights.pt").read_bytes()).hexdigest()
+    check("rlx/submission/weights.pt is the tested file (sha256 recorded by the test and in metadata.json)", wsha == tested)
     v = meta["validation"]
-    out(f"The agent's own validation figure for its submission (rlx/submission/metadata.json, its batched evaluator, "
-        f"{v['n']} validation maps): {v['arrivals']} arrivals.")
+    out(f"The agent's own validation figure for its submission (rlx/submission/metadata.json; its own batched evaluator, "
+        f"not the one-move-at-a-time evaluator of the test; {v['n']} validation maps): {v['arrivals']} arrivals.")
     out()
 
     # ------------------------------------------------------------ replays

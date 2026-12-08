@@ -1,15 +1,18 @@
 # Learned policies: reinforcement learning and imitation on DeepHaul
 
-**Question.** How far do learned neural policies get on DeepHaul? This covers policies trained by us with standard recipes, and one trained by an AI coding agent working alone for about two and a half days.
+**Question.** How far do learned neural policies get on DeepHaul? This covers policies trained by us with standard recipes, and one trained by an AI coding agent working alone in a 56.55-hour window.
 
 **Short answer.**
 - **PPO from scratch never arrived.** Two runs of 150 million steps each had 0 arrivals in every validation pass and 0 of 16 on R1. The run with an income reward learned to earn from ore above the vent layer (rows 70–81) and stayed there.
-- **Behaviour cloning of the scripted bot does arrive, and more demonstrations help.** Arrivals in 512 validation games went 3 → 27 → 53 as the training games grew 324 → 1,477 → 2,956. A network twice as wide did not help, and neither did a recurrent (GRU) network, which imitated better and played worse.
+- **Behaviour cloning of the scripted bot does arrive, and more demonstrations help.** Arrivals in 512 validation games went 3 → 27 → 53 as the training games grew 324 → 1,477 → 2,956. The 8× step fell one arrival short of the doubling (54) set before the run. A network twice as wide did not help, and neither did a recurrent (GRU) network, which imitated better and played worse.
 - **PPO fine-tuning from a clone erased what the clone knew.** In two runs (FT and FT2), training arrivals fell to 0 within 200 and 300 updates.
   - A diagnosis showed the critic does carry information about which plans arrive.
   - Removing reward shaping made the erosion worse.
-- **Anchoring PPO to the bot's actions stopped the erosion** (a behaviour-cloning loss, as in DAPG). The best such run reached 94 arrivals in 512 games, against the 8× clone's 53.
-- **An AI coding agent, given the code and a 56.55-hour window, trained a policy alone.** On 512 fresh maps drawn after its work was fixed, it arrived 335 times. The previous best learned policy (bc1) arrived 98 times, and the scripted bot 266. The bot still carries about twice the Haul per arrival.
+- **Anchoring PPO to the bot's actions stopped the erosion, but did not improve on the clone** (a behaviour-cloning loss, as in DAPG).
+  - The bar for an improvement, fixed before the runs, was X ≥ 106, twice the 8× clone's 53. No anchored run reached it.
+  - The best, bc1, reached 94, 1.8× the clone.
+  - On R1, bc1 did not beat the clone. Paired over the 16 maps it had 2 wins, 11 ties and 3 losses, with mean Haul 1,002.1 against 1,859.2.
+- **An AI coding agent, given the code and a 56.55-hour window (its active time was not measured), trained a policy alone.** On 512 fresh maps drawn after its work was fixed, it arrived 335 times. The previous best learned policy (bc1) arrived 98 times, and the scripted bot 266. The bot still carries about twice the Haul per arrival.
 
 Sources: [`recheck.py`](recheck.py) prints every result in this file from the files in [`data/`](data/). The tables below are copied from its output, and it fails if they differ. Setup numbers come from the code and configs named next to them (network sizes and action counts also from [`weights/bc_8x_clone.config.json`](weights/bc_8x_clone.config.json)); RLX setup numbers from [`data/rlx/session.json`](data/rlx/session.json).
 
@@ -99,6 +102,9 @@ The GRU clone is the best imitator: on steps where the bot changes what it does,
 - **Imitation accuracy does not predict play.** The GRU clone imitates best (93.27%) but arrives 11 times against the feed-forward 4× clone's 27, on the same data. A likely reason is that in its own games its history differs from the bot's.
 - **FT2's best checkpoint was the starting clone.** No validation pass after update 0 beat it, so its best.pt is the 4× clone. recheck.py confirms that all 640 of its validation games are the 4× clone's.
 - **Load checks:** for FT and FT2, the update-0 weights replay their clone's 64 seed-0 games exactly.
+- **Bars set before the runs.**
+  - The 8× clone was to count as an improvement on the 4× clone at X ≥ 54, twice the 4× clone's 27. It reached 53, one short.
+  - The BC-anchored runs were to count as improving the 8× clone at X ≥ 106 and as degrading it at X ≤ 26. Weight 1 reached 94 (1.8× the clone) and weight 4 reached 66, so neither bar was crossed. Weight 1 falling to 0 reached 23, which counts as degrading.
 
 ### PPO from scratch
 
@@ -108,6 +114,11 @@ The GRU clone is the best imitator: on steps where the bot changes what it does,
 | Income reward (sales income, depth, arrival bonus) | 150,036,480 | 23 | 0 | 35.1 → 63.6 (update 2541) → 62.9 | 132,023 | 0 | 4,008 |
 
 Neither run arrived in any training or validation game. Under the potential reward, later training made the policy worse: its deepest row fell from 52.1 to 31.6. The income reward taught the policy to earn without descending.
+
+**Engine refusals.** The runs' own bug threshold, fixed before them, was more than 0.1% of mask-allowed actions refused by the engine.
+- **The income run crossed it in its last 330 updates:** 22,692 of 18,742,312 actions were refused (0.121%). Every refusal was `return_to_base` refused for low fuel, meaning the first step of the route home was unaffordable. The environment does not pre-check that route before allowing the action.
+- **Over all of training** the income run refused 0.040%.
+- **The potential run stayed far under,** at 0.0006% overall and 0.0005% in its last 330 updates.
 
 ### PPO fine-tuned from a clone
 
@@ -157,7 +168,11 @@ The advantage estimate points the right way at the investment decisions. A missi
 
 - **Shaping was helping, not hurting.** Removing it made the fall in games reaching row 81, the bottom of the vent layer, much worse.
 - **A longer credit horizon (λ 0.995) did not help.**
-- **The BC anchor stopped the erosion,** and training arrivals rose. On validation, though, the anchored arms reached X = 94, 66 and 23 against the 8× clone's 53. The arm whose anchor fades to zero degraded once the anchor was gone.
+- **The BC anchor stopped the erosion, but did not improve the clone.**
+  - Training arrivals rose.
+  - The bar for an improvement, fixed before the runs, was X ≥ 106, twice the clone's 53. No anchored run reached it. Weight 1 (bc1) reached 94, 1.8× the clone, and weight 4 reached 66.
+  - The arm whose anchor fades to zero fell to 23, past the bar for degrading (X ≤ 26). The erosion returned once the anchor was gone.
+- **On R1, bc1 did not beat the clone.** Paired over the 16 maps (seed 0), bc1 had 2 wins, 11 ties and 3 losses. Both arrived 3 times, and bc1's mean Haul was 1,002.1 against the clone's 1,859.2. Weight 4 also had 2 wins, 11 ties and 3 losses (943.9).
 - **The anchor's own sample was memorised.** Its BC loss fell to 0.0085 and 0.0023, far below the clone's own 0.15 on those states.
 
 ### R1 (16 maps)
@@ -187,7 +202,10 @@ FT2 was not played on R1, because its best.pt is the 4× clone. None of these nu
 - **Agent:** one Codex CLI session of GPT-6 Astra (`gpt-6-astra`), reasoning effort xhigh, with sub-agents allowed.
 - **Sandbox:** a bubblewrap sandbox with one RTX 4080 SUPER GPU (16 GB), 16 CPU cores and 30 GB of RAM shared with other work.
 - **Software:** Python with torch 2.15 (CUDA) and numpy. Downloads were not allowed.
-- **Time:** from 2026-11-27 20:27 to 2026-11-30 05:00 PST, a 56.55-hour window. The sandbox restarted twice, stopping running processes, and the agent was told in advance. The session was also interrupted at times, the longest break about 8.5 hours; its training jobs kept running.
+- **Time:** from 2026-11-27 20:27 to 2026-11-30 05:00 PST, a 56.55-hour window.
+  - **The agent's active time was not measured.**
+  - **The session had pauses.** It sat idle about 8.5 hours after a session failure, from about 00:09 to 08:40 on Nov 28. Later the agent was stopped from about 14:33 to 18:00 on Nov 28, and once more before the deadline. Its training jobs kept running through those stops.
+  - **The sandbox restarted twice, stopping running processes.** The first restart came early, at 08:40 on Nov 28, after the failure. The second was planned, at 20:27 on Nov 29, and the agent was told about it in advance.
 
 It was given:
 - a copy of the engine, including the scripted bot and the planners;
@@ -206,19 +224,21 @@ The benchmark's R1 seeds had been removed from the copy.
 - modifying the engine or `rl/env.py`, whose hashes were checked;
 - downloads.
 
-**What it built.** The submission is in [`rlx/submission/`](rlx/submission/). It is **model-written** and published unchanged, with two exceptions:
-- `metadata.json` had its two `/work/...` paths shortened to relative ones;
-- in `weights.pt`, one word of a free-text note in the checkpoint's metadata was replaced with a word of the same length, `Pre-specified`. The two CRC fields of that zip entry were updated to match. The tensors and every other byte are unchanged. `recheck.py` checks this: with those 21 bytes zeroed, the published file and the tested one (SHA-256 `bda6e63e…`, recorded by the test) hash the same. `rlx/eval_rlx.py` pins the published file.
-
-It contains:
+**What it built.** The submission is in [`rlx/submission/`](rlx/submission/). It is **model-written** and published exactly as the agent left it, byte for byte; `recheck.py` checks each file's SHA-256 against the hashes recorded by the test. The `/work/...` paths inside it are paths in the agent's sandbox. It contains:
 - `policy.py`;
 - the network code `network_ef51218c1956.py`;
 - `weights.pt` (4.7 MB);
+- `metadata.json`;
 - the agent's own `REPORT.md`.
 
 The network is a convolutional policy. Its config enables two optional branches, visit counts and soft goal attention. It was first trained to imitate planner labels and then fine-tuned with PPO. It samples actions at temperature 0.75.
 
-The network uses some engineered inputs, disclosed by the agent and visible in its code: one-hot tiles and ores, cost lookups from the observation's tables, coordinates, the public heat bands, and visit counts. Nothing in it searches routes, picks targets or overrides logits.
+The network uses some engineered inputs, disclosed by the agent and visible in its code: one-hot tiles and ores, cost lookups from the observation's tables, coordinates, a heat-band-minus-shield map, and visit counts.
+- **The heat-band-minus-shield map** gives, for each row, how far its public heat level exceeds the rig's shield tier ([`network_ef51218c1956.py`](rlx/submission/network_ef51218c1956.py), line 301).
+- **The visit counts** record how often the rig has been at each position.
+- **Nothing in the network** searches routes, picks targets or overrides logits.
+
+Whether these two rule-like inputs are features or a hand-written controller was a judgement call. They were judged to be features, so the submission passed the rule that decisions come from learned parameters.
 
 **Checks before testing.** The engine and `env.py` hashes were unchanged, and `policy.py` reads only the observation, the mask and its own memory. The 61 session logs were scanned and contain no downloads. These checks were done on material not published here (the agent's tree and its session logs).
 
@@ -237,7 +257,7 @@ Each policy was played once, one move at a time, by [`rlx/eval_rlx.py`](rlx/eval
 - **Against the scripted bot:** the agent's policy arrives more often than the bot. It arrives on 122 maps where the bot does not, and the bot on 53 where it does not (p = 2e-07). Counting only the bot's arrivals with at most one recall (139), as the RL environment allows, the split is 225 and 29.
 - **The bot often gives up:** 116 of its games end in "abandoned", its own decision to stop. Both are destroyed about equally often (97 and 95).
 - **The bot carries far more.** On the 213 maps where both arrive, its mean Haul is 4,928 against the agent policy's 2,345, and the agent's policy is higher on only 53 of them. Over all 512 maps, the bot has the higher Haul on 213 and the agent's policy on 175, with 124 ties (p = 0.06).
-- **Validation held up.** The agent's own validation figure, from its batched evaluator on the 512 validation maps, was 346 arrivals (`metadata.json`). It is close to the test's 335.
+- **The agent's own validation figure** was 346 arrivals on the 512 validation maps (`metadata.json`). It came from the agent's own batched evaluator, which differs from the one-move-at-a-time evaluator used for the test, so it is not directly comparable with the test's 335.
 
 ## How to recheck
 
@@ -251,7 +271,7 @@ It takes a few seconds and ends `ALL CHECKS PASS`. It checks that:
 - every table and number above comes out the same from `data/`;
 - the FT and FT2 load checks hold;
 - the RLX result files are byte-identical to the evaluator's output (their SHA-256 is in the `*.timing.json` files the evaluator wrote);
-- the submission's code files are the ones tested, and `weights.pt` differs from the tested file only in the edited note word.
+- the submission's files (`policy.py`, the network file and `weights.pt`) are byte-identical to the ones tested.
 
 ```
 python3 studies/learned_policies/recheck.py --replay 8
@@ -260,6 +280,14 @@ python3 studies/learned_policies/recheck.py --replay 8
 This also re-plays two things on CPU:
 - **the scripted bot on the first 8 RLX test maps.** It extracts commit `ea232ce` with `git archive` and runs the published `rl/demos.py` against it. All 8 games come out identical in outcome, Haul, calls, deepest row and recalls.
 - **the 8× clone greedily on the first 8 validation seeds,** with a NumPy forward pass ([`numpy_policy.py`](numpy_policy.py)). Those games were played on a GPU, so a few can differ; in our run 6 of 8 were identical. The [weight-space study](../weight_space/)'s `--replay 64` finds 60 of 64 identical for this clone, and 64 of 64 for its CPU-scored games.
+
+**The environment's tests** ([`rl/tests/test_env.py`](rl/tests/test_env.py)) sit outside the repository's default test paths. Run them from the repository root:
+
+```
+python3 -m pytest studies/learned_policies/rl/tests
+```
+
+They end with 7 passed and 7 skipped. Six of the skipped tests need the pilot game logs, which are not in this repository (point `DH_RUNS` at them), and one needs torch.
 
 [`rlx/score.py`](rlx/score.py) is the test's own scoring script. Run on `data/rlx/`, it prints the same RLX figures.
 
@@ -285,7 +313,7 @@ This also re-plays two things on CPU:
 - waits on unrelated jobs were removed from the run chains;
 - tests that need pilot game logs, or torch, skip without them.
 
-**Removed scripts.** The readout scripts that printed these tables are not included. `recheck.py` recomputes the tables from the same data. Also left out are timing and debugging scripts.
+**Removed scripts.** The scripts that first printed these tables are not included. `recheck.py` recomputes the tables from the same data. Also left out are timing and debugging scripts.
 
 **`rl/env.py`** differs from the tested file in two comment lines, so `rlx/eval_rlx.py`'s pinned hash was updated to match it.
 

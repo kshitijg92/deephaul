@@ -33,7 +33,7 @@ CHECKPOINTS = {'submission': SUBMISSION/'weights.pt',
                'bc1': LP/'rl/runs/dapg_bc1/final.pt',
                'clone': LP/'rl/runs/bc_s1_8x/best.pt'}
 PINS = {
- 'weights.pt':'4534884bb1c313fce2a75763fbbfff2abd779bc571bdace1dd3b52ae4d5ffa54',   # the published file; the test ran with bda6e63e..., which differs in one word of a metadata note
+ 'weights.pt':'bda6e63ebe5ff5a046c9da83b37e2d37b1ddc41fb86ccb8b23b61af143e57782',
  'policy.py':'5daef7967b68864551a978eb3162a22c6b1a77f529909a5c3253d293dac96097',
  'network_ef51218c1956.py':'ef51218c19564b6d76d743d40c2394d39116187e021d23693d036d99ec43aef2'}
 ENV_SHA='771924bdd320f42d884820c1010809831c6d24eaff75f10d206efc85739c7575'   # the published rl/env.py; the test ran with 7c3a5495..., which differs only in two comment lines

@@ -1,6 +1,6 @@
 {
-  "source": "runs/automatic/frozen_head_low_anchor0_e180.pt",
-  "metrics": "runs/automatic/frozen_head_low_anchor0_e180_val512.jsonl",
+  "source": "/work/runs/automatic/frozen_head_low_anchor0_e180.pt",
+  "metrics": "/work/runs/automatic/frozen_head_low_anchor0_e180_val512.jsonl",
   "architecture": "spatial",
   "update": 180,
   "global_step": 5898240,
