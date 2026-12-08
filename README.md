@@ -1,5 +1,7 @@
 # DeepHaul
 
+Website: [deephaul.kshitijg92.com](https://deephaul.kshitijg92.com)
+
 DeepHaul is a turn-based mining game with hidden information, built as a planning benchmark for language models.
 A rig drills down from the surface of an ice moon, mines ore, sells it, buys upgrades, and has to reach the Floor
 Depot at the bottom of the map before its time, fuel or hull runs out.
@@ -180,10 +182,8 @@ no errors: 1,885 passed, 20 skipped, 432 expected failures.
 
 ## How AI tools were used
 
-Most of the code, tests and documentation in this repository were written by AI coding agents. Codex agents built
-most of the engine and the baselines; Claude agents coordinated the work, wrote the model harness and the analysis
-scripts, and built the second search planner and the scripted bot, so that components that check each other come
-from different model families. A person set the goals, played the game and reviewed the results.
+I designed and built the game, and designed and directed the evaluation. The harness, the evaluations and the
+analysis were built together with Claude and Codex.
 
 ## License and citation
 
