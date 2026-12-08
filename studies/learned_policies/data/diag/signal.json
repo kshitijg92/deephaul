@@ -1,0 +1,49 @@
+{
+ "episodes": 640,
+ "arrived": 94,
+ "row81": 240,
+ "steps": 1349712,
+ "return_identity_violations": 0,
+ "td_mean": -5.916729041770823e-05,
+ "td_std": 0.00904875815314111,
+ "adv_std": 0.017860438494856374,
+ "auc_value_at_last_departure": 0.7336918400748188,
+ "n_auc": 640,
+ "decisions": {
+  "buy_shield": {
+   "n": 763,
+   "mean_td_z": -0.2727107326804623,
+   "mean_adv_z": 0.438128937779353,
+   "share_adv_positive": 0.5688073394495413,
+   "arrive_rate_after": 0.24639580602883354
+  },
+  "buy_hold": {
+   "n": 1367,
+   "mean_td_z": 0.6382858058639262,
+   "mean_adv_z": 0.3261551766134031,
+   "share_adv_positive": 0.6561814191660571,
+   "arrive_rate_after": 0.18653986832479882
+  },
+  "buy_recall": {
+   "n": 247,
+   "mean_td_z": 1.7708479394911942,
+   "mean_adv_z": 0.7065519515385088,
+   "share_adv_positive": 0.6639676113360324,
+   "arrive_rate_after": 0.23076923076923078
+  },
+  "use_recall": {
+   "n": 241,
+   "mean_td_z": -0.06892589067514167,
+   "mean_adv_z": -0.4049565611526445,
+   "share_adv_positive": 0.36929460580912865,
+   "arrive_rate_after": 0.23236514522821577
+  },
+  "last_base_departure": {
+   "n": 640,
+   "mean_td_z": -0.2767940368636476,
+   "mean_adv_z": -0.17846764092849693,
+   "share_adv_positive": 0.4484375,
+   "arrive_rate_after": 0.146875
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "source": "runs/automatic/frozen_head_low_anchor0_e180.pt",
+  "metrics": "runs/automatic/frozen_head_low_anchor0_e180_val512.jsonl",
+  "architecture": "spatial",
+  "update": 180,
+  "global_step": 5898240,
+  "temperature": 0.75,
+  "weights_sha256": "bda6e63ebe5ff5a046c9da83b37e2d37b1ddc41fb86ccb8b23b61af143e57782",
+  "selection_criterion": "arrivals",
+  "network": "network_ef51218c1956.py",
+  "validation": {
+    "type": "summary",
+    "temperature": 0.75,
+    "sample_seed": 0,
+    "wall_s": 223.1,
+    "n": 512,
+    "arrivals": 346,
+    "arrival_rate": 0.67578125,
+    "mean_haul": 1575.42578125,
+    "mean_max_row": 102.728515625,
+    "mean_ticks": 2396.48046875,
+    "mean_earned": 4209.810546875,
+    "outcomes": {
+      "arrived": 346,
+      "destroyed": 92,
+      "stranded": 39,
+      "stuck": 21,
+      "timeout": 14
+    },
+    "recalls": 0
+  },
+  "installed": "2026-11-28T11:44:05.849529-08:00"
+}

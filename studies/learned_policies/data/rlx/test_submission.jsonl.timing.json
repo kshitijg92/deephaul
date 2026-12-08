@@ -1,0 +1,25 @@
+{
+  "policy": "submission",
+  "device": "cuda",
+  "n": 512,
+  "wall_seconds": 1042.486400631,
+  "parent_peak_rss_mib": 1376.02734375,
+  "child_peak_rss_mib": 446.5234375,
+  "gpu_peak_allocated_mib": 36.87841796875,
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torch": "2.15.0+cu132",
+  "engine_commit": "aa496b36c44030d4e48cb3ed4ebb8626da3f2d9e",
+  "engine_core_tree": "6139024ad7c149e34e7ba6fb02e1b96b6f756100",
+  "env_sha256": "7c3a5495840922724b168bc08eea828900ec02226ac4981eab4b19d84f042f0b",
+  "checkpoint_sha256": "bda6e63ebe5ff5a046c9da83b37e2d37b1ddc41fb86ccb8b23b61af143e57782",
+  "pickle_globals": [
+    "collections OrderedDict",
+    "torch._utils _rebuild_tensor_v2",
+    "torch FloatStorage",
+    "torch LongStorage"
+  ],
+  "rows_sha256": "e15ac6f76398bcb7111d6b4de548f36b9888f5c5216a3f476a2807cf533cb810",
+  "seeds_sha256": "42a8ea77b271ffc9aea5f1219b971b6c4f3d1a00e2e8803690d18d5b60e8d598",
+  "protocol": "Policy.act serial; persistent seeded RNG",
+  "timing_scope": "model load + environment construction + all games + JSONL output; excludes torch import/integrity checks"
+}

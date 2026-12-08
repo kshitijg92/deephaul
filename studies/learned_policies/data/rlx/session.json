@@ -1,0 +1,17 @@
+{
+ "agent": "GPT-6 Astra",
+ "model_id": "gpt-6-astra",
+ "reasoning_effort": "xhigh",
+ "access": "Codex CLI (codex exec), resumed after each interruption",
+ "sub_agents": true,
+ "started": "2026-11-27 20:27 PST",
+ "deadline": "2026-11-30 05:00 PST",
+ "window_hours": 56.55,
+ "sandbox_restarts": 2,
+ "longest_interruption_hours": 8.5,
+ "session_logs": 61,
+ "hardware": "one RTX 4080 SUPER GPU (16 GB) shared by all its processes, 16 CPU cores, 30 GB RAM shared with other work",
+ "software": "Python with torch 2.15 (CUDA) and numpy; no downloads allowed",
+ "test_run": "2026-12-02 00:33-01:00 PST, after the session, on the same GPU model",
+ "test_maps_drawn": "with os.urandom after the test protocol was fixed and written down; one draw"
+}

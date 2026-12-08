@@ -1,0 +1,26 @@
+{
+  "policy": "bc1",
+  "device": "cuda",
+  "n": 512,
+  "wall_seconds": 102.43748592100019,
+  "parent_peak_rss_mib": 1466.4375,
+  "child_peak_rss_mib": 448.28515625,
+  "gpu_peak_allocated_mib": 530.37353515625,
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torch": "2.15.0+cu132",
+  "engine_commit": "aa496b36c44030d4e48cb3ed4ebb8626da3f2d9e",
+  "engine_core_tree": "6139024ad7c149e34e7ba6fb02e1b96b6f756100",
+  "env_sha256": "7c3a5495840922724b168bc08eea828900ec02226ac4981eab4b19d84f042f0b",
+  "checkpoint_sha256": "84188959e1beef9aa561060659964f526b22cee805a303247fbaf9db445d46a0",
+  "pickle_globals": [
+    "collections OrderedDict",
+    "torch._utils _rebuild_tensor_v2",
+    "torch FloatStorage",
+    "torch LongStorage",
+    "torch.torch_version TorchVersion"
+  ],
+  "rows_sha256": "108575e5611b0a807b9f4d634ac6a38218e2f33fbd3fec1d5c6f79272c4f8be0",
+  "seeds_sha256": "42a8ea77b271ffc9aea5f1219b971b6c4f3d1a00e2e8803690d18d5b60e8d598",
+  "protocol": "rl.evaluate.main primary; workers=8; one slot per seed",
+  "timing_scope": "model load + environment construction + all games + JSONL output; excludes torch import/integrity checks"
+}

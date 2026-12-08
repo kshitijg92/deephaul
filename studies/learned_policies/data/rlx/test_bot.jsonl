@@ -1,0 +1,512 @@
+{"seed": 1093228070230, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 125, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070234, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 144, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070233, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 169, "bot_max_row": 116, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070235, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 186, "bot_max_row": 117, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.0}
+{"seed": 1093228070237, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 151, "bot_max_row": 86, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.7}
+{"seed": 1093228070229, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 208, "bot_max_row": 88, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 6.9}
+{"seed": 1093228070232, "bot_outcome": "arrived", "bot_haul": 5406, "bot_calls": 217, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.0}
+{"seed": 1093228070231, "bot_outcome": "arrived", "bot_haul": 13000, "bot_calls": 245, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070236, "bot_outcome": "arrived", "bot_haul": 4976, "bot_calls": 240, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.4}
+{"seed": 1093228070239, "bot_outcome": "arrived", "bot_haul": 366, "bot_calls": 164, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2000, "wall_s": 4.6}
+{"seed": 1093228070238, "bot_outcome": "arrived", "bot_haul": 644, "bot_calls": 151, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2329, "wall_s": 6.3}
+{"seed": 1093228070243, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 137, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070244, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 116, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070240, "bot_outcome": "arrived", "bot_haul": 2243, "bot_calls": 228, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2375, "wall_s": 9.4}
+{"seed": 1093228070241, "bot_outcome": "arrived", "bot_haul": 2763, "bot_calls": 215, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070242, "bot_outcome": "arrived", "bot_haul": 8080, "bot_calls": 205, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.8}
+{"seed": 1093228070246, "bot_outcome": "arrived", "bot_haul": 2168, "bot_calls": 210, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2013, "wall_s": 7.0}
+{"seed": 1093228070245, "bot_outcome": "arrived", "bot_haul": 11554, "bot_calls": 225, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.5}
+{"seed": 1093228070249, "bot_outcome": "arrived", "bot_haul": 290, "bot_calls": 197, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1917, "wall_s": 6.6}
+{"seed": 1093228070247, "bot_outcome": "arrived", "bot_haul": 277, "bot_calls": 213, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2288, "wall_s": 9.1}
+{"seed": 1093228070248, "bot_outcome": "arrived", "bot_haul": 2167, "bot_calls": 261, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.9}
+{"seed": 1093228070250, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 190, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.3}
+{"seed": 1093228070252, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 147, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.0}
+{"seed": 1093228070255, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 118, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.4}
+{"seed": 1093228070251, "bot_outcome": "arrived", "bot_haul": 8943, "bot_calls": 256, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.6}
+{"seed": 1093228070260, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 96, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.3}
+{"seed": 1093228070253, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 210, "bot_max_row": 116, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 7.6}
+{"seed": 1093228070254, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 223, "bot_max_row": 117, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.8}
+{"seed": 1093228070261, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 141, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070258, "bot_outcome": "arrived", "bot_haul": 72, "bot_calls": 169, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2387, "wall_s": 6.3}
+{"seed": 1093228070262, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 121, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070264, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 158, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.6}
+{"seed": 1093228070256, "bot_outcome": "arrived", "bot_haul": 5719, "bot_calls": 254, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 11.6}
+{"seed": 1093228070257, "bot_outcome": "arrived", "bot_haul": 5136, "bot_calls": 252, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2254, "wall_s": 10.7}
+{"seed": 1093228070259, "bot_outcome": "arrived", "bot_haul": 1943, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2296, "wall_s": 11.1}
+{"seed": 1093228070266, "bot_outcome": "arrived", "bot_haul": 119, "bot_calls": 149, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2262, "wall_s": 5.0}
+{"seed": 1093228070267, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.0}
+{"seed": 1093228070263, "bot_outcome": "arrived", "bot_haul": 13061, "bot_calls": 233, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.1}
+{"seed": 1093228070268, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 135, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070270, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 121, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.3}
+{"seed": 1093228070265, "bot_outcome": "arrived", "bot_haul": 5375, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.7}
+{"seed": 1093228070269, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 140, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.7}
+{"seed": 1093228070273, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 166, "bot_max_row": 63, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070274, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 149, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.2}
+{"seed": 1093228070279, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 141, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070271, "bot_outcome": "arrived", "bot_haul": 5241, "bot_calls": 244, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070276, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 199, "bot_max_row": 115, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 7.8}
+{"seed": 1093228070272, "bot_outcome": "arrived", "bot_haul": 9790, "bot_calls": 265, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.8}
+{"seed": 1093228070277, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 214, "bot_max_row": 106, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.7}
+{"seed": 1093228070275, "bot_outcome": "arrived", "bot_haul": 14456, "bot_calls": 224, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.1}
+{"seed": 1093228070278, "bot_outcome": "arrived", "bot_haul": 8487, "bot_calls": 244, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.2}
+{"seed": 1093228070280, "bot_outcome": "arrived", "bot_haul": 8806, "bot_calls": 215, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.5}
+{"seed": 1093228070286, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 158, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070283, "bot_outcome": "arrived", "bot_haul": 560, "bot_calls": 167, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'a': 1, 'q': 2} of {'h': 0, 'c': 0, 't': 0, 'a': 1, 'q': 3, 'n': 0}", "wall_s": 5.4}
+{"seed": 1093228070285, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 169, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.2}
+{"seed": 1093228070287, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 116, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.1}
+{"seed": 1093228070282, "bot_outcome": "arrived", "bot_haul": 356, "bot_calls": 204, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2199, "wall_s": 9.2}
+{"seed": 1093228070281, "bot_outcome": "arrived", "bot_haul": 2090, "bot_calls": 243, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2128, "wall_s": 11.1}
+{"seed": 1093228070284, "bot_outcome": "arrived", "bot_haul": 9873, "bot_calls": 225, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.0}
+{"seed": 1093228070289, "bot_outcome": "arrived", "bot_haul": 5403, "bot_calls": 177, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.4}
+{"seed": 1093228070292, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 120, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070288, "bot_outcome": "arrived", "bot_haul": 4924, "bot_calls": 230, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.6}
+{"seed": 1093228070290, "bot_outcome": "arrived", "bot_haul": 8488, "bot_calls": 179, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2150, "wall_s": 6.5}
+{"seed": 1093228070293, "bot_outcome": "arrived", "bot_haul": 105, "bot_calls": 146, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2163, "wall_s": 5.3}
+{"seed": 1093228070294, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 136, "bot_max_row": 56, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.8}
+{"seed": 1093228070291, "bot_outcome": "arrived", "bot_haul": 6138, "bot_calls": 234, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.6}
+{"seed": 1093228070295, "bot_outcome": "arrived", "bot_haul": 6171, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.6}
+{"seed": 1093228070296, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 203, "bot_max_row": 92, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 7.3}
+{"seed": 1093228070301, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 136, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070298, "bot_outcome": "arrived", "bot_haul": 299, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2253, "wall_s": 7.4}
+{"seed": 1093228070299, "bot_outcome": "arrived", "bot_haul": 3312, "bot_calls": 203, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2185, "wall_s": 7.8}
+{"seed": 1093228070303, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 115, "bot_max_row": 64, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.9}
+{"seed": 1093228070297, "bot_outcome": "arrived", "bot_haul": 3107, "bot_calls": 260, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070302, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 191, "bot_max_row": 83, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.7}
+{"seed": 1093228070300, "bot_outcome": "arrived", "bot_haul": 6672, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.8}
+{"seed": 1093228070304, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 151, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070308, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 120, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.7}
+{"seed": 1093228070306, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 161, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070305, "bot_outcome": "arrived", "bot_haul": 1694, "bot_calls": 196, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.2}
+{"seed": 1093228070311, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 154, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070315, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 148, "bot_max_row": 69, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070307, "bot_outcome": "arrived", "bot_haul": 10128, "bot_calls": 242, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2208, "wall_s": 9.0}
+{"seed": 1093228070312, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 208, "bot_max_row": 104, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 6.9}
+{"seed": 1093228070310, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 214, "bot_max_row": 106, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.4}
+{"seed": 1093228070313, "bot_outcome": "arrived", "bot_haul": 7042, "bot_calls": 206, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2176, "wall_s": 7.0}
+{"seed": 1093228070309, "bot_outcome": "arrived", "bot_haul": 10105, "bot_calls": 221, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2244, "wall_s": 9.5}
+{"seed": 1093228070316, "bot_outcome": "arrived", "bot_haul": 114, "bot_calls": 173, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1985, "wall_s": 4.5}
+{"seed": 1093228070314, "bot_outcome": "arrived", "bot_haul": 2450, "bot_calls": 223, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2315, "wall_s": 7.8}
+{"seed": 1093228070320, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 130, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.0}
+{"seed": 1093228070317, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 177, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.4}
+{"seed": 1093228070318, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 100, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070319, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 185, "bot_max_row": 68, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.3}
+{"seed": 1093228070323, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 151, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070321, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 188, "bot_max_row": 108, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.0}
+{"seed": 1093228070322, "bot_outcome": "arrived", "bot_haul": 4070, "bot_calls": 217, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2217, "wall_s": 6.7}
+{"seed": 1093228070328, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 146, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070326, "bot_outcome": "arrived", "bot_haul": 3420, "bot_calls": 213, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2133, "wall_s": 7.6}
+{"seed": 1093228070324, "bot_outcome": "arrived", "bot_haul": 5022, "bot_calls": 254, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.9}
+{"seed": 1093228070329, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 192, "bot_max_row": 114, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.9}
+{"seed": 1093228070327, "bot_outcome": "arrived", "bot_haul": 7623, "bot_calls": 221, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.0}
+{"seed": 1093228070325, "bot_outcome": "arrived", "bot_haul": 5650, "bot_calls": 244, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2388, "wall_s": 9.0}
+{"seed": 1093228070330, "bot_outcome": "arrived", "bot_haul": 5803, "bot_calls": 230, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.4}
+{"seed": 1093228070333, "bot_outcome": "arrived", "bot_haul": 729, "bot_calls": 163, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2002, "wall_s": 4.7}
+{"seed": 1093228070331, "bot_outcome": "arrived", "bot_haul": 6202, "bot_calls": 246, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070335, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 132, "bot_max_row": 56, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070337, "bot_outcome": "arrived", "bot_haul": 4204, "bot_calls": 141, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2224, "wall_s": 4.9}
+{"seed": 1093228070334, "bot_outcome": "arrived", "bot_haul": 4047, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2260, "wall_s": 7.9}
+{"seed": 1093228070339, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 147, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070336, "bot_outcome": "arrived", "bot_haul": 896, "bot_calls": 201, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2164, "wall_s": 7.7}
+{"seed": 1093228070338, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.5}
+{"seed": 1093228070332, "bot_outcome": "arrived", "bot_haul": 13333, "bot_calls": 275, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 11.3}
+{"seed": 1093228070342, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 146, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.3}
+{"seed": 1093228070341, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 175, "bot_max_row": 111, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070343, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 154, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070340, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 231, "bot_max_row": 115, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 8.2}
+{"seed": 1093228070346, "bot_outcome": "arrived", "bot_haul": 255, "bot_calls": 167, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2186, "wall_s": 5.0}
+{"seed": 1093228070347, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 179, "bot_max_row": 102, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070345, "bot_outcome": "arrived", "bot_haul": 3465, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.4}
+{"seed": 1093228070350, "bot_outcome": "arrived", "bot_haul": 120, "bot_calls": 137, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2031, "wall_s": 4.5}
+{"seed": 1093228070349, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070353, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 136, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070356, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 40, "bot_max_row": 39, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 0.7}
+{"seed": 1093228070344, "bot_outcome": "arrived", "bot_haul": 4277, "bot_calls": 253, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070351, "bot_outcome": "arrived", "bot_haul": 215, "bot_calls": 173, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 1665, "wall_s": 5.4}
+{"seed": 1093228070348, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 221, "bot_max_row": 106, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 9.0}
+{"seed": 1093228070355, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 164, "bot_max_row": 65, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070352, "bot_outcome": "arrived", "bot_haul": 1561, "bot_calls": 201, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.4}
+{"seed": 1093228070358, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 158, "bot_max_row": 69, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070354, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 251, "bot_max_row": 115, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 9.3}
+{"seed": 1093228070357, "bot_outcome": "arrived", "bot_haul": 707, "bot_calls": 221, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2293, "wall_s": 9.0}
+{"seed": 1093228070361, "bot_outcome": "arrived", "bot_haul": 51, "bot_calls": 187, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1750, "wall_s": 7.0}
+{"seed": 1093228070359, "bot_outcome": "arrived", "bot_haul": 3525, "bot_calls": 242, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2266, "wall_s": 9.0}
+{"seed": 1093228070364, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 137, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.8}
+{"seed": 1093228070360, "bot_outcome": "arrived", "bot_haul": 14105, "bot_calls": 237, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2362, "wall_s": 9.5}
+{"seed": 1093228070369, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 83, "bot_max_row": 44, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 1.8}
+{"seed": 1093228070362, "bot_outcome": "arrived", "bot_haul": 688, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'t': 3} of {'h': 0, 'c': 0, 't': 7, 'a': 1, 'q': 0, 'n': 0}", "wall_s": 8.6}
+{"seed": 1093228070363, "bot_outcome": "arrived", "bot_haul": 3856, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2093, "wall_s": 7.4}
+{"seed": 1093228070366, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 148, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.3}
+{"seed": 1093228070365, "bot_outcome": "arrived", "bot_haul": 6427, "bot_calls": 216, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070367, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 173, "bot_max_row": 101, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070371, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 155, "bot_max_row": 98, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.4}
+{"seed": 1093228070373, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 132, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070370, "bot_outcome": "arrived", "bot_haul": 1807, "bot_calls": 214, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.4}
+{"seed": 1093228070372, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 152, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.3}
+{"seed": 1093228070375, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 116, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070374, "bot_outcome": "arrived", "bot_haul": 504, "bot_calls": 168, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2285, "wall_s": 6.7}
+{"seed": 1093228070368, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 251, "bot_max_row": 108, "bot_recalls": 5, "kept": false, "why": "bot did not arrive", "wall_s": 11.4}
+{"seed": 1093228070377, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 159, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.1}
+{"seed": 1093228070376, "bot_outcome": "arrived", "bot_haul": 16077, "bot_calls": 246, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.8}
+{"seed": 1093228070381, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 195, "bot_max_row": 81, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 6.7}
+{"seed": 1093228070380, "bot_outcome": "arrived", "bot_haul": 2924, "bot_calls": 208, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2438, "wall_s": 7.7}
+{"seed": 1093228070382, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.2}
+{"seed": 1093228070384, "bot_outcome": "arrived", "bot_haul": 2868, "bot_calls": 187, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.5}
+{"seed": 1093228070378, "bot_outcome": "arrived", "bot_haul": 2406, "bot_calls": 262, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.0}
+{"seed": 1093228070379, "bot_outcome": "arrived", "bot_haul": 6506, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2163, "wall_s": 9.5}
+{"seed": 1093228070383, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 186, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.6}
+{"seed": 1093228070385, "bot_outcome": "arrived", "bot_haul": 4432, "bot_calls": 193, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2159, "wall_s": 6.1}
+{"seed": 1093228070391, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 162, "bot_max_row": 68, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.0}
+{"seed": 1093228070386, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 197, "bot_max_row": 103, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.7}
+{"seed": 1093228070387, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 222, "bot_max_row": 117, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 9.2}
+{"seed": 1093228070389, "bot_outcome": "arrived", "bot_haul": 3734, "bot_calls": 224, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2266, "wall_s": 9.1}
+{"seed": 1093228070388, "bot_outcome": "arrived", "bot_haul": 12802, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2016, "wall_s": 9.8}
+{"seed": 1093228070395, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 138, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070390, "bot_outcome": "arrived", "bot_haul": 8938, "bot_calls": 231, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.6}
+{"seed": 1093228070392, "bot_outcome": "arrived", "bot_haul": 7468, "bot_calls": 270, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.1}
+{"seed": 1093228070393, "bot_outcome": "arrived", "bot_haul": 1012, "bot_calls": 220, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2234, "wall_s": 10.9}
+{"seed": 1093228070394, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 212, "bot_max_row": 82, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 8.6}
+{"seed": 1093228070398, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 172, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070396, "bot_outcome": "arrived", "bot_haul": 6440, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'a': 1} of {'h': 0, 'c': 0, 't': 6, 'a': 2, 'q': 2, 'n': 0}", "wall_s": 10.6}
+{"seed": 1093228070401, "bot_outcome": "arrived", "bot_haul": 1238, "bot_calls": 207, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.9}
+{"seed": 1093228070404, "bot_outcome": "arrived", "bot_haul": 47, "bot_calls": 166, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2030, "wall_s": 5.3}
+{"seed": 1093228070399, "bot_outcome": "arrived", "bot_haul": 4736, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2203, "wall_s": 11.0}
+{"seed": 1093228070397, "bot_outcome": "arrived", "bot_haul": 13862, "bot_calls": 233, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 12.0}
+{"seed": 1093228070400, "bot_outcome": "arrived", "bot_haul": 5014, "bot_calls": 231, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.9}
+{"seed": 1093228070403, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 169, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.1}
+{"seed": 1093228070411, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 111, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.3}
+{"seed": 1093228070410, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 144, "bot_max_row": 108, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070408, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 138, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070406, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 162, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070402, "bot_outcome": "arrived", "bot_haul": 734, "bot_calls": 231, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2256, "wall_s": 12.4}
+{"seed": 1093228070407, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 153, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.2}
+{"seed": 1093228070409, "bot_outcome": "arrived", "bot_haul": 8507, "bot_calls": 212, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.1}
+{"seed": 1093228070405, "bot_outcome": "arrived", "bot_haul": 13266, "bot_calls": 248, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.8}
+{"seed": 1093228070416, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 135, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.8}
+{"seed": 1093228070415, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 119, "bot_max_row": 76, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.1}
+{"seed": 1093228070412, "bot_outcome": "arrived", "bot_haul": 735, "bot_calls": 183, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.1}
+{"seed": 1093228070414, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 166, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070413, "bot_outcome": "arrived", "bot_haul": 928, "bot_calls": 199, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2276, "wall_s": 8.4}
+{"seed": 1093228070419, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 146, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070423, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 127, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.0}
+{"seed": 1093228070420, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 168, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.3}
+{"seed": 1093228070417, "bot_outcome": "arrived", "bot_haul": 8666, "bot_calls": 217, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.4}
+{"seed": 1093228070422, "bot_outcome": "arrived", "bot_haul": 174, "bot_calls": 195, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 1998, "wall_s": 7.1}
+{"seed": 1093228070424, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 140, "bot_max_row": 115, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070418, "bot_outcome": "arrived", "bot_haul": 14147, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.7}
+{"seed": 1093228070421, "bot_outcome": "arrived", "bot_haul": 4242, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.6}
+{"seed": 1093228070425, "bot_outcome": "arrived", "bot_haul": 290, "bot_calls": 187, "bot_max_row": 119, "bot_recalls": 1, "kept": false, "why": "inexpressible: partial sell {'c': 1, 'a': 1} of {'h': 0, 'c': 1, 't': 0, 'a': 2, 'q': 0, 'n': 0}", "wall_s": 7.5}
+{"seed": 1093228070432, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 126, "bot_max_row": 70, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070427, "bot_outcome": "arrived", "bot_haul": 2462, "bot_calls": 228, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.6}
+{"seed": 1093228070426, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 223, "bot_max_row": 115, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 9.4}
+{"seed": 1093228070428, "bot_outcome": "arrived", "bot_haul": 585, "bot_calls": 198, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1757, "wall_s": 8.0}
+{"seed": 1093228070431, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 142, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.5}
+{"seed": 1093228070430, "bot_outcome": "arrived", "bot_haul": 314, "bot_calls": 162, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 1400, "wall_s": 6.1}
+{"seed": 1093228070429, "bot_outcome": "arrived", "bot_haul": 1922, "bot_calls": 225, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2251, "wall_s": 10.7}
+{"seed": 1093228070435, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 171, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070438, "bot_outcome": "arrived", "bot_haul": 352, "bot_calls": 153, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2265, "wall_s": 5.5}
+{"seed": 1093228070434, "bot_outcome": "arrived", "bot_haul": 697, "bot_calls": 206, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070433, "bot_outcome": "arrived", "bot_haul": 5138, "bot_calls": 238, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2339, "wall_s": 10.3}
+{"seed": 1093228070437, "bot_outcome": "arrived", "bot_haul": 3962, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2029, "wall_s": 8.3}
+{"seed": 1093228070436, "bot_outcome": "arrived", "bot_haul": 13939, "bot_calls": 227, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.7}
+{"seed": 1093228070439, "bot_outcome": "arrived", "bot_haul": 3742, "bot_calls": 242, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.8}
+{"seed": 1093228070442, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 162, "bot_max_row": 96, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.2}
+{"seed": 1093228070443, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 139, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070445, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 131, "bot_max_row": 83, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070440, "bot_outcome": "arrived", "bot_haul": 7613, "bot_calls": 210, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2011, "wall_s": 7.9}
+{"seed": 1093228070444, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 147, "bot_max_row": 94, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.2}
+{"seed": 1093228070446, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 173, "bot_max_row": 113, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070441, "bot_outcome": "arrived", "bot_haul": 1075, "bot_calls": 244, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2343, "wall_s": 9.6}
+{"seed": 1093228070451, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 125, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070450, "bot_outcome": "arrived", "bot_haul": 1960, "bot_calls": 203, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.7}
+{"seed": 1093228070452, "bot_outcome": "arrived", "bot_haul": 490, "bot_calls": 159, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1745, "wall_s": 5.0}
+{"seed": 1093228070453, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 181, "bot_max_row": 56, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070449, "bot_outcome": "arrived", "bot_haul": 180, "bot_calls": 214, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2322, "wall_s": 9.0}
+{"seed": 1093228070447, "bot_outcome": "arrived", "bot_haul": 10575, "bot_calls": 225, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2043, "wall_s": 10.0}
+{"seed": 1093228070448, "bot_outcome": "arrived", "bot_haul": 12820, "bot_calls": 235, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2223, "wall_s": 9.6}
+{"seed": 1093228070455, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 173, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.6}
+{"seed": 1093228070457, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 140, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070454, "bot_outcome": "arrived", "bot_haul": 934, "bot_calls": 212, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2046, "wall_s": 8.4}
+{"seed": 1093228070456, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 142, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.6}
+{"seed": 1093228070460, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 165, "bot_max_row": 60, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070458, "bot_outcome": "arrived", "bot_haul": 147, "bot_calls": 208, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2293, "wall_s": 8.6}
+{"seed": 1093228070462, "bot_outcome": "arrived", "bot_haul": 4863, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.2}
+{"seed": 1093228070465, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 180, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.8}
+{"seed": 1093228070459, "bot_outcome": "arrived", "bot_haul": 10173, "bot_calls": 214, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2181, "wall_s": 9.5}
+{"seed": 1093228070463, "bot_outcome": "arrived", "bot_haul": 1372, "bot_calls": 242, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.6}
+{"seed": 1093228070464, "bot_outcome": "arrived", "bot_haul": 214, "bot_calls": 203, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2321, "wall_s": 6.9}
+{"seed": 1093228070461, "bot_outcome": "arrived", "bot_haul": 3102, "bot_calls": 212, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2254, "wall_s": 9.5}
+{"seed": 1093228070469, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 150, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070470, "bot_outcome": "arrived", "bot_haul": 101, "bot_calls": 134, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2108, "wall_s": 3.8}
+{"seed": 1093228070473, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 125, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.4}
+{"seed": 1093228070466, "bot_outcome": "arrived", "bot_haul": 3050, "bot_calls": 193, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.3}
+{"seed": 1093228070467, "bot_outcome": "arrived", "bot_haul": 1726, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.7}
+{"seed": 1093228070468, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 164, "bot_max_row": 114, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070477, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 145, "bot_max_row": 69, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070472, "bot_outcome": "arrived", "bot_haul": 13069, "bot_calls": 235, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.3}
+{"seed": 1093228070471, "bot_outcome": "arrived", "bot_haul": 10770, "bot_calls": 214, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2304, "wall_s": 9.5}
+{"seed": 1093228070478, "bot_outcome": "arrived", "bot_haul": 2504, "bot_calls": 214, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1807, "wall_s": 7.3}
+{"seed": 1093228070474, "bot_outcome": "arrived", "bot_haul": 4868, "bot_calls": 229, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2348, "wall_s": 9.3}
+{"seed": 1093228070480, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070476, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 182, "bot_max_row": 116, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 9.9}
+{"seed": 1093228070479, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 165, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 9.3}
+{"seed": 1093228070475, "bot_outcome": "arrived", "bot_haul": 2114, "bot_calls": 229, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2174, "wall_s": 10.7}
+{"seed": 1093228070482, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 202, "bot_max_row": 92, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 6.7}
+{"seed": 1093228070483, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 169, "bot_max_row": 88, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 4.7}
+{"seed": 1093228070487, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 121, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070484, "bot_outcome": "arrived", "bot_haul": 781, "bot_calls": 168, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 4.8}
+{"seed": 1093228070488, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 78, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070481, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 246, "bot_max_row": 114, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 10.0}
+{"seed": 1093228070489, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 154, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.7}
+{"seed": 1093228070490, "bot_outcome": "arrived", "bot_haul": 6952, "bot_calls": 164, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2306, "wall_s": 5.9}
+{"seed": 1093228070486, "bot_outcome": "arrived", "bot_haul": 12618, "bot_calls": 234, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.0}
+{"seed": 1093228070485, "bot_outcome": "arrived", "bot_haul": 4754, "bot_calls": 212, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.0}
+{"seed": 1093228070493, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 186, "bot_max_row": 97, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 6.1}
+{"seed": 1093228070492, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 232, "bot_max_row": 118, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 8.5}
+{"seed": 1093228070491, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 254, "bot_max_row": 116, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 9.2}
+{"seed": 1093228070494, "bot_outcome": "arrived", "bot_haul": 2565, "bot_calls": 224, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2283, "wall_s": 8.8}
+{"seed": 1093228070498, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 152, "bot_max_row": 72, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.1}
+{"seed": 1093228070499, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 130, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.7}
+{"seed": 1093228070500, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 131, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.9}
+{"seed": 1093228070496, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 140, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.2}
+{"seed": 1093228070495, "bot_outcome": "arrived", "bot_haul": 1265, "bot_calls": 215, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2208, "wall_s": 8.7}
+{"seed": 1093228070503, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 99, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.9}
+{"seed": 1093228070497, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 225, "bot_max_row": 113, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 8.0}
+{"seed": 1093228070507, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 113, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.2}
+{"seed": 1093228070506, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 143, "bot_max_row": 69, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070502, "bot_outcome": "arrived", "bot_haul": 387, "bot_calls": 196, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.2}
+{"seed": 1093228070501, "bot_outcome": "arrived", "bot_haul": 6848, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.0}
+{"seed": 1093228070505, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 158, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.5}
+{"seed": 1093228070504, "bot_outcome": "arrived", "bot_haul": 8807, "bot_calls": 230, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.8}
+{"seed": 1093228070509, "bot_outcome": "arrived", "bot_haul": 1726, "bot_calls": 183, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 5.9}
+{"seed": 1093228070511, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 117, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070512, "bot_outcome": "arrived", "bot_haul": 738, "bot_calls": 194, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1927, "wall_s": 6.9}
+{"seed": 1093228070510, "bot_outcome": "arrived", "bot_haul": 6093, "bot_calls": 234, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2276, "wall_s": 9.2}
+{"seed": 1093228070513, "bot_outcome": "arrived", "bot_haul": 7173, "bot_calls": 220, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.4}
+{"seed": 1093228070508, "bot_outcome": "arrived", "bot_haul": 8185, "bot_calls": 263, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2302, "wall_s": 11.6}
+{"seed": 1093228070518, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 125, "bot_max_row": 65, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070514, "bot_outcome": "arrived", "bot_haul": 2733, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2277, "wall_s": 7.6}
+{"seed": 1093228070515, "bot_outcome": "arrived", "bot_haul": 2553, "bot_calls": 239, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.9}
+{"seed": 1093228070516, "bot_outcome": "arrived", "bot_haul": 11626, "bot_calls": 249, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.4}
+{"seed": 1093228070517, "bot_outcome": "arrived", "bot_haul": 4694, "bot_calls": 247, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.1}
+{"seed": 1093228070521, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 138, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070524, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 112, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.9}
+{"seed": 1093228070519, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 213, "bot_max_row": 103, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 8.4}
+{"seed": 1093228070520, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 228, "bot_max_row": 84, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 8.7}
+{"seed": 1093228070522, "bot_outcome": "arrived", "bot_haul": 3974, "bot_calls": 198, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2130, "wall_s": 9.5}
+{"seed": 1093228070528, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 142, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070525, "bot_outcome": "arrived", "bot_haul": 4538, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.8}
+{"seed": 1093228070526, "bot_outcome": "arrived", "bot_haul": 455, "bot_calls": 207, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.7}
+{"seed": 1093228070523, "bot_outcome": "arrived", "bot_haul": 14937, "bot_calls": 249, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2178, "wall_s": 11.6}
+{"seed": 1093228070527, "bot_outcome": "arrived", "bot_haul": 3274, "bot_calls": 216, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.8}
+{"seed": 1093228070534, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 115, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.8}
+{"seed": 1093228070530, "bot_outcome": "arrived", "bot_haul": 7468, "bot_calls": 225, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.1}
+{"seed": 1093228070536, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 143, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.4}
+{"seed": 1093228070529, "bot_outcome": "arrived", "bot_haul": 4659, "bot_calls": 200, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2217, "wall_s": 9.4}
+{"seed": 1093228070531, "bot_outcome": "arrived", "bot_haul": 5005, "bot_calls": 227, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.6}
+{"seed": 1093228070533, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 226, "bot_max_row": 110, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 7.8}
+{"seed": 1093228070540, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 100, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.4}
+{"seed": 1093228070538, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 165, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070532, "bot_outcome": "arrived", "bot_haul": 3469, "bot_calls": 231, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070535, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 225, "bot_max_row": 116, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 8.5}
+{"seed": 1093228070537, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 172, "bot_max_row": 64, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.5}
+{"seed": 1093228070544, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 100, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.7}
+{"seed": 1093228070543, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 141, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070541, "bot_outcome": "arrived", "bot_haul": 4795, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.5}
+{"seed": 1093228070542, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 230, "bot_max_row": 104, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 7.3}
+{"seed": 1093228070548, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 137, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.9}
+{"seed": 1093228070539, "bot_outcome": "arrived", "bot_haul": 9619, "bot_calls": 243, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.4}
+{"seed": 1093228070549, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 152, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070547, "bot_outcome": "arrived", "bot_haul": 4132, "bot_calls": 172, "bot_max_row": 119, "bot_recalls": 1, "kept": false, "why": "inexpressible: partial sell {'q': 1, 'n': 1} of {'h': 0, 'c': 0, 't': 0, 'a': 0, 'q': 2, 'n': 3}", "wall_s": 7.4}
+{"seed": 1093228070545, "bot_outcome": "arrived", "bot_haul": 3570, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2240, "wall_s": 9.1}
+{"seed": 1093228070546, "bot_outcome": "arrived", "bot_haul": 2099, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2265, "wall_s": 9.6}
+{"seed": 1093228070551, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 165, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.4}
+{"seed": 1093228070554, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 134, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070550, "bot_outcome": "arrived", "bot_haul": 322, "bot_calls": 193, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2119, "wall_s": 6.7}
+{"seed": 1093228070556, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 148, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070558, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 155, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070553, "bot_outcome": "arrived", "bot_haul": 2649, "bot_calls": 262, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.5}
+{"seed": 1093228070560, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 165, "bot_max_row": 56, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.9}
+{"seed": 1093228070552, "bot_outcome": "arrived", "bot_haul": 1075, "bot_calls": 264, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2217, "wall_s": 11.8}
+{"seed": 1093228070557, "bot_outcome": "arrived", "bot_haul": 3489, "bot_calls": 239, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.8}
+{"seed": 1093228070555, "bot_outcome": "arrived", "bot_haul": 15443, "bot_calls": 236, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.0}
+{"seed": 1093228070563, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 173, "bot_max_row": 69, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070561, "bot_outcome": "arrived", "bot_haul": 3192, "bot_calls": 198, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2279, "wall_s": 8.4}
+{"seed": 1093228070565, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 90, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070564, "bot_outcome": "arrived", "bot_haul": 682, "bot_calls": 183, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2067, "wall_s": 6.0}
+{"seed": 1093228070567, "bot_outcome": "arrived", "bot_haul": 179, "bot_calls": 166, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 1518, "wall_s": 5.8}
+{"seed": 1093228070559, "bot_outcome": "arrived", "bot_haul": 9507, "bot_calls": 263, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2210, "wall_s": 12.8}
+{"seed": 1093228070562, "bot_outcome": "arrived", "bot_haul": 1564, "bot_calls": 247, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.5}
+{"seed": 1093228070568, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 142, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070566, "bot_outcome": "arrived", "bot_haul": 7217, "bot_calls": 239, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2069, "wall_s": 9.6}
+{"seed": 1093228070570, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 164, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.6}
+{"seed": 1093228070572, "bot_outcome": "arrived", "bot_haul": 699, "bot_calls": 168, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2049, "wall_s": 4.8}
+{"seed": 1093228070574, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 161, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070573, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 169, "bot_max_row": 66, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.7}
+{"seed": 1093228070569, "bot_outcome": "arrived", "bot_haul": 3660, "bot_calls": 211, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'a': 1} of {'h': 0, 'c': 0, 't': 9, 'a': 2, 'q': 0, 'n': 0}", "wall_s": 7.8}
+{"seed": 1093228070571, "bot_outcome": "arrived", "bot_haul": 10077, "bot_calls": 238, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.0}
+{"seed": 1093228070575, "bot_outcome": "arrived", "bot_haul": 10946, "bot_calls": 215, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.1}
+{"seed": 1093228070578, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 172, "bot_max_row": 109, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070583, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 65, "bot_max_row": 58, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 1.7}
+{"seed": 1093228070584, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 40, "bot_max_row": 29, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 0.8}
+{"seed": 1093228070577, "bot_outcome": "arrived", "bot_haul": 6057, "bot_calls": 238, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.9}
+{"seed": 1093228070581, "bot_outcome": "arrived", "bot_haul": 2670, "bot_calls": 168, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 1986, "wall_s": 5.8}
+{"seed": 1093228070579, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 189, "bot_max_row": 92, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 8.0}
+{"seed": 1093228070576, "bot_outcome": "arrived", "bot_haul": 3938, "bot_calls": 254, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070588, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 140, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.3}
+{"seed": 1093228070580, "bot_outcome": "arrived", "bot_haul": 1218, "bot_calls": 219, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2169, "wall_s": 10.2}
+{"seed": 1093228070582, "bot_outcome": "arrived", "bot_haul": 426, "bot_calls": 224, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'n': 1} of {'h': 0, 'c': 0, 't': 0, 'a': 0, 'q': 0, 'n': 4}", "wall_s": 7.8}
+{"seed": 1093228070590, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 145, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070585, "bot_outcome": "arrived", "bot_haul": 6319, "bot_calls": 180, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2299, "wall_s": 7.0}
+{"seed": 1093228070586, "bot_outcome": "arrived", "bot_haul": 851, "bot_calls": 198, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2011, "wall_s": 7.6}
+{"seed": 1093228070589, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 188, "bot_max_row": 97, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.4}
+{"seed": 1093228070593, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 139, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070592, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 160, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.7}
+{"seed": 1093228070594, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 168, "bot_max_row": 81, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070587, "bot_outcome": "arrived", "bot_haul": 3132, "bot_calls": 262, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.5}
+{"seed": 1093228070596, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 157, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.4}
+{"seed": 1093228070600, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 96, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.2}
+{"seed": 1093228070595, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 175, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.6}
+{"seed": 1093228070591, "bot_outcome": "arrived", "bot_haul": 6792, "bot_calls": 267, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.9}
+{"seed": 1093228070598, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 159, "bot_max_row": 64, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.3}
+{"seed": 1093228070597, "bot_outcome": "arrived", "bot_haul": 7598, "bot_calls": 229, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.7}
+{"seed": 1093228070599, "bot_outcome": "arrived", "bot_haul": 2354, "bot_calls": 200, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2268, "wall_s": 7.3}
+{"seed": 1093228070601, "bot_outcome": "arrived", "bot_haul": 666, "bot_calls": 170, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2127, "wall_s": 6.5}
+{"seed": 1093228070602, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 147, "bot_max_row": 70, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 6.6}
+{"seed": 1093228070607, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 130, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.2}
+{"seed": 1093228070604, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 184, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.9}
+{"seed": 1093228070606, "bot_outcome": "arrived", "bot_haul": 4597, "bot_calls": 191, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 4.7}
+{"seed": 1093228070612, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 123, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.1}
+{"seed": 1093228070603, "bot_outcome": "arrived", "bot_haul": 11083, "bot_calls": 264, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.8}
+{"seed": 1093228070611, "bot_outcome": "arrived", "bot_haul": 536, "bot_calls": 158, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2060, "wall_s": 5.2}
+{"seed": 1093228070605, "bot_outcome": "arrived", "bot_haul": 10717, "bot_calls": 240, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.5}
+{"seed": 1093228070610, "bot_outcome": "arrived", "bot_haul": 66, "bot_calls": 196, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2187, "wall_s": 6.7}
+{"seed": 1093228070609, "bot_outcome": "arrived", "bot_haul": 1454, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'a': 1} of {'h': 0, 'c': 0, 't': 0, 'a': 3, 'q': 5, 'n': 0}", "wall_s": 8.2}
+{"seed": 1093228070608, "bot_outcome": "arrived", "bot_haul": 2731, "bot_calls": 235, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2161, "wall_s": 10.2}
+{"seed": 1093228070618, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 115, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070613, "bot_outcome": "arrived", "bot_haul": 7872, "bot_calls": 231, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.7}
+{"seed": 1093228070617, "bot_outcome": "arrived", "bot_haul": 778, "bot_calls": 165, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'q': 1} of {'h': 0, 'c': 0, 't': 0, 'a': 0, 'q': 4, 'n': 0}", "wall_s": 5.3}
+{"seed": 1093228070616, "bot_outcome": "arrived", "bot_haul": 276, "bot_calls": 209, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.3}
+{"seed": 1093228070615, "bot_outcome": "arrived", "bot_haul": 2316, "bot_calls": 162, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2354, "wall_s": 7.6}
+{"seed": 1093228070614, "bot_outcome": "arrived", "bot_haul": 2801, "bot_calls": 206, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2199, "wall_s": 9.8}
+{"seed": 1093228070622, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 104, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070621, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 154, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070620, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 184, "bot_max_row": 91, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 6.4}
+{"seed": 1093228070625, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 133, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.8}
+{"seed": 1093228070619, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 225, "bot_max_row": 89, "bot_recalls": 3, "kept": false, "why": "bot did not arrive", "wall_s": 10.3}
+{"seed": 1093228070628, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 141, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070627, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 151, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070623, "bot_outcome": "arrived", "bot_haul": 9329, "bot_calls": 237, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2188, "wall_s": 9.9}
+{"seed": 1093228070624, "bot_outcome": "arrived", "bot_haul": 6447, "bot_calls": 205, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2291, "wall_s": 9.6}
+{"seed": 1093228070629, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 202, "bot_max_row": 114, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.7}
+{"seed": 1093228070631, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 161, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070630, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 167, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.0}
+{"seed": 1093228070626, "bot_outcome": "arrived", "bot_haul": 6129, "bot_calls": 212, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2415, "wall_s": 9.3}
+{"seed": 1093228070635, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 134, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.7}
+{"seed": 1093228070632, "bot_outcome": "arrived", "bot_haul": 1241, "bot_calls": 205, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2252, "wall_s": 8.2}
+{"seed": 1093228070633, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 195, "bot_max_row": 70, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 9.1}
+{"seed": 1093228070639, "bot_outcome": "arrived", "bot_haul": 640, "bot_calls": 142, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2190, "wall_s": 4.8}
+{"seed": 1093228070638, "bot_outcome": "arrived", "bot_haul": 1724, "bot_calls": 199, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.9}
+{"seed": 1093228070636, "bot_outcome": "arrived", "bot_haul": 5937, "bot_calls": 272, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.7}
+{"seed": 1093228070641, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 126, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070634, "bot_outcome": "arrived", "bot_haul": 5128, "bot_calls": 216, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2247, "wall_s": 10.4}
+{"seed": 1093228070637, "bot_outcome": "arrived", "bot_haul": 12662, "bot_calls": 247, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 10.0}
+{"seed": 1093228070644, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 155, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.2}
+{"seed": 1093228070640, "bot_outcome": "arrived", "bot_haul": 8146, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2160, "wall_s": 9.9}
+{"seed": 1093228070646, "bot_outcome": "arrived", "bot_haul": 1602, "bot_calls": 176, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 4.7}
+{"seed": 1093228070643, "bot_outcome": "arrived", "bot_haul": 1880, "bot_calls": 229, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2240, "wall_s": 8.8}
+{"seed": 1093228070647, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 178, "bot_max_row": 114, "bot_recalls": 4, "kept": false, "why": "bot did not arrive", "wall_s": 5.5}
+{"seed": 1093228070642, "bot_outcome": "arrived", "bot_haul": 2837, "bot_calls": 239, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070645, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 253, "bot_max_row": 117, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 9.2}
+{"seed": 1093228070650, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 159, "bot_max_row": 77, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.7}
+{"seed": 1093228070648, "bot_outcome": "arrived", "bot_haul": 970, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2111, "wall_s": 9.8}
+{"seed": 1093228070649, "bot_outcome": "arrived", "bot_haul": 3978, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2228, "wall_s": 8.0}
+{"seed": 1093228070657, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 32, "bot_max_row": 23, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 0.8}
+{"seed": 1093228070652, "bot_outcome": "arrived", "bot_haul": 4718, "bot_calls": 195, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2151, "wall_s": 6.5}
+{"seed": 1093228070651, "bot_outcome": "arrived", "bot_haul": 2265, "bot_calls": 201, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'a': 1} of {'h': 0, 'c': 0, 't': 0, 'a': 12, 'q': 0, 'n': 0}", "wall_s": 8.2}
+{"seed": 1093228070653, "bot_outcome": "arrived", "bot_haul": 1795, "bot_calls": 197, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.6}
+{"seed": 1093228070654, "bot_outcome": "arrived", "bot_haul": 3009, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2251, "wall_s": 10.1}
+{"seed": 1093228070655, "bot_outcome": "arrived", "bot_haul": 9602, "bot_calls": 219, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.3}
+{"seed": 1093228070658, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 184, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.0}
+{"seed": 1093228070656, "bot_outcome": "arrived", "bot_haul": 5849, "bot_calls": 254, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.6}
+{"seed": 1093228070659, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 210, "bot_max_row": 100, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.9}
+{"seed": 1093228070661, "bot_outcome": "arrived", "bot_haul": 9844, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.6}
+{"seed": 1093228070662, "bot_outcome": "arrived", "bot_haul": 12974, "bot_calls": 246, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.9}
+{"seed": 1093228070660, "bot_outcome": "arrived", "bot_haul": 10201, "bot_calls": 245, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2173, "wall_s": 10.7}
+{"seed": 1093228070663, "bot_outcome": "arrived", "bot_haul": 256, "bot_calls": 187, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2339, "wall_s": 7.6}
+{"seed": 1093228070665, "bot_outcome": "arrived", "bot_haul": 3006, "bot_calls": 216, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.0}
+{"seed": 1093228070667, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 170, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.3}
+{"seed": 1093228070670, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 144, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070664, "bot_outcome": "arrived", "bot_haul": 2255, "bot_calls": 229, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2278, "wall_s": 10.4}
+{"seed": 1093228070666, "bot_outcome": "arrived", "bot_haul": 883, "bot_calls": 211, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.1}
+{"seed": 1093228070669, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 131, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.2}
+{"seed": 1093228070671, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 154, "bot_max_row": 58, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.3}
+{"seed": 1093228070668, "bot_outcome": "arrived", "bot_haul": 7855, "bot_calls": 217, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.2}
+{"seed": 1093228070678, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 60, "bot_max_row": 36, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 1.5}
+{"seed": 1093228070672, "bot_outcome": "arrived", "bot_haul": 13340, "bot_calls": 210, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.4}
+{"seed": 1093228070677, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 147, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.8}
+{"seed": 1093228070680, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 158, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.1}
+{"seed": 1093228070674, "bot_outcome": "arrived", "bot_haul": 5927, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.2}
+{"seed": 1093228070675, "bot_outcome": "arrived", "bot_haul": 6704, "bot_calls": 207, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.4}
+{"seed": 1093228070676, "bot_outcome": "arrived", "bot_haul": 6197, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.2}
+{"seed": 1093228070679, "bot_outcome": "arrived", "bot_haul": 3222, "bot_calls": 226, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.8}
+{"seed": 1093228070673, "bot_outcome": "arrived", "bot_haul": 16034, "bot_calls": 266, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 11.1}
+{"seed": 1093228070682, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 166, "bot_max_row": 69, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.5}
+{"seed": 1093228070683, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 139, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.8}
+{"seed": 1093228070681, "bot_outcome": "arrived", "bot_haul": 694, "bot_calls": 191, "bot_max_row": 119, "bot_recalls": 0, "kept": false, "why": "inexpressible: partial sell {'t': 1, 'a': 3} of {'h': 0, 'c': 0, 't': 2, 'a': 3, 'q': 3, 'n': 0}", "wall_s": 8.1}
+{"seed": 1093228070684, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 164, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.5}
+{"seed": 1093228070685, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 163, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.4}
+{"seed": 1093228070689, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 162, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.2}
+{"seed": 1093228070692, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 144, "bot_max_row": 69, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 3.5}
+{"seed": 1093228070686, "bot_outcome": "arrived", "bot_haul": 5367, "bot_calls": 244, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.3}
+{"seed": 1093228070687, "bot_outcome": "arrived", "bot_haul": 2957, "bot_calls": 227, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2298, "wall_s": 9.9}
+{"seed": 1093228070688, "bot_outcome": "arrived", "bot_haul": 9336, "bot_calls": 216, "bot_max_row": 119, "bot_recalls": 5, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.7}
+{"seed": 1093228070690, "bot_outcome": "arrived", "bot_haul": 4237, "bot_calls": 253, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.3}
+{"seed": 1093228070697, "bot_outcome": "timeout", "bot_haul": 0, "bot_calls": 97, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.5}
+{"seed": 1093228070691, "bot_outcome": "arrived", "bot_haul": 11897, "bot_calls": 238, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.2}
+{"seed": 1093228070700, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 63, "bot_max_row": 48, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 1.3}
+{"seed": 1093228070693, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 203, "bot_max_row": 69, "bot_recalls": 2, "kept": false, "why": "bot did not arrive", "wall_s": 9.0}
+{"seed": 1093228070694, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 200, "bot_max_row": 70, "bot_recalls": 4, "kept": false, "why": "bot did not arrive", "wall_s": 8.2}
+{"seed": 1093228070698, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 173, "bot_max_row": 86, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.7}
+{"seed": 1093228070695, "bot_outcome": "arrived", "bot_haul": 4976, "bot_calls": 232, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.0}
+{"seed": 1093228070701, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 160, "bot_max_row": 81, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 4.6}
+{"seed": 1093228070699, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 206, "bot_max_row": 79, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.0}
+{"seed": 1093228070696, "bot_outcome": "arrived", "bot_haul": 7619, "bot_calls": 255, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2344, "wall_s": 10.4}
+{"seed": 1093228070705, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 187, "bot_max_row": 99, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 5.9}
+{"seed": 1093228070703, "bot_outcome": "arrived", "bot_haul": 1302, "bot_calls": 222, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2347, "wall_s": 8.4}
+{"seed": 1093228070702, "bot_outcome": "arrived", "bot_haul": 967, "bot_calls": 230, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2252, "wall_s": 9.1}
+{"seed": 1093228070704, "bot_outcome": "arrived", "bot_haul": 1489, "bot_calls": 188, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2322, "wall_s": 7.8}
+{"seed": 1093228070707, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 220, "bot_max_row": 114, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 7.2}
+{"seed": 1093228070708, "bot_outcome": "stranded", "bot_haul": 0, "bot_calls": 205, "bot_max_row": 108, "bot_recalls": 1, "kept": false, "why": "bot did not arrive", "wall_s": 8.3}
+{"seed": 1093228070706, "bot_outcome": "arrived", "bot_haul": 4482, "bot_calls": 241, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 2283, "wall_s": 9.4}
+{"seed": 1093228070714, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 109, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 2.9}
+{"seed": 1093228070709, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 183, "bot_max_row": 56, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 8.6}
+{"seed": 1093228070711, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 187, "bot_max_row": 80, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.7}
+{"seed": 1093228070715, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 120, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.2}
+{"seed": 1093228070716, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 124, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.4}
+{"seed": 1093228070712, "bot_outcome": "arrived", "bot_haul": 442, "bot_calls": 192, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2153, "wall_s": 7.0}
+{"seed": 1093228070710, "bot_outcome": "arrived", "bot_haul": 1546, "bot_calls": 228, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2131, "wall_s": 8.8}
+{"seed": 1093228070719, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 133, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.6}
+{"seed": 1093228070713, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 224, "bot_max_row": 80, "bot_recalls": 5, "kept": false, "why": "bot did not arrive", "wall_s": 10.1}
+{"seed": 1093228070717, "bot_outcome": "arrived", "bot_haul": 1902, "bot_calls": 169, "bot_max_row": 119, "bot_recalls": 0, "kept": true, "why": null, "n_actions": 1868, "wall_s": 5.5}
+{"seed": 1093228070718, "bot_outcome": "arrived", "bot_haul": 966, "bot_calls": 202, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.9}
+{"seed": 1093228070722, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 178, "bot_max_row": 112, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 5.7}
+{"seed": 1093228070721, "bot_outcome": "arrived", "bot_haul": 4211, "bot_calls": 207, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 6.4}
+{"seed": 1093228070723, "bot_outcome": "arrived", "bot_haul": 3268, "bot_calls": 227, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.6}
+{"seed": 1093228070720, "bot_outcome": "arrived", "bot_haul": 4360, "bot_calls": 253, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.4}
+{"seed": 1093228070728, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 132, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.3}
+{"seed": 1093228070727, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 152, "bot_max_row": 70, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.9}
+{"seed": 1093228070726, "bot_outcome": "arrived", "bot_haul": 6268, "bot_calls": 230, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.3}
+{"seed": 1093228070724, "bot_outcome": "arrived", "bot_haul": 6694, "bot_calls": 254, "bot_max_row": 119, "bot_recalls": 4, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.2}
+{"seed": 1093228070725, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 202, "bot_max_row": 116, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 8.2}
+{"seed": 1093228070730, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 119, "bot_max_row": 69, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 3.2}
+{"seed": 1093228070729, "bot_outcome": "arrived", "bot_haul": 1660, "bot_calls": 204, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 7.3}
+{"seed": 1093228070734, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 145, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.1}
+{"seed": 1093228070731, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 211, "bot_max_row": 112, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 7.3}
+{"seed": 1093228070735, "bot_outcome": "abandoned", "bot_haul": 0, "bot_calls": 199, "bot_max_row": 110, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 6.4}
+{"seed": 1093228070733, "bot_outcome": "arrived", "bot_haul": 10188, "bot_calls": 218, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2226, "wall_s": 9.0}
+{"seed": 1093228070737, "bot_outcome": "arrived", "bot_haul": 472, "bot_calls": 184, "bot_max_row": 119, "bot_recalls": 1, "kept": false, "why": "inexpressible: partial sell {'t': 2} of {'h': 0, 'c': 0, 't': 5, 'a': 0, 'q': 0, 'n': 0}", "wall_s": 7.9}
+{"seed": 1093228070740, "bot_outcome": "destroyed", "bot_haul": 0, "bot_calls": 149, "bot_max_row": 81, "bot_recalls": 0, "kept": false, "why": "bot did not arrive", "wall_s": 4.0}
+{"seed": 1093228070732, "bot_outcome": "arrived", "bot_haul": 5064, "bot_calls": 260, "bot_max_row": 119, "bot_recalls": 7, "kept": false, "why": "bot used 2+ recalls", "wall_s": 11.9}
+{"seed": 1093228070736, "bot_outcome": "arrived", "bot_haul": 4418, "bot_calls": 240, "bot_max_row": 119, "bot_recalls": 1, "kept": true, "why": null, "n_actions": 2213, "wall_s": 10.0}
+{"seed": 1093228070738, "bot_outcome": "arrived", "bot_haul": 3275, "bot_calls": 213, "bot_max_row": 119, "bot_recalls": 3, "kept": false, "why": "bot used 2+ recalls", "wall_s": 8.1}
+{"seed": 1093228070739, "bot_outcome": "arrived", "bot_haul": 6869, "bot_calls": 243, "bot_max_row": 119, "bot_recalls": 2, "kept": false, "why": "bot used 2+ recalls", "wall_s": 9.2}
