@@ -18,28 +18,6 @@ and replies with one action (which may be a sequence of moves). The rules are in
 [`docs/HOW_TO_PLAY.md`](docs/HOW_TO_PLAY.md) and [`docs/RULES.md`](docs/RULES.md); the engine follows
 [`docs/SPEC.md`](docs/SPEC.md).
 
-## Beyond the leaderboard
-
-The repository also includes:
-
-- **Forecasting probes.** At set points the harness asks the model for the fuel it needs to reach the surface, the
-  chance of a hazard and the value of its hold, and scores the hazard forecasts with Brier scores
-  ([`deephaul/harness/probes.py`](deephaul/harness/probes.py), [chart](results/charts/charts/probes_light.png)).
-- **A decision-replay exam.** Decision points are rebuilt exactly from a model's own logged games and asked again
-  with one value changed (more credits, a later clock), to test whether the plan responds
-  ([`pilot/replay_exam.py`](pilot/replay_exam.py), [chart](results/charts/charts/replay_exam_light.png)).
-- **Effort and hint sweeps.** The same model at several reasoning efforts, and with short designer's notes added to
-  the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)).
-- **Clairvoyant planners and the score's bound.** Two search planners that see the whole map, written separately so
-  they check each other ([`deephaul/planners/`](deephaul/planners)), and
-  [`pilot/compute_ub.py`](pilot/compute_ub.py), which computes the per-map bound the score is divided by.
-- **Models writing bots.** Seven models wrote 27 bots, each in one offline session, scored on Round 2 like any other
-  player: 8 beat the scripted bot, and both DeepSeek V4.1 Flash bots scored 0 ([`studies/bot_writing/`](studies/bot_writing)).
-- **Learned policies.** Reinforcement learning and imitation of the scripted bot, and a policy trained by an AI coding
-  agent on its own, tested on 512 fresh maps ([`studies/learned_policies/`](studies/learned_policies)).
-- **Weight-space programming.** An AI agent edits a trained network's weights by hand; in its first two sessions it
-  compiled a hand-written controller into the weights instead ([`studies/weight_space/`](studies/weight_space)).
-
 ## Results
 
 Round 2 is 16 maps whose seeds were committed by hash before any model played them. The score is mean Haul ÷
@@ -79,6 +57,28 @@ setup's games were not all played on the same day, and the table does not show w
 [`results/LEADERBOARD.md`](results/LEADERBOARD.md), every value in
 [`results/published_table.json`](results/published_table.json), and the figures and other numbers in
 [`results/`](results/README.md).
+
+## Beyond the leaderboard
+
+The repository also includes:
+
+- **Forecasting probes.** At set points the harness asks the model for the fuel it needs to reach the surface, the
+  chance of a hazard and the value of its hold, and scores the hazard forecasts with Brier scores
+  ([`deephaul/harness/probes.py`](deephaul/harness/probes.py), [chart](results/charts/charts/probes_light.png)).
+- **A decision-replay exam.** Decision points are rebuilt exactly from a model's own logged games and asked again
+  with one value changed (more credits, a later clock), to test whether the plan responds
+  ([`pilot/replay_exam.py`](pilot/replay_exam.py), [chart](results/charts/charts/replay_exam_light.png)).
+- **Effort and hint sweeps.** The same model at several reasoning efforts, and with short designer's notes added to
+  the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)).
+- **Clairvoyant planners and the score's bound.** Two search planners that see the whole map, written separately so
+  they check each other ([`deephaul/planners/`](deephaul/planners)), and
+  [`pilot/compute_ub.py`](pilot/compute_ub.py), which computes the per-map bound the score is divided by.
+- **Models writing bots.** Seven models wrote 27 bots, each in one offline session, scored on Round 2 like any other
+  player: 8 beat the scripted bot, and both DeepSeek V4.1 Flash bots scored 0 ([`studies/bot_writing/`](studies/bot_writing)).
+- **Learned policies.** Reinforcement learning and imitation of the scripted bot, and a policy trained by an AI coding
+  agent on its own, tested on 512 fresh maps ([`studies/learned_policies/`](studies/learned_policies)).
+- **Weight-space programming.** An AI agent edits a trained network's weights by hand; in its first two sessions it
+  compiled a hand-written controller into the weights instead ([`studies/weight_space/`](studies/weight_space)).
 
 ## Install
 
