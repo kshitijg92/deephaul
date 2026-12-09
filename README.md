@@ -156,7 +156,6 @@ and what cannot be reproduced.
 | `pilot/` | The harness that played the models (`run_pilot.py`), API backends, hint files, and the table, chart and readout scripts |
 | `results/` | The leaderboard, the published table, the results packet, the charts, the Round 2 seeds and commitment |
 | `scripts/` | Rules-release tools, the website export, the packet check, the Ollama stub |
-| `spec_checks/` | Checks of the specification's numbers |
 | `studies/` | Studies beyond the leaderboard: models writing bots, learned policies, weight-space programming |
 | `tests/` | Tests by module |
 

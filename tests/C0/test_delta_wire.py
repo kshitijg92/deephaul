@@ -10,49 +10,10 @@ from deephaul.core.types import SchemaError
 from deephaul.schemas.validate import validate
 from deephaul.testing import stub_probes as P
 from deephaul.testing.stub_rpc import make_client,RpcError
-from spec_checks.econ_rerun import report as econ
 
 ROOT=Path(__file__).resolve().parents[2]
 DATA=ROOT/"deephaul/testing/fixtures"
 REC=strict_loads((DATA/"recovery_vectors.json").read_bytes())
-
-
-def test_frozen_econ_counts_and_a8_decision():
-    ledger=json.loads((ROOT/"spec_checks/econ_rerun/ledger.json").read_bytes())
-    frozen=ROOT/"docs/econ/v02/spec_checks/econ_rerun/economy_results.json"
-    assert sha256(frozen.read_bytes()).hexdigest()==ledger["source_sha"]
-    for v,rows in ledger["variants"].items():
-        winners=rows["winners"]
-        assert [w["seed"] for w in winners]==list(range(128))
-        old=json.loads(frozen.read_bytes())["draws" if v=="fog" else "full_draws"]["rows"]
-        assert [w["haul"] for w in winners]==[w["haul"] for w in old]
-        assert rows["stock_dig_draws"]==sum("stock" in w["used"] for w in old)
-        for scope,n in (("durable",23),("all paid",29)):
-            vector=rows["scopes"][scope]
-            assert len(vector)==n
-            for r in vector:
-                k=r["sku"]
-                count=sum(k in w["paid"] for w in winners)
-                assert r==dict(sku=k,count=count,draws=128,zero=count==0,high=k not in ("shield.1","shield.2") and 20*count>19*128)
-    v=json.loads((ROOT/"spec_checks/econ_rerun/scope_vectors.json").read_bytes())
-    for q in v["q10_examples"]:
-        validate("q10_decision",q)
-    for r in v["thresholds"]:
-        rows=econ.frequencies([{r["sku"]:1}]*r["count"]+[{}]*(r["draws"]-r["count"]))
-        assert r in rows["durable"] and r in rows["all paid"]
-    steps=[dict(rec="step",parsed={"type":"scan"},observation=dict(status=dict(tick=s["tick"],bits={"active":"stock"})),
-                reply_full=dict(events=s["events"])) for s in v["winning_steps"]]
-    assert econ.first_buys(steps)==v["expected_first_ticks"]
-    pairs=[]
-    for seed in range(32):
-        pair={}
-        for p in ("P_A","P_B"):
-            pair[p]=[dict(rec="header",seed_ref=f"dev:{seed:03d}",job_id=f"{p}-{seed}",initial_observation=steps[0]["observation"]),*steps,
-                     dict(rec="final",outcome="arrived",haul=1+int(p=="P_B" and seed==1),tick=9,calls=4)]
-        pairs.append(pair)
-    report=econ.a8_report(pairs)
-    assert report["stock_dig"]==[True]*32 and report["winners"][:2]==["P_A-0","P_B-1"]
-    assert next(r["first_ticks"] for r in report["scopes"]["all paid"] if r["sku"]=="fuel_cell")==[4]*32
 
 
 @pytest.mark.parametrize("scenario",list(REC["exchanges"]))

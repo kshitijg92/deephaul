@@ -31,7 +31,7 @@ def test_original_setting_and_generated_document_bytes(tmp_path):
                    cwd=ROOT, check=True)
     for name in ("RULES.md", "API.md", "rules_manifest.json"):
         assert (tmp_path / name).read_bytes() == (ROOT / "docs" / name).read_bytes(), name
-    files = [*(ROOT / "deephaul").rglob("*"), *(ROOT / "spec_checks").rglob("*"), *(ROOT / "tests").rglob("*.py"), ROOT / "docs/RULES.md", ROOT / "docs/API.md"]
+    files = [*(ROOT / "deephaul").rglob("*"), *(ROOT / "tests").rglob("*.py"), ROOT / "docs/RULES.md", ROOT / "docs/API.md"]
     for path in files:
         if path.is_file() and "__pycache__" not in path.parts:
             data = path.read_bytes().lower()

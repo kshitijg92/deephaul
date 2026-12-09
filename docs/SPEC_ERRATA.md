@@ -23,7 +23,7 @@ The build proceeds. The econ ledger and A8 each report two populations using the
 
 For the ledger use one model winner on each of the 128 rule draws **per variant** at 417 and 464, including a non-arriving winner. For A8 use the single rank-winning unrestricted standard cold trajectory on each of the 32 seeds as at 2262 (P_A first on a complete tie). Use the first matching paid `buy` event in the full log, committed action end tick, or null. For each scope report rows `{sku:str,count:N,draws:N,zero:bool,high:bool}` in SKU order. Frequency is exactly `count/draws`. `zero` means count = 0, `high` means nonexempt and 20 × count > 19 × draws. A8 also reports the first-tick-or-null vector in seed order for each row. Preserve the existing bit-dominance test.
 
-`"durable"` is the provisional D7 gating scope. The ledger’s earlier exit status describes only its historical coverage. A8 presents both sets of flags for review before tuning. Until then publish all-paid frequencies as measurements. C0 produces the supplementary ledger from the frozen economic inputs under `spec_checks/econ_rerun/`. A zero count is an A8 review flag. The D7 frequency gate uses the strict high flag.
+`"durable"` is the provisional D7 gating scope. The ledger’s earlier exit status describes only its historical coverage. A8 presents both sets of flags for review before tuning. Until then publish all-paid frequencies as measurements. A zero count is an A8 review flag. The D7 frequency gate uses the strict high flag.
 
 ## E-004 — Independently executable wave-1 interfaces
 
