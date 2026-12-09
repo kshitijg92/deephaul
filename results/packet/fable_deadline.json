@@ -455,10 +455,10 @@
  "quote": {
   "text": "Final run ~700 ticks; must start by tick ~2200.",
   "attribution": "Claude Fable 5.2 wrote in its notes",
-  "context": "Written at tick 1,265, as it set off for the depot. It left at tick 1,267, 933 ticks before its own deadline.",
+  "context": "Written at tick 1,265. However, it sets off for the depot just 2 ticks later, a staggering 933 ticks before its own deadline.",
   "folder": "R2_rep2",
   "tag": "claude_claude-fable-5-2_high_15189325385896248657_fog_dh03",
   "call": 73
  },
- "note": "Claude Fable 5.2 at high effort on the Round 2 maps. In 19 of its 32 games it wrote a deadline for its final descent in its notes (read by hand). Each line joins the last deadline it wrote to the tick it actually set off for the depot. It left a median of 562 ticks before its own deadline, at least 300 early in 18 of 19 games, and never late. Its estimates of the descent itself were close (estimate ÷ actual 1.08 over 21 checks), so it wasn't misjudging the trip. Descriptive: one model, deadlines read by hand."
+ "note": "Each line joins the last deadline it wrote in its notes to the tick it actually set off for the depot. It left a median of 562 ticks before its own deadline. Its estimates of the descent itself were close (estimate ÷ actual 1.08 over 21 checks), so it wasn't misjudging the trip."
 }

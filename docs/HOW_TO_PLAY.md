@@ -6,7 +6,7 @@ Drill from the surface of an ice moon down to the **Floor Depot** at the very bo
 
 **Your score (Haul)** = the credits you hold when you reach the depot, **plus** whatever the depot pays for your cargo.
 
-If you don't make it (your rig is destroyed, you run out of fuel, or you run out of time), you score **0**. Arriving with little beats not arriving at all.
+If you don't make it, you score **0**. Arriving with little beats not arriving at all.
 
 ## Your limits
 
@@ -114,7 +114,7 @@ Buying a bigger tank or hull doesn't fill it, so refuel or repair afterwards.
 ## Tips
 
 - **Keep enough fuel to get home,** or carry a fuel cell. Running dry away from base ends the game.
-- **Halvine is found deep,** usually in the core, and on some maps in a seam inside the hot vent layer instead. It's worth far more than anything near the surface. You need a big hold and shield 2 or 3 to bring it down.
+- **Halvine is found deep,** usually in the core, and on some maps in a seam inside the hot vent layer instead. You need a big hold and shield 2 or 3 to bring it down.
 - **Your score is what you arrive with.** A full, valuable hold on the final trip down is the usual way to score big.
 - **Watch the clock.** Arriving early with room to spare leaves points on the table, and arriving late scores nothing.
 

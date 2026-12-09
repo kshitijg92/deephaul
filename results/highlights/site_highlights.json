@@ -19,7 +19,7 @@
         "Fable enters the last stretch with 24,660 already banked and four Halvine in the hold. It adds six more before turning toward the depot, then stops collecting and delivers at tick 2,630. Its 38,246 is the strongest result in its standard arm. Earlier trips mattered too, so this does not measure what the extra time alone was worth."
       ],
       "map": "Map 15",
-      "why": "On the same map, Fable spent 1,134 more ticks before banking its score, illustrating how differently the two rigs used the clock.",
+      "why": "On the same map, Fable spent 1,134 more ticks before banking its score.",
       "clip": "clips/map15-clock-twin.mp4",
       "players": [
         {
@@ -72,7 +72,7 @@
       ],
       "map": "Map 15",
       "note": "Gemma used the pinned-provider rerun, not the earlier provider arm.",
-      "why": "The repair recovered 70 hull points in place, giving the loaded rig a larger margin for the remaining descent.",
+      "why": "The repair recovered 70 hull points in place.",
       "clip": "clips/gemma-repair-before-floor.mp4",
       "players": [
         {
@@ -147,7 +147,7 @@
         "The sale takes the balance from 1,504 to 13,441. Fable buys a larger hold and descends again, reaching row 115 with nine Halvine and an additional piece of ore. It does take the depot on this pass, ending at 26,827. The shop was a way to fund another trip, not just a stop for supplies."
       ],
       "map": "Map 16",
-      "why": "The surface sale generated 11,937 credits before the new hold purchase, turning the first load into cash for the second descent.",
+      "why": "The surface sale raised 11,937 credits before Fable bought the new hold.",
       "clip": "clips/turn-back-six-rows.mp4",
       "players": [
         {
@@ -185,7 +185,7 @@
       ],
       "map": "Map 15",
       "note": "Claude Haiku 5.5: xhigh effort arm.",
-      "why": "The hold gained 7 Halvine chunks immediately after the Nyxshard trade, before the depot converted the cargo to credits.",
+      "why": "The hold gained 7 Halvine chunks right after the Nyxshard trade.",
       "clip": "clips/haiku-trade-for-h.mp4",
       "players": [
         {
@@ -222,7 +222,7 @@
         "The next move confirms the second plan, not the first. It takes Inkling to row 118 with the same cargo; a final step delivers it for 1,149. That was one of just four arrivals in this arm. The key beat is the fresh preview after the scan, before the irreversible move."
       ],
       "map": "Map 8",
-      "why": "The scan used 3 ticks without moving the rig; the fresh preview came after that check, while the hold was still full.",
+      "why": "The scan used 3 ticks without moving the rig.",
       "clip": "clips/inkling-preview-again.mp4",
       "players": [
         {
@@ -259,7 +259,7 @@
         "Five rows later, the hull is still at 30. Sol scans again, moves again, and reaches the depot without losing another point. Nine of its sixteen games in this arm end with the same scan–move–scan–move pattern and no hull loss over those calls, so this is a representative finish rather than just a lucky clip."
       ],
       "map": "Map 3",
-      "why": "A final pair of scanned legs covered 10 rows without hull loss, showing how the rig kept making progress while repeatedly checking the route.",
+      "why": "A final pair of scanned legs covered 10 rows without hull loss.",
       "clip": "clips/sol-scan-repeat.mp4",
       "players": [
         {
@@ -334,7 +334,7 @@
       ],
       "map": "Map 1",
       "note": "Claude Opus 5.5: This arm received the full-clock note; it is not the standard recall-cap arm.",
-      "why": "The final descent used 36 fuel units and preserved the remaining hull, showing what it took to finish on that narrow margin.",
+      "why": "The final descent used 36 fuel units.",
       "clip": "clips/opus-four-hull.mp4",
       "players": [
         {
@@ -371,7 +371,7 @@
         "The next call confirms that specific plan. The rig arrives on the same column with 37 fuel and all seven hull points, delivering a Haul of 220. This is Luna’s only arrival in the arm. The result makes it a useful execution clip: a prepared route still has to survive one long commit."
       ],
       "map": "Map 2",
-      "why": "That single confirmation carried the rig 20 rows farther while holding the same hull, an example of what one well-placed route confirmation can cover.",
+      "why": "That single route confirmation carried the rig 20 rows farther without losing hull.",
       "clip": "clips/luna-last-commit.mp4",
       "players": [
         {
@@ -500,7 +500,7 @@
       ],
       "map": "Map 7",
       "note": "Codex (GPT-6.2 Astra): The journal arm explicitly requested a short visible journal entry each turn.",
-      "why": "The rig timed out with 5 ticks still on the clock: the next full dig, not reaching literal zero, was the constraint.",
+      "why": "It timed out with 5 ticks left, too few for the next full dig.",
       "clip": "clips/codex-journal-five-ticks.mp4",
       "players": [
         {
@@ -537,7 +537,7 @@
         "Across the repeated attempts nothing changes on the rig’s gauges or map. Sonnet then explicitly ends the run with zero Haul. The important distinction is between the interface accepting a command and the rig executing the step. A retry does not change the resources or route that made the step infeasible."
       ],
       "map": "Map 4",
-      "why": "The same command consumed 6 calls without movement, showing why repeating an unaffordable action cannot solve a fuel shortage.",
+      "why": "Short of fuel, the same command used 6 calls without moving.",
       "clip": "clips/sonnet-one-fuel-short.mp4",
       "players": [
         {
