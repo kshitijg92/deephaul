@@ -162,7 +162,7 @@ and what cannot be reproduced.
 | `docs/` | How to play, the rules, the specification and its errata, the API, install and reproduce guides |
 | `pilot/` | The harness that played the models (`run_pilot.py`), API backends, hint files, and the table, chart and readout scripts |
 | `results/` | The leaderboard, the published table, the results packet, the charts, the Round 2 seeds and commitment |
-| `scripts/` | Rules-release tools, the website export, the packet check, the Ollama stub |
+| `scripts/` | Rules-release tools, the website export, the packet check and the builders of three packet files, the Ollama stub |
 | `studies/` | Studies beyond the leaderboard: models writing bots, learned policies, weight-space programming |
 | `tests/` | Tests by module |
 

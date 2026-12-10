@@ -19,7 +19,7 @@ Outputs (site path in brackets; see the site's import_export.py):
   highlight_replays/, highlights.json        the highlight reel's games outside the catalog; the site's highlight
                                              list (results/highlights/site_highlights.json)       [export/]
   round2/, cards/ the Round 2 catalog (16 maps x 9 players) and the highlight-card games  [watch/data/round2, cards]
-  results/        the 13 results-packet JSON files the landing page loads                 [home/data/]
+  results/        the 16 results-packet JSON files the landing page loads                 [home/data/]
   packet/figures.json  the results packet's figures (the landing build and check read kit_proposals)  [export/packet/]
   race/race_map13.json the landing race (GPT-6.2 Astra and Fable on Round 1 map 13)       [home/data/]
   play/           the Play page's three recorded fixtures                                 [play/data/]
@@ -63,7 +63,8 @@ NEEDS = {'race': ('engine',), 'play': ('engine',), 'rules': ('engine',), 'round2
 ZIP_TIME = (2026, 11, 26, 0, 0, 0)
 RESULTS = ('advice_note.json', 'archetypes.json', 'effort_lines.json', 'fable_deadline.json', 'findings.json',
            'findings.provenance.json', 'heat_gate.json', 'highlight_card_plenty.json', 'highlight_card_sonnet_risk.json',
-           'highlight_card_tick3000.json', 'landing_decisions.json', 'money_time.json', 'release_chart.json')
+           'highlight_card_tick3000.json', 'landing_decisions.json', 'money_time.json', 'release_chart.json',
+           'cost_per_score.json', 'replay_exam2_sets.json', 'headroom.json')
 SITE_PATH = [('engine/', 'export/engine/'), ('engine.zip', 'export/engine.zip'),
              ('parity-fixtures.zip', 'export/parity-fixtures.zip'), ('replays/', 'export/replays/'),
              ('highlight_replays/', 'export/highlight_replays/'), ('highlights.json', 'export/highlights.json'),

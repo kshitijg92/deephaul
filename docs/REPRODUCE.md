@@ -46,9 +46,25 @@ replay-exam figure (`logs/replay_exam/`), the numbers of version 2 of the replay
 `departure_v2`, from `logs/replay_exam2/`), the counts of both versions where the packet's replay texts quote them,
 and every highlight card in `results/highlights/highlights.json` (results, key facts, quotes and the "why" values,
 from the summary rows and call logs): 607 more values. Without `--data` it checks the 664 and lists the rows it needs
-the logs for. The other numbers of the packet (Round 1 blocks, costs, timings, archetypes, the rest of money and time,
-the heat gate, probe figures) were computed by scripts that are not in this repository; no script here re-derives
-them.
+the logs for.
+
+Three packet files are built by scripts in this repository; each rebuilds its file from the dataset:
+
+```
+python scripts/build_cost_per_score.py --data DATA --check
+python scripts/build_replay_exam2_sets.py --data DATA --check
+python scripts/build_headroom.py DATA/table          # rewrites results/packet/headroom.json; git diff shows any change
+```
+
+`cost_per_score.json` prices each game's logged tokens at list prices and sets the cost against the score; `--check`
+compares a rebuild with the committed file (1,531 values, 0 differ) and also reproduces every cost that
+`figures.json` prints (the speed and cost rows, the cost basis and price table, the Round 1 OpenRouter costs: 76
+values, 0 differ). `replay_exam2_sets.json` is version 2 of the replay exam per answer set and per state, scored again
+from the recorded replies (2,024 values, 0 differ; its totals must equal `money_time.json` `departure_v2`).
+`headroom.json` is the best recorded game on each map against the map's ceiling, from the dataset's
+`table/games.csv`. Without `--check` the first two rewrite their file. The other numbers of the packet (Round 1
+blocks, timings, archetypes, the rest of money and time, the heat gate, probe figures) were computed by scripts that
+are not in this repository; no script here re-derives them.
 
 ## 4. The charts
 
