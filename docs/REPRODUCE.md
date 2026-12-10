@@ -45,7 +45,7 @@ OpenAI API in Round 1, from `R1api_parity`), the GPT-6.2 Astra (low) replay figu
 replay-exam figure (`logs/replay_exam/`), the numbers of version 2 of the replay exam (`money_time.json`
 `departure_v2`, from `logs/replay_exam2/`), the counts of both versions where the packet's replay texts quote them,
 and every highlight card in `results/highlights/highlights.json` (results, key facts, quotes and the "why" values,
-from the summary rows and call logs): 609 more values. Without `--data` it checks the 664 and lists the rows it needs
+from the summary rows and call logs): 607 more values. Without `--data` it checks the 664 and lists the rows it needs
 the logs for. The other numbers of the packet (Round 1 blocks, costs, timings, archetypes, the rest of money and time,
 the heat gate, probe figures) were computed by scripts that are not in this repository; no script here re-derives
 them.

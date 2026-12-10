@@ -455,10 +455,10 @@
  "quote": {
   "text": "Final run ~700 ticks; must start by tick ~2200.",
   "attribution": "Claude Fable 5.2 wrote in its notes",
-  "context": "Written at tick 1,265. However, it sets off for the depot just 2 ticks later, a staggering 933 ticks before its own deadline.",
+  "context": "Written at tick 1,265. It still set off for the depot 2 ticks later, 933 ticks before its own deadline.",
   "folder": "R2_rep2",
   "tag": "claude_claude-fable-5-2_high_15189325385896248657_fog_dh03",
   "call": 73
  },
- "note": "Each line joins the last deadline it wrote in its notes to the tick it actually set off for the depot. It left a median of 562 ticks before its own deadline. Its estimates of the descent itself were close (estimate ÷ actual 1.08 over 21 checks), so it wasn't misjudging the trip."
+ "note": "Each line joins the last deadline Fable wrote in its notes to the tick it actually set off for the depot. It left a median of 562 ticks before its own deadline. Its estimates of the descent itself were close (estimate ÷ actual 1.08 over 21 checks), so it wasn't misjudging the trip."
 }

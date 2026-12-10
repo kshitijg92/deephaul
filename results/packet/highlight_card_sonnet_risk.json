@@ -4,7 +4,7 @@
  "title": "It wrote down the risk. Then it dug.",
  "model": "Claude Sonnet 5.5 (high)",
  "where": "Round 2 · Map 8 · game 1",
- "body": "In 17 of the 23 games where Claude Sonnet 5.5 lost its rig (both map sets), the note it wrote with the fatal move said the next hit could destroy it or that arrival was unlikely. On Map 8, with its hull at 25, it dug anyway. The dig destroyed the rig at tick 1,596.",
+ "body": "In 17 of the 23 games across both rounds where Claude Sonnet 5.5 lost its rig, the note it wrote with the fatal move said the next hit could destroy it or that arrival was unlikely. On Map 8, with its hull at 25, it dug anyway, and the dig destroyed the rig at tick 1,596.",
  "quote": "Each dig in rows 80-81 has cost 25 hp from heat, so this dig will probably destroy the rig. Even so, fuel is too low to cross the core, and the base is too far to retreat to and repair. Any outcome other than arrival scores zero, so I'm testing the dig.",
  "watch": null,
  "clip": null,

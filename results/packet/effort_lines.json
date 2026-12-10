@@ -532,7 +532,7 @@
      "arrived": 24,
      "clock_left_at_arrival": 0.352,
      "basis": "two games per map, averaged within each map first",
-     "note": "Perplexity accepted the xhigh setting, but DeepSeek's reasoning length at xhigh did not clearly differ from high (game 1: longer on 11 of 16 maps, p = 0.21; median 5,834 vs 5,448 reasoning tokens per call)."
+     "note": "Perplexity accepted the xhigh setting, but DeepSeek didn't reason clearly longer at xhigh than at high (longer on 11 of 16 maps in game 1, p = 0.21; a median of 5,834 against 5,448 reasoning tokens per call)."
     }
    ],
    "levels_game1": [
@@ -1474,5 +1474,5 @@
   "Claude Fable 5.2, GPT-6 Astra, GLM 5.3 Flash and Claude Sonnet 5.5 played one effort level only on Round 2 (high).",
   "Advice-note arms are not effort levels and are left out."
  ],
- "round2_note": "Each point is the mean share over the 16 Round 2 maps; whiskers ±1 standard error. Claude Opus 5.5 went from 3.0% at high to 21.0% at xhigh, ahead on all 16 maps. DeepSeek V4.1 Flash gained clearly from low to high (ahead on 11 of 16 maps, 3 tied), but medium, high and xhigh show no clear difference from each other, and at xhigh its reasoning was not clearly longer than at high. GPT-6.2 Astra climbs at every step and high beats low on 14 of 16 maps, though no single step is clear on its own. GPT-6.2 Sol's gain from high to xhigh isn't clear (ahead on 11 of 16 maps). Opus low and DeepSeek low played one game per map."
+ "round2_note": "Each point is the mean share the AI model bags over the 16 Round 2 maps; whiskers are ±1 standard error."
 }

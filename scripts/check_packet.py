@@ -337,14 +337,9 @@ for where, text, pattern, exact in (
         ('figures.json replay.headline.text (v2)', hd['text'],
          r'(\d+) yes of (\d+), and the planned arrival moved by a median of (−?\d+) ticks \((−?\d+) to \+?(−?\d+) by set; '
          r'(\d+) states, (\w+) models\)', (YES, SC, SHIFT, LO, HI, ST, V2['models'])),
-        ('landing_decisions.json headline.subline', landing['subline'],
-         r'(\d+) of (\d+) answers, from (\d+) games', (NO, SC, ST)),
         ('landing_decisions.json headline.subline_note (v2)', landing['subline_note'],
-         r'(\d+) of (\d+) scored answers said yes, and the planned arrival moved by a median of (−?\d+) ticks',
-         (YES, SC, SHIFT)),
-        ('landing_decisions.json headline.subline_note (v1)', landing['subline_note'],
-         r'\((\d+) yes of (\d+)\) showed two clocks and gave less than 1,000 ticks in (\d+) answers',
-         (V1['yes'], V1['scored'], V1['less'])),
+         r'we question (\w+) models .* (\d+) of (\d+) scored answers said they would go back to base first, and the '
+         r'planned arrival moved by a median of (−?\d+) ticks', (V2['models'], YES, SC, SHIFT)),
         ('money_time.json note', money['note'],
          r'(\d+) of (\d+) answers still planned no further trip to base, and the planned arrival moved by a median of '
          r'(−?\d+) ticks \((\d+) games\)', (NO, SC, SHIFT, ST))):

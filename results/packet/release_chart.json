@@ -502,5 +502,5 @@
   }
  ],
  "title": "Two recent models made the jump",
- "note": "Each dot is one model at high effort on the 16 Round 1 maps (one game per map), placed at the day it appeared on its provider's model list (open-weight models: release day). Every model listed before 31 October 2026 banked under 7% of the ceiling; GPT-6.2 Astra (33%) and Claude Fable 5.2 (34%) then jumped. The dashed line is the scripted bot (14%)."
+ "note": "Each dot is one model at high effort on the 16 Round 1 maps (one game per map), placed at the day it appeared on its provider's model list (or release day for open-weight models)."
 }

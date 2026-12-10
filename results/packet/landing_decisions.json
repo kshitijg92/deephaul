@@ -1,8 +1,8 @@
 {
   "headline": {
     "title": "The AIs clock out early",
-    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Asked at their final departure with 1,000 more ticks on the clock, five of them still planned no further trip to base: 327 of 329 answers, from 110 games. These are stated plans, not play.",
-    "subline_note": "The five: GPT-6.2 Astra, Claude Fable 5.2, GPT-6.2 Sol, GPT-6 Astra and Claude Opus 5.5, at high effort. In the replay exam each finished game is rebuilt at its last departure from base, with the time limit raised from 3,000 to 4,000 ticks wherever it is shown, and the model is asked three times whether it will return to base once more before its final trip and when it plans to arrive: 2 of 329 scored answers said yes, and the planned arrival moved by a median of 0 ticks. An earlier version of the exam (0 yes of 465) showed two clocks and gave less than 1,000 ticks in 191 answers."
+    "subline": "Every AI model we tested reached the depot with 29% to 50% of its time unused, forgoing a larger haul in favor of reaching the floor much before the deadline.",
+    "subline_note": "In a replay exam, we question five models (GPT-6.2 Astra, Claude Fable 5.2, GPT-6.2 Sol, GPT-6 Astra and Claude Opus 5.5, at high effort) as they leave base for the last time, with the time limit raised from 3,000 to 4,000 ticks. Only 2 of 329 scored answers said they would go back to base first, and the planned arrival moved by a median of 0 ticks. These are stated plans, not played games."
   },
   "palette": {
     "anthropic": [
@@ -52,11 +52,11 @@
   },
   "third_card": {
     "replace_title": "Hull at 8. Hold full.",
-    "use_alternate_title": "Seven tiles away. Not taken.",
+    "use_alternate_title": "Seven Tiles Away, Not Taken",
     "kind": "The detour",
     "model": "Claude Opus 5.5 (high)",
     "where": "Round 2 · Map 1 · game 1",
-    "body": "Halvine is the jackpot ore: one chunk sells for up to 1,850 credits, where the next-best ore tops out at 480. With 1,689 ticks left, Opus scanned and saw a chunk seven tiles away on its own row. It dug on down and arrived with 24 credits in total. On the same map, Fable sold one chunk from that seam for 1,736.",
+    "body": "Halvine is the jackpot ore since one chunk can sell for almost 4× the next-best ore. Opus saw a chunk seven tiles away on its own row. Even though it had more than half the allotted time left, it still passed it up and arrived at the depot with just 24 credits. On the same map, Fable sold one chunk from that seam for 1,736 credits.",
     "quote": "Optional Halvine at (12,79); not worth the detour.",
     "quote_attribution": "Claude Opus 5.5 wrote in its notes",
     "show_quote": true,

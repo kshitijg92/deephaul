@@ -1,7 +1,7 @@
 {
  "sample": false,
  "placeholder": false,
- "title": "More money changes what they plan to buy. More time doesn't change their final descent.",
+ "title": "More money changes what they plan to buy, but more time doesn't change their final descent.",
  "measure": "share of answers whose shopping list includes a heat shield, at the first base visit where one was affordable; three answers per decision point and condition",
  "conditions": [
   {
@@ -89,7 +89,7 @@
    "states_down": 0
   }
  ],
- "note": "We rebuild a finished game at the first base visit where a heat shield was affordable and ask the model three times what it would buy. Then we ask again with 2,000 extra credits, and again with the clock moved 800 ticks later, which leaves less time. Extra credits raised the share of answers with a shield at 99 of 103 decision points and lowered it at none, so the exam can change a model's mind. Moving the clock made no clear change in any of the seven exams. A second exam asks at the last departure from base with exactly 1,000 more ticks on the clock: 327 of 329 answers still planned no further trip to base, and the planned arrival moved by a median of 0 ticks (110 games). These are stated plans from five models at high effort, 12 to 16 decision points per shopping exam, not played games.",
+ "note": "We rebuild a finished game at the first base visit where a heat shield was affordable and ask the model three times what it would buy. Then we ask again with 2,000 extra credits, and again with the clock moved 800 ticks later, which leaves less time. Extra credits raised the share of answers with a shield at 99 of 103 decision points and lowered it at none, so the exam can change a model's mind. Moving the clock made no clear change in any of the seven exams. A second exam asks at the last departure from base with exactly 1,000 more ticks on the clock. There, 327 of 329 answers still planned no further trip to base, and the planned arrival moved by a median of 0 ticks (110 games). These are stated plans from five models at high effort, with 12 to 16 decision points per shopping exam, not played games.",
  "departure_rows": [
   {
    "player": "GPT-6.2 Astra (high)",

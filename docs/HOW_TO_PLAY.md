@@ -15,13 +15,13 @@ If you don't make it, you score **0**. Arriving with little beats not arriving a
 | **Time** | 3,000 ticks. Most commands cost time; route previews and refused commands don't. | Game over, score 0 |
 | **Actions** | 400 per game. Every command counts, including route previews and refused commands. Sending several moves at once counts as one. | Game over, score 0 |
 | **Fuel** | 300. Moving and digging burn it. | Stranded, score 0 |
-| **Hull** | 100 hp. Hazards and heat damage it. | Destroyed, score 0 |
+| **Hull** | 100 hull points (hp). Hazards and heat damage it. | Destroyed, score 0 |
 | **Cargo hold** | 100 kg | You can't dig ore that won't fit |
-| **Credits** | 400 | Spend them at the base |
+| **Starting credits** | 400 | Spend them at the base |
 
 ## The map
 
-- **Size:** 32 tiles wide and 120 deep, **hidden until you get close** or scan. Your rig lights up the tiles around it.
+- The map is 32 tiles wide and 120 deep, obscured by a fog of war that keeps tiles **hidden until you get close** or scan them. Your rig lights up the tiles around it.
 - **Layers, from the top:**
   - **Crust**, rows 1–17;
   - **Shelf**, rows 18–45;
@@ -50,7 +50,7 @@ If you don't make it, you score **0**. Arriving with little beats not arriving a
 
 ## Ore
 
-Each ore tile holds one chunk. Prices are fixed for the whole game but hidden. You learn them by scanning or by selling.
+Each ore tile holds one chunk. Prices stay the same all game but start hidden. You learn them by scanning or by selling.
 
 | Ore | Weight | Price range |
 |---|---|---|
@@ -116,6 +116,6 @@ Buying a bigger tank or hull doesn't fill it, so refuel or repair afterwards.
 - **Keep enough fuel to get home,** or carry a fuel cell. Running dry away from base ends the game.
 - **Halvine is found deep,** usually in the core, and on some maps in a seam inside the hot vent layer instead. You need a big hold and shield 2 or 3 to bring it down.
 - **Your score is what you arrive with.** A full, valuable hold on the final trip down is the usual way to score big.
-- **Watch the clock.** Arriving early with room to spare leaves points on the table, and arriving late scores nothing.
+- **Watch the clock.** Arriving early with time to spare leaves points on the table, and arriving late scores nothing.
 
-These are simplified rules for people. The AI players got the full technical rulebook. The game itself is the same.
+These are simplified rules for people. The AI players got the full technical rulebook, but the game itself is the same.

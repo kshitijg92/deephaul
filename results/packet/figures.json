@@ -38541,11 +38541,11 @@
   },
   "outcomes_figure": {
    "sample": false,
-   "title": "Arrival is only the first hurdle"
+   "title": "How each run ended"
   },
   "actions_figure": {
    "sample": false,
-   "title": "More actions, not always more haul",
+   "title": "More actions don't always mean more haul",
    "types": [
     {
      "id": "moves",

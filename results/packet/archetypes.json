@@ -282,7 +282,7 @@
    ],
    "achilles_heel": {
     "text": "The notes limit. 129 of its replies were thrown away because the note ran over 2,000 characters, at least one in every one of its 32 games; Opus, Sonnet, Astra, Sol and DeepSeek had 0, GLM 55.",
-    "short": "The notes limit: 129 replies thrown away for notes over 2,000 characters, at least one in all 32 games."
+    "short": "The notes limit: Writes long, verbose notes over 2,000 characters. 129 replies thrown, at least once in every game."
    },
    "signature_moment": {
     "folder": "R2_rep2",
@@ -630,7 +630,7 @@
    ],
    "achilles_heel": {
     "text": "The small hold. 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31); it had Halvine aboard in 9 of 31 arrivals, Astra in 29 of 31.",
-    "short": "The small hold: 26 of its 31 arrivals finished on the 100 kg starting hold (Fable 1 of 32, Astra 2 of 31)."
+    "short": "The small hold: Finished 26/31 arrivals on the 100 kg starting hold."
    },
    "signature_moment": {
     "folder": "R2",
@@ -971,7 +971,7 @@
    ],
    "achilles_heel": {
     "text": "No repair kit. In 26 of 32 games its hull fell to 36 or less below ground, and at that moment it had a kit in hand 0 times; Astra had one 12 times out of 18.",
-    "short": "No repair kit: in 26 of 32 games its hull dropped to 36/100 or less underground, with a kit in hand 0 times."
+    "short": "No repair kit: In 26/32 games its hull dropped to < 37% while underground, with no repair kit in hand."
    },
    "signature_moment": {
     "folder": "R2",
@@ -1036,7 +1036,7 @@
    "model": "GPT-6.2 Astra",
    "setting": "high",
    "name": "The Bruiser",
-   "tagline": "Takes five hits a game, patches up, and still brings home the fullest hold.",
+   "tagline": "Takes 5 hits a game, patches up, but still brings home the fullest hold.",
    "games": 32,
    "hits_rank": {
     "rank": 5,
@@ -1325,7 +1325,7 @@
    ],
    "achilles_heel": {
     "text": "It lets the hull run very low. The hull fell to 36 or less below ground in 18 of its 32 games (Fable 2, Sol 6, Opus 9), and its median lowest hull in a game is 36.",
-    "short": "It runs with a damaged hull. In 18 of its 32 games the health of the hull fell to 36/100 or less."
+    "short": "Keeps running on a damaged hull, and in 18/32 games, hull health fell to < 37%."
    },
    "fullest_hold": {
     "text": "\"Fullest hold\" in the tagline: it arrives with the most Halvine of the eight players, 5.97 chunks on average over its 31 arrivals (Fable 4.78, Sol 3.35)."
@@ -1669,7 +1669,7 @@
    ],
    "achilles_heel": {
     "text": "The small bag. 12 of its 31 arrivals finished on the 100 kg starting hold, which fits one chunk of Halvine; Astra did that in 2 of 31 arrivals and Fable in 1 of 32.",
-    "short": "The small bag: 12 of its 31 arrivals finished on the 100 kg starting hold (Astra 2 of 31, Fable 1 of 32)."
+    "short": "The small bag: Often skips the hold upgrade. In 12/31 arrivals it still had the 100 kg starting hold."
    },
    "signature_moment": {
     "folder": "R2",
@@ -1964,7 +1964,7 @@
    ],
    "achilles_heel": {
     "text": "Thin earnings. Its median arrival banks 547 credits and 18 of its 24 arrivals banked under 1,000; the scripted bot outscored it in 19 of 32 games.",
-    "short": "Thin earnings: its median arrival banks 547 credits, and 18 of its 24 arrivals banked under 1,000."
+    "short": "Thin earnings: Median arrival banks 547 credits, and 18/24 arrivals banked less than 1,000."
    },
    "signature_moment": {
     "folder": "R2_pplx",
@@ -2038,7 +2038,7 @@
    "model": "GLM 5.3 Flash",
    "setting": "high",
    "name": "The Armchair Strategist",
-   "tagline": "Opens with a 900-character plan and, in 17 games of 32, never gets below the lode.",
+   "tagline": "Opens with a 900-character plan, yet in 17/32 games, it never gets below the lode (rows 46 to 69).",
    "games": 32,
    "stats": [
     {
@@ -2295,7 +2295,7 @@
    ],
    "achilles_heel": {
     "text": "It quits. It ended its own run in 8 of 32 games, more than any other player at its main setting (Sonnet 4; Astra, Opus and DeepSeek 1; Fable and Sol 0); in 4 of the 8 it was standing at the base.",
-    "short": "It quits: it ended its own run in 8 of 32 games, more than any other player at its main setting."
+    "short": "It quits: Ended its own run in 8/32 games, more than any other player at its main setting."
    },
    "signature_moment": {
     "folder": "R2_pplx_rep2",
@@ -2342,7 +2342,7 @@
    "model": "Scripted bot",
    "setting": "reference",
    "name": "The Metronome",
-   "tagline": "Twelve shifts a game, no notes, and at the depot with 148 ticks to spare.",
+   "tagline": "Twelve trips a game and reaches the depot with 148 ticks to spare.",
    "games": 16,
    "stats": [
     {
@@ -2609,7 +2609,7 @@
    ],
    "achilles_heel": {
     "text": "It cannot change its mind. It bought 12 repair kits across 8 games and used none of them, though its hull fell to 36 or less in 7 games and 2 rigs were destroyed; it also never buys the fuel-saving auger (0 of 16 games).",
-    "short": "It cannot change its mind: it bought 12 repair kits across 8 games and used none of them."
+    "short": "Cannot change its mind. Bought 12 repair kits across 8 games and did not use any."
    },
    "signature_moment": {
     "folder": "R2_bot",
@@ -3538,7 +3538,7 @@
    ],
    "achilles_heel": {
     "text": "The small bag. It kept the 100 kg starting hold, which fits one Halvine chunk, in 17 of 32 games and never bought hold tiers 3 or 4; 17 of its 31 arrivals finished on the starting hold (GPT-6.2 Astra 2 of 31, Sol 12, Opus 26). It had Halvine aboard in 16 of 31 arrivals; GPT-6.2 Astra in 29.",
-    "short": "The small bag: it kept the 100 kg starting hold in 17 of 32 games and never bought hold tiers 3 or 4."
+    "short": "The small bag: Kept the 100 kg starting hold in 17/32 games and never bought hold tiers 3 or 4."
    },
    "signature_moment": {
     "folder": "R2_gen_rep2",

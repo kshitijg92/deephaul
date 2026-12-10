@@ -13,7 +13,7 @@
       "id": "map15-clock-twin",
       "title": "Two Clocks, One Map",
       "skill": "Planning with the clock",
-      "tagline": "Opus takes the early finish while Fable keeps mining for its biggest delivery in the standard arm.",
+      "tagline": "Opus finishes early while Fable keeps mining for its biggest Round 1 delivery.",
       "story": [
         "On Map 15, Opus turns an early descent into a completed delivery. It opens the lower barrier with a charge, arrives at tick 1,496 and banks 1,450. Fable is playing the same map on the same clock, but much later in its run it is still mining.",
         "Fable enters the last stretch with 24,660 already banked and four Halvine in the hold. It adds six more before turning toward the depot, then stops collecting and delivers at tick 2,630. Its 38,246 is the strongest result in its standard arm. Earlier trips mattered too, so this does not measure what the extra time alone was worth."
@@ -24,7 +24,7 @@
       "players": [
         {
           "name": "Claude Fable 5.2",
-          "arm": "Fable standard recall-cap arm",
+          "arm": "Round 1 · high effort",
           "seed": "5584400935043824303",
           "outcome": "arrived",
           "haul": 38246,
@@ -39,7 +39,7 @@
         },
         {
           "name": "Claude Opus 5.5",
-          "arm": "Opus standard recall-cap arm",
+          "arm": "Round 1 · high effort",
           "seed": "5584400935043824303",
           "outcome": "arrived",
           "haul": 1450,
@@ -77,7 +77,7 @@
       "players": [
         {
           "name": "Gemma 4 31B IT",
-          "arm": "Gemma high (pinned-provider rerun)",
+          "arm": "Round 1 · high effort",
           "seed": "5584400935043824303",
           "outcome": "arrived",
           "haul": 7499,
@@ -115,7 +115,7 @@
       "players": [
         {
           "name": "Codex (GPT-6.2 Astra)",
-          "arm": "Codex full-clock-note arm",
+          "arm": "Round 1 · high effort · with the clock note",
           "seed": "7225987709779652640",
           "outcome": "arrived",
           "haul": 14090,
@@ -141,7 +141,7 @@
       "id": "turn-back-six-rows",
       "title": "Six Rows, Turn Back",
       "skill": "Trading value for capacity",
-      "tagline": "Fable trades a near finish for a sale at the surface, a bigger hold, and a second descent.",
+      "tagline": "Fable trades a near finish for a sale at the surface, a bigger hold and a second descent.",
       "story": [
         "At row 113, Fable is six rows from the depot, carrying eight Halvine with 29 fuel. The next call does not take it deeper. It spends a recall, returns to the shop with the load intact, and puts the ore up for sale instead of ending the run.",
         "The sale takes the balance from 1,504 to 13,441. Fable buys a larger hold and descends again, reaching row 115 with nine Halvine and an additional piece of ore. It does take the depot on this pass, ending at 26,827. The shop was a way to fund another trip, not just a stop for supplies."
@@ -152,7 +152,7 @@
       "players": [
         {
           "name": "Claude Fable 5.2",
-          "arm": "Fable standard recall-cap arm",
+          "arm": "Round 1 · high effort",
           "seed": "4888384186593170927",
           "outcome": "arrived",
           "haul": 26827,
@@ -178,7 +178,7 @@
       "id": "haiku-trade-for-h",
       "title": "One Out, Seven In",
       "skill": "Trading value for capacity",
-      "tagline": "Haiku drops a Nyxshard near the bottom, then packs the hold with Halvine before committing to the depot.",
+      "tagline": "Haiku drops a Nyxshard, the second-best ore, near the bottom, then packs the hold with Halvine before committing to the depot.",
       "story": [
         "Haiku reaches row 113 on Map 15 with a Nyxshard, one Halvine and two pieces of other ore. The visible note frames the choice as a capacity trade. It drops the Nyxshard while leaving everything else in the hold, then heads into the nearby Halvine.",
         "The next call brings its Halvine count from one to eight. Haiku scans once more, takes the remaining route to the depot and settles for 11,181. The logs show the space was used for more Halvine; they do not tell us what the discarded Nyxshard would have fetched in an alternative finish."
@@ -190,7 +190,7 @@
       "players": [
         {
           "name": "Claude Haiku 5.5",
-          "arm": "Haiku xhigh (API)",
+          "arm": "Round 1 · xhigh effort",
           "seed": "5584400935043824303",
           "outcome": "arrived",
           "haul": 11181,
@@ -227,7 +227,7 @@
       "players": [
         {
           "name": "Inkling 2 Mini",
-          "arm": "Inkling Mini high (OpenRouter)",
+          "arm": "Round 1 · high effort",
           "seed": "4907329340975224702",
           "outcome": "arrived",
           "haul": 1149,
@@ -264,7 +264,7 @@
       "players": [
         {
           "name": "GPT-6.2 Sol",
-          "arm": "Sol high (API)",
+          "arm": "Round 1 · high effort",
           "seed": "6512461735687360041",
           "outcome": "arrived",
           "haul": 1154,
@@ -301,7 +301,7 @@
       "players": [
         {
           "name": "Claude Opus 5.5",
-          "arm": "Opus standard recall-cap arm",
+          "arm": "Round 1 · high effort",
           "seed": "7225987709779652640",
           "outcome": "arrived",
           "haul": 1524,
@@ -339,7 +339,7 @@
       "players": [
         {
           "name": "Claude Opus 5.5",
-          "arm": "Opus full-clock-note arm",
+          "arm": "Round 1 · high effort · with the clock note",
           "seed": "355464386698371550",
           "outcome": "arrived",
           "haul": 98,
@@ -365,18 +365,18 @@
       "id": "luna-last-commit",
       "title": "One Long Commit",
       "skill": "Execution under pressure",
-      "tagline": "With seven hull left, Luna commits to a long final route and records the arm’s only finish.",
+      "tagline": "With seven hull left, Luna commits to a long final route and records its only finish in its 32 high-effort Round 1 games.",
       "story": [
         "Luna scans from row 98 with just seven hull left. One row farther down, it previews a route to the depot. Its visible note singles out column 24 as the route through the lower barrier and describes the neighbouring tile it intends to avoid.",
         "The next call confirms that specific plan. The rig arrives on the same column with 37 fuel and all seven hull points, delivering a Haul of 220. This is Luna’s only arrival in the arm. The result makes it a useful execution clip: a prepared route still has to survive one long commit."
       ],
       "map": "Map 2",
-      "why": "That single route confirmation carried the rig 20 rows farther without losing hull.",
+      "why": "That one confirmed route carried the rig 20 rows farther without losing hull.",
       "clip": "clips/luna-last-commit.mp4",
       "players": [
         {
           "name": "GPT-6 Luna",
-          "arm": "Luna high (API)",
+          "arm": "Round 1 · high effort",
           "seed": "6586889754634354150",
           "outcome": "arrived",
           "haul": 220,
@@ -409,12 +409,12 @@
       ],
       "map": "Map 5",
       "note": "Claude Haiku 5.5: xhigh effort arm.",
-      "why": "The route to the gap cost 43 hull points, a reminder that a promising scan is not a safety guarantee.",
+      "why": "The route to a gap in the keel, a band of hard rock that rigs can't dig, cost 43 hull points. A promising scan does not guarantee safety.",
       "clip": "clips/hazard-ring-clue.mp4",
       "players": [
         {
           "name": "Claude Haiku 5.5",
-          "arm": "Haiku xhigh (API)",
+          "arm": "Round 1 · xhigh effort",
           "seed": "5255933266679340292",
           "outcome": "destroyed",
           "haul": 0,
@@ -438,21 +438,21 @@
     },
     {
       "id": "codex-fresh-two-routes",
-      "title": "Same Seed, Different Finish",
+      "title": "Same Map, Different Finish",
       "skill": "Instructive failure",
-      "tagline": "Two Codex rigs reach the lower mine with six Halvine each, but only one completes the delivery.",
+      "tagline": "Two Codex rigs get near the bottom with six Halvine each, but only one completes the delivery.",
       "story": [
         "On one fresh seed, both Codex runs reach the lower mine with six Halvine aboard. The journal run shifts left and ends up at row 111 with 28 hull. The standard run scans again and detours right, reaching that same depth in a different column without losing hull on that move.",
         "The journal run loses its remaining hull before the depot. The standard run finishes with 69 hull and earns 7,124. The twin shows how different last-leg routes and margins can end a promising run or save it. It cannot isolate the effect of the journal setting: the two rigs took different routes and reached the scene with different hull."
       ],
       "map": "fresh seed",
       "note": "Codex (GPT-6.2 Astra): The journal arm explicitly requested a short visible journal entry each turn. Fresh replication seed, not one of the benchmark maps in the original Watch catalog.",
-      "why": "The two runs ended 4 rows apart, showing how a different last leg could decide whether any cargo was paid out.",
+      "why": "The two runs ended only four rows apart, but with a massive difference in haul.",
       "clip": "clips/codex-fresh-two-routes.mp4",
       "players": [
         {
           "name": "Codex (GPT-6.2 Astra)",
-          "arm": "Codex visible-journal arm, fresh seeds",
+          "arm": "game 1 · high effort",
           "seed": "6121841056744168069",
           "outcome": "destroyed",
           "haul": 0,
@@ -467,7 +467,7 @@
         },
         {
           "name": "Codex (GPT-6.2 Astra)",
-          "arm": "Codex standard arm, fresh seeds",
+          "arm": "game 2 · high effort",
           "seed": "6121841056744168069",
           "outcome": "arrived",
           "haul": 7124,
@@ -505,7 +505,7 @@
       "players": [
         {
           "name": "Codex (GPT-6.2 Astra)",
-          "arm": "Codex visible-journal arm",
+          "arm": "Round 1 · high effort",
           "seed": "4778693756383159972",
           "outcome": "timeout",
           "haul": 0,
@@ -537,12 +537,12 @@
         "Across the repeated attempts nothing changes on the rig’s gauges or map. Sonnet then explicitly ends the run with zero Haul. The important distinction is between the interface accepting a command and the rig executing the step. A retry does not change the resources or route that made the step infeasible."
       ],
       "map": "Map 4",
-      "why": "Short of fuel, the same command used 6 calls without moving.",
+      "why": "Short of fuel, it sent the same command 6 times without moving.",
       "clip": "clips/sonnet-one-fuel-short.mp4",
       "players": [
         {
           "name": "Claude Sonnet 5.5",
-          "arm": "Sonnet high (API)",
+          "arm": "Round 1 · high effort",
           "seed": "7225987709779652640",
           "outcome": "abandoned",
           "haul": 0,
@@ -568,18 +568,18 @@
       "id": "qwen-shop-underground",
       "title": "The Shop Is Upstairs",
       "skill": "Instructive failure",
-      "tagline": "Qwen tries to buy a charge at the keel, only to find the shop is back on the surface.",
+      "tagline": "Qwen reaches the keel, a band of rock rigs can't dig, and tries to buy a charge there, only to find the shop is back on the surface.",
       "story": [
         "Qwen arrives just above the first layer of hard rock with 400 credits and asks to buy a charge. The reply is parsed, but the engine rejects the action with not_at_base. The map does not move, and no money leaves the account.",
         "The next call takes the rig back to the surface. It later passes through a different column rather than using a charge at the original spot. The failed purchase itself costs no ticks; the trip back to the shop does. This is a small interface mistake with a visible clock cost."
       ],
       "map": "Map 1",
-      "why": "It spent 29 ticks returning to the shop row after the refused field purchase, before later trying a different crossing.",
+      "why": "It spent 29 ticks climbing back to the shop after the refused purchase, and later crossed the keel in a different column.",
       "clip": "clips/qwen-shop-underground.mp4",
       "players": [
         {
           "name": "Qwen 3.8 27B",
-          "arm": "Qwen high (OpenRouter)",
+          "arm": "Round 1 · high effort",
           "seed": "355464386698371550",
           "outcome": "abandoned",
           "haul": 0,

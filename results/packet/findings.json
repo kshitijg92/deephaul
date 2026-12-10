@@ -52,7 +52,7 @@
         "_se": 0.0012
       }
     ],
-    "note": "Each map has a ceiling: an upper bound on the credits any run could bank there. A game's share is what it banks at the depot divided by that ceiling; a game that doesn't reach the depot scores zero. For example, on map 2 the ceiling is 27,341 credits; Claude Fable 5.2 banked 10,288 there in its first game, a share of 0.38. Each bar is the mean over the 16 Round 2 maps, two games per map (one for the scripted bot)."
+    "note": "Each map has a ceiling, an upper bound on the credits any run could bank there. A game's share is what it banks at the depot divided by that ceiling, so a game that doesn't reach the depot scores zero. On map 2, for example, the ceiling is 27,341 credits and Claude Fable 5.2 banked 10,288 in its first game, a share of 0.38. Each bar averages the 16 Round 2 maps, two games per map (one for the scripted bot)."
   },
   "race": {
     "file": "data/race_map13.json",
@@ -70,10 +70,10 @@
       {
         "sample": false,
         "kind": "The return",
-        "title": "26.4× the haul",
+        "title": "26.4× the Haul",
         "model": "Claude Fable 5.2 (high) / Claude Opus 5.5 (high)",
         "where": "Round 1 · Map 15 · game 1",
-        "body": "Fable finished 1,134 ticks later and brought back 36,796 more credits. Getting down first and bringing back the most are different objectives.",
+        "body": "Opus arrived in about half the allotted time, whereas Fable finished 1,134 ticks later but brought back 36,796 more credits.",
         "quote": null,
         "watch": null,
         "clip": null,
@@ -82,10 +82,10 @@
       {
         "sample": false,
         "kind": "The clock",
-        "title": "370 ticks left",
+        "title": "370 Ticks Left",
         "model": "Claude Fable 5.2 (high)",
         "where": "Round 1 · Map 15 · game 1",
-        "body": "Fable used 88% of the 3,000-tick budget, but only 101 of 400 calls. Time and actions are separate constraints.",
+        "body": "Fable used 88% of the 3,000-tick budget, but only 101 of its 400 actions. Time and actions are independent constraints.",
         "quote": null,
         "watch": null,
         "clip": null,
@@ -144,7 +144,7 @@
       {
         "sample": false,
         "kind": "The detour",
-        "title": "Seven tiles away. Not taken.",
+        "title": "Seven Tiles Away, Not Taken",
         "model": "Claude Opus 5.5 (high)",
         "where": "Round 2 · Map 1 · game 1",
         "body": "With 1,689 ticks left, Opus scanned and saw a chunk of Halvine seven tiles away on its own row. It dug on down and arrived at tick 1,562 with 24 credits. In another game on this map, Fable sold one chunk from that seam for 1,736.",

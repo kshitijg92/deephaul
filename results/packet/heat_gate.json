@@ -2,7 +2,7 @@
  "sample": false,
  "placeholder": false,
  "label": "Over both games per map, 12 destroyed rigs had entered the heat rows on a thin shield. Five models never did (0 of 158 games).",
- "note": "Counting all Round 2 games (both per map) that reached the heat rows (78 to 81), where every dig damages a rig unless its shield is at tier 3 or more. Claude Fable 5.2, GPT-6.2 Astra, GPT-6 Astra, GPT-6.2 Sol and Claude Opus 5.5 never entered them on a thinner shield (0 of 158 games) and never lost a rig. Claude Sonnet 5.5, GLM 5.3 Flash and DeepSeek V4.1 Flash did so in 14 of 74 games; 12 of those 14 rigs were destroyed, about a third of their 36 lost rigs.",
+ "note": "Rows 78 to 81 are the heat rows, where every dig damages a rig unless its shield is at tier 3 or more. Of the Round 2 games that reached them, Claude Sonnet 5.5, GLM 5.3 Flash and DeepSeek V4.1 Flash went in on a thinner shield in 14 of 74 and lost the rig in 12, about a third of their 36 lost rigs. The other five models never did (0 of 158) and never lost a rig.",
  "rows": [
   {
    "player": "Claude Fable 5.2 (high)",

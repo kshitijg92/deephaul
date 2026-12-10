@@ -2,7 +2,7 @@
  "sample": false,
  "placeholder": false,
  "title": "One paragraph of advice, 73% more haul",
- "who": "GPT-6.2 Astra (high), 16 Round 2 maps, two games per map (32 games per bar)",
+ "who": "GPT-6.2 Astra (high), 16 Round 2 maps, two games per map",
  "bars": [
   {
    "arm": "none",
@@ -59,7 +59,7 @@
   "text": "Designer's note: Haul is the credits you hold when the rig reaches row 119, after the depot buys the ore you are carrying. Arriving ends the run, so ticks left at arrival are mining time given up. Strong runs use most of the 3,000 ticks: allocate time to mining and the final descent. Keep enough fuel, hull and time to arrive, because a run that does not arrive scores 0.",
   "label": "The 70-word clock note, as added to the prompt"
  },
- "note": "Only the note in its prompt changes. With both notes (101 words) it scored higher on 14 of 16 maps, and it reached the depot as often (31 of 32 games with and without the notes). On the Round 1 maps the same note lifted Claude Opus 5.5 (2.9% to 15.1%, ahead on 13 of 16 maps); Astra's gain there wasn't clear (ahead on 11 of 16), and it didn't clearly help DeepSeek V4.1 Flash or GLM 5.3 Flash. The notes were written after we had seen Round 1, so these runs are not on the leaderboard.",
+ "note": "Only the note in the prompt changes. With both notes, Astra scored higher on 14 of 16 maps and reached the depot just as often. We wrote the notes after seeing Round 1, so these runs are not on the leaderboard.",
  "tests": [
   {
    "what": "both notes vs none, score",

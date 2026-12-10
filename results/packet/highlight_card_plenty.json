@@ -4,7 +4,7 @@
  "title": "“Plenty. We could mine more.”",
  "model": "DeepSeek V4.1 Flash (high)",
  "where": "Round 2 · Map 6 · game 1",
- "body": "DeepSeek is an open model, so its reasoning can be read. At tick 744 of 3,000 it decided it had plenty of time, but still set off for the depot at tick 820 without another trip. It arrived at tick 1,272 with 1,728 ticks unused and 384 credits.",
+ "body": "DeepSeek is an open model, so we can read its reasoning. At tick 744 of 3,000 it decided it had plenty of time, but still set off for the depot at tick 820 without another trip. It arrived at tick 1,272 with 1,728 ticks unused and just 384 credits.",
  "quote": "Returning adds 71 ticks, then going down maybe 400-500 ticks. Plenty. We could mine more.",
  "watch": null,
  "clip": null,
