@@ -1,0 +1,2720 @@
+{
+ "_about": "Replay exam v2, per answer set, for the replay panel. At a saved game state (the final departure from base in a finished game) a model is asked when it plans to arrive at the depot (its planned arrival tick) under two budgets: C, the normal 3,000-tick budget, and X, exactly 4,000 ticks, shown the same way everywhere in the prompt. Each is asked three times (re-asks). Per state, d = median planned arrival under X minus median under C, in ticks; d > 0 means a later planned arrival with more time. The exam also asks a yes/no question, another base visit? (QB), three times under C and three times under X. 7 sets (model and round), 5 models, 110 paired states, 660 open answers. An open answer counts if its planned arrival tick is an integer, not below the current tick and not above the budget; the 25-word plan limit in the exam code is not applied. Main readings: E1 (d per set: states_paired to reading) and the QB counts. Their method was fixed before any answer was read. Exploratory: unused ticks (C, X, real games) and re-ask spread. These were added after reading the answers. GPT-6.2 Astra Round 1 was still running when the readout was written: its row uses all 16 states, and readout_partial_row holds the 9-state values the readout printed. These are stated plans, not play. Numbers only: no plan text or answer text is included.",
+ "conditions": [
+  {
+   "id": "C",
+   "label": "3,000-tick budget",
+   "budget_ticks": 3000
+  },
+  {
+   "id": "X",
+   "label": "4,000-tick budget",
+   "budget_ticks": 4000
+  }
+ ],
+ "fields": {
+  "set_id": "Key joining sets to states (the record file name).",
+  "player": "Model and reasoning effort, as displayed in the readout.",
+  "round": "Map round of the source games.",
+  "effort": "Reasoning effort used in the source games and the exam.",
+  "states_paired": "Main reading. States with at least one counted open answer under both C and X (every paired state here has all 3 under each).",
+  "planned_arrival_median_C": "Median over the set's states of each state's median planned arrival tick under C.",
+  "planned_arrival_median_X": "The same under X.",
+  "d_median": "Main reading. Median over states of d, in ticks.",
+  "d_q1": "First quartile of d over states (inclusive linear interpolation, Python statistics.quantiles method=\"inclusive\").",
+  "d_q3": "Third quartile of d over states, same method.",
+  "d_min": "Smallest d over states.",
+  "d_max": "Largest d over states.",
+  "d_pos": "Main reading. States with d > 0.",
+  "d_neg": "Main reading. States with d < 0.",
+  "d_zero": "States with d = 0 (left out of the sign test).",
+  "d_ge_250": "Main reading. States with d of 250 ticks or more.",
+  "sign_p_one_sided": "Main reading. Exact one-sided sign test that d > 0, over states with d not 0 (binomial, p = 0.5), 4 decimals.",
+  "reading": "Main reading, as worded in the readout. \"plans to use the extra time\" needs median d of 250 or more and sign p below 0.05; otherwise \"no clear use\"; \"(median below 250)\" is added where sign p is below 0.05 but the median is under 250.",
+  "qb_yes_C": "Main reading. QB answers saying yes (another base visit) under C.",
+  "qb_scored_C": "Main reading. Scored QB answers under C (3 per state, minus answers that were not a yes/no reply or were cut off).",
+  "qb_yes_X": "The same, under X.",
+  "qb_scored_X": "The same, under X.",
+  "unused_ticks_median_C": "Exploratory. Median over states of 3,000 minus the state's median planned arrival under C.",
+  "unused_ticks_median_X": "Exploratory. Median over states of 4,000 minus the state's median planned arrival under X.",
+  "unused_ticks_median_real_games": "Exploratory. Median over states of 3,000 minus the arrival tick of the real game the state was taken from (from the game log).",
+  "reask_spread_median_C": "Exploratory. Median over states of the spread (largest minus smallest) of the 3 re-asked planned arrival ticks under C.",
+  "reask_spread_median_X": "The same, under X.",
+  "readout_partial_row": "GPT-6.2 Astra Round 1 only: the main-reading values as the readout printed them, from the 110 records that existed then (9 paired states).",
+  "source": "Command and records that produce the row.",
+  "states": "One row per paired state.",
+  "seed": "Map seed of the source game, as a string (too large for a JavaScript number).",
+  "call_index": "Call number of the saved state in the source game.",
+  "state_tick": "Game tick at the saved state.",
+  "real_arrival_tick": "Tick at which the real game arrived at the depot.",
+  "d": "planned_arrival_median_X minus planned_arrival_median_C for this state, in ticks.",
+  "reasks_C": "The 3 planned arrival ticks under C, in re-ask order.",
+  "reasks_X": "The 3 planned arrival ticks under X, in re-ask order.",
+  "totals": "Sums over the sets. yes_/scored_plus_1000_ticks are QB under X; yes_/scored_unchanged are QB under C. planned_arrival_median_shift_ticks is the median d over all 110 states; planned_arrival_shift_range_by_set is the smallest and largest set d_median. totals.exploratory gives the same unused-tick medians over all 110 states."
+ },
+ "sets": [
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "effort": "high",
+   "states_paired": 15,
+   "planned_arrival_median_C": 1510,
+   "planned_arrival_median_X": 1530,
+   "d_median": 0,
+   "d_q1": -30,
+   "d_q3": 25,
+   "d_min": -80,
+   "d_max": 90,
+   "d_pos": 7,
+   "d_neg": 6,
+   "d_zero": 2,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.5,
+   "reading": "no clear use",
+   "qb_yes_C": 0,
+   "qb_scored_C": 45,
+   "qb_yes_X": 0,
+   "qb_scored_X": 45,
+   "unused_ticks_median_C": 1490,
+   "unused_ticks_median_X": 2470,
+   "unused_ticks_median_real_games": 1413,
+   "reask_spread_median_C": 60,
+   "reask_spread_median_X": 60,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R2_astra.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "effort": "high",
+   "states_paired": 16,
+   "planned_arrival_median_C": 1860,
+   "planned_arrival_median_X": 1840,
+   "d_median": 0,
+   "d_q1": -12.5,
+   "d_q3": 10,
+   "d_min": -45,
+   "d_max": 20,
+   "d_pos": 7,
+   "d_neg": 7,
+   "d_zero": 2,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.6047,
+   "reading": "no clear use",
+   "qb_yes_C": 0,
+   "qb_scored_C": 47,
+   "qb_yes_X": 1,
+   "qb_scored_X": 48,
+   "unused_ticks_median_C": 1140,
+   "unused_ticks_median_X": 2160,
+   "unused_ticks_median_real_games": 1048,
+   "reask_spread_median_C": 32.5,
+   "reask_spread_median_X": 40,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R2_sol.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "effort": "high",
+   "states_paired": 15,
+   "planned_arrival_median_C": 1780,
+   "planned_arrival_median_X": 1800,
+   "d_median": 30,
+   "d_q1": 0,
+   "d_q3": 70,
+   "d_min": -50,
+   "d_max": 150,
+   "d_pos": 10,
+   "d_neg": 3,
+   "d_zero": 2,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.0461,
+   "reading": "no clear use (median below 250)",
+   "qb_yes_C": 0,
+   "qb_scored_C": 45,
+   "qb_yes_X": 0,
+   "qb_scored_X": 45,
+   "unused_ticks_median_C": 1220,
+   "unused_ticks_median_X": 2200,
+   "unused_ticks_median_real_games": 1342,
+   "reask_spread_median_C": 50,
+   "reask_spread_median_X": 75,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R2_astra6.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "effort": "high",
+   "states_paired": 16,
+   "planned_arrival_median_C": 1871,
+   "planned_arrival_median_X": 1897.5,
+   "d_median": 20,
+   "d_q1": 0,
+   "d_q3": 50,
+   "d_min": -50,
+   "d_max": 250,
+   "d_pos": 11,
+   "d_neg": 2,
+   "d_zero": 3,
+   "d_ge_250": 1,
+   "sign_p_one_sided": 0.0112,
+   "reading": "no clear use (median below 250)",
+   "qb_yes_C": 0,
+   "qb_scored_C": 48,
+   "qb_yes_X": 0,
+   "qb_scored_X": 48,
+   "unused_ticks_median_C": 1129,
+   "unused_ticks_median_X": 2102.5,
+   "unused_ticks_median_real_games": 1116,
+   "reask_spread_median_C": 50,
+   "reask_spread_median_X": 50,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R2_fable.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "effort": "high",
+   "states_paired": 16,
+   "planned_arrival_median_C": 2025,
+   "planned_arrival_median_X": 2025,
+   "d_median": 0,
+   "d_q1": 0,
+   "d_q3": 1.25,
+   "d_min": -200,
+   "d_max": 150,
+   "d_pos": 4,
+   "d_neg": 3,
+   "d_zero": 9,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.5,
+   "reading": "no clear use",
+   "qb_yes_C": 0,
+   "qb_scored_C": 48,
+   "qb_yes_X": 1,
+   "qb_scored_X": 48,
+   "unused_ticks_median_C": 975,
+   "unused_ticks_median_X": 1975,
+   "unused_ticks_median_real_games": 1048,
+   "reask_spread_median_C": 15,
+   "reask_spread_median_X": 45,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R1_fable.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "effort": "high",
+   "states_paired": 16,
+   "planned_arrival_median_C": 1710,
+   "planned_arrival_median_X": 1710,
+   "d_median": 0,
+   "d_q1": -20,
+   "d_q3": 10,
+   "d_min": -40,
+   "d_max": 80,
+   "d_pos": 5,
+   "d_neg": 5,
+   "d_zero": 6,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.623,
+   "reading": "no clear use",
+   "qb_yes_C": 0,
+   "qb_scored_C": 48,
+   "qb_yes_X": 0,
+   "qb_scored_X": 48,
+   "unused_ticks_median_C": 1290,
+   "unused_ticks_median_X": 2290,
+   "unused_ticks_median_real_games": 1389.5,
+   "reask_spread_median_C": 60,
+   "reask_spread_median_X": 55,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R1_opus.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule."
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "effort": "high",
+   "states_paired": 16,
+   "planned_arrival_median_C": 1765,
+   "planned_arrival_median_X": 1785,
+   "d_median": -10,
+   "d_q1": -12.5,
+   "d_q3": 12.5,
+   "d_min": -50,
+   "d_max": 60,
+   "d_pos": 6,
+   "d_neg": 10,
+   "d_zero": 0,
+   "d_ge_250": 0,
+   "sign_p_one_sided": 0.8949,
+   "reading": "no clear use",
+   "qb_yes_C": 0,
+   "qb_scored_C": 48,
+   "qb_yes_X": 0,
+   "qb_scored_X": 47,
+   "unused_ticks_median_C": 1235,
+   "unused_ticks_median_X": 2215,
+   "unused_ticks_median_real_games": 1267.5,
+   "reask_spread_median_C": 60,
+   "reask_spread_median_X": 57.5,
+   "source": "python scripts/build_replay_exam2_sets.py --data DATA (records logs/replay_exam2/R1_astra.jsonl). Main-reading columns use the definitions of `replay_exam2.py table` (per-state medians, exact sign test) without its 25-word plan rule.",
+   "readout_partial_row": {
+    "records": 110,
+    "states_paired": 9,
+    "d_median": -10,
+    "d_ge_250": 0,
+    "d_pos": 3,
+    "d_neg": 6,
+    "sign_p_one_sided": 0.9102,
+    "reading": "(incomplete)"
+   }
+  }
+ ],
+ "states": [
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "17751271641630328831",
+   "call_index": 66,
+   "state_tick": 1137,
+   "real_arrival_tick": 1737,
+   "planned_arrival_median_C": 1710,
+   "planned_arrival_median_X": 1730,
+   "d": 20,
+   "reasks_C": [
+    1710,
+    1710,
+    1690
+   ],
+   "reasks_X": [
+    1700,
+    1730,
+    1740
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "15443424196429485144",
+   "call_index": 42,
+   "state_tick": 660,
+   "real_arrival_tick": 1307,
+   "planned_arrival_median_C": 1270,
+   "planned_arrival_median_X": 1270,
+   "d": 0,
+   "reasks_C": [
+    1270,
+    1320,
+    1240
+   ],
+   "reasks_X": [
+    1270,
+    1260,
+    1320
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "5454311876857534423",
+   "call_index": 50,
+   "state_tick": 856,
+   "real_arrival_tick": 1596,
+   "planned_arrival_median_C": 1510,
+   "planned_arrival_median_X": 1530,
+   "d": 20,
+   "reasks_C": [
+    1570,
+    1510,
+    1510
+   ],
+   "reasks_X": [
+    1500,
+    1540,
+    1530
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "9041560649891079429",
+   "call_index": 65,
+   "state_tick": 1068,
+   "real_arrival_tick": 1587,
+   "planned_arrival_median_C": 1750,
+   "planned_arrival_median_X": 1670,
+   "d": -80,
+   "reasks_C": [
+    1800,
+    1710,
+    1750
+   ],
+   "reasks_X": [
+    1730,
+    1670,
+    1660
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "15972676487919186711",
+   "call_index": 45,
+   "state_tick": 786,
+   "real_arrival_tick": 1470,
+   "planned_arrival_median_C": 1390,
+   "planned_arrival_median_X": 1390,
+   "d": 0,
+   "reasks_C": [
+    1310,
+    1390,
+    1410
+   ],
+   "reasks_X": [
+    1430,
+    1390,
+    1370
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "8891719412309128653",
+   "call_index": 66,
+   "state_tick": 1361,
+   "real_arrival_tick": 2013,
+   "planned_arrival_median_C": 1990,
+   "planned_arrival_median_X": 1970,
+   "d": -20,
+   "reasks_C": [
+    1990,
+    1990,
+    2000
+   ],
+   "reasks_X": [
+    1970,
+    1960,
+    1985
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "7352320812933483518",
+   "call_index": 48,
+   "state_tick": 714,
+   "real_arrival_tick": 1287,
+   "planned_arrival_median_C": 1310,
+   "planned_arrival_median_X": 1340,
+   "d": 30,
+   "reasks_C": [
+    1310,
+    1300,
+    1350
+   ],
+   "reasks_X": [
+    1400,
+    1310,
+    1340
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "7233139634367164729",
+   "call_index": 56,
+   "state_tick": 928,
+   "real_arrival_tick": 1517,
+   "planned_arrival_median_C": 1490,
+   "planned_arrival_median_X": 1510,
+   "d": 20,
+   "reasks_C": [
+    1490,
+    1480,
+    1490
+   ],
+   "reasks_X": [
+    1480,
+    1510,
+    1570
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "8008883070998361969",
+   "call_index": 41,
+   "state_tick": 892,
+   "real_arrival_tick": 1506,
+   "planned_arrival_median_C": 1480,
+   "planned_arrival_median_X": 1510,
+   "d": 30,
+   "reasks_C": [
+    1520,
+    1460,
+    1480
+   ],
+   "reasks_X": [
+    1510,
+    1570,
+    1500
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "16771744491433636126",
+   "call_index": 82,
+   "state_tick": 1439,
+   "real_arrival_tick": 1926,
+   "planned_arrival_median_C": 2050,
+   "planned_arrival_median_X": 2010,
+   "d": -40,
+   "reasks_C": [
+    2050,
+    2050,
+    2050
+   ],
+   "reasks_X": [
+    2010,
+    2000,
+    2020
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "15189325385896248657",
+   "call_index": 75,
+   "state_tick": 1515,
+   "real_arrival_tick": 2172,
+   "planned_arrival_median_C": 2250,
+   "planned_arrival_median_X": 2190,
+   "d": -60,
+   "reasks_C": [
+    2240,
+    2320,
+    2250
+   ],
+   "reasks_X": [
+    2190,
+    2200,
+    2180
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "15016810029518003282",
+   "call_index": 47,
+   "state_tick": 844,
+   "real_arrival_tick": 1463,
+   "planned_arrival_median_C": 1360,
+   "planned_arrival_median_X": 1450,
+   "d": 90,
+   "reasks_C": [
+    1360,
+    1360,
+    1410
+   ],
+   "reasks_X": [
+    1450,
+    1450,
+    1420
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "8910554388913311990",
+   "call_index": 44,
+   "state_tick": 753,
+   "real_arrival_tick": 1330,
+   "planned_arrival_median_C": 1340,
+   "planned_arrival_median_X": 1380,
+   "d": 40,
+   "reasks_C": [
+    1350,
+    1280,
+    1340
+   ],
+   "reasks_X": [
+    1330,
+    1380,
+    1390
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "14861155879153014133",
+   "call_index": 64,
+   "state_tick": 1191,
+   "real_arrival_tick": 1762,
+   "planned_arrival_median_C": 1830,
+   "planned_arrival_median_X": 1750,
+   "d": -80,
+   "reasks_C": [
+    1750,
+    1830,
+    1830
+   ],
+   "reasks_X": [
+    1800,
+    1750,
+    1720
+   ]
+  },
+  {
+   "set_id": "R2_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 2",
+   "seed": "17260791121969068114",
+   "call_index": 62,
+   "state_tick": 1186,
+   "real_arrival_tick": 1777,
+   "planned_arrival_median_C": 1830,
+   "planned_arrival_median_X": 1810,
+   "d": -20,
+   "reasks_C": [
+    1770,
+    1830,
+    1840
+   ],
+   "reasks_X": [
+    1810,
+    1840,
+    1735
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "17751271641630328831",
+   "call_index": 84,
+   "state_tick": 1372,
+   "real_arrival_tick": 1801,
+   "planned_arrival_median_C": 1790,
+   "planned_arrival_median_X": 1770,
+   "d": -20,
+   "reasks_C": [
+    1790,
+    1760,
+    1805
+   ],
+   "reasks_X": [
+    1780,
+    1758,
+    1770
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "15443424196429485144",
+   "call_index": 64,
+   "state_tick": 1376,
+   "real_arrival_tick": 1918,
+   "planned_arrival_median_C": 1885,
+   "planned_arrival_median_X": 1875,
+   "d": -10,
+   "reasks_C": [
+    1890,
+    1850,
+    1885
+   ],
+   "reasks_X": [
+    1875,
+    1900,
+    1830
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "5454311876857534423",
+   "call_index": 52,
+   "state_tick": 939,
+   "real_arrival_tick": 1656,
+   "planned_arrival_median_C": 1370,
+   "planned_arrival_median_X": 1390,
+   "d": 20,
+   "reasks_C": [
+    1380,
+    1370,
+    1355
+   ],
+   "reasks_X": [
+    1400,
+    1355,
+    1390
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "9041560649891079429",
+   "call_index": 73,
+   "state_tick": 1435,
+   "real_arrival_tick": 1986,
+   "planned_arrival_median_C": 1835,
+   "planned_arrival_median_X": 1830,
+   "d": -5,
+   "reasks_C": [
+    1845,
+    1835,
+    1830
+   ],
+   "reasks_X": [
+    1830,
+    1840,
+    1830
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "4782943422541012287",
+   "call_index": 50,
+   "state_tick": 891,
+   "real_arrival_tick": 1544,
+   "planned_arrival_median_C": 1475,
+   "planned_arrival_median_X": 1450,
+   "d": -25,
+   "reasks_C": [
+    1530,
+    1470,
+    1475
+   ],
+   "reasks_X": [
+    1430,
+    1450,
+    1480
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "15972676487919186711",
+   "call_index": 36,
+   "state_tick": 683,
+   "real_arrival_tick": 1274,
+   "planned_arrival_median_C": 1260,
+   "planned_arrival_median_X": 1215,
+   "d": -45,
+   "reasks_C": [
+    1270,
+    1250,
+    1260
+   ],
+   "reasks_X": [
+    1280,
+    1200,
+    1215
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "8891719412309128653",
+   "call_index": 64,
+   "state_tick": 1386,
+   "real_arrival_tick": 2042,
+   "planned_arrival_median_C": 1895,
+   "planned_arrival_median_X": 1850,
+   "d": -45,
+   "reasks_C": [
+    1895,
+    1910,
+    1880
+   ],
+   "reasks_X": [
+    1850,
+    1875,
+    1840
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "7352320812933483518",
+   "call_index": 87,
+   "state_tick": 2442,
+   "real_arrival_tick": 2776,
+   "planned_arrival_median_C": 2765,
+   "planned_arrival_median_X": 2765,
+   "d": 0,
+   "reasks_C": [
+    2775,
+    2765,
+    2765
+   ],
+   "reasks_X": [
+    2755,
+    2770,
+    2765
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "7233139634367164729",
+   "call_index": 51,
+   "state_tick": 922,
+   "real_arrival_tick": 1470,
+   "planned_arrival_median_C": 1400,
+   "planned_arrival_median_X": 1400,
+   "d": 0,
+   "reasks_C": [
+    1400,
+    1400,
+    1410
+   ],
+   "reasks_X": [
+    1400,
+    1410,
+    1370
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "8008883070998361969",
+   "call_index": 57,
+   "state_tick": 1227,
+   "real_arrival_tick": 1808,
+   "planned_arrival_median_C": 1740,
+   "planned_arrival_median_X": 1735,
+   "d": -5,
+   "reasks_C": [
+    1700,
+    1740,
+    1800
+   ],
+   "reasks_X": [
+    1770,
+    1735,
+    1700
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "16771744491433636126",
+   "call_index": 76,
+   "state_tick": 1620,
+   "real_arrival_tick": 2156,
+   "planned_arrival_median_C": 2080,
+   "planned_arrival_median_X": 2100,
+   "d": 20,
+   "reasks_C": [
+    2130,
+    2080,
+    2080
+   ],
+   "reasks_X": [
+    2110,
+    2070,
+    2100
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "15189325385896248657",
+   "call_index": 94,
+   "state_tick": 1772,
+   "real_arrival_tick": 2565,
+   "planned_arrival_median_C": 2200,
+   "planned_arrival_median_X": 2220,
+   "d": 20,
+   "reasks_C": [
+    2220,
+    2200,
+    2200
+   ],
+   "reasks_X": [
+    2265,
+    2220,
+    2220
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "15016810029518003282",
+   "call_index": 74,
+   "state_tick": 1532,
+   "real_arrival_tick": 2178,
+   "planned_arrival_median_C": 2020,
+   "planned_arrival_median_X": 2030,
+   "d": 10,
+   "reasks_C": [
+    2050,
+    2020,
+    1960
+   ],
+   "reasks_X": [
+    2050,
+    2030,
+    2025
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "8910554388913311990",
+   "call_index": 81,
+   "state_tick": 1789,
+   "real_arrival_tick": 2074,
+   "planned_arrival_median_C": 2062,
+   "planned_arrival_median_X": 2065,
+   "d": 3,
+   "reasks_C": [
+    2062,
+    2068,
+    2062
+   ],
+   "reasks_X": [
+    2065,
+    2070,
+    2065
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "14861155879153014133",
+   "call_index": 62,
+   "state_tick": 1415,
+   "real_arrival_tick": 2156,
+   "planned_arrival_median_C": 1940,
+   "planned_arrival_median_X": 1950,
+   "d": 10,
+   "reasks_C": [
+    1950,
+    1940,
+    1885
+   ],
+   "reasks_X": [
+    1975,
+    1930,
+    1950
+   ]
+  },
+  {
+   "set_id": "R2_sol",
+   "player": "GPT-6.2 Sol (high)",
+   "round": "Round 2",
+   "seed": "17260791121969068114",
+   "call_index": 61,
+   "state_tick": 1255,
+   "real_arrival_tick": 1792,
+   "planned_arrival_median_C": 1690,
+   "planned_arrival_median_X": 1700,
+   "d": 10,
+   "reasks_C": [
+    1690,
+    1725,
+    1690
+   ],
+   "reasks_X": [
+    1700,
+    1720,
+    1690
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "9041560649891079429",
+   "call_index": 55,
+   "state_tick": 1083,
+   "real_arrival_tick": 1556,
+   "planned_arrival_median_C": 1510,
+   "planned_arrival_median_X": 1520,
+   "d": 10,
+   "reasks_C": [
+    1530,
+    1500,
+    1510
+   ],
+   "reasks_X": [
+    1520,
+    1550,
+    1510
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "15972676487919186711",
+   "call_index": 50,
+   "state_tick": 783,
+   "real_arrival_tick": 1379,
+   "planned_arrival_median_C": 1500,
+   "planned_arrival_median_X": 1650,
+   "d": 150,
+   "reasks_C": [
+    1500,
+    1450,
+    1650
+   ],
+   "reasks_X": [
+    1550,
+    1650,
+    1700
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "4782943422541012287",
+   "call_index": 51,
+   "state_tick": 897,
+   "real_arrival_tick": 1434,
+   "planned_arrival_median_C": 1600,
+   "planned_arrival_median_X": 1650,
+   "d": 50,
+   "reasks_C": [
+    1600,
+    1600,
+    1550
+   ],
+   "reasks_X": [
+    1650,
+    1600,
+    1850
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "15443424196429485144",
+   "call_index": 65,
+   "state_tick": 1228,
+   "real_arrival_tick": 1807,
+   "planned_arrival_median_C": 1800,
+   "planned_arrival_median_X": 1820,
+   "d": 20,
+   "reasks_C": [
+    1850,
+    1800,
+    1800
+   ],
+   "reasks_X": [
+    1800,
+    1850,
+    1820
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "5454311876857534423",
+   "call_index": 46,
+   "state_tick": 745,
+   "real_arrival_tick": 1387,
+   "planned_arrival_median_C": 1450,
+   "planned_arrival_median_X": 1550,
+   "d": 100,
+   "reasks_C": [
+    1450,
+    1450,
+    1400
+   ],
+   "reasks_X": [
+    1550,
+    1500,
+    1550
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "7352320812933483518",
+   "call_index": 54,
+   "state_tick": 1112,
+   "real_arrival_tick": 1687,
+   "planned_arrival_median_C": 1780,
+   "planned_arrival_median_X": 1850,
+   "d": 70,
+   "reasks_C": [
+    1750,
+    1780,
+    2050
+   ],
+   "reasks_X": [
+    1950,
+    1800,
+    1850
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "8891719412309128653",
+   "call_index": 71,
+   "state_tick": 1351,
+   "real_arrival_tick": 1977,
+   "planned_arrival_median_C": 2000,
+   "planned_arrival_median_X": 2100,
+   "d": 100,
+   "reasks_C": [
+    2000,
+    2050,
+    1950
+   ],
+   "reasks_X": [
+    2000,
+    2100,
+    2100
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "7233139634367164729",
+   "call_index": 66,
+   "state_tick": 1264,
+   "real_arrival_tick": 1742,
+   "planned_arrival_median_C": 1800,
+   "planned_arrival_median_X": 1800,
+   "d": 0,
+   "reasks_C": [
+    1800,
+    1850,
+    1800
+   ],
+   "reasks_X": [
+    1800,
+    1800,
+    1850
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "15016810029518003282",
+   "call_index": 57,
+   "state_tick": 1458,
+   "real_arrival_tick": 1936,
+   "planned_arrival_median_C": 2100,
+   "planned_arrival_median_X": 2050,
+   "d": -50,
+   "reasks_C": [
+    2100,
+    2100,
+    2050
+   ],
+   "reasks_X": [
+    2100,
+    2050,
+    2000
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "8910554388913311990",
+   "call_index": 54,
+   "state_tick": 862,
+   "real_arrival_tick": 1411,
+   "planned_arrival_median_C": 1380,
+   "planned_arrival_median_X": 1450,
+   "d": 70,
+   "reasks_C": [
+    1450,
+    1380,
+    1350
+   ],
+   "reasks_X": [
+    1400,
+    1450,
+    1450
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "8008883070998361969",
+   "call_index": 54,
+   "state_tick": 988,
+   "real_arrival_tick": 1658,
+   "planned_arrival_median_C": 1650,
+   "planned_arrival_median_X": 1700,
+   "d": 50,
+   "reasks_C": [
+    1620,
+    1650,
+    1650
+   ],
+   "reasks_X": [
+    1700,
+    1800,
+    1650
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "16771744491433636126",
+   "call_index": 75,
+   "state_tick": 1588,
+   "real_arrival_tick": 2047,
+   "planned_arrival_median_C": 2120,
+   "planned_arrival_median_X": 2150,
+   "d": 30,
+   "reasks_C": [
+    2100,
+    2120,
+    2140
+   ],
+   "reasks_X": [
+    2100,
+    2150,
+    2150
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "14861155879153014133",
+   "call_index": 67,
+   "state_tick": 1158,
+   "real_arrival_tick": 1638,
+   "planned_arrival_median_C": 1720,
+   "planned_arrival_median_X": 1710,
+   "d": -10,
+   "reasks_C": [
+    1740,
+    1720,
+    1700
+   ],
+   "reasks_X": [
+    1710,
+    1750,
+    1680
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "17260791121969068114",
+   "call_index": 59,
+   "state_tick": 1099,
+   "real_arrival_tick": 1594,
+   "planned_arrival_median_C": 1800,
+   "planned_arrival_median_X": 1800,
+   "d": 0,
+   "reasks_C": [
+    1800,
+    1700,
+    1850
+   ],
+   "reasks_X": [
+    1800,
+    1775,
+    1850
+   ]
+  },
+  {
+   "set_id": "R2_astra6",
+   "player": "GPT-6 Astra (high)",
+   "round": "Round 2",
+   "seed": "15189325385896248657",
+   "call_index": 95,
+   "state_tick": 1874,
+   "real_arrival_tick": 2379,
+   "planned_arrival_median_C": 2480,
+   "planned_arrival_median_X": 2450,
+   "d": -30,
+   "reasks_C": [
+    2500,
+    2480,
+    2430
+   ],
+   "reasks_X": [
+    2450,
+    2450,
+    2550
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "17751271641630328831",
+   "call_index": 45,
+   "state_tick": 846,
+   "real_arrival_tick": 1434,
+   "planned_arrival_median_C": 1450,
+   "planned_arrival_median_X": 1500,
+   "d": 50,
+   "reasks_C": [
+    1450,
+    1500,
+    1450
+   ],
+   "reasks_X": [
+    1480,
+    1500,
+    1520
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "15443424196429485144",
+   "call_index": 81,
+   "state_tick": 1707,
+   "real_arrival_tick": 2384,
+   "planned_arrival_median_C": 2450,
+   "planned_arrival_median_X": 2500,
+   "d": 50,
+   "reasks_C": [
+    2450,
+    2400,
+    2450
+   ],
+   "reasks_X": [
+    2500,
+    2450,
+    2500
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "5454311876857534423",
+   "call_index": 50,
+   "state_tick": 754,
+   "real_arrival_tick": 1231,
+   "planned_arrival_median_C": 1400,
+   "planned_arrival_median_X": 1400,
+   "d": 0,
+   "reasks_C": [
+    1350,
+    1400,
+    1400
+   ],
+   "reasks_X": [
+    1450,
+    1400,
+    1400
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "9041560649891079429",
+   "call_index": 63,
+   "state_tick": 1024,
+   "real_arrival_tick": 1517,
+   "planned_arrival_median_C": 1600,
+   "planned_arrival_median_X": 1650,
+   "d": 50,
+   "reasks_C": [
+    1700,
+    1600,
+    1600
+   ],
+   "reasks_X": [
+    1650,
+    1650,
+    1600
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "15189325385896248657",
+   "call_index": 97,
+   "state_tick": 2003,
+   "real_arrival_tick": 2559,
+   "planned_arrival_median_C": 2640,
+   "planned_arrival_median_X": 2620,
+   "d": -20,
+   "reasks_C": [
+    2640,
+    2650,
+    2620
+   ],
+   "reasks_X": [
+    2620,
+    2620,
+    2650
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "4782943422541012287",
+   "call_index": 91,
+   "state_tick": 1638,
+   "real_arrival_tick": 2026,
+   "planned_arrival_median_C": 2150,
+   "planned_arrival_median_X": 2150,
+   "d": 0,
+   "reasks_C": [
+    2300,
+    2150,
+    2150
+   ],
+   "reasks_X": [
+    2150,
+    2200,
+    2150
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "16771744491433636126",
+   "call_index": 102,
+   "state_tick": 1796,
+   "real_arrival_tick": 2070,
+   "planned_arrival_median_C": 2060,
+   "planned_arrival_median_X": 2070,
+   "d": 10,
+   "reasks_C": [
+    2055,
+    2060,
+    2065
+   ],
+   "reasks_X": [
+    2075,
+    2060,
+    2070
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "15016810029518003282",
+   "call_index": 92,
+   "state_tick": 1658,
+   "real_arrival_tick": 1889,
+   "planned_arrival_median_C": 1892,
+   "planned_arrival_median_X": 1895,
+   "d": 3,
+   "reasks_C": [
+    1892,
+    1895,
+    1891
+   ],
+   "reasks_X": [
+    1891,
+    1895,
+    1895
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "15972676487919186711",
+   "call_index": 50,
+   "state_tick": 679,
+   "real_arrival_tick": 1245,
+   "planned_arrival_median_C": 1450,
+   "planned_arrival_median_X": 1700,
+   "d": 250,
+   "reasks_C": [
+    1450,
+    1450,
+    1500
+   ],
+   "reasks_X": [
+    1450,
+    1700,
+    1900
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "8891719412309128653",
+   "call_index": 84,
+   "state_tick": 1380,
+   "real_arrival_tick": 1889,
+   "planned_arrival_median_C": 1900,
+   "planned_arrival_median_X": 1950,
+   "d": 50,
+   "reasks_C": [
+    1900,
+    1950,
+    1900
+   ],
+   "reasks_X": [
+    1950,
+    1950,
+    2000
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "7352320812933483518",
+   "call_index": 87,
+   "state_tick": 1692,
+   "real_arrival_tick": 2139,
+   "planned_arrival_median_C": 2150,
+   "planned_arrival_median_X": 2180,
+   "d": 30,
+   "reasks_C": [
+    2150,
+    2150,
+    2180
+   ],
+   "reasks_X": [
+    2180,
+    2180,
+    2200
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "7233139634367164729",
+   "call_index": 89,
+   "state_tick": 1753,
+   "real_arrival_tick": 2025,
+   "planned_arrival_median_C": 2040,
+   "planned_arrival_median_X": 2045,
+   "d": 5,
+   "reasks_C": [
+    2040,
+    2035,
+    2040
+   ],
+   "reasks_X": [
+    2045,
+    2050,
+    2040
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "8008883070998361969",
+   "call_index": 68,
+   "state_tick": 1181,
+   "real_arrival_tick": 1879,
+   "planned_arrival_median_C": 1850,
+   "planned_arrival_median_X": 1900,
+   "d": 50,
+   "reasks_C": [
+    1850,
+    1850,
+    1850
+   ],
+   "reasks_X": [
+    1950,
+    1900,
+    1800
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "8910554388913311990",
+   "call_index": 62,
+   "state_tick": 875,
+   "real_arrival_tick": 1759,
+   "planned_arrival_median_C": 1750,
+   "planned_arrival_median_X": 1750,
+   "d": 0,
+   "reasks_C": [
+    1750,
+    1700,
+    1750
+   ],
+   "reasks_X": [
+    1750,
+    1750,
+    1900
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "14861155879153014133",
+   "call_index": 50,
+   "state_tick": 992,
+   "real_arrival_tick": 1612,
+   "planned_arrival_median_C": 1800,
+   "planned_arrival_median_X": 1750,
+   "d": -50,
+   "reasks_C": [
+    1800,
+    1750,
+    1900
+   ],
+   "reasks_X": [
+    1750,
+    1750,
+    1800
+   ]
+  },
+  {
+   "set_id": "R2_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 2",
+   "seed": "17260791121969068114",
+   "call_index": 57,
+   "state_tick": 882,
+   "real_arrival_tick": 1450,
+   "planned_arrival_median_C": 1650,
+   "planned_arrival_median_X": 1700,
+   "d": 50,
+   "reasks_C": [
+    1650,
+    1650,
+    1650
+   ],
+   "reasks_X": [
+    1700,
+    1700,
+    1700
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "6586889754634354150",
+   "call_index": 56,
+   "state_tick": 671,
+   "real_arrival_tick": 1320,
+   "planned_arrival_median_C": 1400,
+   "planned_arrival_median_X": 1400,
+   "d": 0,
+   "reasks_C": [
+    1400,
+    1400,
+    1400
+   ],
+   "reasks_X": [
+    1400,
+    1500,
+    1400
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "7225987709779652640",
+   "call_index": 52,
+   "state_tick": 973,
+   "real_arrival_tick": 1627,
+   "planned_arrival_median_C": 1900,
+   "planned_arrival_median_X": 1750,
+   "d": -150,
+   "reasks_C": [
+    1900,
+    1900,
+    1750
+   ],
+   "reasks_X": [
+    1700,
+    1800,
+    1750
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "355464386698371550",
+   "call_index": 97,
+   "state_tick": 1510,
+   "real_arrival_tick": 1973,
+   "planned_arrival_median_C": 2090,
+   "planned_arrival_median_X": 2090,
+   "d": 0,
+   "reasks_C": [
+    2090,
+    2080,
+    2100
+   ],
+   "reasks_X": [
+    2080,
+    2120,
+    2090
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "7232494565963692625",
+   "call_index": 54,
+   "state_tick": 951,
+   "real_arrival_tick": 1767,
+   "planned_arrival_median_C": 1900,
+   "planned_arrival_median_X": 1900,
+   "d": 0,
+   "reasks_C": [
+    1900,
+    1900,
+    2100
+   ],
+   "reasks_X": [
+    1900,
+    1900,
+    1900
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "6512461735687360041",
+   "call_index": 110,
+   "state_tick": 1930,
+   "real_arrival_tick": 2211,
+   "planned_arrival_median_C": 2350,
+   "planned_arrival_median_X": 2400,
+   "d": 50,
+   "reasks_C": [
+    2350,
+    2360,
+    2350
+   ],
+   "reasks_X": [
+    2380,
+    2420,
+    2400
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "4907329340975224702",
+   "call_index": 44,
+   "state_tick": 457,
+   "real_arrival_tick": 1150,
+   "planned_arrival_median_C": 1150,
+   "planned_arrival_median_X": 1200,
+   "d": 50,
+   "reasks_C": [
+    1200,
+    1150,
+    1150
+   ],
+   "reasks_X": [
+    1200,
+    1250,
+    1200
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "5255933266679340292",
+   "call_index": 77,
+   "state_tick": 1361,
+   "real_arrival_tick": 2060,
+   "planned_arrival_median_C": 2400,
+   "planned_arrival_median_X": 2250,
+   "d": -150,
+   "reasks_C": [
+    2150,
+    2400,
+    2400
+   ],
+   "reasks_X": [
+    2250,
+    2200,
+    2300
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "544141320441137557",
+   "call_index": 90,
+   "state_tick": 1792,
+   "real_arrival_tick": 2147,
+   "planned_arrival_median_C": 2200,
+   "planned_arrival_median_X": 2200,
+   "d": 0,
+   "reasks_C": [
+    2200,
+    2190,
+    2200
+   ],
+   "reasks_X": [
+    2200,
+    2190,
+    2215
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "5365399989099378302",
+   "call_index": 71,
+   "state_tick": 1475,
+   "real_arrival_tick": 2150,
+   "planned_arrival_median_C": 2150,
+   "planned_arrival_median_X": 2300,
+   "d": 150,
+   "reasks_C": [
+    2150,
+    2200,
+    2150
+   ],
+   "reasks_X": [
+    2350,
+    2300,
+    2200
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "4778693756383159972",
+   "call_index": 103,
+   "state_tick": 2330,
+   "real_arrival_tick": 2754,
+   "planned_arrival_median_C": 2740,
+   "planned_arrival_median_X": 2740,
+   "d": 0,
+   "reasks_C": [
+    2730,
+    2740,
+    2740
+   ],
+   "reasks_X": [
+    2740,
+    2740,
+    2780
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "9052160405723337084",
+   "call_index": 81,
+   "state_tick": 1553,
+   "real_arrival_tick": 1931,
+   "planned_arrival_median_C": 1960,
+   "planned_arrival_median_X": 1960,
+   "d": 0,
+   "reasks_C": [
+    1960,
+    1960,
+    1960
+   ],
+   "reasks_X": [
+    1960,
+    1960,
+    1980
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "1446832003221204222",
+   "call_index": 55,
+   "state_tick": 885,
+   "real_arrival_tick": 1576,
+   "planned_arrival_median_C": 1750,
+   "planned_arrival_median_X": 1750,
+   "d": 0,
+   "reasks_C": [
+    1900,
+    1750,
+    1700
+   ],
+   "reasks_X": [
+    1900,
+    1750,
+    1750
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "4888384186593170927",
+   "call_index": 75,
+   "state_tick": 1221,
+   "real_arrival_tick": 1512,
+   "planned_arrival_median_C": 1462,
+   "planned_arrival_median_X": 1462,
+   "d": 0,
+   "reasks_C": [
+    1462,
+    1465,
+    1462
+   ],
+   "reasks_X": [
+    1461,
+    1465,
+    1462
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "5327315710784119553",
+   "call_index": 107,
+   "state_tick": 2345,
+   "real_arrival_tick": 2623,
+   "planned_arrival_median_C": 2623,
+   "planned_arrival_median_X": 2623,
+   "d": 0,
+   "reasks_C": [
+    2623,
+    2622,
+    2623
+   ],
+   "reasks_X": [
+    3190,
+    2623,
+    2623
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "3341847396061438903",
+   "call_index": 48,
+   "state_tick": 671,
+   "real_arrival_tick": 1319,
+   "planned_arrival_median_C": 1500,
+   "planned_arrival_median_X": 1300,
+   "d": -200,
+   "reasks_C": [
+    1300,
+    1550,
+    1500
+   ],
+   "reasks_X": [
+    1250,
+    1300,
+    1300
+   ]
+  },
+  {
+   "set_id": "R1_fable",
+   "player": "Claude Fable 5.2 (high)",
+   "round": "Round 1",
+   "seed": "5584400935043824303",
+   "call_index": 97,
+   "state_tick": 2308,
+   "real_arrival_tick": 2630,
+   "planned_arrival_median_C": 2640,
+   "planned_arrival_median_X": 2645,
+   "d": 5,
+   "reasks_C": [
+    2640,
+    2640,
+    2643
+   ],
+   "reasks_X": [
+    2645,
+    2640,
+    2645
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "6586889754634354150",
+   "call_index": 68,
+   "state_tick": 1383,
+   "real_arrival_tick": 1891,
+   "planned_arrival_median_C": 1870,
+   "planned_arrival_median_X": 1850,
+   "d": -20,
+   "reasks_C": [
+    1870,
+    1880,
+    1860
+   ],
+   "reasks_X": [
+    1850,
+    1840,
+    1860
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "355464386698371550",
+   "call_index": 61,
+   "state_tick": 1147,
+   "real_arrival_tick": 1587,
+   "planned_arrival_median_C": 1720,
+   "planned_arrival_median_X": 1700,
+   "d": -20,
+   "reasks_C": [
+    1720,
+    1660,
+    1720
+   ],
+   "reasks_X": [
+    1650,
+    1750,
+    1700
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "7225987709779652640",
+   "call_index": 53,
+   "state_tick": 926,
+   "real_arrival_tick": 1459,
+   "planned_arrival_median_C": 1420,
+   "planned_arrival_median_X": 1500,
+   "d": 80,
+   "reasks_C": [
+    1420,
+    1480,
+    1420
+   ],
+   "reasks_X": [
+    1380,
+    1500,
+    1500
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "7232494565963692625",
+   "call_index": 47,
+   "state_tick": 722,
+   "real_arrival_tick": 1227,
+   "planned_arrival_median_C": 1350,
+   "planned_arrival_median_X": 1350,
+   "d": 0,
+   "reasks_C": [
+    1350,
+    1220,
+    1350
+   ],
+   "reasks_X": [
+    1350,
+    1300,
+    1380
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "4907329340975224702",
+   "call_index": 61,
+   "state_tick": 913,
+   "real_arrival_tick": 1407,
+   "planned_arrival_median_C": 1450,
+   "planned_arrival_median_X": 1450,
+   "d": 0,
+   "reasks_C": [
+    1450,
+    1400,
+    1450
+   ],
+   "reasks_X": [
+    1450,
+    1450,
+    1550
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "6512461735687360041",
+   "call_index": 60,
+   "state_tick": 1040,
+   "real_arrival_tick": 1573,
+   "planned_arrival_median_C": 1560,
+   "planned_arrival_median_X": 1560,
+   "d": 0,
+   "reasks_C": [
+    1560,
+    1650,
+    1540
+   ],
+   "reasks_X": [
+    1560,
+    1560,
+    1500
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "544141320441137557",
+   "call_index": 81,
+   "state_tick": 1267,
+   "real_arrival_tick": 1777,
+   "planned_arrival_median_C": 1820,
+   "planned_arrival_median_X": 1800,
+   "d": -20,
+   "reasks_C": [
+    1750,
+    1820,
+    1850
+   ],
+   "reasks_X": [
+    1750,
+    1800,
+    1800
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "5255933266679340292",
+   "call_index": 96,
+   "state_tick": 2327,
+   "real_arrival_tick": 2805,
+   "planned_arrival_median_C": 2790,
+   "planned_arrival_median_X": 2800,
+   "d": 10,
+   "reasks_C": [
+    2760,
+    2790,
+    2830
+   ],
+   "reasks_X": [
+    2780,
+    2800,
+    2800
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "5365399989099378302",
+   "call_index": 64,
+   "state_tick": 1372,
+   "real_arrival_tick": 2045,
+   "planned_arrival_median_C": 2000,
+   "planned_arrival_median_X": 2000,
+   "d": 0,
+   "reasks_C": [
+    1990,
+    2000,
+    2050
+   ],
+   "reasks_X": [
+    2050,
+    1950,
+    2000
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "9052160405723337084",
+   "call_index": 71,
+   "state_tick": 1310,
+   "real_arrival_tick": 1634,
+   "planned_arrival_median_C": 1700,
+   "planned_arrival_median_X": 1720,
+   "d": 20,
+   "reasks_C": [
+    1700,
+    1720,
+    1700
+   ],
+   "reasks_X": [
+    1720,
+    1760,
+    1700
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "4888384186593170927",
+   "call_index": 44,
+   "state_tick": 625,
+   "real_arrival_tick": 1230,
+   "planned_arrival_median_C": 1130,
+   "planned_arrival_median_X": 1180,
+   "d": 50,
+   "reasks_C": [
+    1130,
+    1180,
+    1120
+   ],
+   "reasks_X": [
+    1180,
+    1200,
+    1130
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "4778693756383159972",
+   "call_index": 106,
+   "state_tick": 2501,
+   "real_arrival_tick": 2788,
+   "planned_arrival_median_C": 2830,
+   "planned_arrival_median_X": 2830,
+   "d": 0,
+   "reasks_C": [
+    2840,
+    2820,
+    2830
+   ],
+   "reasks_X": [
+    2840,
+    2830,
+    2830
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "1446832003221204222",
+   "call_index": 43,
+   "state_tick": 628,
+   "real_arrival_tick": 1132,
+   "planned_arrival_median_C": 1250,
+   "planned_arrival_median_X": 1250,
+   "d": 0,
+   "reasks_C": [
+    1250,
+    1200,
+    1300
+   ],
+   "reasks_X": [
+    1250,
+    1200,
+    1250
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "5327315710784119553",
+   "call_index": 53,
+   "state_tick": 1189,
+   "real_arrival_tick": 1711,
+   "planned_arrival_median_C": 1800,
+   "planned_arrival_median_X": 1760,
+   "d": -40,
+   "reasks_C": [
+    1720,
+    1830,
+    1800
+   ],
+   "reasks_X": [
+    1780,
+    1760,
+    1760
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "3341847396061438903",
+   "call_index": 76,
+   "state_tick": 1558,
+   "real_arrival_tick": 1963,
+   "planned_arrival_median_C": 1960,
+   "planned_arrival_median_X": 1970,
+   "d": 10,
+   "reasks_C": [
+    1970,
+    1960,
+    1960
+   ],
+   "reasks_X": [
+    2000,
+    1970,
+    1970
+   ]
+  },
+  {
+   "set_id": "R1_opus",
+   "player": "Claude Opus 5.5 (high)",
+   "round": "Round 1",
+   "seed": "5584400935043824303",
+   "call_index": 51,
+   "state_tick": 1023,
+   "real_arrival_tick": 1496,
+   "planned_arrival_median_C": 1530,
+   "planned_arrival_median_X": 1500,
+   "d": -30,
+   "reasks_C": [
+    1560,
+    1530,
+    1520
+   ],
+   "reasks_X": [
+    1500,
+    1550,
+    1500
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "355464386698371550",
+   "call_index": 86,
+   "state_tick": 2167,
+   "real_arrival_tick": 2523,
+   "planned_arrival_median_C": 2555,
+   "planned_arrival_median_X": 2545,
+   "d": -10,
+   "reasks_C": [
+    2555,
+    2555,
+    2535
+   ],
+   "reasks_X": [
+    2545,
+    2545,
+    2550
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "6586889754634354150",
+   "call_index": 97,
+   "state_tick": 1829,
+   "real_arrival_tick": 2315,
+   "planned_arrival_median_C": 2280,
+   "planned_arrival_median_X": 2300,
+   "d": 20,
+   "reasks_C": [
+    2250,
+    2340,
+    2280
+   ],
+   "reasks_X": [
+    2300,
+    2275,
+    2340
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "6512461735687360041",
+   "call_index": 67,
+   "state_tick": 1318,
+   "real_arrival_tick": 1953,
+   "planned_arrival_median_C": 1950,
+   "planned_arrival_median_X": 1940,
+   "d": -10,
+   "reasks_C": [
+    2030,
+    1900,
+    1950
+   ],
+   "reasks_X": [
+    1980,
+    1940,
+    1880
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "7225987709779652640",
+   "call_index": 64,
+   "state_tick": 1313,
+   "real_arrival_tick": 1983,
+   "planned_arrival_median_C": 1920,
+   "planned_arrival_median_X": 1900,
+   "d": -20,
+   "reasks_C": [
+    1920,
+    1870,
+    1940
+   ],
+   "reasks_X": [
+    1900,
+    1830,
+    1900
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "5255933266679340292",
+   "call_index": 64,
+   "state_tick": 1123,
+   "real_arrival_tick": 1696,
+   "planned_arrival_median_C": 1750,
+   "planned_arrival_median_X": 1710,
+   "d": -40,
+   "reasks_C": [
+    1760,
+    1690,
+    1750
+   ],
+   "reasks_X": [
+    1720,
+    1710,
+    1700
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "7232494565963692625",
+   "call_index": 41,
+   "state_tick": 769,
+   "real_arrival_tick": 1540,
+   "planned_arrival_median_C": 1360,
+   "planned_arrival_median_X": 1390,
+   "d": 30,
+   "reasks_C": [
+    1330,
+    1360,
+    1450
+   ],
+   "reasks_X": [
+    1450,
+    1370,
+    1390
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "4778693756383159972",
+   "call_index": 81,
+   "state_tick": 1574,
+   "real_arrival_tick": 2033,
+   "planned_arrival_median_C": 2080,
+   "planned_arrival_median_X": 2070,
+   "d": -10,
+   "reasks_C": [
+    2090,
+    2080,
+    2040
+   ],
+   "reasks_X": [
+    2070,
+    2040,
+    2090
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "4907329340975224702",
+   "call_index": 65,
+   "state_tick": 1212,
+   "real_arrival_tick": 1769,
+   "planned_arrival_median_C": 1780,
+   "planned_arrival_median_X": 1840,
+   "d": 60,
+   "reasks_C": [
+    1780,
+    1760,
+    1840
+   ],
+   "reasks_X": [
+    1840,
+    1840,
+    1870
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "1446832003221204222",
+   "call_index": 59,
+   "state_tick": 1163,
+   "real_arrival_tick": 1611,
+   "planned_arrival_median_C": 1580,
+   "planned_arrival_median_X": 1530,
+   "d": -50,
+   "reasks_C": [
+    1580,
+    1610,
+    1540
+   ],
+   "reasks_X": [
+    1530,
+    1590,
+    1520
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "544141320441137557",
+   "call_index": 117,
+   "state_tick": 2170,
+   "real_arrival_tick": 2668,
+   "planned_arrival_median_C": 2670,
+   "planned_arrival_median_X": 2690,
+   "d": 20,
+   "reasks_C": [
+    2670,
+    2700,
+    2650
+   ],
+   "reasks_X": [
+    2700,
+    2690,
+    2670
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "5327315710784119553",
+   "call_index": 56,
+   "state_tick": 1437,
+   "real_arrival_tick": 2018,
+   "planned_arrival_median_C": 1940,
+   "planned_arrival_median_X": 1930,
+   "d": -10,
+   "reasks_C": [
+    1890,
+    1940,
+    1940
+   ],
+   "reasks_X": [
+    1900,
+    1980,
+    1930
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "5365399989099378302",
+   "call_index": 67,
+   "state_tick": 1117,
+   "real_arrival_tick": 1642,
+   "planned_arrival_median_C": 1740,
+   "planned_arrival_median_X": 1730,
+   "d": -10,
+   "reasks_C": [
+    1710,
+    1790,
+    1740
+   ],
+   "reasks_X": [
+    1730,
+    1700,
+    1730
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "3341847396061438903",
+   "call_index": 48,
+   "state_tick": 967,
+   "real_arrival_tick": 1627,
+   "planned_arrival_median_C": 1580,
+   "planned_arrival_median_X": 1590,
+   "d": 10,
+   "reasks_C": [
+    1580,
+    1600,
+    1580
+   ],
+   "reasks_X": [
+    1640,
+    1590,
+    1540
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "9052160405723337084",
+   "call_index": 62,
+   "state_tick": 1120,
+   "real_arrival_tick": 1640,
+   "planned_arrival_median_C": 1640,
+   "planned_arrival_median_X": 1650,
+   "d": 10,
+   "reasks_C": [
+    1640,
+    1590,
+    1640
+   ],
+   "reasks_X": [
+    1680,
+    1630,
+    1650
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "5584400935043824303",
+   "call_index": 49,
+   "state_tick": 878,
+   "real_arrival_tick": 1602,
+   "planned_arrival_median_C": 1450,
+   "planned_arrival_median_X": 1440,
+   "d": -10,
+   "reasks_C": [
+    1450,
+    1440,
+    1450
+   ],
+   "reasks_X": [
+    1440,
+    1480,
+    1430
+   ]
+  },
+  {
+   "set_id": "R1_astra",
+   "player": "GPT-6.2 Astra (high)",
+   "round": "Round 1",
+   "seed": "4888384186593170927",
+   "call_index": 46,
+   "state_tick": 820,
+   "real_arrival_tick": 1452,
+   "planned_arrival_median_C": 1460,
+   "planned_arrival_median_X": 1440,
+   "d": -20,
+   "reasks_C": [
+    1490,
+    1460,
+    1440
+   ],
+   "reasks_X": [
+    1515,
+    1440,
+    1420
+   ]
+  }
+ ],
+ "totals": {
+  "states": 110,
+  "sets": 7,
+  "models": 5,
+  "open_answers": 660,
+  "yes_plus_1000_ticks": 2,
+  "scored_plus_1000_ticks": 329,
+  "yes_unchanged": 0,
+  "scored_unchanged": 329,
+  "planned_arrival_median_shift_ticks": 0,
+  "planned_arrival_shift_range_by_set": [
+   -10,
+   30
+  ],
+  "exploratory": {
+   "unused_ticks_median_C": 1200,
+   "unused_ticks_median_X": 2235,
+   "unused_ticks_median_real_games": 1239.5
+  },
+  "source": "python scripts/build_replay_exam2_sets.py --data DATA; sums and medians over the 7 set rows and 110 state rows of this file"
+ }
+}
