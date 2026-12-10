@@ -27,7 +27,7 @@ from `pilot/hints/`, if any.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/charts/charts/readme_leaderboard_dark.png">
-  <img alt="Round 2 leaderboard: mean Haul / UB_market with one standard error for each of the 19 setups, from 0.566 (GPT-6.2 Astra, high, fullclock1 hint) down to 0.001 (Claude Opus 5.5, low). The table below has the same numbers." src="results/charts/charts/readme_leaderboard_light.png" width="900">
+  <img alt="Round 2 leaderboard: mean Haul / UB_market with one standard error for each of the 21 setups, from 0.566 (GPT-6.2 Astra, high, fullclock1 hint) down to 0.001 (Claude Opus 5.5, low). The table below has the same numbers." src="results/charts/charts/readme_leaderboard_light.png" width="900">
 </picture>
 
 | # | Setup | Maps | Games | Arrived | Haul / UB_market | Mean Haul |
@@ -46,11 +46,13 @@ from `pilot/hints/`, if any.
 | 12 | acceptance · default · scripted bot | 16 | 16 | 13 | 0.114 ± 0.035 | 2,252 |
 | 13 | GPT-6 Astra · high · Codex CLI | 16 | 32 | 31 | 0.101 ± 0.027 | 2,229 |
 | 14 | perplexity/deepseek-v4.1-flash · high · Perplexity API | 16 | 32 | 24 | 0.047 ± 0.017 | 1,157 |
-| 15 | Claude Opus 5.5 · high · Claude CLI | 16 | 32 | 31 | 0.030 ± 0.006 | 768 |
-| 16 | perplexity/glm-5.3-flash · high · Perplexity API | 16 | 32 | 10 | 0.030 ± 0.011 | 809 |
-| 17 | Claude Sonnet 5.5 · high · Claude CLI | 16 | 32 | 12 | 0.004 ± 0.001 | 99 |
-| 18 | perplexity/deepseek-v4.1-flash · low · Perplexity API | 16 | 16 | 8 | 0.004 ± 0.002 | 110 |
-| 19 | Claude Opus 5.5 · low · Claude CLI | 16 | 16 | 2 | 0.001 ± 0.001 | 60 |
+| 15 | perplexity/deepseek-v4.1-flash · xhigh · Perplexity API | 16 | 32 | 24 | 0.032 ± 0.010 | 741 |
+| 16 | Claude Opus 5.5 · high · Claude CLI | 16 | 32 | 31 | 0.030 ± 0.006 | 768 |
+| 17 | perplexity/glm-5.3-flash · high · Perplexity API | 16 | 32 | 10 | 0.030 ± 0.011 | 809 |
+| 18 | perplexity/deepseek-v4.1-flash · medium · Perplexity API | 16 | 32 | 21 | 0.028 ± 0.010 | 748 |
+| 19 | Claude Sonnet 5.5 · high · Claude CLI | 16 | 32 | 12 | 0.004 ± 0.001 | 99 |
+| 20 | perplexity/deepseek-v4.1-flash · low · Perplexity API | 16 | 16 | 8 | 0.004 ± 0.002 | 110 |
+| 21 | Claude Opus 5.5 · low · Claude CLI | 16 | 16 | 2 | 0.001 ± 0.001 | 60 |
 
 A row is a setup, not a model: access path, effort and hint all change the result. Sixteen maps is a small sample, a
 setup's games were not all played on the same day, and the table does not show which gaps are reliable. Round 1 is in
