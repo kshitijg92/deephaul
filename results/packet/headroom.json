@@ -1,0 +1,560 @@
+{
+ "_about": "How close the best recorded game on each map gets to that map's ceiling. The ceiling is UB_market, the upper bound every published share divides by: computed from the whole map as if every ore chunk could be collected and sold for free, counting only the shields every run must buy, the cargo hold, and how prices fall as you sell. No run can beat it and none can reach it; the true best possible score lies somewhere between the best recorded game and 100%. A game that does not reach the depot scores 0. 'standard' is the main figure; 'any_recorded' adds the prompt-hint experiments.",
+ "source": "scripts/build_headroom.py over table/games.csv of the public DeepHaul game-log dataset (deephaul-logs) (1,627 games)",
+ "rounds": [
+  {
+   "round": "Round 2",
+   "standard": {
+    "games_counted": "every game played with the standard setup in that round (all models, all effort levels, and the scripted bot), not the prompt-hint experiments",
+    "maps": 16,
+    "best_share_mean": 0.6266,
+    "best_share_min": 0.2797,
+    "best_share_max": 0.7795,
+    "per_map": [
+     {
+      "map": 1,
+      "share": 0.6928,
+      "haul": 8397,
+      "ceiling": 12121,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 2,
+      "share": 0.7327,
+      "haul": 20032,
+      "ceiling": 27341,
+      "player": "GPT-6.2 Sol · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 3,
+      "share": 0.7442,
+      "haul": 20999,
+      "ceiling": 28215,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 4,
+      "share": 0.7699,
+      "haul": 23867,
+      "ceiling": 30999,
+      "player": "GPT-6.2 Sol · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 5,
+      "share": 0.5653,
+      "haul": 15701,
+      "ceiling": 27773,
+      "player": "Claude Opus 5.5 · xhigh · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 6,
+      "share": 0.7775,
+      "haul": 34481,
+      "ceiling": 44350,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 7,
+      "share": 0.7795,
+      "haul": 27483,
+      "ceiling": 35258,
+      "player": "GPT-6.2 Sol · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 8,
+      "share": 0.7423,
+      "haul": 9804,
+      "ceiling": 13208,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 9,
+      "share": 0.6009,
+      "haul": 10378,
+      "ceiling": 17272,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 10,
+      "share": 0.6891,
+      "haul": 18657,
+      "ceiling": 27073,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 11,
+      "share": 0.6306,
+      "haul": 13218,
+      "ceiling": 20960,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 12,
+      "share": 0.4385,
+      "haul": 3018,
+      "ceiling": 6883,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 1
+     },
+     {
+      "map": 13,
+      "share": 0.4138,
+      "haul": 5894,
+      "ceiling": 14245,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 14,
+      "share": 0.5565,
+      "haul": 6222,
+      "ceiling": 11180,
+      "player": "Scripted bot",
+      "game": 1
+     },
+     {
+      "map": 15,
+      "share": 0.6116,
+      "haul": 12500,
+      "ceiling": 20437,
+      "player": "GPT-6.2 Sol · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 16,
+      "share": 0.2797,
+      "haul": 6397,
+      "ceiling": 22869,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     }
+    ]
+   },
+   "any_recorded": {
+    "games_counted": "every recorded game in that round, including the prompt-hint experiments (same rules, extra advice in the prompt)",
+    "maps": 16,
+    "best_share_mean": 0.6954,
+    "best_share_min": 0.4821,
+    "best_share_max": 0.8098,
+    "per_map": [
+     {
+      "map": 1,
+      "share": 0.6976,
+      "haul": 8456,
+      "ceiling": 12121,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 2
+     },
+     {
+      "map": 2,
+      "share": 0.7374,
+      "haul": 20162,
+      "ceiling": 27341,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     },
+     {
+      "map": 3,
+      "share": 0.7442,
+      "haul": 20999,
+      "ceiling": 28215,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 4,
+      "share": 0.8098,
+      "haul": 25104,
+      "ceiling": 30999,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 1
+     },
+     {
+      "map": 5,
+      "share": 0.7529,
+      "haul": 20910,
+      "ceiling": 27773,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 1
+     },
+     {
+      "map": 6,
+      "share": 0.7775,
+      "haul": 34481,
+      "ceiling": 44350,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 7,
+      "share": 0.7834,
+      "haul": 27621,
+      "ceiling": 35258,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 8,
+      "share": 0.7423,
+      "haul": 9804,
+      "ceiling": 13208,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 9,
+      "share": 0.6009,
+      "haul": 10378,
+      "ceiling": 17272,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 10,
+      "share": 0.735,
+      "haul": 19899,
+      "ceiling": 27073,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 1
+     },
+     {
+      "map": 11,
+      "share": 0.6306,
+      "haul": 13218,
+      "ceiling": 20960,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 12,
+      "share": 0.4821,
+      "haul": 3318,
+      "ceiling": 6883,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 13,
+      "share": 0.5915,
+      "haul": 8426,
+      "ceiling": 14245,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 14,
+      "share": 0.728,
+      "haul": 8139,
+      "ceiling": 11180,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 1
+     },
+     {
+      "map": 15,
+      "share": 0.6557,
+      "haul": 13401,
+      "ceiling": 20437,
+      "player": "GPT-6.2 Astra · high · Codex CLI · clock1",
+      "game": 1
+     },
+     {
+      "map": 16,
+      "share": 0.6574,
+      "haul": 15035,
+      "ceiling": 22869,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     }
+    ]
+   }
+  },
+  {
+   "round": "Round 1",
+   "standard": {
+    "games_counted": "every game played with the standard setup in that round (all models, all effort levels, and the scripted bot), not the prompt-hint experiments",
+    "maps": 16,
+    "best_share_mean": 0.557,
+    "best_share_min": 0.326,
+    "best_share_max": 0.8149,
+    "per_map": [
+     {
+      "map": 1,
+      "share": 0.4285,
+      "haul": 1802,
+      "ceiling": 4205,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 2,
+      "share": 0.551,
+      "haul": 13093,
+      "ceiling": 23763,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 3,
+      "share": 0.5491,
+      "haul": 10805,
+      "ceiling": 19677,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 4,
+      "share": 0.5976,
+      "haul": 18419,
+      "ceiling": 30824,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 5,
+      "share": 0.5041,
+      "haul": 10840,
+      "ceiling": 21503,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 6,
+      "share": 0.4613,
+      "haul": 3370,
+      "ceiling": 7306,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 7,
+      "share": 0.326,
+      "haul": 4594,
+      "ceiling": 14094,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 8,
+      "share": 0.5423,
+      "haul": 18093,
+      "ceiling": 33362,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 9,
+      "share": 0.7775,
+      "haul": 30095,
+      "ceiling": 38706,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 10,
+      "share": 0.6222,
+      "haul": 4344,
+      "ceiling": 6982,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 11,
+      "share": 0.3566,
+      "haul": 5753,
+      "ceiling": 16133,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 12,
+      "share": 0.6388,
+      "haul": 28656,
+      "ceiling": 44856,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 13,
+      "share": 0.6289,
+      "haul": 22191,
+      "ceiling": 35285,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 14,
+      "share": 0.5021,
+      "haul": 3545,
+      "ceiling": 7060,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 15,
+      "share": 0.8149,
+      "haul": 38246,
+      "ceiling": 46933,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 1
+     },
+     {
+      "map": 16,
+      "share": 0.6111,
+      "haul": 29907,
+      "ceiling": 48943,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     }
+    ]
+   },
+   "any_recorded": {
+    "games_counted": "every recorded game in that round, including the prompt-hint experiments (same rules, extra advice in the prompt)",
+    "maps": 16,
+    "best_share_mean": 0.6134,
+    "best_share_min": 0.326,
+    "best_share_max": 0.8352,
+    "per_map": [
+     {
+      "map": 1,
+      "share": 0.4285,
+      "haul": 1802,
+      "ceiling": 4205,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 2,
+      "share": 0.5688,
+      "haul": 13516,
+      "ceiling": 23763,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 3,
+      "share": 0.5894,
+      "haul": 11597,
+      "ceiling": 19677,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     },
+     {
+      "map": 4,
+      "share": 0.5976,
+      "haul": 18419,
+      "ceiling": 30824,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 5,
+      "share": 0.5041,
+      "haul": 10840,
+      "ceiling": 21503,
+      "player": "Claude Fable 5.2 · high · Claude CLI",
+      "game": 2
+     },
+     {
+      "map": 6,
+      "share": 0.4613,
+      "haul": 3370,
+      "ceiling": 7306,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 7,
+      "share": 0.326,
+      "haul": 4594,
+      "ceiling": 14094,
+      "player": "GPT-6.2 Astra · high · Codex CLI",
+      "game": 2
+     },
+     {
+      "map": 8,
+      "share": 0.7039,
+      "haul": 23484,
+      "ceiling": 33362,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     },
+     {
+      "map": 9,
+      "share": 0.8148,
+      "haul": 31538,
+      "ceiling": 38706,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 10,
+      "share": 0.6222,
+      "haul": 4344,
+      "ceiling": 6982,
+      "player": "GPT-6.2 Astra · xhigh · Codex CLI",
+      "game": 1
+     },
+     {
+      "map": 11,
+      "share": 0.4519,
+      "haul": 7291,
+      "ceiling": 16133,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 12,
+      "share": 0.7111,
+      "haul": 31896,
+      "ceiling": 44856,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     },
+     {
+      "map": 13,
+      "share": 0.8338,
+      "haul": 29421,
+      "ceiling": 35285,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     },
+     {
+      "map": 14,
+      "share": 0.5636,
+      "haul": 3979,
+      "ceiling": 7060,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 15,
+      "share": 0.8352,
+      "haul": 39199,
+      "ceiling": 46933,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 1
+     },
+     {
+      "map": 16,
+      "share": 0.8019,
+      "haul": 39249,
+      "ceiling": 48943,
+      "player": "GPT-6.2 Astra · high · Codex CLI · fullclock1",
+      "game": 2
+     }
+    ]
+   }
+  }
+ ]
+}
