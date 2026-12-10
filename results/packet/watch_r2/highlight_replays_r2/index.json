@@ -2,7 +2,7 @@
  "26.4× the haul": {
   "kind": "The return",
   "model": "Claude Fable 5.2 (high) / Claude Opus 5.5 (high)",
-  "where": "Round 1 · Map 15 · recorded race",
+  "where": "Round 1 · Map 15 · game 1",
   "listed_in": "findings.json highlights.cards[0]",
   "games": [
    {
@@ -62,7 +62,7 @@
  "370 ticks left": {
   "kind": "The clock",
   "model": "Claude Fable 5.2 (high)",
-  "where": "Round 1 · Map 15 · recorded race",
+  "where": "Round 1 · Map 15 · game 1",
   "listed_in": "findings.json highlights.cards[1]",
   "games": [
    {

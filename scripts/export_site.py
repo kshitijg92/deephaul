@@ -22,7 +22,6 @@ Outputs (site path in brackets; see the site's import_export.py):
   results/        the 13 results-packet JSON files the landing page loads                 [home/data/]
   packet/figures.json  the results packet's figures (the landing build and check read kit_proposals)  [export/packet/]
   race/race_map13.json the landing race (GPT-6.2 Astra and Fable on Round 1 map 13)       [home/data/]
-  race/race_map15.json the earlier landing race (Opus and Fable on Round 1 map 15)       [home/data/]
   play/           the Play page's three recorded fixtures                                 [play/data/]
   rules.js, rules.json  the public game numbers                                          [shared/]
   text/how-to-play.md, text/RULES_dh03.md                                                 [export/text/]
@@ -312,7 +311,7 @@ class Export:
         log(r.stdout.strip())
 
     def race(self):
-        for out, map_no, players in (('race_map13.json', 13, ('codex', 'fable')), ('race_map15.json', 15, ('opus', 'fable'))):
+        for out, map_no, players in (('race_map13.json', 13, ('codex', 'fable')),):
             self._helper('race.py', '--engine', self.t / 'engine', '--replays', self.t / 'replays',
                          '--out', self.t / 'race' / out, map_no, *players)
 
