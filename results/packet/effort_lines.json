@@ -504,6 +504,16 @@
      "note": "low has one game per map only"
     },
     {
+     "level": "medium",
+     "mean": 0.028,
+     "se": 0.01,
+     "maps": 16,
+     "games": 32,
+     "arrived": 21,
+     "clock_left_at_arrival": 0.383,
+     "basis": "two games per map, averaged within each map first"
+    },
+    {
      "level": "high",
      "mean": 0.047,
      "se": 0.017,
@@ -512,6 +522,17 @@
      "arrived": 24,
      "clock_left_at_arrival": 0.363,
      "basis": "two games per map, averaged within each map first"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.032,
+     "se": 0.01,
+     "maps": 16,
+     "games": 32,
+     "arrived": 24,
+     "clock_left_at_arrival": 0.352,
+     "basis": "two games per map, averaged within each map first",
+     "note": "Perplexity accepted the xhigh setting, but DeepSeek's reasoning length at xhigh did not clearly differ from high (game 1: longer on 11 of 16 maps, p = 0.21; median 5,834 vs 5,448 reasoning tokens per call)."
     }
    ],
    "levels_game1": [
@@ -526,6 +547,16 @@
      "basis": "one game per map (game 1)"
     },
     {
+     "level": "medium",
+     "mean": 0.036,
+     "se": 0.013,
+     "maps": 16,
+     "games": 16,
+     "arrived": 13,
+     "clock_left_at_arrival": 0.371,
+     "basis": "one game per map (game 1)"
+    },
+    {
      "level": "high",
      "mean": 0.033,
      "se": 0.014,
@@ -534,9 +565,36 @@
      "arrived": 13,
      "clock_left_at_arrival": 0.361,
      "basis": "one game per map (game 1)"
+    },
+    {
+     "level": "xhigh",
+     "mean": 0.035,
+     "se": 0.013,
+     "maps": 16,
+     "games": 16,
+     "arrived": 12,
+     "clock_left_at_arrival": 0.377,
+     "basis": "one game per map (game 1)"
     }
    ],
    "comparisons": [
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 12,
+     "losses": 2,
+     "ties": 2,
+     "p": 0.0129,
+     "mean_diff": 0.032,
+     "ci95": [
+      0.012,
+      0.058
+     ],
+     "clear": true,
+     "kind": "descriptive"
+    },
     {
      "higher": "high",
      "lower": "low",
@@ -554,6 +612,138 @@
      "clear": true
     },
     {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 12,
+     "losses": 0,
+     "ties": 4,
+     "p": 0.0005,
+     "mean_diff": 0.031,
+     "ci95": [
+      0.01,
+      0.059
+     ],
+     "clear": true,
+     "kind": "descriptive"
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 8,
+     "losses": 8,
+     "ties": 0,
+     "p": 1.0,
+     "mean_diff": -0.003,
+     "ci95": [
+      -0.037,
+      0.029
+     ],
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 9,
+     "losses": 7,
+     "ties": 0,
+     "p": 0.8036,
+     "mean_diff": -0.001,
+     "ci95": [
+      -0.02,
+      0.016
+     ],
+     "clear": false,
+     "kind": "descriptive"
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "one game per map (game 1)",
+     "maps": 16,
+     "wins": 6,
+     "losses": 8,
+     "ties": 2,
+     "p": 0.7905,
+     "mean_diff": 0.002,
+     "ci95": [
+      -0.027,
+      0.035
+     ],
+     "clear": false
+    },
+    {
+     "higher": "high",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 9,
+     "losses": 7,
+     "ties": 0,
+     "p": 0.8036,
+     "mean_diff": 0.019,
+     "ci95": [
+      -0.002,
+      0.045
+     ],
+     "clear": false
+    },
+    {
+     "higher": "xhigh",
+     "lower": "medium",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 9,
+     "losses": 7,
+     "ties": 0,
+     "p": 0.8036,
+     "mean_diff": 0.005,
+     "ci95": [
+      -0.005,
+      0.014
+     ],
+     "clear": false,
+     "kind": "descriptive"
+    },
+    {
+     "higher": "xhigh",
+     "lower": "high",
+     "basis": "two games per map, averaged within each map first",
+     "maps": 16,
+     "wins": 8,
+     "losses": 8,
+     "ties": 0,
+     "p": 1.0,
+     "mean_diff": -0.014,
+     "ci95": [
+      -0.039,
+      0.005
+     ],
+     "clear": false
+    },
+    {
+     "higher": "medium",
+     "lower": "low",
+     "basis": "medium two-game mean against low game 1",
+     "maps": 16,
+     "wins": 15,
+     "losses": 0,
+     "ties": 1,
+     "p": 0.0001,
+     "mean_diff": 0.024,
+     "ci95": [
+      0.009,
+      0.043
+     ],
+     "clear": true,
+     "kind": "descriptive"
+    },
+    {
      "higher": "high",
      "lower": "low",
      "basis": "high two-game mean against low game 1",
@@ -569,6 +759,23 @@
      ],
      "kind": "descriptive",
      "clear": true
+    },
+    {
+     "higher": "xhigh",
+     "lower": "low",
+     "basis": "xhigh two-game mean against low game 1",
+     "maps": 16,
+     "wins": 15,
+     "losses": 0,
+     "ties": 1,
+     "p": 0.0001,
+     "mean_diff": 0.028,
+     "ci95": [
+      0.012,
+      0.048
+     ],
+     "clear": true,
+     "kind": "descriptive"
     }
    ]
   }
@@ -1267,5 +1474,5 @@
   "Claude Fable 5.2, GPT-6 Astra, GLM 5.3 Flash and Claude Sonnet 5.5 played one effort level only on Round 2 (high).",
   "Advice-note arms are not effort levels and are left out."
  ],
- "round2_note": "Each point is the mean share over the 16 Round 2 maps; whiskers ±1 standard error. Claude Opus 5.5 went from 3.0% at high to 21.0% at xhigh, ahead on all 16 maps. DeepSeek V4.1 Flash gained clearly from low to high (ahead on 11 of 16 maps, 3 tied). GPT-6.2 Astra climbs at every step and high beats low on 14 of 16 maps, though no single step is clear on its own. GPT-6.2 Sol's gain from high to xhigh isn't clear (ahead on 11 of 16 maps). Opus low and DeepSeek low played one game per map."
+ "round2_note": "Each point is the mean share over the 16 Round 2 maps; whiskers ±1 standard error. Claude Opus 5.5 went from 3.0% at high to 21.0% at xhigh, ahead on all 16 maps. DeepSeek V4.1 Flash gained clearly from low to high (ahead on 11 of 16 maps, 3 tied), but medium, high and xhigh show no clear difference from each other, and at xhigh its reasoning was not clearly longer than at high. GPT-6.2 Astra climbs at every step and high beats low on 14 of 16 maps, though no single step is clear on its own. GPT-6.2 Sol's gain from high to xhigh isn't clear (ahead on 11 of 16 maps). Opus low and DeepSeek low played one game per map."
 }

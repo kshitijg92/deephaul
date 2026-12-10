@@ -52,7 +52,7 @@ def download(repo_id, revision, dest):
         sys.exit('The download needs the huggingface_hub package (pip install huggingface_hub).\n'
                  f'Or fetch it yourself: git clone https://huggingface.co/datasets/{repo_id}\n'
                  'and pass the folder with --data.')
-    print(f'Downloading {repo_id} into {dest} (everything but the probe files, about 0.6 GB) ...')
+    print(f'Downloading {repo_id} into {dest} (everything but the probe files, about 0.8 GB) ...')
     return Path(snapshot_download(repo_id=repo_id, repo_type='dataset', revision=revision,
                                   local_dir=str(dest), allow_patterns=TABLE_FILES))
 

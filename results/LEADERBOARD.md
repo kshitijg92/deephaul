@@ -23,11 +23,13 @@ cohort.
 | 12 | acceptance · default · scripted bot | 16 | 16 | 13 | 0.114 ± 0.035 | 2,252 |
 | 13 | GPT-6 Astra · high · Codex CLI | 16 | 32 | 31 | 0.101 ± 0.027 | 2,229 |
 | 14 | perplexity/deepseek-v4.1-flash · high · Perplexity API | 16 | 32 | 24 | 0.047 ± 0.017 | 1,157 |
-| 15 | Claude Opus 5.5 · high · Claude CLI | 16 | 32 | 31 | 0.030 ± 0.006 | 768 |
-| 16 | perplexity/glm-5.3-flash · high · Perplexity API | 16 | 32 | 10 | 0.030 ± 0.011 | 809 |
-| 17 | Claude Sonnet 5.5 · high · Claude CLI | 16 | 32 | 12 | 0.004 ± 0.001 | 99 |
-| 18 | perplexity/deepseek-v4.1-flash · low · Perplexity API | 16 | 16 | 8 | 0.004 ± 0.002 | 110 |
-| 19 | Claude Opus 5.5 · low · Claude CLI | 16 | 16 | 2 | 0.001 ± 0.001 | 60 |
+| 15 | perplexity/deepseek-v4.1-flash · xhigh · Perplexity API | 16 | 32 | 24 | 0.032 ± 0.010 | 741 |
+| 16 | Claude Opus 5.5 · high · Claude CLI | 16 | 32 | 31 | 0.030 ± 0.006 | 768 |
+| 17 | perplexity/glm-5.3-flash · high · Perplexity API | 16 | 32 | 10 | 0.030 ± 0.011 | 809 |
+| 18 | perplexity/deepseek-v4.1-flash · medium · Perplexity API | 16 | 32 | 21 | 0.028 ± 0.010 | 748 |
+| 19 | Claude Sonnet 5.5 · high · Claude CLI | 16 | 32 | 12 | 0.004 ± 0.001 | 99 |
+| 20 | perplexity/deepseek-v4.1-flash · low · Perplexity API | 16 | 16 | 8 | 0.004 ± 0.002 | 110 |
+| 21 | Claude Opus 5.5 · low · Claude CLI | 16 | 16 | 2 | 0.001 ± 0.001 | 60 |
 
 ## Round 1 (16 development maps)
 
@@ -87,4 +89,4 @@ cohort.
 | 52 | qwen/qwen3.8-27b · high · OpenRouter API | 16 | 16 | 0 | 0.000 ± 0.000 | 0 |
 | 53 | Claude Opus 5.5 · high · Claude CLI · journal1 | 0 | 0 | 0 | n/a | n/a |
 
-Rows read from the summary files: 2131; games in the table: 1563; rows left out: 568 (backend_failure 4, outside_table_folders 69, quota_stop 59, rules_version 417, superseded_in_folder 19).
+Rows read from the summary files: 2195; games in the table: 1627; rows left out: 568 (backend_failure 4, outside_table_folders 69, quota_stop 59, rules_version 417, superseded_in_folder 19).

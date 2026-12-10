@@ -2,7 +2,7 @@
 
 Everything below runs on a laptop from a checkout and a copy of the game-log dataset,
 [`kshgupta1/deephaul-logs`](https://huggingface.co/datasets/kshgupta1/deephaul-logs) on Hugging Face (41 folders of
-game logs and the decision-replay exam's records, about 0.66 GB). Get it with
+game logs and the decision-replay exam's records, about 0.84 GB). Get it with
 `git clone https://huggingface.co/datasets/kshgupta1/deephaul-logs` (git-lfs) or with `rescore.py --download`
 below. In the commands, `DATA` is the folder that holds its `logs/`.
 
@@ -16,7 +16,7 @@ It runs `results/site_data/export_site_data.py` on the logs, compares every valu
 `results/published_table.json`, prints the leaderboard (`results/LEADERBOARD.md`) and ends with
 
 ```
-MATCH: 70 model setups and 2 bot rows, 1563 games; every value is identical to results/published_table.json
+MATCH: 72 model setups and 2 bot rows, 1627 games; every value is identical to results/published_table.json
 ```
 
 or lists the values that differ and exits with status 1. `--check-files` first checks every dataset file against
@@ -38,13 +38,13 @@ python scripts/check_packet.py --data DATA
 ```
 
 compares the leaderboard numbers repeated in `results/packet/` (the landing-page leaderboard, the chart rows, the rank
-figure, the effort lines, the release cohort and the release chart: 654 values) with the published table. With
+figure, the effort lines, the release cohort and the release chart: 664 values) with the published table. With
 `--data` it also recomputes from the game logs the packet rows whose games are outside the table's folders (the rank
 figure's DeepSeek V4.1 Flash and GLM 5.3 Flash with both notes, from `R2_pplx_fullclock1`; GPT-6.2 Astra through the
 OpenAI API in Round 1, from `R1api_parity`), the GPT-6.2 Astra (low) replay figure (`R2_effort_rep2_fix`), the
 replay-exam figure (`logs/replay_exam/`) and every highlight card in `results/highlights/highlights.json` (results,
 key facts, quotes and the "why" values, from the summary rows and call logs): 594 more values. Without `--data` it
-checks the 654 and lists the rows it needs the logs for. The other numbers of the packet (Round 1 blocks, costs,
+checks the 664 and lists the rows it needs the logs for. The other numbers of the packet (Round 1 blocks, costs,
 timings, archetypes, money and time, the heat gate, probe figures) were computed by scripts that are not in this
 repository; no script here re-derives them.
 
@@ -71,8 +71,9 @@ DH_RUNS=DATA/logs python pilot/readout_r2_codex.py
 DH_RUNS=DATA/logs python pilot/readout_pplx_note.py
 ```
 
-All ten run on the dataset and read all 16 maps of every arm they compare. The decision-replay exam's records are in
-the dataset's `logs/replay_exam/`; this summarises one of them:
+All ten run on the dataset and read all 16 maps of every arm they compare. `readout_pplx.py` prints the DeepSeek
+V4.1 Flash effort comparisons of `results/packet/effort_lines.json` (Round 2, low to xhigh). The decision-replay
+exam's records are in the dataset's `logs/replay_exam/`; this summarises one of them:
 
 ```
 python pilot/replay_exam.py table DATA/logs/replay_exam/R2_fable_s2ctl.jsonl

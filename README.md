@@ -69,7 +69,9 @@ The repository also includes:
   with one value changed (more credits, a later clock), to test whether the plan responds
   ([`pilot/replay_exam.py`](pilot/replay_exam.py), [chart](results/charts/charts/replay_exam_light.png)).
 - **Effort and hint sweeps.** The same model at several reasoning efforts, and with short designer's notes added to
-  the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)).
+  the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)). On Round 2, DeepSeek
+  V4.1 Flash played all four efforts: it gained clearly from low to high, and medium, high and xhigh show no clear
+  difference from each other ([`results/packet/effort_lines.json`](results/packet/effort_lines.json)).
 - **Clairvoyant planners and the score's bound.** Two search planners that see the whole map, written separately so
   they check each other ([`deephaul/planners/`](deephaul/planners)), and
   [`pilot/compute_ub.py`](pilot/compute_ub.py), which computes the per-map bound the score is divided by.
@@ -142,7 +144,7 @@ on Hugging Face (CC BY 4.0). With a copy in `DATA`:
 python pilot/rescore.py --data DATA          # recomputes the leaderboard and compares every value
 ```
 
-It ends with `MATCH: 70 model setups and 2 bot rows, 1563 games; every value is identical to
+It ends with `MATCH: 72 model setups and 2 bot rows, 1627 games; every value is identical to
 results/published_table.json`. [`docs/REPRODUCE.md`](docs/REPRODUCE.md) covers the rest (the score's denominator, the
 results packet, charts, readouts, replays and the Round 2 seed check, `python results/round2/verify_commitment.py`),
 and what cannot be reproduced.
