@@ -35,7 +35,7 @@ LEADERBOARD = REPO / 'results/LEADERBOARD.md'
 # --repo-id point elsewhere.
 DATASET = os.environ.get('DEEPHAUL_LOGS_REPO', 'kshgupta1/deephaul-logs')
 TABLE_FILES = ['logs/*/summary.jsonl', 'logs/*/*.calls.jsonl', 'logs/*/*.advisor.jsonl', 'logs/*/seeds.txt',
-               'logs/replay_exam/*.jsonl', 'MANIFEST.tsv']
+               'logs/replay_exam/*.jsonl', 'logs/replay_exam2/*.jsonl', 'MANIFEST.tsv']
 
 
 def load(path, name):

@@ -1,7 +1,7 @@
 {
  "sample": false,
  "placeholder": false,
- "title": "Money changes their plan, time doesn't",
+ "title": "More money changes what they plan to buy. More time doesn't change their final descent.",
  "measure": "share of answers whose shopping list includes a heat shield, at the first base visit where one was affordable; three answers per decision point and condition",
  "conditions": [
   {
@@ -14,7 +14,7 @@
   },
   {
    "id": "plus_800_ticks",
-   "label": "+800 ticks"
+   "label": "800 ticks later (less time left)"
   }
  ],
  "rows": [
@@ -89,7 +89,7 @@
    "states_down": 0
   }
  ],
- "note": "We rebuild a finished game at the first base visit where a heat shield was affordable and ask the model three times what it would buy. Then we ask again with 2,000 extra credits, and again with 800 extra ticks. Extra credits raised the share of answers with a shield at 99 of 103 decision points and lowered it at none, so the exam can change a model's mind. Extra ticks made no clear change in any of the seven exams. Given 1,000 ticks back at the last departure, they said they would go back for more in 0 of 465 answers. These are stated plans from five models at high effort, 12 to 16 decision points per exam, not played games.",
+ "note": "We rebuild a finished game at the first base visit where a heat shield was affordable and ask the model three times what it would buy. Then we ask again with 2,000 extra credits, and again with the clock moved 800 ticks later, which leaves less time. Extra credits raised the share of answers with a shield at 99 of 103 decision points and lowered it at none, so the exam can change a model's mind. Moving the clock made no clear change in any of the seven exams. A second exam asks at the last departure from base with exactly 1,000 more ticks on the clock: 327 of 329 answers still planned no further trip to base, and the planned arrival moved by a median of 0 ticks (110 games). These are stated plans from five models at high effort, 12 to 16 decision points per shopping exam, not played games.",
  "departure_rows": [
   {
    "player": "GPT-6.2 Astra (high)",
@@ -178,5 +178,20 @@
   "shopping_states_up": 99,
   "shopping_states_down": 0,
   "shopping_states": 103
+ },
+ "departure_v2": {
+  "exam": "replay exam v2: one clock, budget 3,000 vs exactly 4,000 ticks",
+  "yes_plus_1000_ticks": 2,
+  "scored_plus_1000_ticks": 329,
+  "yes_unchanged": 0,
+  "scored_unchanged": 329,
+  "planned_arrival_median_shift_ticks": 0,
+  "planned_arrival_shift_range_by_set": [
+   -10,
+   30
+  ],
+  "states": 110,
+  "sets": 7,
+  "models": 5
  }
 }

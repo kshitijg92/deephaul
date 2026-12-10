@@ -20,6 +20,10 @@ With --data DATA (a copy of the log dataset, the folder that holds logs/), it al
   figures.json              effort_slopes.astra_low_versions: Round 2 game 2 and two-game means as scored, without the
                             unverifiable zero, and with the replay (R2_effort_rep2_fix: haul, share, calls, ticks)
   figures.json              replay.rows and the headline counts, from logs/replay_exam/*.jsonl
+  money_time.json           departure_v2 (replay exam v2: yes answers and scored answers with the budget unchanged
+                            and raised by 1,000 ticks, the median shift of the planned arrival and its range by
+                            set, states, sets, models), from logs/replay_exam2/*.jsonl
+  figures.json, landing_decisions.json, money_time.json   the counts of both exams where the replay texts quote them
   highlights/highlights.json   every card: each player's result (outcome, haul, ticks, calls, deepest row), every
                             key-fact value, the quoted text and the "why" value, from the summary and call logs
 Every other number in the packet (Round 1 blocks, costs, timings, probe figures) is not checked here. Exit status 1
@@ -275,9 +279,76 @@ same('figures.json replay.headline.yes', hd['yes'], tot['yes'])
 same('figures.json replay.headline.scored', hd['scored'], tot['scored'])
 more = [x for f in ('R2_sol_s2ctl.jsonl', 'R2_astra6_s2ctl.jsonl') for x in rows_of(logs / 'replay_exam' / f)
         if x['stratum'] == 'S2']
-m = re.search(r'added, (\d+) of (\d+)\.$', hd['text'])
-same('figures.json replay.headline.text (with GPT-6.2 Sol and GPT-6 Astra)', (int(m[1]), int(m[2])),
-     (tot['yes'] + counts(more, 'I')['yes'], tot['scored'] + counts(more, 'I')['scored']))
+five = [x for r in fig['replay']['rows'] for x in rows_of(logs / 'replay_exam' / Path(r['file']).name)
+        if x['stratum'] == 'S2'] + more
+given = [x for x in five if x['cond'] == 'I' and x['outcome'] is not None]
+V1 = {'yes': sum(1 for x in given if x['outcome'] is True), 'scored': len(given),
+      'less': sum(1 for x in given if x['before']['tick'] - x['shown']['tick'] < 1000)}   # fewer than 1,000 ticks given back
+
+# money_time.json departure_v2: replay exam v2 (budget 3,000 against 4,000 ticks), from logs/replay_exam2
+E2 = [x for f in sorted((logs / 'replay_exam2').glob('*.jsonl')) for x in rows_of(f)]
+sets, shifts = {}, {}
+for x in E2:
+    sets.setdefault((x['model'], x['round']), {}).setdefault((x['source_folder'], x['tag'], x['call_index']), []).append(x)
+for name, states in sets.items():
+    for asks in states.values():
+        plan = {c: [x['parsed']['planned_arrival_tick'] for x in asks if x['question'] == 'QO' and x['condition'] == c
+                    and x['scored']] for c in 'CX'}
+        if plan['C'] and plan['X']:
+            shifts.setdefault(name, []).append(statistics.median(plan['X']) - statistics.median(plan['C']))
+
+
+def answers(cond):
+    A = [x for x in E2 if x['question'] == 'QB' and x['condition'] == cond and x['scored']]
+    return sum(1 for x in A if x['parsed']['return_to_base_again'] is True), len(A)
+
+
+by_set = [statistics.median(v) for v in shifts.values()]
+V2 = {'yes_plus_1000_ticks': answers('X')[0], 'scored_plus_1000_ticks': answers('X')[1],
+      'yes_unchanged': answers('C')[0], 'scored_unchanged': answers('C')[1],
+      'planned_arrival_median_shift_ticks': statistics.median([d for v in shifts.values() for d in v]),
+      'planned_arrival_shift_range_by_set': [min(by_set), max(by_set)],
+      'states': sum(len(v) for v in sets.values()), 'sets': len(sets), 'models': len({m for m, _ in sets})}
+money = json.loads((PACKET / 'money_time.json').read_text())
+for k, x in V2.items():
+    for j, part in enumerate(x if isinstance(x, list) else [x]):
+        got = money['departure_v2'][k][j] if isinstance(x, list) else money['departure_v2'][k]
+        same(f'money_time.json departure_v2.{k}' + (f'[{j}]' if isinstance(x, list) else ''), got, part)
+
+# the replay texts: the counts they quote, in the order of the pattern's groups
+WORDS = {'five': 5}
+NO, YES, SC = V2['scored_plus_1000_ticks'] - V2['yes_plus_1000_ticks'], V2['yes_plus_1000_ticks'], V2['scored_plus_1000_ticks']
+SHIFT, (LO, HI), ST = V2['planned_arrival_median_shift_ticks'], V2['planned_arrival_shift_range_by_set'], V2['states']
+
+
+def quoted(where, text, pattern, exact):
+    m = re.search(pattern, text)
+    if m is None:
+        diffs.append(f'{where}: the text no longer has the sentence this check reads ({pattern})'); return
+    got = tuple(WORDS[g] if g in WORDS else int(g.replace(',', '').replace('−', '-')) for g in m.groups())
+    same(where, got, tuple(exact))
+
+
+landing = json.loads((PACKET / 'landing_decisions.json').read_text())['headline']
+for where, text, pattern, exact in (
+        ('figures.json replay.headline.text (v1)', hd['text'],
+         r'less in (\d+) of (\d+) answers\) and left the map header unchanged: (\d+) yes of (\d+)\.',
+         (V1['less'], V1['scored'], V1['yes'], V1['scored'])),
+        ('figures.json replay.headline.text (v2)', hd['text'],
+         r'(\d+) yes of (\d+), and the planned arrival moved by a median of (−?\d+) ticks \((−?\d+) to \+?(−?\d+) by set; '
+         r'(\d+) states, (\w+) models\)', (YES, SC, SHIFT, LO, HI, ST, V2['models'])),
+        ('landing_decisions.json headline.subline', landing['subline'],
+         r'(\d+) of (\d+) answers, from (\d+) games', (NO, SC, ST)),
+        ('landing_decisions.json headline.subline_note (v2)', landing['subline_note'],
+         r'(\d+) of (\d+) scored answers said yes, and the planned arrival moved by a median of (−?\d+) ticks',
+         (YES, SC, SHIFT)),
+        ('landing_decisions.json headline.subline_note (v1)', landing['subline_note'],
+         r'\((\d+) yes of (\d+)\) showed two clocks and gave less than 1,000 ticks in (\d+) answers',
+         (V1['yes'], V1['scored'], V1['less'])),
+        ('money_time.json note', money['note'],
+         r'(\d+) of (\d+) answers still planned no further trip to base, and the planned arrival moved by a median of '
+         r'(−?\d+) ticks \((\d+) games\)', (NO, SC, SHIFT, ST))):
+    quoted(where, text, pattern, exact)
 
 # highlights/highlights.json: every card against its games' summary rows and call logs
 cache = {}

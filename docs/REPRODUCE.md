@@ -2,7 +2,7 @@
 
 Everything below runs on a laptop from a checkout and a copy of the game-log dataset,
 [`kshgupta1/deephaul-logs`](https://huggingface.co/datasets/kshgupta1/deephaul-logs) on Hugging Face (41 folders of
-game logs and the decision-replay exam's records, about 0.84 GB). Get it with
+game logs and two of decision-replay exam records, about 0.84 GB). Get it with
 `git clone https://huggingface.co/datasets/kshgupta1/deephaul-logs` (git-lfs) or with `rescore.py --download`
 below. In the commands, `DATA` is the folder that holds its `logs/`.
 
@@ -42,11 +42,13 @@ figure, the effort lines, the release cohort and the release chart: 664 values) 
 `--data` it also recomputes from the game logs the packet rows whose games are outside the table's folders (the rank
 figure's DeepSeek V4.1 Flash and GLM 5.3 Flash with both notes, from `R2_pplx_fullclock1`; GPT-6.2 Astra through the
 OpenAI API in Round 1, from `R1api_parity`), the GPT-6.2 Astra (low) replay figure (`R2_effort_rep2_fix`), the
-replay-exam figure (`logs/replay_exam/`) and every highlight card in `results/highlights/highlights.json` (results,
-key facts, quotes and the "why" values, from the summary rows and call logs): 594 more values. Without `--data` it
-checks the 664 and lists the rows it needs the logs for. The other numbers of the packet (Round 1 blocks, costs,
-timings, archetypes, money and time, the heat gate, probe figures) were computed by scripts that are not in this
-repository; no script here re-derives them.
+replay-exam figure (`logs/replay_exam/`), the numbers of version 2 of the replay exam (`money_time.json`
+`departure_v2`, from `logs/replay_exam2/`), the counts of both versions where the packet's replay texts quote them,
+and every highlight card in `results/highlights/highlights.json` (results, key facts, quotes and the "why" values,
+from the summary rows and call logs): 609 more values. Without `--data` it checks the 664 and lists the rows it needs
+the logs for. The other numbers of the packet (Round 1 blocks, costs, timings, archetypes, the rest of money and time,
+the heat gate, probe figures) were computed by scripts that are not in this repository; no script here re-derives
+them.
 
 ## 4. The charts
 
@@ -78,6 +80,20 @@ exam's records are in the dataset's `logs/replay_exam/`; this summarises one of 
 ```
 python pilot/replay_exam.py table DATA/logs/replay_exam/R2_fable_s2ctl.jsonl
 ```
+
+Version 2 of the exam asks at the final departure from base with the budget raised from 3,000 to 4,000 ticks; its
+records are in `logs/replay_exam2/`, seven sets from five models:
+
+```
+python pilot/replay_exam2.py table DATA/logs/replay_exam2
+python pilot/check_replay_exam2.py --data DATA
+```
+
+The first prints every set and ends with the totals the results packet quotes: 110 states; "return to base again"
+in 0 of 329 scored answers with the budget unchanged and in 2 of 329 with it raised; a median shift of the planned
+arrival of 0 ticks, between −10 and +30 by set. The second rebuilds prompts of the exam from the game logs, checks
+that the unchanged and the raised prompt differ in the budget only, and scores every recorded answer again from its
+reply.
 
 ## 6. Replays
 

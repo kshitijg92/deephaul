@@ -1,8 +1,8 @@
 {
   "headline": {
     "title": "The AIs clock out early",
-    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Even with 1,000 extra ticks, none of the five we asked would go back for more (0 of 465 answers).",
-    "subline_note": "The five: GPT-6.2 Astra, Claude Fable 5.2, GPT-6.2 Sol, GPT-6 Astra and Claude Opus 5.5, at high effort. In a replay exam each finished game is rebuilt at its last departure from base and the model is asked, with 1,000 ticks given back, whether it will return to base once more before its final trip; 0 of 465 scored answers said yes."
+    "subline": "Every AI we tested reached the depot with 29–50% of its time unused (the scripted bot: 6%). Asked at their final departure with 1,000 more ticks on the clock, five of them still planned no further trip to base: 327 of 329 answers, from 110 games. These are stated plans, not play.",
+    "subline_note": "The five: GPT-6.2 Astra, Claude Fable 5.2, GPT-6.2 Sol, GPT-6 Astra and Claude Opus 5.5, at high effort. In the replay exam each finished game is rebuilt at its last departure from base, with the time limit raised from 3,000 to 4,000 ticks wherever it is shown, and the model is asked three times whether it will return to base once more before its final trip and when it plans to arrive: 2 of 329 scored answers said yes, and the planned arrival moved by a median of 0 ticks. An earlier version of the exam (0 yes of 465) showed two clocks and gave less than 1,000 ticks in 191 answers."
   },
   "palette": {
     "anthropic": [

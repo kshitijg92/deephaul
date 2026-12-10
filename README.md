@@ -68,6 +68,9 @@ The repository also includes:
 - **A decision-replay exam.** Decision points are rebuilt exactly from a model's own logged games and asked again
   with one value changed (more credits, a later clock), to test whether the plan responds
   ([`pilot/replay_exam.py`](pilot/replay_exam.py), [chart](results/charts/charts/replay_exam_light.png)).
+  Version 2 asks at the final departure from base with the time limit raised from 3,000 to 4,000 ticks wherever the
+  prompt shows it: 2 of 329 answers planned another trip to base, and the planned arrival moved by a median of 0
+  ticks ([`pilot/replay_exam2.py`](pilot/replay_exam2.py)).
 - **Effort and hint sweeps.** The same model at several reasoning efforts, and with short designer's notes added to
   the rules ([`pilot/hints/`](pilot/hints), [chart](results/charts/charts/effort_light.png)). On Round 2, DeepSeek
   V4.1 Flash played all four efforts: it gained clearly from low to high, and medium, high and xhigh show no clear
